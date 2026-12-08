@@ -16,11 +16,15 @@ Smart nodes. Face Identity Check scores the mother and her children 0.94 to 0.97
 ## Install
 
 Search for Photo Finish in ComfyUI-Manager and install it, then restart ComfyUI. To install it by hand, clone this repo
-into `ComfyUI/custom_nodes/`.
+into `ComfyUI/custom_nodes/` and install `requirements.txt` with ComfyUI's Python. The only package it adds is
+`anthropic`, for Claude.
+
+If ComfyUI listens on your network (`--listen 0.0.0.0`, for example), ComfyUI-Manager won't install a registry
+version that its security scan flagged. To allow this pack, add the line `photo-finish` to `nodepack-whitelist.list`
+next to ComfyUI-Manager's `config.ini` (in `ComfyUI/user/__manager/`).
 
 - Describe Scene Colors and Fibo Edit Prompt use a vision model. That's a local one loaded with Load CLIP (for example
-  Qwen3.5), or Claude, which needs the `anthropic` package (`pip install anthropic` with ComfyUI's Python) and an API
-  key. See Credentials below.
+  Qwen3.5), or Claude, which needs an API key. See Credentials below.
 - Face Identity Check and the QA Gate's face scores download FaceNet weights (about 110 MB) the first time they run.
   See Face recognition weights below.
 
@@ -174,9 +178,9 @@ node that uses it is skipped, so you can switch a whole branch on and off.
 With Claude selected, the nodes look for a key in this order and use the first one they find.
 
 1. The file `anthropic_api_key.txt` in the ComfyUI user folder (`ComfyUI/user/`).
-2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment.
-3. `ANTHROPIC_API_KEY` in Windows' user or system environment variables.
-4. An `ant auth login` profile.
+2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment. ComfyUI only sees a variable that was set
+   before it started, so restart it after setting one.
+3. An `ant auth login` profile.
 
 No key is ever saved in a workflow.
 

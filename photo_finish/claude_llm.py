@@ -3,6 +3,7 @@ import base64
 import io
 import json
 import os
+import sys
 
 import numpy as np
 
@@ -33,26 +34,6 @@ class ClaudeError(RuntimeError):
     pass
 
 
-def _windows_key():
-    """A program only sees the environment variables that existed when it started. Reading the saved value lets a key
-    that was set later work without restarting ComfyUI.
-    """
-    import os
-    if os.name != "nt":
-        return None
-    import winreg
-    for root, path in ((winreg.HKEY_CURRENT_USER, "Environment"),
-                       (winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment")):
-        try:
-            with winreg.OpenKey(root, path) as k:
-                value, _ = winreg.QueryValueEx(k, "ANTHROPIC_API_KEY")
-            if value and str(value).strip():
-                return str(value).strip()
-        except OSError:
-            continue
-    return None
-
-
 KEY_FILE = "anthropic_api_key.txt"
 
 
@@ -73,15 +54,11 @@ def _file_key():
 
 
 def client():
-    """The key file, the environment, then Windows' saved settings; without any, the SDK falls back to `ant auth login`."""
+    """The key file, then the environment; without either, the SDK falls back to `ant auth login`."""
     import anthropic
     key = _file_key()
     if key:
         return anthropic.Anthropic(api_key=key)
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
-        key = _windows_key()
-        if key:
-            return anthropic.Anthropic(api_key=key)
     return anthropic.Anthropic()
 
 
@@ -119,7 +96,9 @@ def ask(system, user, image=None, model="claude-opus-5-5", effort="medium", sche
     try:
         import anthropic
     except ImportError as e:
-        raise ClaudeError("The anthropic package isn't installed in ComfyUI's Python: pip install anthropic") from e
+        requirements = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "requirements.txt")
+        raise ClaudeError("The anthropic package isn't installed in ComfyUI's Python. Reinstall Photo Finish from "
+                          f'ComfyUI-Manager, or run: "{sys.executable}" -m pip install -r "{requirements}"') from e
 
     content = ([image_block(image, megapixels)] if image is not None else []) + [{"type": "text", "text": user}]
     output_config = {"effort": effort}
@@ -134,7 +113,13 @@ def ask(system, user, image=None, model="claude-opus-5-5", effort="medium", sche
     else:
         request.update(betas=[])
     try:
-        with client().beta.messages.stream(**request) as stream:
+        claude = client()
+    except TypeError as e:  # the client can't be built without any credentials
+        raise ClaudeError(f"No Claude credentials found. Paste an API key into {key_file_path()} (only ComfyUI reads "
+                          "it), or set the ANTHROPIC_API_KEY environment variable, which other programs on this PC "
+                          "may also use.") from e
+    try:
+        with claude.beta.messages.stream(**request) as stream:
             msg = stream.get_final_message()
     except anthropic.AuthenticationError as e:
         raise ClaudeError(f"Claude rejected the API key. Check the key in {key_file_path()} (or ANTHROPIC_API_KEY, if "
@@ -151,10 +136,6 @@ def ask(system, user, image=None, model="claude-opus-5-5", effort="medium", sche
         raise ClaudeError(f"Claude API error {e.status_code}: {e.message}") from e
     except anthropic.APIConnectionError as e:
         raise ClaudeError("Couldn't reach the Claude API; check the internet connection.") from e
-    except TypeError as e:  # the client can't be built without any credentials
-        raise ClaudeError(f"No Claude credentials found. Paste an API key into {key_file_path()} (only ComfyUI reads "
-                          "it), or set the ANTHROPIC_API_KEY environment variable, which other programs on this PC "
-                          "may also use.") from e
 
     if msg.stop_reason == "refusal":
         why = getattr(getattr(msg, "stop_details", None), "explanation", None)
