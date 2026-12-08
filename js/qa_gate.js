@@ -358,6 +358,13 @@ function createPanel(node, inputName) {
 
 app.registerExtension({
   name: "PhotoFinish.QAGate",
+  // The server declares approval as a plain string, so a page without this script still shows it as text, with every
+  // widget in its slot. With the script, the string becomes the panel.
+  beforeRegisterNodeDef(nodeType, nodeData) {
+    if (![NODE, VIDEO_NODE].includes(nodeData?.name)) return;
+    const spec = nodeData.input?.required?.approval;
+    if (spec) spec[0] = "PHOTOFINISH_QA";
+  },
   getCustomWidgets() {
     return {
       PHOTOFINISH_QA(node, inputName) {

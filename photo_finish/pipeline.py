@@ -46,18 +46,6 @@ class OutputNames(io.ComfyNode):
         return io.NodeOutput(*names, pid, f"{root}/{pid}/web/{pid}", f"{root}/{pid}/{pid}_5_video_upscaled")
 
 
-@io.comfytype(io_type="PHOTOFINISH_QA")
-class QAApproval(io.ComfyTypeIO):
-    """The approved fingerprint, set by the Approve button in js/qa_gate.js."""
-    Type = str
-
-    class Input(io.WidgetInput):
-        Type = str
-
-        def __init__(self, id: str, display_name: str = None, tooltip: str = None, default: str = ""):
-            super().__init__(id, display_name, False, tooltip, None, default, True)
-
-
 def _preview_ref(image, cls, long_side=2560, size=None):
     img = image[:1, ..., :3]
     h, w = img.shape[1:3]
@@ -78,7 +66,8 @@ class QAGate(io.ComfyNode):
             category=CATEGORY,
             inputs=[
                 io.Image.Input("image", lazy=True, tooltip="What to check. Passed through once approved. Not computed at all while an image is loaded with Load image…, so nothing upstream re-runs."),
-                QAApproval.Input("approval", tooltip="Set by the buttons."),
+                io.String.Input("approval", default="", socketless=True,   # js/qa_gate.js shows it as the panel
+                                tooltip="The approved fingerprint, set by the buttons."),
                 io.Image.Input("original", optional=True, tooltip="The same frame before this step, for the slider and the face check."),
                 io.String.Input("text", optional=True, force_input=True, tooltip="Text to check and pass through, e.g. the video prompt."),
                 io.Float.Input("auto_approve_faces", default=0.0, min=0.0, max=1.0, step=0.01, advanced=True,
@@ -178,7 +167,8 @@ class QAVideoGate(io.ComfyNode):
             category=CATEGORY,
             inputs=[
                 io.Video.Input("video", lazy=True, tooltip="The clip to check. Passed through once approved."),
-                QAApproval.Input("approval", tooltip="Set by the buttons."),
+                io.String.Input("approval", default="", socketless=True,   # js/qa_gate.js shows it as the panel
+                                tooltip="The approved fingerprint, set by the buttons."),
             ],
             outputs=[io.Video.Output(display_name="video")],
             hidden=[io.Hidden.unique_id],

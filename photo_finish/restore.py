@@ -7,7 +7,7 @@ import comfy.utils
 from comfy_api.latest import io, ui
 
 from . import caption, claude_llm, faceid, perspective, scene, transfer
-from .common import CATEGORY, CornerPin, _report, _batch_prefix, _face_summary, _verdict
+from .common import CATEGORY, _report, _batch_prefix, _face_summary, _verdict
 
 
 class PerspectiveCorrect(io.ComfyNode):
@@ -21,7 +21,9 @@ class PerspectiveCorrect(io.ComfyNode):
             category=CATEGORY,
             inputs=[
                 io.Image.Input("image"),
-                CornerPin.Input("corners", tooltip="Drag the handles onto the four corners of the print. Reset puts them back on the frame corners."),
+                # a plain string, so the workflow still loads and runs without js/corner_pin.js, which shows it as the editor
+                io.String.Input("corners", default="", socketless=True,
+                                tooltip="Drag the handles onto the four corners of the print. Reset puts them back on the frame corners."),
                 io.Combo.Input("aspect_ratio", options=list(perspective.ASPECTS), default="auto (recover from perspective)",
                                tooltip="auto (recover from perspective) solves for the print's true shape. A fixed size forces that ratio; orientation follows the corners."),
                 io.Float.Input("margin", default=0.0, min=0.0, max=0.2, step=0.005, advanced=True,

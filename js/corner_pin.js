@@ -454,6 +454,13 @@ function createEditor(node, inputName) {
 
 app.registerExtension({
   name: "PhotoFinish.CornerPin",
+  // The server declares corners as a plain string, so a page without this script still shows the corners as text,
+  // with every widget in its slot. With the script, the string becomes the draggable editor.
+  beforeRegisterNodeDef(nodeType, nodeData) {
+    if (nodeData?.name !== NODE) return;
+    const spec = nodeData.input?.required?.corners;
+    if (spec) spec[0] = "PHOTOFINISH_CORNER_PIN";
+  },
   getCustomWidgets() {
     return {
       PHOTOFINISH_CORNER_PIN(node, inputName) {

@@ -4,22 +4,9 @@ import re
 import torch
 
 import comfy.model_management
-from comfy_api.latest import io
 from server import PromptServer
 
 CATEGORY = "image/photo finish"
-
-
-@io.comfytype(io_type="PHOTOFINISH_CORNER_PIN")
-class CornerPin(io.ComfyTypeIO):
-    """Four normalized corners as JSON, edited by the draggable widget in js/corner_pin.js."""
-    Type = str
-
-    class Input(io.WidgetInput):
-        Type = str
-
-        def __init__(self, id: str, display_name: str = None, tooltip: str = None, default: str = ""):
-            super().__init__(id, display_name, False, tooltip, None, default, True)
 
 
 def _run(image, fn):
