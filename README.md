@@ -175,8 +175,7 @@ node that uses it is skipped, so you can switch a whole branch on and off.
 
 With Claude selected, the nodes look for a key in this order and use the first one they find.
 
-1. The file `anthropic_api_key.txt` in the ComfyUI user folder (`ComfyUI/user/`). Only ComfyUI reads it, so it can
-   hold a key that you keep for ComfyUI alone.
+1. The file `anthropic_api_key.txt` in the ComfyUI user folder (`ComfyUI/user/`).
 2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment.
 3. `ANTHROPIC_API_KEY` in Windows' user or system environment variables.
 4. An `ant auth login` profile.
