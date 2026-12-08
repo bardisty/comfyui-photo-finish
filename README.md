@@ -27,8 +27,7 @@ into `ComfyUI/custom_nodes/`.
 ## Examples
 
 The workflows are in [examples/](examples), and the photos they use are in [examples/media/](examples/media). Copy the
-photos to `ComfyUI/input/photo_finish_examples/` and drag a workflow into ComfyUI. The two old photos are in the
-public domain, and the third is a render (see Photo credits below).
+photos to `ComfyUI/input/photo_finish_examples/` and drag a workflow into ComfyUI. Photo credits are at the end.
 
 ### Finish a faded print
 
@@ -78,6 +77,42 @@ and Smart Halation put a faint glow around the headlights and string lights. Sma
 a render has no color cast to remove.
 
 ![The woman's face at 100% in the render and after Photo Finish, which added grain and deepened the shadows](docs/images/generated_crop.jpg)
+
+### Straighten a phone photo of a framed print
+
+[04_straighten_a_phone_photo_of_a_framed_print.json](examples/04_straighten_a_phone_photo_of_a_framed_print.json)
+needs no models and runs in a few seconds. It starts from a phone photo of a framed print, taken at an angle through
+the glass. Perspective Correct flattens the print, and the Smart nodes clean up what the glass did to it.
+
+![A framed portrait of a pilot photographed at an angle, next to the flat, finished print](docs/images/example_framed.jpg)
+
+The corners go on the edge of the picture that shows inside the frame. From where they sit, Perspective Correct worked
+out the print's proportions as 1.436 and snapped them to a standard 3.5x5. Smart Color Balance took out the warm cast,
+and Smart Tone moved the black point from 0.267 to 0.143, which clears most of the gray haze from the glare. Smart
+Saturation and Smart Grain left the print alone, because it's black and white and already as grainy as the target.
+
+### Approve, animate and publish a restored photo
+
+[05_approve_animate_and_publish.json](examples/05_approve_animate_and_publish.json) animates the restored cabinet card
+from example 02 with MiniMax H3, using the nodes from my
+[MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) pack. It stops twice so that you can check the
+work before the slow parts run, and it ends with the files for a web page.
+
+![The three children from the cabinet card, moving: the baby on the left waves and the girl looks around](docs/images/example_animate.webp)
+
+[Watch it with sound](docs/images/cabinet_card_video.mp4).
+
+The first stop is QA Gate, which shows the restored photo with a slider against the scan and a score on each face.
+Approving it writes the prompt with a local vision model and renders a first pass of 5 seconds at 768p. The second
+stop is QA Video Gate, which plays that pass with its sound. Approving it encodes the video back into a latent and
+refines it at 1600×1152, so the hi-res pass only runs on a take you've seen. Web Export then writes the before and
+after at the same size, an MP4 that starts playing while it downloads, a poster frame and a JSON file that lists them.
+The run took 28 minutes on an RTX 5080: 11 for the first pass, and 18 for the hi-res pass and the export.
+
+![QA Gate waiting for approval, with a slider between the scan and the restored photo and a score on each child's face](docs/images/qa_gate.jpg)
+
+The restored photo is in examples/media, so this example doesn't need Fibo 2. Its notes list the H3 models, the
+latent upscaler, the Turbo LoRA and the vision model, with links.
 
 ## Nodes
 
@@ -168,7 +203,8 @@ kept in `models/facenet/` in your ComfyUI models folder.
 - The wedding party is from 1920 to 1930, from the
   [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/).
 
-Both are on Flickr Commons. The café image isn't a photograph. It was made with ComfyUI's Z-Image Turbo template.
+Both are on Flickr Commons. The framed portrait of a pilot is a phone photo by the author. The café image isn't a
+photograph. It was made with ComfyUI's Z-Image Turbo template.
 
 ## License
 

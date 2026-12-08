@@ -1,0 +1,1607 @@
+{
+ "id": "3b17544e-1e06-40ae-b603-20db0f8119e3",
+ "revision": 0,
+ "last_node_id": 31,
+ "last_link_id": 13,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    50,
+    105
+   ],
+   "size": [
+    525,
+    575
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [],
+   "outputs": [],
+   "title": "Read me",
+   "properties": {},
+   "widgets_values": [
+    "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nCopy `examples/media/framed_pilot_portrait.jpg` to `ComfyUI/input/photo_finish_examples/`."
+   ],
+   "widgets_values_named": {
+    "text": "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nCopy `examples/media/framed_pilot_portrait.jpg` to `ComfyUI/input/photo_finish_examples/`."
+   },
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 2,
+   "type": "MarkdownNote",
+   "pos": [
+    50,
+    780
+   ],
+   "size": [
+    525,
+    525
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [],
+   "outputs": [],
+   "title": "The nodes",
+   "properties": {},
+   "widgets_values": [
+    "Each node prints what it measured and changed.\n\n- **Perspective Correct** maps the four corners to a rectangle at full resolution.\n- **Smart Color Balance** removes the tint that the glass picks up from the room and the frame, at strength 0.7.\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6. On a photo through glass, that takes out most of the gray haze from the glare.\n- **Smart Saturation** leaves a black-and-white print alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture that's already in the print. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
+   ],
+   "widgets_values_named": {
+    "text": "Each node prints what it measured and changed.\n\n- **Perspective Correct** maps the four corners to a rectangle at full resolution.\n- **Smart Color Balance** removes the tint that the glass picks up from the room and the frame, at strength 0.7.\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6. On a photo through glass, that takes out most of the gray haze from the glare.\n- **Smart Saturation** leaves a black-and-white print alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture that's already in the print. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
+   },
+   "color": "#432",
+   "bgcolor": "#653"
+  },
+  {
+   "id": 10,
+   "type": "LoadImage",
+   "pos": [
+    775,
+    105
+   ],
+   "size": [
+    450,
+    575
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "image"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "choose file to upload",
+     "locked": null,
+     "name": "upload",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGEUPLOAD",
+     "widget": {
+      "name": "upload"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      1
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MASK",
+     "locked": null,
+     "name": "MASK",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "LoadImage"
+   },
+   "widgets_values": [
+    "photo_finish_examples/framed_pilot_portrait.jpg",
+    "image"
+   ],
+   "widgets_values_named": {
+    "image": "photo_finish_examples/framed_pilot_portrait.jpg",
+    "upload": "image"
+   },
+   "title": "The phone photo"
+  },
+  {
+   "id": 11,
+   "type": "PhotoFinishPerspectiveCorrect",
+   "pos": [
+    1425,
+    105
+   ],
+   "size": [
+    450,
+    600
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 1
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "corners",
+     "locked": null,
+     "name": "corners",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "PHOTOFINISH_CORNER_PIN",
+     "widget": {
+      "name": "corners"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "aspect_ratio",
+     "locked": null,
+     "name": "aspect_ratio",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "aspect_ratio"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "margin",
+     "locked": null,
+     "name": "margin",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "margin"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      3,
+      12
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      2
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishPerspectiveCorrect"
+   },
+   "widgets_values": [
+    "[[0.0587,0.1465],[0.8567,0.1640],[0.7700,0.8830],[0.1320,0.8970]]",
+    "auto (recover from perspective)",
+    0.0
+   ],
+   "widgets_values_named": {
+    "corners": "[[0.0587,0.1465],[0.8567,0.1640],[0.7700,0.8830],[0.1320,0.8970]]",
+    "aspect_ratio": "auto (recover from perspective)",
+    "margin": 0.0
+   }
+  },
+  {
+   "id": 12,
+   "type": "PreviewAny",
+   "pos": [
+    1425,
+    805
+   ],
+   "size": [
+    450,
+    125
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "source",
+     "locked": null,
+     "name": "source",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "*",
+     "pos": null,
+     "link": 2
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "STRING",
+     "locked": null,
+     "name": "STRING",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "title": "Report"
+  },
+  {
+   "id": 20,
+   "type": "PhotoFinishSmartColorBalance",
+   "pos": [
+    2075,
+    105
+   ],
+   "size": [
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 3
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "strength",
+     "locked": null,
+     "name": "strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_gain",
+     "locked": null,
+     "name": "max_gain",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_gain"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      4
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      7
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartColorBalance"
+   },
+   "widgets_values": [
+    0.7,
+    1.25
+   ],
+   "widgets_values_named": {
+    "strength": 0.7,
+    "max_gain": 1.25
+   }
+  },
+  {
+   "id": 21,
+   "type": "PhotoFinishSmartTone",
+   "pos": [
+    2500,
+    105
+   ],
+   "size": [
+    325,
+    200
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 4
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "strength",
+     "locked": null,
+     "name": "strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "black_point",
+     "locked": null,
+     "name": "black_point",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "black_point"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "white_point",
+     "locked": null,
+     "name": "white_point",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "white_point"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_stretch",
+     "locked": null,
+     "name": "max_stretch",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_stretch"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      5
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      8
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartTone"
+   },
+   "widgets_values": [
+    0.6,
+    0.06,
+    0.95,
+    1.4
+   ],
+   "widgets_values_named": {
+    "strength": 0.6,
+    "black_point": 0.06,
+    "white_point": 0.95,
+    "max_stretch": 1.4
+   }
+  },
+  {
+   "id": 22,
+   "type": "PhotoFinishSmartSaturation",
+   "pos": [
+    2925,
+    105
+   ],
+   "size": [
+    325,
+    225
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 5
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference",
+     "locked": null,
+     "name": "reference",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "target",
+     "locked": null,
+     "name": "target",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "target"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "strength",
+     "locked": null,
+     "name": "strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_boost",
+     "locked": null,
+     "name": "max_boost",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_boost"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_cut",
+     "locked": null,
+     "name": "max_cut",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_cut"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vibrance",
+     "locked": null,
+     "name": "vibrance",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "vibrance"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "skin_protect",
+     "locked": null,
+     "name": "skin_protect",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "skin_protect"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mono_threshold",
+     "locked": null,
+     "name": "mono_threshold",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "mono_threshold"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      6
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      9
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartSaturation"
+   },
+   "widgets_values": [
+    0.12,
+    0.85,
+    1.25,
+    0.5,
+    0.5,
+    0.6,
+    0.035
+   ],
+   "widgets_values_named": {
+    "target": 0.12,
+    "strength": 0.85,
+    "max_boost": 1.25,
+    "max_cut": 0.5,
+    "vibrance": 0.5,
+    "skin_protect": 0.6,
+    "mono_threshold": 0.035
+   }
+  },
+  {
+   "id": 23,
+   "type": "PhotoFinishSmartGrain",
+   "pos": [
+    3350,
+    105
+   ],
+   "size": [
+    325,
+    250
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 6
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "film_format",
+     "locked": null,
+     "name": "film_format",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "film_format"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "iso",
+     "locked": null,
+     "name": "iso",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "iso"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "amount",
+     "locked": null,
+     "name": "amount",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "amount"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "color_amount",
+     "locked": null,
+     "name": "color_amount",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "color_amount"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "seed",
+     "locked": null,
+     "name": "seed",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "seed"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "account_for_existing",
+     "locked": null,
+     "name": "account_for_existing",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "account_for_existing"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      11,
+      13
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      10
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartGrain"
+   },
+   "widgets_values": [
+    "medium format (6x7)",
+    "200",
+    1.0,
+    0.08,
+    31920417,
+    "fixed",
+    true
+   ],
+   "widgets_values_named": {
+    "film_format": "medium format (6x7)",
+    "iso": "200",
+    "amount": 1.0,
+    "color_amount": 0.08,
+    "seed": 31920417,
+    "control_after_generate": "fixed",
+    "account_for_existing": true
+   }
+  },
+  {
+   "id": 24,
+   "type": "PreviewAny",
+   "pos": [
+    2075,
+    355
+   ],
+   "size": [
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 7,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "source",
+     "locked": null,
+     "name": "source",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "*",
+     "pos": null,
+     "link": 7
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "STRING",
+     "locked": null,
+     "name": "STRING",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "title": "Report"
+  },
+  {
+   "id": 25,
+   "type": "PreviewAny",
+   "pos": [
+    2500,
+    405
+   ],
+   "size": [
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 9,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "source",
+     "locked": null,
+     "name": "source",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "*",
+     "pos": null,
+     "link": 8
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "STRING",
+     "locked": null,
+     "name": "STRING",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "title": "Report"
+  },
+  {
+   "id": 26,
+   "type": "PreviewAny",
+   "pos": [
+    2925,
+    430
+   ],
+   "size": [
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 11,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "source",
+     "locked": null,
+     "name": "source",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "*",
+     "pos": null,
+     "link": 9
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "STRING",
+     "locked": null,
+     "name": "STRING",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "title": "Report"
+  },
+  {
+   "id": 27,
+   "type": "PreviewAny",
+   "pos": [
+    3350,
+    455
+   ],
+   "size": [
+    325,
+    150
+   ],
+   "flags": {},
+   "order": 12,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "source",
+     "locked": null,
+     "name": "source",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "*",
+     "pos": null,
+     "link": 10
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "STRING",
+     "locked": null,
+     "name": "STRING",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PreviewAny"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "title": "Report"
+  },
+  {
+   "id": 30,
+   "type": "SaveImage",
+   "pos": [
+    3875,
+    105
+   ],
+   "size": [
+    450,
+    575
+   ],
+   "flags": {},
+   "order": 13,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 11
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {},
+   "widgets_values": [
+    "photo_finish_examples/framed_pilot_portrait_finished"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "photo_finish_examples/framed_pilot_portrait_finished"
+   },
+   "color": "#a14a4a",
+   "title": "Save the finished print"
+  },
+  {
+   "id": 31,
+   "type": "ImageCompare",
+   "pos": [
+    3875,
+    780
+   ],
+   "size": [
+    450,
+    575
+   ],
+   "flags": {},
+   "order": 14,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_a",
+     "locked": null,
+     "name": "image_a",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 12
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_b",
+     "locked": null,
+     "name": "image_b",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 13
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "compare_view",
+     "locked": null,
+     "name": "compare_view",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGECOMPARE",
+     "widget": {
+      "name": "compare_view"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [],
+   "properties": {
+    "Node name for S&R": "ImageCompare"
+   },
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "title": "Compare: straightened vs finished"
+  }
+ ],
+ "links": [
+  [
+   1,
+   10,
+   0,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   11,
+   1,
+   12,
+   0,
+   "STRING"
+  ],
+  [
+   3,
+   11,
+   0,
+   20,
+   0,
+   "IMAGE"
+  ],
+  [
+   4,
+   20,
+   0,
+   21,
+   0,
+   "IMAGE"
+  ],
+  [
+   5,
+   21,
+   0,
+   22,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   22,
+   0,
+   23,
+   0,
+   "IMAGE"
+  ],
+  [
+   7,
+   20,
+   1,
+   24,
+   0,
+   "STRING"
+  ],
+  [
+   8,
+   21,
+   1,
+   25,
+   0,
+   "STRING"
+  ],
+  [
+   9,
+   22,
+   1,
+   26,
+   0,
+   "STRING"
+  ],
+  [
+   10,
+   23,
+   1,
+   27,
+   0,
+   "STRING"
+  ],
+  [
+   11,
+   23,
+   0,
+   30,
+   0,
+   "IMAGE"
+  ],
+  [
+   12,
+   11,
+   0,
+   31,
+   0,
+   "IMAGE"
+  ],
+  [
+   13,
+   23,
+   0,
+   31,
+   1,
+   "IMAGE"
+  ]
+ ],
+ "floatingLinks": null,
+ "groups": [
+  {
+   "id": 1,
+   "title": "Read me",
+   "bounding": [
+    0,
+    0,
+    625,
+    1400
+   ],
+   "color": "#b58b2a",
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "1. The phone photo",
+   "bounding": [
+    725,
+    0,
+    550,
+    775
+   ],
+   "color": "#3f789e",
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "2. Straighten the print",
+   "bounding": [
+    1375,
+    0,
+    550,
+    1025
+   ],
+   "color": "#3f789e",
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "3. Finish (no models)",
+   "bounding": [
+    2025,
+    0,
+    1700,
+    700
+   ],
+   "color": "#8A8",
+   "flags": {}
+  },
+  {
+   "id": 5,
+   "title": "4. Save & compare",
+   "bounding": [
+    3825,
+    0,
+    550,
+    1450
+   ],
+   "color": "#b06634",
+   "flags": {}
+  }
+ ],
+ "definitions": null,
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.4,
+   "offset": [
+    40,
+    40
+   ]
+  },
+  "reroutes": null
+ },
+ "version": 0.4
+}
