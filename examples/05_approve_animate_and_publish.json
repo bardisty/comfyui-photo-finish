@@ -1,5 +1,5 @@
 {
- "id": "f12a4eb6-3449-4c66-877c-e344744f8d15",
+ "id": "5155749c-c819-42b8-8e21-2e39b6e76824",
  "revision": 0,
  "last_node_id": 44,
  "last_link_id": 70,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored cabinet card with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [cabinet_card_1915.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/cabinet_card_1915.jpg) and [cabinet_card_1915_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/cabinet_card_1915_restored.jpg), and copy them to `ComfyUI/input/photo_finish_examples/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
+    "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/photo_finish_examples/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
    ],
    "widgets_values_named": {
-    "text": "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored cabinet card with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [cabinet_card_1915.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/cabinet_card_1915.jpg) and [cabinet_card_1915_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/cabinet_card_1915_restored.jpg), and copy them to `ComfyUI/input/photo_finish_examples/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
+    "text": "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/photo_finish_examples/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -136,10 +136,10 @@
    "title": "Where the files go",
    "properties": {},
    "widgets_values": [
-    "### Where the files go\n\n**Output Names** puts everything for this photo in `output/photo_finish_examples/cabinet-card-1915/`: the video there, and Web Export's files in `web/`. Web Export writes webp here, which every ComfyUI install can encode; avif is smaller if your Pillow supports it."
+    "### Where the files go\n\n**Output Names** puts everything for this photo in `output/photo_finish_examples/mother-and-children-1903/`: the video there, and Web Export's files in `web/`. Web Export writes webp here, which every ComfyUI install can encode; avif is smaller if your Pillow supports it."
    ],
    "widgets_values_named": {
-    "text": "### Where the files go\n\n**Output Names** puts everything for this photo in `output/photo_finish_examples/cabinet-card-1915/`: the video there, and Web Export's files in `web/`. Web Export writes webp here, which every ComfyUI install can encode; avif is smaller if your Pillow supports it."
+    "text": "### Where the files go\n\n**Output Names** puts everything for this photo in `output/photo_finish_examples/mother-and-children-1903/`: the video there, and Web Export's files in `web/`. Web Export writes webp here, which every ComfyUI install can encode; avif is smaller if your Pillow supports it."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -236,11 +236,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "photo_finish_examples/cabinet_card_1915.jpg",
+    "photo_finish_examples/mother_and_children_1903.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "photo_finish_examples/cabinet_card_1915.jpg",
+    "image": "photo_finish_examples/mother_and_children_1903.jpg",
     "upload": "image"
    }
   },
@@ -369,12 +369,12 @@
     "Node name for S&R": "PhotoFinishPerspectiveCorrect"
    },
    "widgets_values": [
-    "[[0.0285,0.0392],[0.8697,0.0333],[0.8704,0.9552],[0.0296,0.9616]]",
+    "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "auto (average edge lengths)",
     0
    ],
    "widgets_values_named": {
-    "corners": "[[0.0285,0.0392],[0.8697,0.0333],[0.8704,0.9552],[0.0296,0.9616]]",
+    "corners": "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
    }
@@ -471,11 +471,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "photo_finish_examples/cabinet_card_1915_restored.jpg",
+    "photo_finish_examples/mother_and_children_1903_restored.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "photo_finish_examples/cabinet_card_1915_restored.jpg",
+    "image": "photo_finish_examples/mother_and_children_1903_restored.jpg",
     "upload": "image"
    }
   },
@@ -699,11 +699,11 @@
     "Node name for S&R": "PhotoFinishOutputNames"
    },
    "widgets_values": [
-    "cabinet-card-1915",
+    "mother-and-children-1903",
     "photo_finish_examples"
    ],
    "widgets_values_named": {
-    "photo_name": "cabinet-card-1915",
+    "photo_name": "mother-and-children-1903",
     "folder": "photo_finish_examples"
    }
   },
@@ -1756,7 +1756,7 @@
     "Node name for S&R": "MiniMaxH3ProContextIR"
    },
    "widgets_values": [
-    "A studio portrait from about 1915. Three small children sit on a fur rug in front of a painted backdrop, posed for the photographer. The smiling baby on the left bounces a little and waves one hand. The girl in the dark dress in the middle blinks, glances to the side and looks back at the camera. The baby on the right kicks its bare feet and looks up. The adult hidden behind the left baby keeps holding it still. The colors stay as they are in the photo.",
+    "A studio portrait from 1903. A mother stands behind her daughter and son in front of a plain studio backdrop. She looks down at her children with a small, warm smile, and her hand rests on her daughter's shoulder. The girl with dark curls turns her head toward her brother and back to the camera, her pearls shifting a little. The boy keeps his arms crossed, glances up at his mother, and his mouth twitches into a grin. The colors stay as they are in the photo.",
     "",
     "auto",
     "local LLM (llm input)",
@@ -1768,13 +1768,13 @@
     "natural",
     "",
     true,
-    1915,
+    1903,
     "fixed",
     0.6,
     1400
    ],
    "widgets_values_named": {
-    "idea": "A studio portrait from about 1915. Three small children sit on a fur rug in front of a painted backdrop, posed for the photographer. The smiling baby on the left bounces a little and waves one hand. The girl in the dark dress in the middle blinks, glances to the side and looks back at the camera. The baby on the right kicks its bare feet and looks up. The adult hidden behind the left baby keeps holding it still. The colors stay as they are in the photo.",
+    "idea": "A studio portrait from 1903. A mother stands behind her daughter and son in front of a plain studio backdrop. She looks down at her children with a small, warm smile, and her hand rests on her daughter's shoulder. The girl with dark curls turns her head toward her brother and back to the camera, her pearls shifting a little. The boy keeps his arms crossed, glances up at his mother, and his mouth twitches into a grin. The colors stay as they are in the photo.",
     "reference_notes": "",
     "prompt_format": "auto",
     "provider": "local LLM (llm input)",
@@ -1786,7 +1786,7 @@
     "motion": "natural",
     "dialogue": "",
     "enhance": true,
-    "seed": 1915,
+    "seed": 1903,
     "control_after_generate": "fixed",
     "temperature": 0.6,
     "max_tokens": 1400
@@ -2757,11 +2757,11 @@
     "Node name for S&R": "RandomNoise"
    },
    "widgets_values": [
-    1915,
+    1903,
     "fixed"
    ],
    "widgets_values_named": {
-    "noise_seed": 1915,
+    "noise_seed": 1903,
     "control_after_generate": "fixed"
    }
   },
@@ -3740,6 +3740,22 @@
      "links": [
       41
      ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "frames",
+     "locked": null,
+     "name": "frames",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "pos": null,
+     "slot_index": null,
+     "links": null
     }
    ],
    "properties": {
@@ -4305,11 +4321,11 @@
     "Node name for S&R": "RandomNoise"
    },
    "widgets_values": [
-    1916,
+    1904,
     "fixed"
    ],
    "widgets_values_named": {
-    "noise_seed": 1916,
+    "noise_seed": 1904,
     "control_after_generate": "fixed"
    }
   },
@@ -5264,7 +5280,7 @@
    },
    "widgets_values": [
     "photo_finish/web/photo",
-    "Three children, Canning Town, London, about 1915",
+    "A mother with her daughter and son, Batavia, 1903",
     2048,
     "webp",
     85,
@@ -5273,7 +5289,7 @@
    ],
    "widgets_values_named": {
     "prefix": "photo_finish/web/photo",
-    "caption": "Three children, Canning Town, London, about 1915",
+    "caption": "A mother with her daughter and son, Batavia, 1903",
     "long_side": 2048,
     "image_format": "webp",
     "quality": 85,

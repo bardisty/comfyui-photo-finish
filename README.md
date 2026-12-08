@@ -8,10 +8,10 @@ start out very different. The restoration nodes straighten a print, keep the ori
 edit prompts for Fibo 2, and check that faces still look like the same people. Approval gates pause a long pipeline
 until you've looked at the result.
 
-![A cabinet card of three children from about 1915, wiping between the scan and the restored color photo](docs/images/hero.webp)
+![A cabinet card of a mother and her two children from 1903, wiping between the faded scan and the restored color photo](docs/images/hero.webp)
 
-*A cabinet card from about 1915, cropped off its mount, restored and colorized with Fibo 2, and finished with the
-Smart nodes. Face Identity Check scores the three children 0.93 to 0.98 against the scan.*
+*A cabinet card from Batavia, 1903, cropped off its mount, restored and colorized with Fibo 2, and finished with the
+Smart nodes. Face Identity Check scores the mother and her children 0.94 to 0.97 against the scan.*
 
 ## Install
 
@@ -35,7 +35,7 @@ The workflows are in [examples/](examples) and their photos in [examples/media/]
 | [02 Restore and colorize a cabinet card](examples/02_restore_and_colorize_a_cabinet_card.json) | Perspective Correct, Fibo Edit Prompt, Color Only, Face Identity Check | Fibo 2, Qwen3.5 | 7 min |
 | [03 Finish a generated image](examples/03_finish_a_generated_image.json) | The Smart nodes on a render | No models | A few seconds |
 | [04 Straighten a phone photo of a framed print](examples/04_straighten_a_phone_photo_of_a_framed_print.json) | Perspective Correct | No models | A few seconds |
-| [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), the H3 models | 28 min |
+| [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), the H3 models | 19 min |
 
 ### Finish a faded print
 
@@ -61,7 +61,7 @@ color and broad light and shade on top. Faces keep their exact features, but the
 
 ![Two faces from the card, as the scan, Fibo's result and Color Only's result](docs/images/color_only.jpg)
 
-![The finished photo with a green box and a similarity score on each child's face](docs/images/face_check.jpg)
+![The finished photo with a green box and a similarity score on each face](docs/images/face_check.jpg)
 
 It needs Fibo 2 Dev, its text encoder and flux2-vae from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0),
 and Qwen3.5 9B from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image).
@@ -96,15 +96,13 @@ This one animates example 02's restored card with the nodes from my
 [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) pack. It stops twice so that you can check the
 work before the slow parts run.
 
-![The three children from the cabinet card, moving: the baby on the left waves and the girl looks around](docs/images/example_animate.webp)
-
-[Watch it with sound](docs/images/cabinet_card_video.mp4).
+![The mother and her children from the card, moving: the girl turns to her brother, the mother smiles down at them and the boy grins](docs/images/example_animate.webp)
 
 QA Gate shows the restored photo against the scan, with a score on each face. Once you approve it, a first pass
 renders 5 seconds at 768p. QA Video Gate plays that pass with its sound, and the hi-res pass runs only after you
 approve it. Web Export then writes the files for a web page.
 
-![QA Gate waiting for approval: the slider is dragged between the scan and the restored photo, with a score on each child's face, then Approve & continue turns the banner green](docs/images/qa_gate.webp)
+![QA Gate waiting for approval: the slider is dragged between the scan and the restored photo, with a score on each face, then Approve & continue turns the banner green](docs/images/qa_gate.webp)
 
 The restored photo is in examples/media, so this example doesn't need Fibo 2. The workflow's notes list the H3 models,
 with links.
@@ -192,12 +190,12 @@ kept in `models/facenet/` in your ComfyUI models folder.
 
 ## Photo credits
 
-- The cabinet card is by J. E. Reeves of Canning Town, London, about 1915, from the
-  [National Media Museum](https://commons.wikimedia.org/wiki/File:A_cabinet_card_of_three_children_(3588770927).jpg).
+- The cabinet card is by Koene & Co. of Batavia, 28 September 1903, from the
+  [Rijksmuseum](https://commons.wikimedia.org/wiki/File:Portret_van_vermoedelijk_een_moeder_met_haar_twee_kinderen,_RP-F-F18867.jpg).
 - The wedding party is from 1920 to 1930, from the
-  [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/).
+  [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/) on Flickr Commons.
 
-Both are on Flickr Commons.
+Both are in the public domain.
 
 ## License
 

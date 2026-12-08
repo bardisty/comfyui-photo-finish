@@ -1,5 +1,5 @@
 {
- "id": "a815a406-acde-47ea-8c3b-683b9f6149c4",
+ "id": "9e8b7e93-3def-4ea0-a01b-a9d039369798",
  "revision": 0,
  "last_node_id": 40,
  "last_link_id": 52,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features, but the scan's dust and scratches stay too, so it suits photos in good condition.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dresses past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/cabinet-card-1915/`.\n\nThe photo is a cabinet card of three children by J. E. Reeves of Canning Town, London, about 1915, from the National Media Museum's collection on Flickr Commons (no known copyright restrictions). Half hidden behind the baby on the left is an adult, most likely there to hold the baby still during the long exposure, which was common practice at the time. The known facts mention them. Download [cabinet_card_1915.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/cabinet_card_1915.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
+    "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features, but the scan's dust and scratches stay too, so it suits photos in good condition.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
    ],
    "widgets_values_named": {
-    "text": "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features, but the scan's dust and scratches stay too, so it suits photos in good condition.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dresses past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/cabinet-card-1915/`.\n\nThe photo is a cabinet card of three children by J. E. Reeves of Canning Town, London, about 1915, from the National Media Museum's collection on Flickr Commons (no known copyright restrictions). Half hidden behind the baby on the left is an adult, most likely there to hold the baby still during the long exposure, which was common practice at the time. The known facts mention them. Download [cabinet_card_1915.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/cabinet_card_1915.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
+    "text": "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features, but the scan's dust and scratches stay too, so it suits photos in good condition.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -152,11 +152,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "photo_finish_examples/cabinet_card_1915.jpg",
+    "photo_finish_examples/mother_and_children_1903.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "photo_finish_examples/cabinet_card_1915.jpg",
+    "image": "photo_finish_examples/mother_and_children_1903.jpg",
     "upload": "image"
    }
   },
@@ -291,12 +291,12 @@
     "Node name for S&R": "PhotoFinishPerspectiveCorrect"
    },
    "widgets_values": [
-    "[[0.0285,0.0392],[0.8697,0.0333],[0.8704,0.9552],[0.0296,0.9616]]",
+    "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "auto (average edge lengths)",
     0
    ],
    "widgets_values_named": {
-    "corners": "[[0.0285,0.0392],[0.8697,0.0333],[0.8704,0.9552],[0.0296,0.9616]]",
+    "corners": "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
    }
@@ -580,11 +580,11 @@
     "Node name for S&R": "PhotoFinishOutputNames"
    },
    "widgets_values": [
-    "cabinet-card-1915",
+    "mother-and-children-1903",
     "photo_finish_examples"
    ],
    "widgets_values_named": {
-    "photo_name": "cabinet-card-1915",
+    "photo_name": "mother-and-children-1903",
     "folder": "photo_finish_examples"
    }
   },
@@ -1167,10 +1167,10 @@
     "Node name for S&R": "PrimitiveStringMultiline"
    },
    "widgets_values": [
-    "A studio portrait of three young children, about 1915, sitting on a brown sheepskin rug in front of a painted backdrop. The two babies wear white cotton dresses. The toddler in the middle wears a dark navy wool dress with smocking, white socks and white shoes. Behind the baby on the left, an adult's dark hair shows; their face is hidden behind the baby."
+    "A studio portrait of a mother with her daughter and son, taken in Batavia in 1903. The mother wears a dark plum silk dress with a high collar and a cream lace front embroidered with small flowers. The girl on the left has dark curly hair and wears a white cotton dress with a lace collar and a string of small pearls. The boy on the right wears a navy wool sailor suit with a wide white collar and an anchor stitched on the sleeve, his arms crossed. The plain studio background fades to light."
    ],
    "widgets_values_named": {
-    "value": "A studio portrait of three young children, about 1915, sitting on a brown sheepskin rug in front of a painted backdrop. The two babies wear white cotton dresses. The toddler in the middle wears a dark navy wool dress with smocking, white socks and white shoes. Behind the baby on the left, an adult's dark hair shows; their face is hidden behind the baby."
+    "value": "A studio portrait of a mother with her daughter and son, taken in Batavia in 1903. The mother wears a dark plum silk dress with a high collar and a cream lace front embroidered with small flowers. The girl on the left has dark curly hair and wears a white cotton dress with a lace collar and a string of small pearls. The boy on the right wears a navy wool sailor suit with a wide white collar and an anchor stitched on the sleeve, his arms crossed. The plain studio background fades to light."
    }
   },
   {
