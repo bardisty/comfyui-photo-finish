@@ -1,7 +1,7 @@
 {
- "id": "4aec9d7a-0eac-457a-ba95-265bb456f067",
+ "id": "9fcb236a-3b1e-459e-a85d-8957a034ea81",
  "revision": 0,
- "last_node_id": 82,
+ "last_node_id": 44,
  "last_link_id": 70,
  "nodes": [
   {
@@ -64,8 +64,8 @@
    "id": 3,
    "type": "MarkdownNote",
    "pos": [
-    1925,
-    980
+    1950,
+    105
    ],
    "size": [
     600,
@@ -92,8 +92,8 @@
    "id": 4,
    "type": "MarkdownNote",
    "pos": [
-    6475,
-    855
+    5225,
+    1855
    ],
    "size": [
     600,
@@ -120,8 +120,8 @@
    "id": 5,
    "type": "MarkdownNote",
    "pos": [
-    9875,
-    1180
+    10825,
+    1855
    ],
    "size": [
     450,
@@ -145,7 +145,7 @@
    "bgcolor": "#653"
   },
   {
-   "id": 10,
+   "id": 6,
    "type": "LoadImage",
    "pos": [
     825,
@@ -231,6 +231,7 @@
      "links": null
     }
    ],
+   "title": "The scan",
    "properties": {
     "Node name for S&R": "LoadImage"
    },
@@ -241,15 +242,14 @@
    "widgets_values_named": {
     "image": "photo_finish_examples/cabinet_card_1915.jpg",
     "upload": "image"
-   },
-   "title": "The scan"
+   }
   },
   {
-   "id": 11,
+   "id": 7,
    "type": "PhotoFinishPerspectiveCorrect",
    "pos": [
-    825,
-    580
+    1350,
+    105
    ],
    "size": [
     400,
@@ -364,6 +364,7 @@
      "links": null
     }
    ],
+   "title": "Crop the scan (corners from example 02)",
    "properties": {
     "Node name for S&R": "PhotoFinishPerspectiveCorrect"
    },
@@ -376,15 +377,14 @@
     "corners": "[[0.0285,0.0392],[0.8697,0.0333],[0.8704,0.9552],[0.0296,0.9616]]",
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
-   },
-   "title": "Crop the scan (corners from example 02)"
+   }
   },
   {
-   "id": 12,
+   "id": 8,
    "type": "LoadImage",
    "pos": [
-    1325,
-    105
+    825,
+    580
    ],
    "size": [
     400,
@@ -466,6 +466,7 @@
      "links": null
     }
    ],
+   "title": "The restored photo (example 02's result)",
    "properties": {
     "Node name for S&R": "LoadImage"
    },
@@ -476,15 +477,14 @@
    "widgets_values_named": {
     "image": "photo_finish_examples/cabinet_card_1915_restored.jpg",
     "upload": "image"
-   },
-   "title": "The restored photo (example 02's result)"
+   }
   },
   {
-   "id": 13,
+   "id": 9,
    "type": "PhotoFinishOutputNames",
    "pos": [
-    1325,
-    580
+    11400,
+    2380
    ],
    "size": [
     350,
@@ -708,10 +708,10 @@
    }
   },
   {
-   "id": 20,
+   "id": 10,
    "type": "PhotoFinishQAGate",
    "pos": [
-    1925,
+    2675,
     105
    ],
    "size": [
@@ -889,31 +889,31 @@
      "links": null
     }
    ],
+   "title": "QA Gate: approve the photo",
    "properties": {
     "Node name for S&R": "PhotoFinishQAGate"
    },
    "widgets_values": [
     "",
-    0.0,
+    0,
     96
    ],
    "widgets_values_named": {
     "approval": "",
-    "auto_approve_faces": 0.0,
+    "auto_approve_faces": 0,
     "min_face": 96
-   },
-   "title": "QA Gate: approve the photo"
+   }
   },
   {
-   "id": 30,
+   "id": 11,
    "type": "MiniMaxH3ProCanvas",
    "pos": [
-    2725,
+    3475,
     105
    ],
    "size": [
     350,
-    300
+    375
    ],
    "flags": {},
    "order": 21,
@@ -1221,25 +1221,25 @@
    },
    "widgets_values": [
     "768p (native, best)",
-    5.0,
+    5,
     "crop to fill",
     "16:9",
     1.5
    ],
    "widgets_values_named": {
     "resolution": "768p (native, best)",
-    "seconds": 5.0,
+    "seconds": 5,
     "fit": "crop to fill",
     "aspect_without_image": "16:9",
     "hires_scale": 1.5
    }
   },
   {
-   "id": 31,
+   "id": 12,
    "type": "CLIPLoader",
    "pos": [
-    2725,
-    505
+    3475,
+    580
    ],
    "size": [
     400,
@@ -1322,6 +1322,7 @@
      ]
     }
    ],
+   "title": "Local prompt LLM (Qwen3-VL 8B)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -1334,15 +1335,14 @@
     "clip_name": "qwen3vl_8b_fp8_scaled.safetensors",
     "type": "stable_diffusion",
     "device": "default"
-   },
-   "title": "Local prompt LLM (Qwen3-VL 8B)"
+   }
   },
   {
-   "id": 32,
+   "id": 13,
    "type": "MiniMaxH3ProContextIR",
    "pos": [
-    3225,
-    105
+    4000,
+    155
    ],
    "size": [
     500,
@@ -1793,18 +1793,18 @@
    }
   },
   {
-   "id": 33,
+   "id": 14,
    "type": "PreviewAny",
    "pos": [
-    3825,
-    105
+    4625,
+    155
    ],
    "size": [
     400,
     350
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1842,18 +1842,18 @@
      "links": null
     }
    ],
+   "title": "Prompt report",
    "properties": {
     "Node name for S&R": "PreviewAny"
    },
    "widgets_values": [],
-   "widgets_values_named": {},
-   "title": "Prompt report"
+   "widgets_values_named": {}
   },
   {
-   "id": 40,
+   "id": 15,
    "type": "UNETLoader",
    "pos": [
-    4425,
+    5225,
     105
    ],
    "size": [
@@ -1921,6 +1921,7 @@
      ]
     }
    ],
+   "title": "H3 model",
    "properties": {
     "Node name for S&R": "UNETLoader"
    },
@@ -1931,14 +1932,13 @@
    "widgets_values_named": {
     "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
     "weight_dtype": "default"
-   },
-   "title": "H3 model"
+   }
   },
   {
-   "id": 41,
+   "id": 16,
    "type": "CLIPLoader",
    "pos": [
-    4425,
+    5225,
     305
    ],
    "size": [
@@ -2022,6 +2022,7 @@
      ]
     }
    ],
+   "title": "H3 text encoder (Qwen3-VL-32B)",
    "properties": {
     "Node name for S&R": "CLIPLoader"
    },
@@ -2034,14 +2035,13 @@
     "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
     "type": "minimax",
     "device": "default"
-   },
-   "title": "H3 text encoder (Qwen3-VL-32B)"
+   }
   },
   {
-   "id": 42,
+   "id": 17,
    "type": "VAELoader",
    "pos": [
-    4425,
+    5225,
     530
    ],
    "size": [
@@ -2095,6 +2095,7 @@
      ]
     }
    ],
+   "title": "H3 video VAE",
    "properties": {
     "Node name for S&R": "VAELoader"
    },
@@ -2103,14 +2104,13 @@
    ],
    "widgets_values_named": {
     "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
-   },
-   "title": "H3 video VAE"
+   }
   },
   {
-   "id": 43,
+   "id": 18,
    "type": "VAELoader",
    "pos": [
-    4425,
+    5225,
     730
    ],
    "size": [
@@ -2162,6 +2162,7 @@
      ]
     }
    ],
+   "title": "H3 audio VAE",
    "properties": {
     "Node name for S&R": "VAELoader"
    },
@@ -2170,14 +2171,13 @@
    ],
    "widgets_values_named": {
     "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
-   },
-   "title": "H3 audio VAE"
+   }
   },
   {
-   "id": 44,
+   "id": 19,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    4425,
+    5225,
     930
    ],
    "size": [
@@ -2238,18 +2238,18 @@
    }
   },
   {
-   "id": 50,
+   "id": 20,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    5075,
-    105
+    5875,
+    680
    ],
    "size": [
     350,
     300
    ],
    "flags": {},
-   "order": 24,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -2490,15 +2490,15 @@
    }
   },
   {
-   "id": 51,
+   "id": 21,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    5075,
-    505
+    5875,
+    305
    ],
    "size": [
     400,
-    250
+    275
    ],
    "flags": {},
    "order": 18,
@@ -2685,25 +2685,25 @@
    "widgets_values": [
     "Quality: base model, 30 steps",
     "none",
-    1.0,
+    1,
     0,
-    1.0,
+    1,
     "simple"
    ],
    "widgets_values_named": {
     "preset": "Quality: base model, 30 steps",
     "turbo_lora": "none",
-    "lora_strength": 1.0,
+    "lora_strength": 1,
     "steps": 0,
-    "denoise": 1.0,
+    "denoise": 1,
     "scheduler": "simple"
    }
   },
   {
-   "id": 52,
+   "id": 22,
    "type": "RandomNoise",
    "pos": [
-    5575,
+    6400,
     105
    ],
    "size": [
@@ -2766,10 +2766,10 @@
    }
   },
   {
-   "id": 53,
+   "id": 23,
    "type": "BasicGuider",
    "pos": [
-    5575,
+    6400,
     330
    ],
    "size": [
@@ -2832,19 +2832,17 @@
      ]
     }
    ],
+   "title": "BasicGuider (H3 is CFG-distilled)",
    "properties": {
     "Node name for S&R": "BasicGuider"
-   },
-   "title": "BasicGuider (H3 is CFG-distilled)",
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 54,
+   "id": 24,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    5575,
-    530
+    6825,
+    430
    ],
    "size": [
     300,
@@ -2970,16 +2968,14 @@
    ],
    "properties": {
     "Node name for S&R": "SamplerCustomAdvanced"
-   },
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 55,
+   "id": 25,
    "type": "VAEDecode",
    "pos": [
-    5975,
-    105
+    7250,
+    355
    ],
    "size": [
     250,
@@ -3043,16 +3039,14 @@
    ],
    "properties": {
     "Node name for S&R": "VAEDecode"
-   },
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 56,
+   "id": 26,
    "type": "VAEDecodeAudio",
    "pos": [
-    5975,
-    280
+    7250,
+    530
    ],
    "size": [
     250,
@@ -3116,16 +3110,14 @@
    ],
    "properties": {
     "Node name for S&R": "VAEDecodeAudio"
-   },
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 57,
+   "id": 27,
    "type": "CreateVideo",
    "pos": [
-    5975,
-    455
+    7625,
+    430
    ],
    "size": [
     300,
@@ -3276,14 +3268,14 @@
     "Node name for S&R": "CreateVideo"
    },
    "widgets_values": [
-    24.0,
+    24,
     "auto",
     "sRGB",
     "auto",
     "none"
    ],
    "widgets_values_named": {
-    "fps": 24.0,
+    "fps": 24,
     "bit_depth": "auto",
     "color_space": "sRGB",
     "chroma_subsampling": "auto",
@@ -3291,11 +3283,11 @@
    }
   },
   {
-   "id": 60,
+   "id": 28,
    "type": "PhotoFinishQAVideoGate",
    "pos": [
-    6475,
-    105
+    5950,
+    1855
    ],
    "size": [
     600,
@@ -3360,6 +3352,7 @@
      ]
     }
    ],
+   "title": "QA Video Gate: approve the first pass",
    "properties": {
     "Node name for S&R": "PhotoFinishQAVideoGate"
    },
@@ -3368,15 +3361,14 @@
    ],
    "widgets_values_named": {
     "approval": ""
-   },
-   "title": "QA Video Gate: approve pass 1"
+   }
   },
   {
-   "id": 61,
+   "id": 29,
    "type": "PrimitiveBoolean",
    "pos": [
-    7175,
-    105
+    5950,
+    2605
    ],
    "size": [
     300,
@@ -3426,6 +3418,7 @@
      ]
     }
    ],
+   "title": "Hi-res pass",
    "properties": {
     "Node name for S&R": "PrimitiveBoolean"
    },
@@ -3434,15 +3427,14 @@
    ],
    "widgets_values_named": {
     "value": true
-   },
-   "title": "Hi-res pass"
+   }
   },
   {
-   "id": 62,
+   "id": 30,
    "type": "PhotoFinishRunIf",
    "pos": [
-    7175,
-    305
+    6675,
+    2205
    ],
    "size": [
     300,
@@ -3464,7 +3456,7 @@
      "nameLocked": null,
      "removable": null,
      "shape": 7,
-     "type": "VIDEO",
+     "type": "*",
      "pos": null,
      "link": 34
     },
@@ -3517,11 +3509,11 @@
    }
   },
   {
-   "id": 63,
+   "id": 31,
    "type": "GetVideoComponents",
    "pos": [
     7175,
-    505
+    2505
    ],
    "size": [
     300,
@@ -3636,16 +3628,14 @@
    ],
    "properties": {
     "Node name for S&R": "GetVideoComponents"
-   },
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 64,
+   "id": 32,
    "type": "MiniMaxH3ProEncodeFrames",
    "pos": [
-    7575,
-    105
+    7600,
+    2480
    ],
    "size": [
     300,
@@ -3754,19 +3744,17 @@
    ],
    "properties": {
     "Node name for S&R": "MiniMaxH3ProEncodeFrames"
-   },
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 65,
+   "id": 33,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    7575,
-    380
+    8025,
+    2455
    ],
    "size": [
-    350,
+    375,
     150
    ],
    "flags": {},
@@ -3872,11 +3860,11 @@
    }
   },
   {
-   "id": 66,
+   "id": 34,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    7575,
-    630
+    8525,
+    2430
    ],
    "size": [
     350,
@@ -4048,15 +4036,15 @@
    }
   },
   {
-   "id": 67,
+   "id": 35,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    8025,
-    105
+    8525,
+    2055
    ],
    "size": [
     450,
-    250
+    275
    ],
    "flags": {},
    "order": 19,
@@ -4237,13 +4225,14 @@
      ]
     }
    ],
+   "title": "Hi-res sampling (Turbo LoRA, 4 steps, denoise 0.30)",
    "properties": {
     "Node name for S&R": "MiniMaxH3ProSamplingPreset"
    },
    "widgets_values": [
     "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
-    1.0,
+    1,
     0,
     0.3,
     "simple"
@@ -4251,19 +4240,18 @@
    "widgets_values_named": {
     "preset": "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
     "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
-    "lora_strength": 1.0,
+    "lora_strength": 1,
     "steps": 0,
     "denoise": 0.3,
     "scheduler": "simple"
-   },
-   "title": "Hi-res sampling (Turbo LoRA, 4 steps, denoise 0.30)"
+   }
   },
   {
-   "id": 68,
+   "id": 36,
    "type": "RandomNoise",
    "pos": [
-    8025,
-    455
+    9100,
+    1855
    ],
    "size": [
     300,
@@ -4312,6 +4300,7 @@
      ]
     }
    ],
+   "title": "Hi-res seed",
    "properties": {
     "Node name for S&R": "RandomNoise"
    },
@@ -4322,15 +4311,14 @@
    "widgets_values_named": {
     "noise_seed": 1916,
     "control_after_generate": "fixed"
-   },
-   "title": "Hi-res seed"
+   }
   },
   {
-   "id": 69,
+   "id": 37,
    "type": "BasicGuider",
    "pos": [
-    8575,
-    105
+    9100,
+    2080
    ],
    "size": [
     300,
@@ -4394,16 +4382,14 @@
    ],
    "properties": {
     "Node name for S&R": "BasicGuider"
-   },
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 70,
+   "id": 38,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    8575,
-    305
+    9525,
+    2180
    ],
    "size": [
     300,
@@ -4527,19 +4513,17 @@
      "links": null
     }
    ],
+   "title": "Hi-res sampler",
    "properties": {
     "Node name for S&R": "SamplerCustomAdvanced"
-   },
-   "title": "Hi-res sampler",
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 71,
+   "id": 39,
    "type": "VAEDecode",
    "pos": [
-    8975,
-    105
+    9950,
+    2105
    ],
    "size": [
     250,
@@ -4603,16 +4587,14 @@
    ],
    "properties": {
     "Node name for S&R": "VAEDecode"
-   },
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 72,
+   "id": 40,
    "type": "VAEDecodeAudio",
    "pos": [
-    8975,
-    280
+    9950,
+    2280
    ],
    "size": [
     250,
@@ -4676,16 +4658,14 @@
    ],
    "properties": {
     "Node name for S&R": "VAEDecodeAudio"
-   },
-   "widgets_values_named": {},
-   "widgets_values": []
+   }
   },
   {
-   "id": 73,
+   "id": 41,
    "type": "CreateVideo",
    "pos": [
-    8975,
-    455
+    10325,
+    2180
    ],
    "size": [
     300,
@@ -4836,14 +4816,14 @@
     "Node name for S&R": "CreateVideo"
    },
    "widgets_values": [
-    24.0,
+    24,
     "auto",
     "sRGB",
     "auto",
     "none"
    ],
    "widgets_values_named": {
-    "fps": 24.0,
+    "fps": 24,
     "bit_depth": "auto",
     "color_space": "sRGB",
     "chroma_subsampling": "auto",
@@ -4851,11 +4831,11 @@
    }
   },
   {
-   "id": 80,
+   "id": 42,
    "type": "ComfySwitchNode",
    "pos": [
-    9475,
-    105
+    11400,
+    2155
    ],
    "size": [
     300,
@@ -4935,6 +4915,7 @@
      ]
     }
    ],
+   "title": "Pass 1 or hi-res",
    "properties": {
     "Node name for S&R": "ComfySwitchNode"
    },
@@ -4943,15 +4924,14 @@
    ],
    "widgets_values_named": {
     "switch": false
-   },
-   "title": "Pass 1 or hi-res"
+   }
   },
   {
-   "id": 81,
+   "id": 43,
    "type": "SaveVideo",
    "pos": [
-    9875,
-    105
+    11875,
+    1855
    ],
    "size": [
     450,
@@ -5064,27 +5044,28 @@
      "links": null
     }
    ],
+   "title": "Save the video",
    "properties": {},
    "widgets_values": [
-    "",
+    "video/ComfyUI",
     "auto",
     "auto",
     "auto"
    ],
    "widgets_values_named": {
-    "filename_prefix": "",
+    "filename_prefix": "video/ComfyUI",
     "format": "auto",
     "format.codec": "auto",
     "codec": "auto"
    },
-   "title": "Save the video"
+   "color": "#a14a4a"
   },
   {
-   "id": 82,
+   "id": 44,
    "type": "PhotoFinishWebExport",
    "pos": [
-    9875,
-    655
+    11875,
+    2780
    ],
    "size": [
     450,
@@ -5282,7 +5263,7 @@
     "Node name for S&R": "PhotoFinishWebExport"
    },
    "widgets_values": [
-    "",
+    "photo_finish/web/photo",
     "Three children, Canning Town, London, about 1915",
     2048,
     "webp",
@@ -5291,7 +5272,7 @@
     24
    ],
    "widgets_values_named": {
-    "prefix": "",
+    "prefix": "photo_finish/web/photo",
     "caption": "Three children, Canning Town, London, about 1915",
     "long_side": 2048,
     "image_format": "webp",
@@ -5304,6 +5285,30 @@
  "links": [
   [
    1,
+   6,
+   0,
+   7,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   8,
+   0,
+   10,
+   0,
+   "IMAGE"
+  ],
+  [
+   3,
+   7,
+   0,
+   10,
+   1,
+   "IMAGE"
+  ],
+  [
+   4,
    10,
    0,
    11,
@@ -5311,555 +5316,531 @@
    "IMAGE"
   ],
   [
-   2,
-   12,
-   0,
-   20,
-   0,
-   "IMAGE"
-  ],
-  [
-   3,
-   11,
-   0,
-   20,
-   1,
-   "IMAGE"
-  ],
-  [
-   4,
-   20,
-   0,
-   30,
-   0,
-   "IMAGE"
-  ],
-  [
    5,
-   30,
+   11,
    2,
-   32,
+   13,
    0,
    "INT"
   ],
   [
    6,
-   30,
+   11,
    3,
-   32,
+   13,
    1,
    "INT"
   ],
   [
    7,
-   30,
+   11,
    4,
-   32,
+   13,
    2,
    "INT"
   ],
   [
    8,
-   30,
+   11,
    0,
-   32,
+   13,
    3,
    "IMAGE"
   ],
   [
    9,
-   31,
+   12,
    0,
-   32,
+   13,
    6,
    "CLIP"
   ],
   [
    10,
-   32,
+   13,
    1,
-   33,
+   14,
    0,
    "STRING"
   ],
   [
    11,
-   41,
+   16,
    0,
-   50,
+   20,
    0,
    "CLIP"
   ],
   [
    12,
-   42,
+   17,
    0,
-   50,
+   20,
    1,
    "VAE"
   ],
   [
    13,
-   32,
+   13,
    0,
-   50,
+   20,
    2,
    "STRING"
   ],
   [
    14,
-   30,
+   11,
    2,
-   50,
+   20,
    3,
    "INT"
   ],
   [
    15,
-   30,
+   11,
    3,
-   50,
+   20,
    4,
    "INT"
   ],
   [
    16,
-   30,
+   11,
    4,
-   50,
+   20,
    5,
    "INT"
   ],
   [
    17,
-   30,
+   11,
    0,
-   50,
+   20,
    6,
    "IMAGE"
   ],
   [
    18,
-   40,
+   15,
    0,
-   51,
+   21,
    0,
    "MODEL"
   ],
   [
    19,
-   51,
+   21,
    0,
-   53,
+   23,
    0,
    "MODEL"
   ],
   [
    20,
-   50,
+   20,
    0,
-   53,
+   23,
    1,
    "CONDITIONING"
   ],
   [
    21,
-   52,
+   22,
    0,
-   54,
+   24,
    0,
    "NOISE"
   ],
   [
    22,
-   53,
+   23,
    0,
-   54,
+   24,
    1,
    "GUIDER"
   ],
   [
    23,
-   51,
+   21,
    1,
-   54,
+   24,
    2,
    "SAMPLER"
   ],
   [
    24,
-   51,
+   21,
    2,
-   54,
+   24,
    3,
    "SIGMAS"
   ],
   [
    25,
-   50,
+   20,
    1,
-   54,
+   24,
    4,
    "LATENT"
   ],
   [
    26,
-   54,
+   24,
    0,
-   55,
+   25,
    0,
    "LATENT"
   ],
   [
    27,
-   42,
+   17,
    0,
-   55,
+   25,
    1,
    "VAE"
   ],
   [
    28,
-   54,
+   24,
    0,
-   56,
+   26,
    0,
    "LATENT"
   ],
   [
    29,
-   43,
+   18,
    0,
-   56,
+   26,
    1,
    "VAE"
   ],
   [
    30,
-   55,
+   25,
    0,
-   57,
+   27,
    0,
    "IMAGE"
   ],
   [
    31,
-   56,
+   26,
    0,
-   57,
+   27,
    1,
    "AUDIO"
   ],
   [
    32,
-   57,
+   27,
    0,
-   60,
+   28,
    0,
    "VIDEO"
   ],
   [
    33,
-   61,
+   29,
    0,
-   62,
+   30,
    1,
    "BOOLEAN"
   ],
   [
    34,
-   60,
+   28,
    0,
-   62,
+   30,
    0,
    "VIDEO"
   ],
   [
    35,
-   62,
+   30,
    0,
-   63,
+   31,
    0,
    "VIDEO"
   ],
   [
    36,
-   63,
+   31,
    0,
-   64,
+   32,
    0,
    "IMAGE"
   ],
   [
    37,
-   42,
+   17,
    0,
-   64,
+   32,
    1,
    "VAE"
   ],
   [
    38,
-   63,
+   31,
    1,
-   64,
+   32,
    3,
    "AUDIO"
   ],
   [
    39,
-   43,
+   18,
    0,
-   64,
+   32,
    4,
    "VAE"
   ],
   [
    40,
-   44,
+   19,
    0,
-   65,
+   33,
    0,
    "LATENT_UPSCALE_MODEL"
   ],
   [
    41,
-   64,
+   32,
    0,
-   65,
+   33,
    1,
    "LATENT"
   ],
   [
    42,
-   30,
+   11,
    6,
-   65,
+   33,
    2,
    "INT"
   ],
   [
    43,
-   30,
+   11,
    7,
-   65,
+   33,
    3,
    "INT"
   ],
   [
    44,
-   50,
+   20,
    0,
-   66,
+   34,
    0,
    "CONDITIONING"
   ],
   [
    45,
-   42,
+   17,
    0,
-   66,
+   34,
    1,
    "VAE"
   ],
   [
    46,
-   65,
+   33,
    0,
-   66,
+   34,
    2,
    "LATENT"
   ],
   [
    47,
-   30,
+   11,
    8,
-   66,
+   34,
    3,
    "IMAGE"
   ],
   [
    48,
-   40,
+   15,
    0,
-   67,
+   35,
    0,
    "MODEL"
   ],
   [
    49,
-   67,
+   35,
    0,
-   69,
+   37,
    0,
    "MODEL"
   ],
   [
    50,
-   66,
+   34,
    0,
-   69,
+   37,
    1,
    "CONDITIONING"
   ],
   [
    51,
-   68,
+   36,
    0,
-   70,
+   38,
    0,
    "NOISE"
   ],
   [
    52,
-   69,
+   37,
    0,
-   70,
+   38,
    1,
    "GUIDER"
   ],
   [
    53,
-   67,
+   35,
    1,
-   70,
+   38,
    2,
    "SAMPLER"
   ],
   [
    54,
-   67,
+   35,
    2,
-   70,
+   38,
    3,
    "SIGMAS"
   ],
   [
    55,
-   66,
+   34,
    1,
-   70,
+   38,
    4,
    "LATENT"
   ],
   [
    56,
-   70,
+   38,
    0,
-   71,
+   39,
    0,
    "LATENT"
   ],
   [
    57,
-   42,
+   17,
    0,
-   71,
+   39,
    1,
    "VAE"
   ],
   [
    58,
-   70,
+   38,
    0,
-   72,
+   40,
    0,
    "LATENT"
   ],
   [
    59,
-   43,
+   18,
    0,
-   72,
+   40,
    1,
    "VAE"
   ],
   [
    60,
-   71,
+   39,
    0,
-   73,
+   41,
    0,
    "IMAGE"
   ],
   [
    61,
-   72,
+   40,
    0,
-   73,
+   41,
    1,
    "AUDIO"
   ],
   [
    62,
-   61,
+   29,
    0,
-   80,
+   42,
    2,
    "BOOLEAN"
   ],
   [
    63,
-   60,
+   28,
    0,
-   80,
+   42,
    0,
    "VIDEO"
   ],
   [
    64,
-   73,
+   41,
    0,
-   80,
+   42,
    1,
    "VIDEO"
-  ],
-  [
-   65,
-   80,
-   0,
-   81,
-   0,
-   "VIDEO"
-  ],
-  [
-   66,
-   13,
-   3,
-   81,
-   1,
-   "STRING"
   ],
   [
    67,
-   11,
+   7,
    0,
-   82,
+   44,
    0,
    "IMAGE"
   ],
   [
    68,
-   20,
+   10,
    0,
-   82,
+   44,
    1,
    "IMAGE"
   ],
   [
    69,
-   80,
+   42,
    0,
-   82,
+   44,
    2,
    "VIDEO"
   ],
   [
    70,
-   13,
+   9,
    7,
-   82,
+   44,
    3,
+   "STRING"
+  ],
+  [
+   65,
+   42,
+   0,
+   43,
+   0,
+   "VIDEO"
+  ],
+  [
+   66,
+   9,
+   3,
+   43,
+   1,
    "STRING"
   ]
  ],
@@ -5883,8 +5864,8 @@
    "bounding": [
     775,
     0,
-    1000,
-    1100
+    1025,
+    1050
    ],
    "color": "#3f789e",
    "flags": {}
@@ -5893,10 +5874,10 @@
    "id": 3,
    "title": "2. Approve the photo",
    "bounding": [
-    1875,
+    1900,
     0,
-    700,
-    1325
+    1425,
+    975
    ],
    "color": "#b06634",
    "flags": {}
@@ -5905,10 +5886,10 @@
    "id": 4,
    "title": "3. Canvas & prompt (Context-IR)",
    "bounding": [
-    2675,
+    3425,
     0,
-    1600,
-    975
+    1650,
+    1025
    ],
    "color": "#a1309b",
    "flags": {}
@@ -5917,7 +5898,7 @@
    "id": 5,
    "title": "4. Models",
    "bounding": [
-    4375,
+    5175,
     0,
     550,
     1125
@@ -5929,34 +5910,46 @@
    "id": 6,
    "title": "5. First pass: 768p",
    "bounding": [
-    5025,
+    5825,
     0,
-    1300,
-    850
+    2150,
+    1125
    ],
    "color": "#8A8",
    "flags": {}
   },
   {
    "id": 7,
-   "title": "6. Approve the first pass, then hi-res",
+   "title": "6. Approve the first pass",
    "bounding": [
-    6425,
-    0,
-    2900,
-    1225
+    5175,
+    1750,
+    1850,
+    1050
    ],
    "color": "#b06634",
    "flags": {}
   },
   {
    "id": 8,
-   "title": "7. Save & publish",
+   "title": "7. Hi-res pass",
    "bounding": [
-    9425,
-    0,
-    950,
-    1500
+    7125,
+    1750,
+    3550,
+    1125
+   ],
+   "color": "#8A8",
+   "flags": {}
+  },
+  {
+   "id": 9,
+   "title": "8. Save & publish",
+   "bounding": [
+    10775,
+    1750,
+    1600,
+    1550
    ],
    "color": "#b06634",
    "flags": {}
@@ -5966,7 +5959,7 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.4,
+   "scale": 0.45,
    "offset": [
     40,
     40

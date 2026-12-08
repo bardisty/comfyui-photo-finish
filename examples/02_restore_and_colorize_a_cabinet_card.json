@@ -1,5 +1,5 @@
 {
- "id": "2bb6fe9f-b95a-4e30-988c-c464d7c0951a",
+ "id": "f9b558ad-0aea-4ac9-8821-1a1ee28fcbb2",
  "revision": 0,
  "last_node_id": 40,
  "last_link_id": 52,
@@ -2606,8 +2606,8 @@
    "id": 24,
    "type": "PhotoFinishColorOnly",
    "pos": [
-    9525,
-    155
+    4775,
+    1355
    ],
    "size": [
     350,
@@ -2737,8 +2737,8 @@
    "id": 25,
    "type": "PreviewAny",
    "pos": [
-    10000,
-    105
+    5250,
+    1305
    ],
    "size": [
     350,
@@ -2794,8 +2794,8 @@
    "id": 26,
    "type": "PrimitiveBoolean",
    "pos": [
-    9525,
-    405
+    4775,
+    1605
    ],
    "size": [
     350,
@@ -2859,8 +2859,8 @@
    "id": 27,
    "type": "ComfySwitchNode",
    "pos": [
-    10000,
-    355
+    5250,
+    1555
    ],
    "size": [
     350,
@@ -2954,8 +2954,8 @@
    "id": 28,
    "type": "PhotoFinishSmartColorBalance",
    "pos": [
-    10550,
-    530
+    5800,
+    1730
    ],
    "size": [
     325,
@@ -3070,8 +3070,8 @@
    "id": 29,
    "type": "PhotoFinishSmartTone",
    "pos": [
-    11000,
-    405
+    6250,
+    1605
    ],
    "size": [
     325,
@@ -3224,8 +3224,8 @@
    "id": 30,
    "type": "PhotoFinishSmartSaturation",
    "pos": [
-    11450,
-    255
+    6700,
+    1455
    ],
    "size": [
     325,
@@ -3450,8 +3450,8 @@
    "id": 31,
    "type": "PhotoFinishSmartGrain",
    "pos": [
-    11900,
-    105
+    7150,
+    1305
    ],
    "size": [
     325,
@@ -3646,8 +3646,8 @@
    "id": 32,
    "type": "PreviewAny",
    "pos": [
-    11000,
-    705
+    6250,
+    1905
    ],
    "size": [
     325,
@@ -3703,8 +3703,8 @@
    "id": 33,
    "type": "PreviewAny",
    "pos": [
-    11450,
-    580
+    6700,
+    1780
    ],
    "size": [
     325,
@@ -3760,8 +3760,8 @@
    "id": 34,
    "type": "PreviewAny",
    "pos": [
-    11900,
-    455
+    7150,
+    1655
    ],
    "size": [
     325,
@@ -3817,8 +3817,8 @@
    "id": 35,
    "type": "PreviewAny",
    "pos": [
-    12350,
-    130
+    7600,
+    1330
    ],
    "size": [
     325,
@@ -3874,8 +3874,8 @@
    "id": 36,
    "type": "PhotoFinishFaceIdentityCheck",
    "pos": [
-    12875,
-    580
+    8125,
+    1780
    ],
    "size": [
     350,
@@ -4040,8 +4040,8 @@
    "id": 37,
    "type": "PreviewImage",
    "pos": [
-    13425,
-    355
+    8675,
+    1555
    ],
    "size": [
     425,
@@ -4095,8 +4095,8 @@
    "id": 38,
    "type": "PreviewAny",
    "pos": [
-    13425,
-    830
+    8675,
+    2030
    ],
    "size": [
     425,
@@ -4152,8 +4152,8 @@
    "id": 39,
    "type": "SaveImage",
    "pos": [
-    12875,
-    105
+    8125,
+    1305
    ],
    "size": [
     425,
@@ -4229,8 +4229,8 @@
    "id": 40,
    "type": "ImageCompare",
    "pos": [
-    12875,
-    830
+    8125,
+    2030
    ],
    "size": [
     425,
@@ -4782,8 +4782,8 @@
    "id": 6,
    "title": "5. Fibo, or Color Only for the scan's detail",
    "bounding": [
-    9475,
-    0,
+    4725,
+    1200,
     925,
     575
    ],
@@ -4794,8 +4794,8 @@
    "id": 7,
    "title": "6. Finish",
    "bounding": [
-    10500,
-    0,
+    5750,
+    1200,
     2225,
     950
    ],
@@ -4806,8 +4806,8 @@
    "id": 8,
    "title": "7. Check faces, save & compare",
    "bounding": [
-    12825,
-    0,
+    8075,
+    1200,
     1075,
     1350
    ],

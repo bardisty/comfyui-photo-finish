@@ -54,7 +54,7 @@ This example made the image at the top. Perspective Correct crops the photo off 
 prompt with a local vision model, and Fibo 2 restores and colorizes the photo at 3.3 MP. The Smart nodes finish it,
 and Face Identity Check compares each face with the scan.
 
-![The restore workflow in ComfyUI, one row of seven groups from cropping the scan to checking faces, shown in three bands](docs/images/workflow_restore.png)
+![The restore workflow in ComfyUI: cropping, sizing, the prompt and Fibo on top, and Color Only, the finish and the face check below](docs/images/workflow_restore.png)
 
 Fibo redraws everything, faces included. Turn on Use Color Only to keep the scan's detail instead, with only Fibo's
 color and broad light and shade on top. Faces keep their exact features, but the dust and scratches stay too.
