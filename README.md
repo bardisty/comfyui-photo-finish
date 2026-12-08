@@ -26,28 +26,33 @@ into `ComfyUI/custom_nodes/`.
 
 ## Examples
 
-The workflows are in [examples/](examples), and the photos they use are in [examples/media/](examples/media). Copy the
-photos to `ComfyUI/input/photo_finish_examples/` and drag a workflow into ComfyUI. Photo credits are at the end.
+The workflows are in [examples/](examples) and their photos in [examples/media/](examples/media). Copy the photos to
+`ComfyUI/input/photo_finish_examples/` and drag a workflow into ComfyUI. The times are on an RTX 5080.
+
+| Example | Shows | Needs | Time |
+| --- | --- | --- | --- |
+| [01 Finish a faded print](examples/01_finish_a_faded_print.json) | The Smart nodes | No models | 20 s |
+| [02 Restore and colorize a cabinet card](examples/02_restore_and_colorize_a_cabinet_card.json) | Perspective Correct, Fibo Edit Prompt, Color Only, Face Identity Check | Fibo 2, Qwen3.5 | 7 min |
+| [03 Finish a generated image](examples/03_finish_a_generated_image.json) | The Smart nodes on a render | No models | A few seconds |
+| [04 Straighten a phone photo of a framed print](examples/04_straighten_a_phone_photo_of_a_framed_print.json) | Perspective Correct | No models | A few seconds |
+| [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), the H3 models | 28 min |
 
 ### Finish a faded print
 
-[01_finish_a_faded_print.json](examples/01_finish_a_faded_print.json) needs no models and runs in about 20 seconds.
-The Smart nodes take the yellow cast out of a wedding portrait from the 1920s, give it back a deep black, and add
-grain sized for a medium-format negative.
+The Smart nodes take the yellow cast out of a 1920s wedding portrait, give it back a deep black, and add grain sized
+for a medium-format negative.
 
 ![A 1920s wedding portrait, wiping between the yellowed print and the finished one](docs/images/example_print.webp)
 
-Each node prints what it measured and what it changed. On this print, Smart Color Balance found a warm cast and
-applied RGB gains of 0.88, 1.01 and 1.17, and Smart Tone moved the black point from 0.169 to 0.103. Smart Saturation
-left the print alone because it's nearly monochrome, and Smart Grain added nothing because the print already has more
-grain than the target.
+Each node prints what it measured and changed. Here Smart Color Balance applied RGB gains of 0.88, 1.01 and 1.17, and
+Smart Tone moved the black point from 0.169 to 0.103. Smart Saturation and Smart Grain left the print alone, because
+it's nearly monochrome and already grainier than the target.
 
 ### Restore and colorize a cabinet card
 
-[02_restore_and_colorize_a_cabinet_card.json](examples/02_restore_and_colorize_a_cabinet_card.json) made the image at
-the top. Perspective Correct crops the photo off its card, Fibo Edit Prompt writes the prompt with a local vision
-model, and Fibo 2 restores and colorizes the photo at 3.3 MP. The Smart nodes finish it, and Face Identity Check
-compares each face with the scan. It took 7 minutes on an RTX 5080.
+This example made the image at the top. Perspective Correct crops the photo off its card, Fibo Edit Prompt writes the
+prompt with a local vision model, and Fibo 2 restores and colorizes the photo at 3.3 MP. The Smart nodes finish it,
+and Face Identity Check compares each face with the scan.
 
 ![The restore workflow in ComfyUI, one row of seven groups from cropping the scan to checking faces, shown in three bands](docs/images/workflow_restore.png)
 
@@ -58,63 +63,51 @@ color and broad light and shade on top. Faces keep their exact features, but the
 
 ![The finished photo with a green box and a similarity score on each child's face](docs/images/face_check.jpg)
 
-The workflow needs Fibo 2 Dev, its text encoder and flux2-vae from
-[Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0), and Qwen3.5 9B for the prompt from
-[Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image).
+It needs Fibo 2 Dev, its text encoder and flux2-vae from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0),
+and Qwen3.5 9B from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image).
 
 ### Finish a generated image
 
-[03_finish_a_generated_image.json](examples/03_finish_a_generated_image.json) needs no models and runs in a few
-seconds. It finishes a render from Z-Image Turbo, which, like most generated images, is too clean to pass for a
-photograph.
+Like most generated images, this render from Z-Image Turbo is too clean to pass for a photograph.
 
 ![A generated image of a woman at a café at dusk, wiping between the render and the finished image](docs/images/example_generated.webp)
 
-The reports show what the render was missing. Its flattest areas had a sixth of the fine texture that 35mm ISO 400
-film has, so Smart Grain added nearly all of it, and Smart Tone moved its milky black point from 0.119 to 0.084. Smart
-Saturation lifted the color only from 0.104 to 0.108, because Z-Image's colors are already close to a natural print,
-and Smart Halation put a faint glow around the headlights and string lights. Smart Color Balance is left out, because
-a render has no color cast to remove.
+The render's flattest areas had a sixth of the fine texture of 35mm ISO 400 film, and its blacks stopped at a milky
+0.119. Smart Grain added the missing grain, Smart Tone moved the black point to 0.084, and Smart Halation put a faint glow around the
+lights. Smart Color Balance is left out, because a render has no color cast to remove.
 
 ![The woman's face at 100% in the render and after Photo Finish, which added grain and deepened the shadows](docs/images/generated_crop.jpg)
 
 ### Straighten a phone photo of a framed print
 
-[04_straighten_a_phone_photo_of_a_framed_print.json](examples/04_straighten_a_phone_photo_of_a_framed_print.json)
-needs no models and runs in a few seconds. It starts from a phone photo of a framed print, taken at an angle through
-the glass. Perspective Correct flattens the print, and the Smart nodes clean up what the glass did to it.
+This one starts from a phone photo of a framed print, taken at an angle through the glass. Drag Perspective Correct's
+four handles onto the edge of the picture inside the frame, and it flattens the print.
 
 ![Perspective Correct's editor: the four handles are dragged from the photo's corners onto the print's, and the preview beside it straightens into a flat print](docs/images/corner_pin.webp)
 
 ![A framed portrait of a pilot photographed at an angle, next to the flat, finished print](docs/images/example_framed.jpg)
 
-The corners go on the edge of the picture that shows inside the frame. From where they sit, Perspective Correct worked
-out the print's proportions as 1.436 and snapped them to a standard 3.5x5. Smart Color Balance took out the warm cast,
-and Smart Tone moved the black point from 0.267 to 0.143, which clears most of the gray haze from the glare. Smart
-Saturation and Smart Grain left the print alone, because it's black and white and already as grainy as the target.
+Perspective Correct worked out the print's proportions and snapped them to a standard 3.5x5. Smart Color Balance took
+out the warm cast, and Smart Tone cleared most of the haze from the glare.
 
 ### Approve, animate and publish a restored photo
 
-[05_approve_animate_and_publish.json](examples/05_approve_animate_and_publish.json) animates the restored cabinet card
-from example 02 with MiniMax H3, using the nodes from my
+This one animates example 02's restored card with the nodes from my
 [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) pack. It stops twice so that you can check the
-work before the slow parts run, and it ends with the files for a web page.
+work before the slow parts run.
 
 ![The three children from the cabinet card, moving: the baby on the left waves and the girl looks around](docs/images/example_animate.webp)
 
 [Watch it with sound](docs/images/cabinet_card_video.mp4).
 
-The first stop is QA Gate, which shows the restored photo with a slider against the scan and a score on each face.
-Approving it writes the prompt with a local vision model and renders a first pass of 5 seconds at 768p. The second
-stop is QA Video Gate, which plays that pass with its sound. Approving it encodes the video back into a latent and
-refines it at 1600×1152, so the hi-res pass only runs on a take you've seen. Web Export then writes the before and
-after at the same size, an MP4 that starts playing while it downloads, a poster frame and a JSON file that lists them.
-The run took 28 minutes on an RTX 5080: 11 for the first pass, and 18 for the hi-res pass and the export.
+QA Gate shows the restored photo against the scan, with a score on each face. Once you approve it, a first pass
+renders 5 seconds at 768p. QA Video Gate plays that pass with its sound, and the hi-res pass runs only after you
+approve it. Web Export then writes the files for a web page.
 
 ![QA Gate waiting for approval: the slider is dragged between the scan and the restored photo, with a score on each child's face, then Approve & continue turns the banner green](docs/images/qa_gate.webp)
 
-The restored photo is in examples/media, so this example doesn't need Fibo 2. Its notes list the H3 models, the
-latent upscaler, the Turbo LoRA and the vision model, with links.
+The restored photo is in examples/media, so this example doesn't need Fibo 2. The workflow's notes list the H3 models,
+with links.
 
 ## Nodes
 
@@ -204,9 +197,10 @@ kept in `models/facenet/` in your ComfyUI models folder.
   [National Media Museum](https://commons.wikimedia.org/wiki/File:A_cabinet_card_of_three_children_(3588770927).jpg).
 - The wedding party is from 1920 to 1930, from the
   [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/).
+- The framed portrait of a pilot is a phone photo by the author.
+- The café image isn't a photograph. It was made with ComfyUI's Z-Image Turbo template.
 
-Both are on Flickr Commons. The framed portrait of a pilot is a phone photo by the author. The café image isn't a
-photograph. It was made with ComfyUI's Z-Image Turbo template.
+The first two are on Flickr Commons.
 
 ## License
 
