@@ -11,13 +11,12 @@ until you've looked at the result.
 ![A cabinet card of three children from about 1915, wiping between the scan and the restored color photo](docs/images/hero.webp)
 
 *A cabinet card from about 1915, cropped off its mount, restored and colorized with Fibo 2, and finished with the
-Smart nodes. Face Identity Check scores the three children 0.93 to 0.98 against the scan. It can't check the adult half
-hidden behind the baby on the left, most likely there to hold the baby still, because their face is hidden.*
+Smart nodes. Face Identity Check scores the three children 0.93 to 0.98 against the scan.*
 
 ## Install
 
 Search for Photo Finish in ComfyUI-Manager and install it, then restart ComfyUI. To install it by hand, clone this repo
-into `ComfyUI/custom_nodes/`. The nodes need no Python packages beyond the ones that ComfyUI already has.
+into `ComfyUI/custom_nodes/`.
 
 - Describe Scene Colors and Fibo Edit Prompt use a vision model. That's a local one loaded with Load CLIP (for example
   Qwen3.5), or Claude, which needs the `anthropic` package (`pip install anthropic` with ComfyUI's Python) and an API
