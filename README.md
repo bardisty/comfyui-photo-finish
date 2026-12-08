@@ -28,8 +28,8 @@ into `ComfyUI/custom_nodes/`. The nodes need no Python packages beyond the ones 
 ## Examples
 
 The workflows are in [examples/](examples), and the photos they use are in [examples/media/](examples/media). Copy the
-photos to `ComfyUI/input/photo_finish_examples/` and drag a workflow into ComfyUI. Both photos are in the public
-domain (see Photo credits below).
+photos to `ComfyUI/input/photo_finish_examples/` and drag a workflow into ComfyUI. The two old photos are in the
+public domain, and the third is a render (see Photo credits below).
 
 ### Finish a faded print
 
@@ -63,6 +63,22 @@ color and broad light and shade on top. Faces keep their exact features, but the
 The workflow needs Fibo 2 Dev, its text encoder and flux2-vae from
 [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0), and Qwen3.5 9B for the prompt from
 [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image).
+
+### Finish a generated image
+
+[03_finish_a_generated_image.json](examples/03_finish_a_generated_image.json) needs no models and runs in a few
+seconds. It finishes a render from Z-Image Turbo, which, like most generated images, is too clean to pass for a
+photograph.
+
+![A generated image of a woman at a café at dusk, wiping between the render and the finished image](docs/images/example_generated.webp)
+
+The reports show what the render was missing. Its flattest areas had a sixth of the fine texture that 35mm ISO 400
+film has, so Smart Grain added nearly all of it, and Smart Tone moved its milky black point from 0.119 to 0.084. Smart
+Saturation lifted the color only from 0.104 to 0.108, because Z-Image's colors are already close to a natural print,
+and Smart Halation put a faint glow around the headlights and string lights. Smart Color Balance is left out, because
+a render has no color cast to remove.
+
+![The woman's face at 100% in the render and after Photo Finish, which added grain and deepened the shadows](docs/images/generated_crop.jpg)
 
 ## Nodes
 
@@ -153,7 +169,7 @@ kept in `models/facenet/` in your ComfyUI models folder.
 - The wedding party is from 1920 to 1930, from the
   [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/).
 
-Both are on Flickr Commons.
+Both are on Flickr Commons. The café image isn't a photograph. It was made with ComfyUI's Z-Image Turbo template.
 
 ## License
 
