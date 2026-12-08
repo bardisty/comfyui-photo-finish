@@ -111,7 +111,7 @@ refines it at 1600×1152, so the hi-res pass only runs on a take you've seen. We
 after at the same size, an MP4 that starts playing while it downloads, a poster frame and a JSON file that lists them.
 The run took 28 minutes on an RTX 5080: 11 for the first pass, and 18 for the hi-res pass and the export.
 
-![QA Gate waiting for approval, with a slider between the scan and the restored photo and a score on each child's face](docs/images/qa_gate.jpg)
+![QA Gate waiting for approval: the slider is dragged between the scan and the restored photo, with a score on each child's face, then Approve & continue turns the banner green](docs/images/qa_gate.webp)
 
 The restored photo is in examples/media, so this example doesn't need Fibo 2. Its notes list the H3 models, the
 latent upscaler, the Turbo LoRA and the vision model, with links.
