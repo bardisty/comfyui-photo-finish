@@ -197,10 +197,8 @@ kept in `models/facenet/` in your ComfyUI models folder.
   [National Media Museum](https://commons.wikimedia.org/wiki/File:A_cabinet_card_of_three_children_(3588770927).jpg).
 - The wedding party is from 1920 to 1930, from the
   [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/).
-- The framed portrait of a pilot is a phone photo by the author.
-- The café image isn't a photograph. It was made with ComfyUI's Z-Image Turbo template.
 
-The first two are on Flickr Commons.
+Both are on Flickr Commons.
 
 ## License
 
