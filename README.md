@@ -84,6 +84,8 @@ a render has no color cast to remove.
 needs no models and runs in a few seconds. It starts from a phone photo of a framed print, taken at an angle through
 the glass. Perspective Correct flattens the print, and the Smart nodes clean up what the glass did to it.
 
+![Perspective Correct's editor: the four handles are dragged from the photo's corners onto the print's, and the preview beside it straightens into a flat print](docs/images/corner_pin.webp)
+
 ![A framed portrait of a pilot photographed at an angle, next to the flat, finished print](docs/images/example_framed.jpg)
 
 The corners go on the edge of the picture that shows inside the frame. From where they sit, Perspective Correct worked
