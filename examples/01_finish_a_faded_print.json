@@ -1,5 +1,5 @@
 {
- "id": "b07689d7-efb0-4024-95b9-d1609f5ffd74",
+ "id": "40413fe2-ed07-438c-950f-6567ddc64a6c",
  "revision": 0,
  "last_node_id": 15,
  "last_link_id": 13,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Copy `examples/media/wedding_party_1920s.jpg` to `ComfyUI/input/photo_finish_examples/`."
+    "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Download [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
    ],
    "widgets_values_named": {
-    "text": "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Copy `examples/media/wedding_party_1920s.jpg` to `ComfyUI/input/photo_finish_examples/`."
+    "text": "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Download [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
    },
    "color": "#432",
    "bgcolor": "#653"

@@ -1,5 +1,5 @@
 {
- "id": "06b63123-72f4-475f-9950-512bc7df9746",
+ "id": "b85cee03-1041-422c-a482-6e7a22c0c934",
  "revision": 0,
  "last_node_id": 15,
  "last_link_id": 13,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nCopy `examples/media/framed_pilot_portrait.jpg` to `ComfyUI/input/photo_finish_examples/`."
+    "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
    ],
    "widgets_values_named": {
-    "text": "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nCopy `examples/media/framed_pilot_portrait.jpg` to `ComfyUI/input/photo_finish_examples/`."
+    "text": "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
    },
    "color": "#432",
    "bgcolor": "#653"

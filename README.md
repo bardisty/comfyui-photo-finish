@@ -26,7 +26,7 @@ into `ComfyUI/custom_nodes/`.
 
 ## Examples
 
-The workflows are in [examples/](examples) and their photos in [examples/media/](examples/media). Copy the photos to
+The workflows are in [examples/](examples) and their photos in [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media). Copy the photos to
 `ComfyUI/input/photo_finish_examples/` and drag a workflow into ComfyUI. The times are on an RTX 5080.
 
 | Example | Shows | Needs | Time |
