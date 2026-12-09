@@ -144,7 +144,7 @@ review instead, and the batch carries on.
 
 ### Finishing
 
-They work best in the order listed here, from Smart Color Balance to Smart Grain.
+The finishing nodes work best in the order listed here, from Smart Color Balance to Smart Grain.
 
 **Smart Color Balance** removes a color cast. It reads the tint of the image's most neutral pixels and corrects it
 with white-balance gains in linear light. When even the most neutral pixels are clearly colored, as in a scene full of
@@ -190,7 +190,8 @@ drifted toward someone else. Both images are compared in grayscale, so colorizin
 ### Pipeline
 
 **Load Photo From Folder** loads one photo per run from a folder, in name order, and its index goes up by one after
-each run, so a queue of runs works through the folder. A text file with the same name as a photo comes out as notes.
+each run, so a queue of runs works through the folder. A text file with the same name as a photo comes out of its
+`notes` output, which can feed Fibo Edit Prompt's known facts.
 
 **Output Names (per photo)** gives every save node a filename prefix that keeps each photo's outputs together in one
 folder, with intermediate passes and web files in their own subfolders.
@@ -198,8 +199,8 @@ folder, with intermediate passes and web files in their own subfolders.
 **QA Gate** stops the run until you approve the image. It shows the image with a slider against the original, face
 similarity scores and any text. Approving re-runs the workflow, and since everything before the gate is cached, only
 what comes after it runs. Approval belongs to that exact image, so a new seed or prompt locks the gate again. With
-auto_approve_faces set, it passes images whose faces all score high enough, and its held output lets a batch save the
-rest for review.
+auto_approve_faces set, it passes images whose faces all score high enough, and its `held` output marks the rest, so a
+batch can save them for review.
 
 **QA Video Gate** does the same for a video, with its sound, for example before a paid upscale.
 
@@ -249,10 +250,10 @@ The others are in the public domain.
 ## Tests
 
 The tests cover the pure modules (perspective, color, Color Only and its damage removal, grain and halation,
-padding, captions, image sizes and Web Export's folder) and don't need ComfyUI. Most are
-property tests: [Hypothesis](https://hypothesis.readthedocs.io) generates inputs and shrinks any failure to a minimal
-case. One test runs the corner-pin editor's JavaScript with bun or node and checks that its preview matches the server's
-output size. It's skipped if neither is installed.
+padding, captions, image sizes and Web Export's folder) and don't need ComfyUI. Most are property tests, in which
+[Hypothesis](https://hypothesis.readthedocs.io) generates inputs and shrinks any failure to a minimal case. One test
+runs the corner-pin editor's JavaScript with bun or node and checks that its preview matches the server's output size.
+It's skipped if neither is installed.
 
 ```sh
 pip install pytest hypothesis   # into a Python that has torch, numpy and Pillow
