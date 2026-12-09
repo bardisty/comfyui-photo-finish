@@ -72,6 +72,18 @@ function orderCorners(pts) {
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
+const MIN_TURN = 0.05;
+
+function isConvex(quad) {
+  for (let i = 0; i < 4; i++) {
+    const [a, b, c] = [quad[(i + 3) % 4], quad[i], quad[(i + 1) % 4]];
+    const [e1x, e1y, e2x, e2y] = [b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]];
+    const lengths = Math.hypot(e1x, e1y) * Math.hypot(e2x, e2y);
+    if (lengths === 0 || (e1x * e2y - e1y * e2x) / lengths < MIN_TURN) return false;
+  }
+  return true;
+}
+
 function recoverAspect(quad, W, H) {
   const cx = W / 2, cy = H / 2;
   const [tl, tr, br, bl] = quad.map((p) => [p[0] - cx, p[1] - cy, 1]);
@@ -97,6 +109,7 @@ function recoverAspect(quad, W, H) {
 
 function outputGeometry(corners, W, H, aspectLabel, aspectLabels, margin) {
   const quad = orderCorners(corners).map(([x, y]) => [x * W, y * H]);
+  if (!isConvex(quad)) return null; // the server refuses these corners
   const [tl, tr, br, bl] = quad;
   const wEdges = (dist(tl, tr) + dist(bl, br)) / 2;
   const hEdges = (dist(tl, bl) + dist(tr, br)) / 2;
@@ -263,8 +276,9 @@ function createEditor(node, inputName) {
         ctx.beginPath(); ctx.moveTo(...H(0, t)); ctx.lineTo(...H(1, t)); ctx.stroke();
       }
     }
-    // a dark line under the light one, so the outline shows on any photo
-    for (const [color, width] of [["rgba(0,0,0,0.7)", 3], ["#4fc3f7", 1.5]]) {
+    // a dark line under the light one, so the outline shows on any photo; red when the server would refuse it
+    const valid = isConvex(orderCorners(pts).map(([x, y]) => [x * img.naturalWidth, y * img.naturalHeight]));
+    for (const [color, width] of [["rgba(0,0,0,0.7)", 3], [valid ? "#4fc3f7" : "#ef5350", 1.5]]) {
       ctx.beginPath();
       ctx.moveTo(...P[0]);
       for (let i = 1; i < 4; i++) ctx.lineTo(...P[i]);
@@ -408,6 +422,7 @@ function createEditor(node, inputName) {
     try {
       const labels = aspectW?.options?.values ?? [];
       const geo = outputGeometry(corners, img.naturalWidth, img.naturalHeight, aspectW?.value, labels, margin);
+      if (!geo) return; // the outline is drawn red until the handles outline a print again
       const canvas = renderPreview(img, geo, margin);
       if (!canvas) return;
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));

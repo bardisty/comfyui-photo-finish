@@ -24,14 +24,21 @@ ASPECTS = {
 FULL = [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
 
 
+def _coord(v):
+    # what js/corner_pin.js accepts: finite JSON numbers only, no strings or booleans
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise ValueError
+    return float(v)
+
+
 def parse_corners(text):
-    """JSON [[x, y] x4] in 0..1 -> list ordered TL, TR, BR, BL. Empty or invalid -> full frame."""
+    """JSON [[x, y] x4] in 0..1 -> list ordered TL, TR, BR, BL. Empty or invalid -> full frame, as in the editor."""
     try:
         pts = json.loads(text) if text and text.strip() else FULL
-        pts = [[float(p[0]), float(p[1])] for p in pts]
-        if len(pts) != 4:
+        if not isinstance(pts, list) or len(pts) != 4 or not all(isinstance(p, list) and len(p) == 2 for p in pts):
             raise ValueError
-    except (ValueError, TypeError, IndexError, KeyError):
+        pts = [[_coord(p[0]), _coord(p[1])] for p in pts]
+    except (ValueError, TypeError, OverflowError):
         pts = FULL
     return order_corners(pts)
 
@@ -57,6 +64,22 @@ def homography(src, dst):
 
 def _dist(a, b):
     return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
+# the sine of each turn along the outline must be at least this: rules out corners on top of each other,
+# three in a line and spikes, which would otherwise crash or warp the image into nonsense
+MIN_TURN = 0.05
+
+
+def is_convex(quad):
+    """True when quad (TL TR BR BL, pixels) turns clockwise at every corner by a clear angle."""
+    for i in range(4):
+        a, b, c = quad[i - 1], quad[i], quad[(i + 1) % 4]
+        e1x, e1y, e2x, e2y = b[0] - a[0], b[1] - a[1], c[0] - b[0], c[1] - b[1]
+        lengths = math.hypot(e1x, e1y) * math.hypot(e2x, e2y)
+        if lengths == 0 or (e1x * e2y - e1y * e2x) / lengths < MIN_TURN:
+            return False
+    return True
 
 
 def recover_aspect(quad, width, height):
@@ -102,6 +125,9 @@ def geometry(corners, W, H, aspect="auto (recover from perspective)", margin=0.0
     exactly this size; downstream crop coordinates depend on the two agreeing.
     """
     quad = [[x * W, y * H] for x, y in corners]
+    if not is_convex(quad):
+        raise ValueError("Perspective Correct: the four handles don't outline the print. Two are on top of each other, "
+                         "three are in a line, or one is inside the others. Drag each handle onto a corner of the print.")
     tl, tr, br, bl = quad
     w_edges = (_dist(tl, tr) + _dist(bl, br)) / 2
     h_edges = (_dist(tl, bl) + _dist(tr, br)) / 2
