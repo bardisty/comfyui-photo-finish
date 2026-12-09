@@ -25,10 +25,10 @@ def gaussian_blur(x, sigma):
     k = k / k.sum()
     c = x.shape[0]
     y = x[None]
-    pad_w, pad_h = min(r, x.shape[2] - 1), min(r, x.shape[1] - 1)
-    y = F.pad(y, (pad_w, pad_w, 0, 0), mode="reflect" if pad_w == r else "replicate")
+    # reflect needs a side longer than the radius; shorter ones repeat their edge instead
+    y = F.pad(y, (r, r, 0, 0), mode="reflect" if r < x.shape[2] else "replicate")
     y = F.conv2d(y, k.view(1, 1, 1, -1).expand(c, 1, 1, -1), groups=c)
-    y = F.pad(y, (0, 0, pad_h, pad_h), mode="reflect" if pad_h == r else "replicate")
+    y = F.pad(y, (0, 0, r, r), mode="reflect" if r < x.shape[1] else "replicate")
     y = F.conv2d(y, k.view(1, 1, -1, 1).expand(c, 1, -1, 1), groups=c)
     return y[0]
 
@@ -83,6 +83,9 @@ def _hp_std(L, block=32, pct=0.2):
     ch, cw = min(h, 2048), min(w, 2048)
     y0, x0 = (h - ch) // 2, (w - cw) // 2
     crop = L[y0:y0 + ch, x0:x0 + cw]
+    block = min(block, ch, cw)   # an image under 32 px gets smaller blocks
+    if block < 2:
+        return 0.0
     hp = crop - gaussian_blur(crop[None], 1.0)[0]
     bh, bw = ch // block, cw // block
     blocks = hp[:bh * block, :bw * block].reshape(bh, block, bw, block).permute(0, 2, 1, 3).reshape(bh * bw, -1)
