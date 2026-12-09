@@ -40,6 +40,7 @@ The workflows are in [examples/](examples) and their photos in [examples/media/]
 | [03 Finish a generated image](examples/03_finish_a_generated_image.json) | The Smart nodes on a render | No models | A few seconds |
 | [04 Straighten a phone photo of a framed print](examples/04_straighten_a_phone_photo_of_a_framed_print.json) | Perspective Correct | No models | A few seconds |
 | [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), the H3 models | 19 min |
+| [06 Restore a damaged family photo](examples/06_restore_a_damaged_family_photo.json) | The whole job, from scan to web files, with Color Only's damage removal | Fibo 2, an Anthropic API key | 7 min |
 
 ### Finish a faded print
 
@@ -61,7 +62,8 @@ and Face Identity Check compares each face with the scan.
 ![The restore workflow in ComfyUI: cropping, sizing, the prompt and Fibo on top, and Color Only, the finish and the face check below](docs/images/workflow_restore.png)
 
 Fibo redraws everything, faces included. Turn on Use Color Only to keep the scan's detail instead, with only Fibo's
-color and broad light and shade on top. Faces keep their exact features, but the dust and scratches stay too.
+color and broad light and shade on top. Faces keep their exact features, and so do the dust and scratches, unless you
+also turn on remove_damage, as example 06 does.
 
 ![Two faces from the card, as the scan, Fibo's result and Color Only's result](docs/images/color_only.jpg)
 
@@ -111,6 +113,21 @@ approve it. Web Export then writes the files for a web page.
 The restored photo is in examples/media, so this example doesn't need Fibo 2. The workflow's notes list the H3 models,
 with links.
 
+### Restore a damaged family photo
+
+This one does the whole job on a badly damaged print, from the scan to the files for a web page. Claude writes the
+prompt, Fibo 2 repairs and colorizes the photo, and Color Only keeps the scan's own faces and detail everywhere except
+where the print was damaged. Nothing is saved until you approve the result at QA Gate.
+
+![A Swedish family portrait from around 1907, a father with his four daughters and their late mother in an inset, wiping between the flaked, scratched scan and the restored color photo](docs/images/example_family.webp)
+
+![The father's face in four panels: the flaked scan, the damage Color Only found marked in red, Fibo's repaired but redrawn face, and the final result with his face from the scan and Fibo's repair in the damaged spots](docs/images/family_damage.jpg)
+
+Color Only found damage in a third of the photo and took Fibo's repair there. Everywhere else the detail is the
+scan's, so five of the six faces score 0.84 to 0.98 against it. The young woman in front had lost most of her face to
+flaking, so Color Only took her whole face from Fibo. Its report says so, and QA Gate flags her face at 0.34, so you
+know to check it by eye.
+
 ## Nodes
 
 ### Finishing
@@ -152,6 +169,8 @@ only mentioned in general terms, because Fibo 2 tends to invent people when smal
 **Color Only (Keep Original Detail)** takes the color and broad light and shade from a colorized image, and the fine
 detail from the original at full resolution. Faces keep their exact features, expressions and grain. It finds where
 the colorized frame sits in the original by itself, even if the image was stretched or cropped for the colorizer.
+With remove_damage on, it takes the colorized image's detail wherever the original has dust, scratches, cracks or
+flaking that the colorizer repaired, and outputs a mask of those places.
 
 **Face Identity Check** compares every face in the result with the same face in the original and flags faces that
 drifted toward someone else. Both images are compared in grayscale, so colorizing doesn't count as a change.
@@ -198,8 +217,10 @@ kept in `models/facenet/` in your ComfyUI models folder.
   [Rijksmuseum](https://commons.wikimedia.org/wiki/File:Portret_van_vermoedelijk_een_moeder_met_haar_twee_kinderen,_RP-F-F18867.jpg).
 - The wedding party is from 1920 to 1930, from the
   [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/) on Flickr Commons.
+- The Wallin family is by Carl Jette, around 1907, from
+  [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sofia_Jansdotter_Wallin_family.jpg).
 
-Both are in the public domain.
+All three are in the public domain.
 
 ## License
 

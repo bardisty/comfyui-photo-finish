@@ -1,5 +1,5 @@
 {
- "id": "9e8b7e93-3def-4ea0-a01b-a9d039369798",
+ "id": "4eb43917-a3de-4aa3-b71e-c14200d25e97",
  "revision": 0,
  "last_node_id": 40,
  "last_link_id": 52,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features, but the scan's dust and scratches stay too, so it suits photos in good condition.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
+    "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features. The scan's dust and scratches stay too, unless you also turn on remove_damage in Color Only, as example 06 does.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
    ],
    "widgets_values_named": {
-    "text": "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features, but the scan's dust and scratches stay too, so it suits photos in good condition.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
+    "text": "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features. The scan's dust and scratches stay too, unless you also turn on remove_damage in Color Only, as example 06 does.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -2607,11 +2607,11 @@
    "type": "PhotoFinishColorOnly",
    "pos": [
     4775,
-    1355
+    1305
    ],
    "size": [
     350,
-    150
+    225
    ],
    "flags": {},
    "order": 24,
@@ -2681,6 +2681,40 @@
       "name": "original_detail"
      },
      "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "remove_damage",
+     "locked": null,
+     "name": "remove_damage",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "remove_damage"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "damage_sensitivity",
+     "locked": null,
+     "name": "damage_sensitivity",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "damage_sensitivity"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -2719,6 +2753,22 @@
      "links": [
       42
      ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "damage",
+     "locked": null,
+     "name": "damage",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "slot_index": null,
+     "links": null
     }
    ],
    "properties": {
@@ -2726,11 +2776,15 @@
    },
    "widgets_values": [
     1,
+    1,
+    false,
     1
    ],
    "widgets_values_named": {
     "detail_size": 1,
-    "original_detail": 1
+    "original_detail": 1,
+    "remove_damage": false,
+    "damage_sensitivity": 1
    }
   },
   {
@@ -2738,7 +2792,7 @@
    "type": "PreviewAny",
    "pos": [
     5250,
-    1305
+    1330
    ],
    "size": [
     350,
@@ -2795,7 +2849,7 @@
    "type": "PrimitiveBoolean",
    "pos": [
     4775,
-    1605
+    1630
    ],
    "size": [
     350,
@@ -2860,7 +2914,7 @@
    "type": "ComfySwitchNode",
    "pos": [
     5250,
-    1555
+    1580
    ],
    "size": [
     350,
@@ -4785,7 +4839,7 @@
     4725,
     1200,
     925,
-    575
+    600
    ],
    "color": "#8A8",
    "flags": {}

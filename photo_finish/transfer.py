@@ -7,7 +7,12 @@ correlation, and builds the image in OKLab from these parts.
 - broad lightness of the colorized result (exposure, the sky's tone, large stains),
 - the colorized result's a/b color, upsampled with a guided filter steered by the original's
   lightness so color edges follow the original's edges instead of bleeding across them.
+
+With remove_damage, fine detail that the original has and the colorized result doesn't (dust, scratches,
+cracks, creases, flaking: damage an edit model repaired) is taken from the colorized result instead.
 """
+import math
+
 import torch
 import torch.nn.functional as F
 
@@ -86,13 +91,87 @@ def _phase_shift(ref, mov, max_frac=0.03):
     return k // corr.shape[1] - lim_y, k % corr.shape[1] - lim_x
 
 
-def color_only(original, colorized, detail_size=0.5, original_detail=1.0):
+def _local_range(t, k):
+    """Per-pixel min and max of t [h, w] over a k x k window."""
+    x = t[None, None]
+    return -F.max_pool2d(-x, k, 1, k // 2)[0, 0], F.max_pool2d(x, k, 1, k // 2)[0, 0]
+
+
+def _excess_detail(L_o, L_c, r, tol):
+    """How far the original's fine detail falls outside what the repaired image has within `tol` pixels.
+
+    L_o, L_c [h, w] are aligned at the same size. Features both images share (eyes, hair, folds) stay near 0
+    even when they're a pixel or two apart; damage the repair removed (a speck, a crack) stands out.
+    """
+    d_o = L_o - _self_guided(L_o, r, EDGE_EPS)
+    d_c = L_c - _self_guided(L_c, r, EDGE_EPS)
+    lo, hi = _local_range(d_c, tol)
+    return torch.maximum(lo - d_o, d_o - hi).clamp(min=0)
+
+
+def _soft_ellipse(out, cx, cy, rx, ry, feather=0.3):
+    """Raise out [H, W] to an ellipse at (cx, cy) with radii (rx, ry): 1 inside, falling to 0 over `feather` of the radius."""
+    H, W = out.shape
+    x0, x1 = max(0, int(cx - rx * (1 + feather))), min(W, int(cx + rx * (1 + feather)) + 1)
+    y0, y1 = max(0, int(cy - ry * (1 + feather))), min(H, int(cy + ry * (1 + feather)) + 1)
+    if x0 >= x1 or y0 >= y1:
+        return
+    yy, xx = torch.meshgrid(torch.arange(y0, y1, device=out.device, dtype=torch.float32),
+                            torch.arange(x0, x1, device=out.device, dtype=torch.float32), indexing="ij")
+    t = torch.hypot((xx - cx) / rx, (yy - cy) / ry) - 1
+    out[y0:y1, x0:x1] = torch.maximum(out[y0:y1, x0:x1], 1 - (t / feather).clamp(0, 1))
+
+
+DAMAGE_LOW = 0.05   # OKLab L excess at the colorized result's size: cracks, creases, larger specks
+DAMAGE_FULL = 0.06  # at full size: dust and specks too small to survive the downscale
+LOST_FACE = 0.5     # a face with more of its box damaged than this is taken whole from the colorized image
+
+
+def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0):
+    """([H, W] in 0..1, faces taken whole): where the original's fine detail is damage that the colorized/repaired
+    image removed.
+
+    Eyes need twice the evidence: a catchlight or a lash looks like a speck, and eyes carry identity. A face that is
+    mostly damage is taken whole instead, since a patchwork of the scan's few intact pieces and the repair looks worse
+    than either.
+    """
+    from . import faceid
+    Hh, Ww = L_full.shape
+    h, w = L_c.shape
+    s = Hh / h
+    faces = faceid.detect(orig)
+    eyes = torch.zeros(Hh, Ww, device=L_full.device)
+    for f in faces:
+        (lx, ly), (rx, ry) = f["eyes"]
+        d = math.hypot(rx - lx, ry - ly)
+        for ex, ey in ((lx, ly), (rx, ry)):
+            _soft_ellipse(eyes, ex, ey, 0.42 * d, 0.42 * d / 1.6)
+    ex_low = _excess_detail(L_low, L_c, max(2, round(0.01 * min(h, w))), 3)
+    m_low = (ex_low > DAMAGE_LOW / sensitivity * (1 + F.interpolate(eyes[None, None], size=(h, w), mode="area")[0, 0])).float()
+    m_low = F.max_pool2d(m_low[None, None], 5, 1, 2)                       # cover the damage's soft edges
+    m_low = F.interpolate(m_low, size=(Hh, Ww), mode="bilinear", align_corners=False)[0, 0]
+    # the upscaled colorized frame has no detail finer than its own pixels, so the full-size pass allows more offset
+    L_up = F.interpolate(L_c[None, None], size=(Hh, Ww), mode="bicubic", align_corners=False)[0, 0]
+    ex_full = _excess_detail(L_full, L_up, max(2, round(0.004 * min(Hh, Ww))), 2 * math.ceil(s) + 1)
+    m_full = F.max_pool2d((ex_full > DAMAGE_FULL / sensitivity * (1 + eyes)).float()[None, None], 3, 1, 1)[0, 0]
+    mask = _box(torch.maximum(m_low, m_full)[None], max(1, round(s)))[0].clamp(0, 1)
+    lost = 0
+    for f in faces:
+        x0, y0, x1, y1 = (int(v) for v in f["box"])
+        if (mask[max(0, y0):y1, max(0, x0):x1] > 0.5).float().mean() > LOST_FACE:
+            _soft_ellipse(mask, (x0 + x1) / 2, (y0 + y1) / 2, 0.62 * (x1 - x0), 0.62 * (y1 - y0))
+            lost += 1
+    return mask, lost
+
+
+def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove_damage=0.0):
     """original [H, W, 3] full res, colorized [h, w, 3] aligned with it up to scale + center crop.
 
     Lightness is split by scale. Broad light and shade (exposure, the sky's tone, stains) come
     from the colorized result, and the original gives the fine detail below `detail_size` percent
-    of the short side (facial features, hair, grain). Returns (image at the matched region of
-    `original`, info).
+    of the short side (facial features, hair, grain). remove_damage > 0 (sensitivity, 1 = default)
+    also drops the original's detail where it's damage the colorized result doesn't have. Returns
+    (image at the matched region of `original`, damage mask or None, info).
     """
     H, W = original.shape[:2]
     h, w = colorized.shape[:2]
@@ -146,6 +225,11 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0):
     agree = 1 - ((blur(L_full) - blur(L_col)).abs() - 0.12).clamp(0, 0.2) / 0.2
     L = base_c + agree * detail
 
+    mask, lost = None, 0
+    if remove_damage > 0:
+        mask, lost = damage_mask(orig, L_full, L_low, lab_c[..., 0], remove_damage)
+        L = L + mask * (L_col - L)
+
     # padded bands have no original content, so the colorized result fills them
     pad = detect_padding(orig)
     if pad:
@@ -162,5 +246,6 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0):
         ab = ab + m[..., None] * (full_c[..., 1:] - ab)
 
     out = oklab_to_srgb(torch.cat([L[..., None], ab], -1))
-    return out, {"region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
+    damaged = None if mask is None else float((mask > 0.5).float().mean())
+    return out, mask, {"damaged": damaged, "faces_taken_whole": lost, "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
                  "fit": fit, "match": scored[fit], "padding": bool(pad)}

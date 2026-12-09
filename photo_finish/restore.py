@@ -269,7 +269,7 @@ class ColorOnly(io.ComfyNode):
             node_id="PhotoFinishColorOnly",
             display_name="Color Only (Keep Original Detail)",
             search_aliases=["color transfer", "keep original", "detail transfer", "colorize only", "photo finish"],
-            description="Builds the result from the original's fine detail at full resolution and the colorized image's color and broad light and shade. Faces keep the original's exact features, expressions and grain; the colorizer only decides colors and exposure. Small damage (dust, scratches) stays, so use it for photos in decent condition. Finds where the colorized frame sits in the original by itself, whether the image was stretched or center-cropped for the colorizer.",
+            description="Builds the result from the original's fine detail at full resolution and the colorized image's color and broad light and shade. Faces keep the original's exact features, expressions and grain; the colorizer only decides colors and exposure. Turn on remove_damage when the colorizer also repaired the photo: dust, scratches, cracks and creases it removed are taken from its result, and the rest of the detail still comes from the original. For a black-and-white repair, connect the repaired image as colorized. Finds where the colorized frame sits in the original by itself, whether the image was stretched or center-cropped for the colorizer.",
             category=CATEGORY,
             inputs=[
                 io.Image.Input("original", tooltip="The photo as it went into the colorizer, before any downscaling (e.g. the cropped scan)."),
@@ -278,24 +278,39 @@ class ColorOnly(io.ComfyNode):
                                tooltip="Detail smaller than this (percent of the short side) comes from the original; broader light and shade from the colorized image. Larger keeps more of the original."),
                 io.Float.Input("original_detail", default=1.0, min=0.0, max=1.0, step=0.05, advanced=True,
                                tooltip="1 = all fine detail from the original; 0 = all from the colorized image."),
+                io.Boolean.Input("remove_damage", default=False,
+                                 tooltip="Take dust, scratches, cracks and creases from the colorized image where it repaired them. Eyes need stronger evidence, so a catchlight isn't mistaken for a speck."),
+                io.Float.Input("damage_sensitivity", default=1.0, min=0.25, max=4.0, step=0.05,
+                               tooltip="Higher finds fainter damage, such as flaking on a white dress, and takes more of the colorized image's detail. Try 1.5 for a badly damaged print."),
             ],
-            outputs=[io.Image.Output(), io.String.Output(display_name="report")],
+            outputs=[io.Image.Output(), io.String.Output(display_name="report"),
+                     io.Mask.Output(display_name="damage", tooltip="Where the result took the colorized image's detail (empty when remove_damage is off).")],
             hidden=[io.Hidden.unique_id],
         )
 
     @classmethod
-    def execute(cls, original, colorized, detail_size, original_detail=1.0) -> io.NodeOutput:
+    def execute(cls, original, colorized, detail_size, original_detail=1.0, remove_damage=False,
+                damage_sensitivity=1.0) -> io.NodeOutput:
         device = comfy.model_management.get_torch_device()
-        out, info = transfer.color_only(original[0, ..., :3].to(device, torch.float32),
-                                        colorized[0, ..., :3].to(device, torch.float32), detail_size, original_detail)
+        out, mask, info = transfer.color_only(original[0, ..., :3].to(device, torch.float32),
+                                              colorized[0, ..., :3].to(device, torch.float32), detail_size, original_detail,
+                                              damage_sensitivity if remove_damage else 0.0)
         x, y, w, h = info["region"]
         lines = [f"{w}x{h} from the original at ({x}, {y}); colorized frame fit: {info['fit']} "
                  f"(match {info['match']:.2f}), shift {info['shift_px'][0]:+d},{info['shift_px'][1]:+d} px"]
         if info["padding"]:
             lines.append("padded band filled from the colorized image")
+        if info["damaged"] is not None:
+            lines.append(f"damage taken from the colorized image: {100 * info['damaged']:.1f}% of the photo")
+            if info["faces_taken_whole"]:
+                n = info["faces_taken_whole"]
+                lines.append(f"{n} face{'s' if n > 1 else ''} mostly lost to damage, taken whole from the colorized image: check {'them' if n > 1 else 'it'} by eye")
         if original.shape[0] > 1 or colorized.shape[0] > 1:
             lines.append("batch: only the first image was used")
-        return io.NodeOutput(out[None].to(comfy.model_management.intermediate_device(), original.dtype), _report(cls, lines))
+        if mask is None:
+            mask = torch.zeros(out.shape[:2], device=out.device)
+        inter = comfy.model_management.intermediate_device()
+        return io.NodeOutput(out[None].to(inter, original.dtype), _report(cls, lines), mask[None].to(inter, torch.float32))
 
 
 class FaceIdentityCheck(io.ComfyNode):
