@@ -1,0 +1,27 @@
+{
+  "node_prefix": "PhotoFinish",
+  "web_dir": "js",
+  "examples_dir": "examples",
+  "external_nodes": ["SetNode", "GetNode"],
+  "external_prefixes": ["MiniMaxH3Pro", "FilmComp"],
+  "media": [{"from": "examples/media", "to": "photo_finish_examples"}],
+  "smoke_prompts": [
+    {"file": "smoke_finish.json", "expect_text": [6, 7, 8], "timeout": 120}
+  ],
+  "frontend": {
+    "extensions": ["PhotoFinish.CornerPin", "PhotoFinish.QAGate"],
+    "report_widget": null,
+    "on_executed": [],
+    "widgets_on_create": {
+      "PhotoFinishPerspectiveCorrect": {"corners": "PHOTOFINISH_CORNER_PIN"},
+      "PhotoFinishQAGate": {"approval": "PHOTOFINISH_QA"},
+      "PhotoFinishQAVideoGate": {"approval": "PHOTOFINISH_QA"}
+    },
+    "run_smoke_prompts": true,
+    "run_examples": [
+      "01_finish_a_faded_print.json",
+      "03_finish_a_generated_image.json",
+      "04_straighten_a_phone_photo_of_a_framed_print.json"
+    ]
+  }
+}

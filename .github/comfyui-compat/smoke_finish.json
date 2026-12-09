@@ -1,0 +1,83 @@
+{
+ "1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo_finish_examples/wedding_party_1920s.jpg"
+  }
+ },
+ "2": {
+  "class_type": "PhotoFinishSmartColorBalance",
+  "inputs": {
+   "image": [
+    "1",
+    0
+   ],
+   "strength": 0.7,
+   "max_gain": 1.25
+  }
+ },
+ "3": {
+  "class_type": "PhotoFinishSmartTone",
+  "inputs": {
+   "image": [
+    "2",
+    0
+   ],
+   "strength": 0.6,
+   "black_point": 0.06,
+   "white_point": 0.95,
+   "max_stretch": 1.4
+  }
+ },
+ "4": {
+  "class_type": "PhotoFinishSmartGrain",
+  "inputs": {
+   "image": [
+    "3",
+    0
+   ],
+   "film_format": "35mm",
+   "iso": "200",
+   "amount": 1.0,
+   "color_amount": 0.08,
+   "seed": 0,
+   "account_for_existing": true
+  }
+ },
+ "5": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "4",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "2",
+    1
+   ]
+  }
+ },
+ "7": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "3",
+    1
+   ]
+  }
+ },
+ "8": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "4",
+    1
+   ]
+  }
+ }
+}
