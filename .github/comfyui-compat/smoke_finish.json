@@ -2,7 +2,7 @@
  "1": {
   "class_type": "LoadImage",
   "inputs": {
-   "image": "photo_finish_examples/wedding_party_1920s.jpg"
+   "image": "wedding_party_1920s.jpg"
   }
  },
  "2": {
