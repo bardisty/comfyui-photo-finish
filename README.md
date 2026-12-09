@@ -248,7 +248,8 @@ The others are in the public domain.
 
 ## Tests
 
-The tests cover the pure modules (perspective, color, captions, image sizes) and don't need ComfyUI. Most are
+The tests cover the pure modules (perspective, color, Color Only and its damage removal, grain and halation,
+padding, captions, image sizes and Web Export's folder) and don't need ComfyUI. Most are
 property tests: [Hypothesis](https://hypothesis.readthedocs.io) generates inputs and shrinks any failure to a minimal
 case. One test runs the corner-pin editor's JavaScript with bun or node and checks that its preview matches the server's
 output size. It's skipped if neither is installed.

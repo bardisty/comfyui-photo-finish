@@ -2,6 +2,7 @@ import torch
 from hypothesis import given, strategies as st
 from hypothesis.extra import numpy as hnp
 
+from images import HUE_VISIBLE, same_lightness
 from photo_finish import color as C
 
 CHANNEL = st.floats(0, 1, width=32)
@@ -29,18 +30,6 @@ def gray_images(draw):
 
 def lab_of(img):
     return C.srgb_to_oklab(img.double())
-
-
-# Gamut mapping accepts channels up to 1e-4 outside 0..1 in linear light, then clamps. Near black that moves
-# OKLab hue a lot but the pixel by under half an 8-bit level, so hue is only checked where it can be seen.
-HUE_VISIBLE = 0.2
-
-
-def same_lightness(L1, L2, tol=2e-3):
-    """OKLab L within tol, or no visible difference: near black, where L is very sensitive, under half an
-    8-bit level between grays of the two lightnesses."""
-    gray = lambda L: C.linear_to_srgb(L.clamp(0, 1) ** 3)
-    return ((L1 - L2).abs() < tol) | ((gray(L1) - gray(L2)).abs() < 0.5 / 255)
 
 
 def assert_valid(out, img):
