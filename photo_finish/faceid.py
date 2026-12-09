@@ -148,7 +148,10 @@ def _embedder(device):
         path = weights_path()
         if not os.path.exists(path):
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            torch.hub.download_url_to_file(WEIGHTS_URL, path + ".part", progress=True)
+            try:
+                torch.hub.download_url_to_file(WEIGHTS_URL, path + ".part", progress=True)
+            except Exception as e:  # offline or blocked: say what to fetch and where it goes
+                raise RuntimeError(f"Couldn't download the FaceNet weights ({e}). Download {WEIGHTS_URL} and save it as {path}.") from e
             os.replace(path + ".part", path)
         with open(path, "rb") as f:
             digest = hashlib.sha256(f.read()).hexdigest()
@@ -164,7 +167,11 @@ def _embedder(device):
 def _detector(device):
     if "yunet" not in _cache:
         from kornia.contrib import FaceDetector
-        _cache["yunet"] = FaceDetector(confidence_threshold=0.6).eval()
+        try:
+            _cache["yunet"] = FaceDetector(confidence_threshold=0.6).eval()
+        except Exception as e:  # its weights download from GitHub the first time
+            raise RuntimeError(f"Couldn't load the YuNet face detector ({e}). It downloads its weights from "
+                               "github.com/kornia/data the first time it runs; check the internet connection and run again.") from e
     return _cache["yunet"].to(device)
 
 

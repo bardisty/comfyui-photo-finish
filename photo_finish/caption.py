@@ -37,6 +37,23 @@ _KEYS_TAIL = """- "background_setting": the environment, with its natural colors
 - "photographic_characteristics": {"depth_of_field", "focus", "camera_angle", "lens_focal_length"}.
 - "context": one sentence on what the photograph shows, for example "A family photograph of two siblings on a summer afternoon." """
 
+# A first line in the node's box that tells the two prompts apart at a glance. strip_label() takes it off before the
+# prompt is sent, so the vision model sees the same prompt with or without it.
+def label(what):
+    return f"# {what} This line isn't sent.\n\n"
+
+
+PORTRAIT_LABEL = label("Portrait prompt: used for close portraits (people described in full).")
+SCENE_LABEL = label("Scene prompt: used for groups and distant people (described only generically).")
+
+
+def strip_label(prompt):
+    first, _, rest = prompt.partition("\n")
+    if first.startswith("# ") and first.rstrip().endswith("This line isn't sent."):
+        return rest.lstrip("\n")
+    return prompt
+
+
 PORTRAIT = f"""{_INTRO}
 
 This photo is a close portrait. Describe what each person wears in detail so the colorizer can render every part of it: every garment with its material, texture and color, headwear, eyewear, scarves, collars, straps, buttons and any equipment, plus pose and expression.
@@ -205,7 +222,9 @@ def drop_mentions(caption, pattern):
         elif isinstance(v, dict):
             caption[key] = {k: fix(s) for k, s in v.items() if fix(s)}
         elif isinstance(v, list):
-            caption[key] = [o for o in v if not rx.search(o.get("description", ""))]
+            # an object about the thing goes; any other object loses the sentences that mention it, in every field
+            caption[key] = [{k: s for k, s in ((k, fix(s) if isinstance(s, str) else s) for k, s in o.items()) if s != ""}
+                            for o in v if not rx.search(o.get("description", ""))]
     return {k: v for k, v in caption.items() if v}
 
 

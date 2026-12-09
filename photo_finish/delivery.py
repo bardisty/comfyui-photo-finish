@@ -29,7 +29,11 @@ def fit(w, h, long_side):
 
 def save_still(im, path, fmt, quality):
     if fmt == "avif":
-        im.save(path, "AVIF", quality=quality, speed=6)
+        try:
+            im.save(path, "AVIF", quality=quality, speed=6)
+        except (KeyError, OSError) as e:
+            raise RuntimeError("Web Export: this ComfyUI's Pillow can't write avif. Set image_format to webp, or "
+                               "update Pillow (11.3 or later).") from e
     elif fmt == "webp":
         im.save(path, "WEBP", quality=quality, method=5)
     else:
@@ -37,13 +41,26 @@ def save_still(im, path, fmt, quality):
 
 
 def resolve(output_dir, prefix):
-    """'photo_finish/pilot/web/pilot' -> (absolute folder inside output_dir, 'pilot')."""
-    parts = [p for p in prefix.replace("\\", "/").split("/") if p not in ("", ".", "..")]
+    """'photo_finish/pilot/web/pilot' -> (absolute folder inside output_dir, 'pilot'). A full path, a drive letter, a colon
+    or .. is refused rather than quietly folded into output_dir, so the files never land somewhere other than typed."""
+    refused = ValueError(f"Web Export: prefix is a folder and file name inside ComfyUI's output folder, such as "
+                         f"photos/family/photo. Full paths, drive letters, colons and .. aren't allowed; got {prefix!r}")
+    raw = (prefix or "").replace("\\", "/")
+    if raw.lstrip().startswith("/") or os.path.isabs(raw.strip()) or ":" in raw or ".." in [p.strip() for p in raw.split("/")]:
+        raise refused
+    parts = [p for p in raw.split("/") if p.strip() not in ("", ".")]
     if not parts:
         parts = ["photo_finish", "web", "photo"]
-    folder = os.path.abspath(os.path.join(output_dir, *parts[:-1]))
-    if os.path.commonpath([folder, os.path.abspath(output_dir)]) != os.path.abspath(output_dir):
-        raise ValueError(f"web export folder is outside the output folder: {prefix}")
+    elif raw.rstrip().endswith("/"):                 # a folder: the files get the default name
+        parts.append("photo")
+    out = os.path.abspath(output_dir)
+    folder = os.path.abspath(os.path.join(out, *parts[:-1]))
+    try:
+        inside = os.path.commonpath([folder, out]) == out
+    except ValueError:                      # different drives
+        inside = False
+    if not inside:
+        raise refused
     return folder, parts[-1]
 
 
