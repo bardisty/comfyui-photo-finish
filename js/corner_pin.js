@@ -7,6 +7,17 @@ const FULL = [[0, 0], [1, 0], [1, 1], [0, 1]];
 const HIT = 16; // handle hit radius, CSS px
 const LOUPE = 130; // loupe diameter, CSS px
 const ZOOM = 4;
+const CORNER_NAMES = ["top left", "top right", "bottom right", "bottom left"];
+const HINT = "Drag the handles onto the print's corners";
+
+// ComfyUI's own error red is too dark to read on its dark node, so pick by the theme's text color
+function errorColor() {
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--fg-color").trim() || "#ffffff";
+  const hex = String(ctx.fillStyle); // the canvas normalizes any CSS color to #rrggbb
+  const sum = [1, 3, 5].reduce((s, i) => s + parseInt(hex.slice(i, i + 2), 16), 0);
+  return sum > 382 ? "#ff8a80" : "#c62828"; // light text means a dark theme
+}
 
 function parse(v) {
   try {
@@ -197,6 +208,10 @@ function sourceUrl(node) {
     }
     return api.apiURL(`/view?filename=${encodeURIComponent(name)}&type=${type}&subfolder=${encodeURIComponent(subfolder)}`);
   }
+  const own = app.nodeOutputs?.[String(node.id)]?.corner_pin_source?.[0];
+  if (own) {
+    return api.apiURL(`/view?filename=${encodeURIComponent(own.filename)}&type=${own.type ?? "temp"}&subfolder=${encodeURIComponent(own.subfolder ?? "")}`);
+  }
   return null;
 }
 
@@ -206,6 +221,9 @@ function createEditor(node, inputName) {
   let url = null;
   let drag = -1;
   let hover = -1;
+  let sel = 0; // the handle the arrow keys move
+  let loupeAt = null; // the loupe's corner, chosen when a drag starts
+  let focused = false;
   let layout = { x: 0, y: 0, w: 1, h: 1 };
 
   const root = document.createElement("div");
@@ -213,21 +231,33 @@ function createEditor(node, inputName) {
   const box = document.createElement("div");
   box.style.cssText = "position:relative;flex:1;min-height:220px;background:#141414;border-radius:6px;overflow:hidden;touch-action:none;";
   const canvas = document.createElement("canvas");
-  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;";
+  canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;outline:none;";
+  canvas.tabIndex = 0;
+  canvas.setAttribute("role", "application");
+  canvas.setAttribute("aria-label", "Corner pin editor. Keys 1 to 4 pick a corner, arrow keys move it, Shift moves it faster.");
   const msg = document.createElement("div");
   msg.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#999;font:12px sans-serif;pointer-events:none;";
   msg.textContent = "Connect a Load Image node to place the corners.";
   box.append(canvas, msg);
   const bar = document.createElement("div");
-  bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;font:11px sans-serif;color:#999;";
+  // theme colors, so the bar reads on ComfyUI's light theme too
+  bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;font:11px sans-serif;color:var(--descrip-text, #999);";
   const hint = document.createElement("span");
-  hint.textContent = "Drag the handles onto the print's corners";
+  hint.textContent = HINT;
+  hint.title = HINT;
+  // one line, so a longer hint never changes the editor's height under the pointer
+  hint.style.cssText = "flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
   const reset = document.createElement("button");
   reset.textContent = "Reset";
   reset.title = "Put the handles back on the frame corners";
-  reset.style.cssText = "padding:2px 10px;font:11px sans-serif;color:#ddd;background:#2a2a2a;border:1px solid #555;border-radius:4px;cursor:pointer;";
+  reset.style.cssText = "padding:2px 10px;font:11px sans-serif;color:var(--input-text, #ddd);background:var(--comfy-input-bg, #2a2a2a);border:1px solid var(--border-color, #555);border-radius:4px;cursor:pointer;";
   bar.append(hint, reset);
-  root.append(box, bar);
+  // the last run's report (size, aspect and how it was found), here rather than in a separate box under the node
+  const report = document.createElement("div");
+  // two lines reserved from the start, so the editor doesn't shrink when the first report arrives
+  report.style.cssText = "font:10px monospace;line-height:1.35;color:var(--descrip-text, #999);white-space:pre-wrap;"
+    + "overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;height:2.7em;flex:none;";
+  root.append(box, bar, report);
 
   const commit = () => {
     widget.callback?.(widget.value);
@@ -247,7 +277,13 @@ function createEditor(node, inputName) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     msg.style.display = img ? "none" : "flex";
-    if (!img) return;
+    if (!img) {
+      const slot = node.inputs?.findIndex((i) => i.name === "image") ?? -1;
+      const linked = slot >= 0 && !!node.isInputConnected?.(slot);
+      msg.textContent = linked ? "Run the workflow once to bring in the image, or connect a Load Image node directly to see it now."
+                               : "Connect a Load Image node to place the corners.";
+      return;
+    }
 
     const pad = 12;
     const s = Math.min((cw - 2 * pad) / img.naturalWidth, (ch - 2 * pad) / img.naturalHeight);
@@ -257,17 +293,26 @@ function createEditor(node, inputName) {
     ctx.drawImage(img, layout.x, layout.y, layout.w, layout.h);
 
     const P = pts.map(([x, y]) => [layout.x + x * layout.w, layout.y + y * layout.h]);
+    const valid = isConvex(orderCorners(pts).map(([x, y]) => [x * img.naturalWidth, y * img.naturalHeight]));
+    // the outline, shade and grid follow the corners in TL TR BR BL order, as the server reads them, so handles that
+    // were dragged past each other (or saved that way) don't draw a bowtie; the handles stay where they are
+    const Q = valid ? orderCorners(P) : P;
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, cw, ch);
-    ctx.moveTo(...P[0]);
-    for (let i = 3; i >= 0; i--) ctx.lineTo(...P[i]);
+    ctx.moveTo(...Q[0]);
+    for (let i = 3; i >= 0; i--) ctx.lineTo(...Q[i]);
     ctx.closePath();
     ctx.fillStyle = "rgba(0,0,0,0.45)";
     ctx.fill("evenodd");
     ctx.restore();
 
-    const H = homography(P);
+    // red, and no grid (the mapping folds over itself), when the server would refuse these corners
+    hint.textContent = valid ? (focused ? `Arrow keys move the ${CORNER_NAMES[sel]} corner (Shift: faster); 1 to 4 pick a corner` : HINT)
+                             : "These corners can't outline a print: put each handle on its own corner";
+    hint.style.color = valid ? "" : errorColor();
+    hint.title = hint.textContent; // the full text, when the line is cut short
+    const H = valid ? homography(Q) : null;
     if (H) {
       ctx.strokeStyle = "rgba(255,255,255,0.35)";
       ctx.lineWidth = 1;
@@ -276,12 +321,11 @@ function createEditor(node, inputName) {
         ctx.beginPath(); ctx.moveTo(...H(0, t)); ctx.lineTo(...H(1, t)); ctx.stroke();
       }
     }
-    // a dark line under the light one, so the outline shows on any photo; red when the server would refuse it
-    const valid = isConvex(orderCorners(pts).map(([x, y]) => [x * img.naturalWidth, y * img.naturalHeight]));
+    // a dark line under the light one, so the outline shows on any photo
     for (const [color, width] of [["rgba(0,0,0,0.7)", 3], [valid ? "#4fc3f7" : "#ef5350", 1.5]]) {
       ctx.beginPath();
-      ctx.moveTo(...P[0]);
-      for (let i = 1; i < 4; i++) ctx.lineTo(...P[i]);
+      ctx.moveTo(...Q[0]);
+      for (let i = 1; i < 4; i++) ctx.lineTo(...Q[i]);
       ctx.closePath();
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
@@ -289,8 +333,9 @@ function createEditor(node, inputName) {
     }
     P.forEach(([x, y], i) => {
       ctx.beginPath();
-      ctx.arc(x, y, i === drag || i === hover ? 8 : 6, 0, Math.PI * 2);
-      ctx.fillStyle = i === drag ? "#4fc3f7" : "rgba(255,255,255,0.9)";
+      const picked = i === drag || (focused && i === sel);
+      ctx.arc(x, y, picked || i === hover ? 8 : 6, 0, Math.PI * 2);
+      ctx.fillStyle = picked ? "#4fc3f7" : "rgba(255,255,255,0.9)";
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = "rgba(0,0,0,0.8)";
@@ -301,10 +346,12 @@ function createEditor(node, inputName) {
   }
 
   function drawLoupe(ctx, [px, py], [nx, ny], cw, ch) {
-    // the corner farthest from the handle, so the loupe never covers it
-    const lx = px < cw / 2 ? cw - LOUPE - 8 : 8;
-    const ly = py < ch / 2 ? ch - LOUPE - 8 : 8;
+    // the corner farthest from the handle when the drag started; it moves only if the handle comes close to it,
+    // so it doesn't hop across the editor each time the handle crosses the middle
     const r = LOUPE / 2;
+    const far = () => [px < cw / 2 ? cw - LOUPE - 8 : 8, py < ch / 2 ? ch - LOUPE - 8 : 8];
+    if (!loupeAt || Math.hypot(px - (loupeAt[0] + r), py - (loupeAt[1] + r)) < r + 16) loupeAt = far();
+    const [lx, ly] = loupeAt;
     const srcSize = (LOUPE / ZOOM) / layout.w * img.naturalWidth;
     ctx.save();
     ctx.beginPath();
@@ -343,6 +390,14 @@ function createEditor(node, inputName) {
     return best;
   };
   const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
+  // handles moved past each other: put them back in TL TR BR BL order, so the corner names match, keeping the moved
+  // handle selected
+  const reorder = (moved) => {
+    const ordered = orderCorners(pts);
+    if (!isConvex(ordered.map(([x, y]) => [x * img.naturalWidth, y * img.naturalHeight]))) return;
+    pts = ordered;
+    sel = pts.indexOf(moved);
+  };
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!img || e.button !== 0) return;
@@ -350,6 +405,10 @@ function createEditor(node, inputName) {
     if (i < 0) return;
     stop(e);
     drag = i;
+    sel = i;
+    loupeAt = null;
+    canvas.style.cursor = "grabbing";
+    canvas.focus({ preventScroll: true });
     try { canvas.setPointerCapture(e.pointerId); } catch {}
     draw();
   });
@@ -371,7 +430,9 @@ function createEditor(node, inputName) {
   const end = (e) => {
     if (drag < 0) return;
     stop(e);
+    reorder(pts[drag]);
     drag = -1;
+    canvas.style.cursor = hover >= 0 ? "grab" : "crosshair";
     draw();
     commit();
   };
@@ -379,6 +440,25 @@ function createEditor(node, inputName) {
   canvas.addEventListener("pointercancel", end);
   // keep the graph from starting a node drag when a handle is grabbed
   canvas.addEventListener("mousedown", (e) => { if (nearest(local(e)) >= 0) e.stopPropagation(); });
+  // keyboard: 1-4 pick a corner, arrows move it a screen pixel at a time (Shift: ten)
+  let keyCommit = null;
+  canvas.addEventListener("focus", () => { focused = true; draw(); });
+  canvas.addEventListener("blur", () => { focused = false; draw(); });
+  canvas.addEventListener("keydown", (e) => {
+    if (!img) return;
+    if (/^[1-4]$/.test(e.key)) { sel = +e.key - 1; stop(e); draw(); return; }
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!step) return;
+    stop(e);
+    const k = e.shiftKey ? 10 : 1;
+    pts[sel] = [
+      Math.min(1, Math.max(0, pts[sel][0] + (step[0] * k) / layout.w)),
+      Math.min(1, Math.max(0, pts[sel][1] + (step[1] * k) / layout.h)),
+    ];
+    draw();
+    clearTimeout(keyCommit);
+    keyCommit = setTimeout(() => { reorder(pts[sel]); draw(); commit(); }, 250);
+  });
   reset.addEventListener("pointerdown", (e) => e.stopPropagation());
   reset.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -390,24 +470,35 @@ function createEditor(node, inputName) {
   const widget = node.addDOMWidget(inputName, "PHOTOFINISH_CORNER_PIN", root, {
     getValue: () => serialize(pts),
     setValue: (v) => { pts = parse(v); draw(); },
-    getMinHeight: () => 280,
+    getMinHeight: () => 340,
     hideOnZoom: false,
+    // stay on the node: the properties panel would otherwise take the editor and leave the node half width
+    hideInPanel: true,
+    surfaces: { canvas: "shown", vueNode: "shown", panel: "never" },
   });
 
   // The rectified image is published as this node's output (uploaded to temp/, like Load Image's
-  // file) so the next node, the crop, shows it before anything runs. Outputs, unlike live
-  // previews, respect hideOutputImages, so this node doesn't show it twice. Re-rendered when
-  // the image, corners, aspect or margin change; re-published if a run cleared it.
+  // file), so it shows under the editor, and on a crop node downstream, before anything runs.
+  // Re-rendered when the image, corners, aspect or margin change; re-published if a run cleared it.
   const token = Math.random().toString(36).slice(2, 8);
   let previewSig = null;
   let previewFile = null;
   let inFlight = false;
+  let rev = 0; // a new file name per render, or the frontend keeps showing its cached copy
   // a server restart empties temp/: upload the preview again
   const onReconnect = () => { previewSig = null; };
   api.addEventListener("reconnected", onReconnect);
+  // the classic canvas only draws the new preview once it's marked dirty after the image has loaded
+  const redraw = () => {
+    for (const ms of [0, 150, 600]) setTimeout(() => { node.setDirtyCanvas?.(true, true); app.graph?.setDirtyCanvas?.(true, true); }, ms);
+  };
+  // only publish onto this node while it's in the graph on screen: a workflow switch during a render would otherwise
+  // put the preview on the node with the same id in the other workflow
+  let removed = false;
+  const onScreen = () => !removed && !!node.graph && (app.canvas?.graph ?? app.graph)?.getNodeById?.(node.id) === node;
   async function syncPreview() {
     const store = outputStore();
-    if (!store || !img || drag >= 0 || inFlight) return;
+    if (!store || !img || drag >= 0 || inFlight || !onScreen()) return;
     const aspectW = node.widgets?.find((w) => w.name === "aspect_ratio");
     const marginW = node.widgets?.find((w) => w.name === "margin");
     const margin = Number(marginW?.value) || 0;
@@ -415,7 +506,7 @@ function createEditor(node, inputName) {
     const sig = `${url}|${JSON.stringify(corners)}|${aspectW?.value}|${margin}`;
     if (sig === previewSig) {
       const cur = store.getNodeOutputs?.(node)?.images?.[0];
-      if (previewFile && cur?.filename !== previewFile.filename) store.setNodeOutputImages(node, [previewFile]);
+      if (previewFile && cur?.filename !== previewFile.filename) { store.setNodeOutputImages(node, [previewFile]); redraw(); }
       return;
     }
     inFlight = true;
@@ -427,16 +518,24 @@ function createEditor(node, inputName) {
       if (!canvas) return;
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
       const body = new FormData();
-      body.append("image", new File([blob], `cornerpin_${token}_${node.id}.jpg`, { type: "image/jpeg" }));
+      body.append("image", new File([blob], `cornerpin_${token}_${node.id}_${++rev}.jpg`, { type: "image/jpeg" }));
       body.append("type", "temp");
       body.append("subfolder", "photofinish");
       body.append("overwrite", "true");
       const resp = await api.fetchApi("/upload/image", { method: "POST", body });
       if (resp.status !== 200) return;
       const f = await resp.json();
-      previewFile = { filename: f.name, subfolder: f.subfolder ?? "photofinish", type: "temp" };
+      const file = { filename: f.name, subfolder: f.subfolder ?? "photofinish", type: "temp" };
+      await new Promise((done) => {   // load it first, so the node shows it as soon as it's published
+        const im = new Image();
+        im.onload = im.onerror = done;
+        im.src = api.apiURL(`/view?filename=${encodeURIComponent(file.filename)}&type=temp&subfolder=${encodeURIComponent(file.subfolder)}`);
+      });
+      if (!onScreen()) return; // switched away while it rendered: the next tick on screen publishes it again
+      previewFile = file;
       previewSig = sig;
       store.setNodeOutputImages(node, [previewFile]);
+      redraw();
     } finally {
       inFlight = false;
     }
@@ -455,11 +554,17 @@ function createEditor(node, inputName) {
       next.src = u;
       return;
     }
+    const text = [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n");
+    if (report.textContent !== text) { report.textContent = text; report.title = text; }
     syncPreview().catch((err) => console.warn("[PhotoFinish] corner pin preview:", err));
   }, 400);
   new ResizeObserver(draw).observe(box);
+  const themeWatch = new MutationObserver(() => draw());
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["style", "class"] });
   const onRemoved = node.onRemoved;
   node.onRemoved = function () {
+    removed = true;
+    themeWatch.disconnect();
     clearInterval(timer);
     api.removeEventListener("reconnected", onReconnect);
     return onRemoved?.apply(this, arguments);
@@ -485,8 +590,8 @@ app.registerExtension({
   },
   nodeCreated(node) {
     if (node.constructor?.comfyClass !== NODE) return;
-    node.hideOutputImages = true; // the preview is for the next node; the editor already shows the photo
+    // tall enough for the editor and the straightened preview under it, so the preview arriving doesn't squash the editor
     const [w, h] = node.size;
-    node.setSize([Math.max(w, 360), Math.max(h, 520)]);
+    node.setSize([Math.max(w, 380), Math.max(h, 760)]);
   },
 });

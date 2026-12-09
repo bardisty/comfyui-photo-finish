@@ -4,7 +4,7 @@ import comfy.model_management
 from comfy_api.latest import io
 
 from . import color, effects
-from .common import CATEGORY, _run, _report, _batch_prefix
+from .common import CATEGORY, _run, _report, _ui, _batch_prefix
 
 
 class SmartColorBalance(io.ComfyNode):
@@ -15,9 +15,9 @@ class SmartColorBalance(io.ComfyNode):
             display_name="Smart Color Balance",
             search_aliases=["white balance", "color cast", "auto color", "neutralize", "photo finish"],
             description="Removes a color cast. Reads the tint of the image's most neutral pixels and corrects it with white-balance gains in linear light. When even the most neutral pixels are clearly colored (a scene full of grass and sky), it lowers its confidence and corrects less.",
-            category=CATEGORY,
+            category=CATEGORY + "/finishing",
             inputs=[
-                io.Image.Input("image"),
+                io.Image.Input("image", tooltip="The image to correct. A batch is corrected one image at a time."),
                 io.Float.Input("strength", default=0.7, min=0.0, max=1.0, step=0.05,
                                tooltip="How much of the measured cast to remove. 0 = off, 1 = fully neutral."),
                 io.Float.Input("max_gain", default=1.25, min=1.0, max=2.0, step=0.05, advanced=True,
@@ -25,16 +25,18 @@ class SmartColorBalance(io.ComfyNode):
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
     def execute(cls, image, strength, max_gain) -> io.NodeOutput:
         out, infos = _run(image, lambda im: color.color_balance(im, strength, max_gain))
-        lines = [f"{_batch_prefix(i, len(infos))}cast a/b {r['cast_before'][0]:+.3f} {r['cast_before'][1]:+.3f} -> "
+        lines = [f"{_batch_prefix(i, len(infos))}color cast (OKLab a/b, 0 0 = neutral) {r['cast_before'][0]:+.3f} {r['cast_before'][1]:+.3f} -> "
                  f"{r['cast_after'][0]:+.3f} {r['cast_after'][1]:+.3f}\n"
                  f"confidence {r['confidence']:.2f}, RGB gains {r['gains'][0]:.3f} {r['gains'][1]:.3f} {r['gains'][2]:.3f}"
                  for i, r in enumerate(infos)]
-        return io.NodeOutput(out, _report(cls, lines))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(out, rep_text, ui=_ui(rep_text))
 
 
 class SmartTone(io.ComfyNode):
@@ -45,9 +47,9 @@ class SmartTone(io.ComfyNode):
             display_name="Smart Tone",
             search_aliases=["levels", "auto levels", "black point", "white point", "contrast", "photo finish"],
             description="Moves the image's black and white points (0.5th and 99.5th percentile of OKLab lightness) toward targets, with smooth roll-off at both ends instead of clipping. Hue and chroma are kept.",
-            category=CATEGORY,
+            category=CATEGORY + "/finishing",
             inputs=[
-                io.Image.Input("image"),
+                io.Image.Input("image", tooltip="The image to correct. A batch is corrected one image at a time."),
                 io.Float.Input("strength", default=0.6, min=0.0, max=1.0, step=0.05,
                                tooltip="How far to move the black and white points toward the targets."),
                 io.Float.Input("black_point", default=0.06, min=0.0, max=0.3, step=0.01,
@@ -59,6 +61,7 @@ class SmartTone(io.ComfyNode):
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
@@ -67,7 +70,8 @@ class SmartTone(io.ComfyNode):
         lines = [f"{_batch_prefix(i, len(infos))}black {r['black_before']:.3f} -> {r['black_after']:.3f}, "
                  f"white {r['white_before']:.3f} -> {r['white_after']:.3f}\ncontrast x{r['contrast_scale']:.2f}"
                  for i, r in enumerate(infos)]
-        return io.NodeOutput(out, _report(cls, lines))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(out, rep_text, ui=_ui(rep_text))
 
 
 class SmartSaturation(io.ComfyNode):
@@ -78,9 +82,9 @@ class SmartSaturation(io.ComfyNode):
             display_name="Smart Saturation",
             search_aliases=["auto saturation", "vibrance", "desaturate", "colorfulness", "chroma", "photo finish"],
             description="Moves the image's colorfulness (90th-percentile OKLab chroma) toward a target, so vivid and dull photos end up alike. Works like vibrance: cuts hit vivid colors hardest, boosts lift muted colors most and hold back skin. Near-monochrome images are left alone. Connect a reference image to match its colorfulness instead of the target.",
-            category=CATEGORY,
+            category=CATEGORY + "/finishing",
             inputs=[
-                io.Image.Input("image"),
+                io.Image.Input("image", tooltip="The image to correct. A batch is corrected one image at a time."),
                 io.Float.Input("target", default=0.12, min=0.02, max=0.3, step=0.005,
                                tooltip="Target colorfulness (90th-percentile OKLab chroma). About 0.08 = muted, 0.12 = natural color print, 0.16 = vivid. Ignored when a reference is connected."),
                 io.Float.Input("strength", default=0.85, min=0.0, max=1.0, step=0.05,
@@ -100,6 +104,7 @@ class SmartSaturation(io.ComfyNode):
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
@@ -116,7 +121,8 @@ class SmartSaturation(io.ComfyNode):
             f"{_batch_prefix(i, len(infos))}colorfulness {r['c90_before']:.3f} -> {r['c90_after']:.3f}"
             + (f" (left alone: {r['skipped']})" if r.get("skipped") else f", gain x{r['gain']:.2f}")
             for i, r in enumerate(infos)]
-        return io.NodeOutput(out, _report(cls, lines))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(out, rep_text, ui=_ui(rep_text))
 
 
 class SmartHalation(io.ComfyNode):
@@ -127,9 +133,9 @@ class SmartHalation(io.ComfyNode):
             display_name="Smart Halation",
             search_aliases=["halation", "film glow", "red glow", "highlight glow", "photo finish"],
             description="Film halation: a red-orange glow that spills from bright highlights into the darker areas around them. Light sources are the image's own brightest pixels, the radius is a share of the frame, and only glow past a highlight's edge is added, so a large blown-out sky doesn't turn orange. A photo with no bright highlights gets no glow.",
-            category=CATEGORY,
+            category=CATEGORY + "/finishing",
             inputs=[
-                io.Image.Input("image"),
+                io.Image.Input("image", tooltip="The image to correct. A batch is corrected one image at a time."),
                 io.Float.Input("strength", default=0.35, min=0.0, max=2.0, step=0.05,
                                tooltip="Glow intensity. 0 = off."),
                 io.Float.Input("radius", default=0.8, min=0.1, max=5.0, step=0.1,
@@ -141,15 +147,17 @@ class SmartHalation(io.ComfyNode):
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
     def execute(cls, image, strength, radius, threshold, floor) -> io.NodeOutput:
         out, infos = _run(image, lambda im: effects.halation(im, strength, radius, threshold, floor))
-        lines = [f"{_batch_prefix(i, len(infos))}sources {r['coverage'] * 100:.1f}% of frame (luminance > {r['threshold']:.2f}), "
+        lines = [f"{_batch_prefix(i, len(infos))}glow sources: the brightest {r['coverage'] * 100:.1f}% of the frame (luminance above {r['threshold']:.2f}), "
                  f"radius {r['radius_px']:.0f}px, peak glow {r['peak_glow']:.3f}"
                  for i, r in enumerate(infos)]
-        return io.NodeOutput(out, _report(cls, lines))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(out, rep_text, ui=_ui(rep_text))
 
 
 class SmartGrain(io.ComfyNode):
@@ -160,9 +168,9 @@ class SmartGrain(io.ComfyNode):
             display_name="Smart Grain",
             search_aliases=["film grain", "grain", "noise", "film look", "photo finish"],
             description="Film grain sized in millimeters on the chosen film format, so it looks the same at any output resolution, and strongest in the midtones like real film. It measures the fine texture already in the image's flattest areas and adds only the difference. Put it last, after any resizing.",
-            category=CATEGORY,
+            category=CATEGORY + "/finishing",
             inputs=[
-                io.Image.Input("image"),
+                io.Image.Input("image", tooltip="The image to correct. A batch is corrected one image at a time."),
                 io.Combo.Input("film_format", options=list(effects.FORMATS), default="35mm",
                                tooltip="Larger formats have finer grain relative to the frame."),
                 io.Combo.Input("iso", options=list(effects.ISOS), default="200",
@@ -171,12 +179,14 @@ class SmartGrain(io.ComfyNode):
                                tooltip="Multiplier on the ISO's grain strength. 0 = off."),
                 io.Float.Input("color_amount", default=0.08, min=0.0, max=1.0, step=0.01,
                                tooltip="Color (dye cloud) grain relative to the monochrome grain. Keep low; high values look like digital noise."),
-                io.Int.Input("seed", default=0, min=0, max=0xFFFFFFFFFFFF, control_after_generate=True),
+                io.Int.Input("seed", default=0, min=0, max=0xFFFFFFFFFFFF, control_after_generate=io.ControlAfterGenerate.fixed,
+                             tooltip="The grain pattern. Fixed by default, so a re-run (or an approval at QA Gate) gets the same grain."),
                 io.Boolean.Input("account_for_existing", default=True, advanced=True,
                                  tooltip="Measure the noise already in the image and add only what's missing."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
@@ -189,8 +199,9 @@ class SmartGrain(io.ComfyNode):
             outs.append(out)
             note = (f", existing noise {r['existing_noise']:.4f} vs target {r['target_noise']:.4f}: adding {r['applied'] * 100:.0f}%"
                     if account_for_existing else "")
-            lines.append(f"{_batch_prefix(i, n)}grain {r['grain_px']:.2f}px{note}")
-        return io.NodeOutput(torch.cat(outs), _report(cls, lines))
+            lines.append(f"{_batch_prefix(i, n)}" + (f"grain {r['grain_px']:.2f}px{note}" if amount > 0 else "grain off (amount 0)"))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(torch.cat(outs), rep_text, ui=_ui(rep_text))
 
 
 NODES = [SmartColorBalance, SmartTone, SmartSaturation, SmartHalation, SmartGrain]

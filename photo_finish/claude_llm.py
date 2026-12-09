@@ -112,15 +112,16 @@ def ask(system, user, image=None, model="claude-opus-5-5", effort="medium", sche
         request.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
     else:
         request.update(betas=[])
+    no_key = (f"No Claude credentials found. Paste an API key into {key_file_path()} (only ComfyUI reads it), or set "
+              "the ANTHROPIC_API_KEY environment variable, which other programs on this PC may also use. Or set "
+              "provider to local.")
     try:
-        claude = client()
-    except TypeError as e:  # the client can't be built without any credentials
-        raise ClaudeError(f"No Claude credentials found. Paste an API key into {key_file_path()} (only ComfyUI reads "
-                          "it), or set the ANTHROPIC_API_KEY environment variable, which other programs on this PC "
-                          "may also use.") from e
-    try:
-        with claude.beta.messages.stream(**request) as stream:
+        with client().beta.messages.stream(**request) as stream:
             msg = stream.get_final_message()
+    except TypeError as e:  # the SDK only finds out there are no credentials when it builds the request
+        if "authentication" in str(e).lower() or "api_key" in str(e):
+            raise ClaudeError(no_key) from e
+        raise
     except anthropic.AuthenticationError as e:
         raise ClaudeError(f"Claude rejected the API key. Check the key in {key_file_path()} (or ANTHROPIC_API_KEY, if "
                           "you use that); it may have been revoked or mistyped.") from e

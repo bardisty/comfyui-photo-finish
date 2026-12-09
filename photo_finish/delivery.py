@@ -29,7 +29,11 @@ def fit(w, h, long_side):
 
 def save_still(im, path, fmt, quality):
     if fmt == "avif":
-        im.save(path, "AVIF", quality=quality, speed=6)
+        try:
+            im.save(path, "AVIF", quality=quality, speed=6)
+        except (KeyError, OSError) as e:
+            raise RuntimeError("Web Export: this ComfyUI's Pillow can't write avif. Set image_format to webp, or "
+                               "update Pillow (11.3 or later).") from e
     elif fmt == "webp":
         im.save(path, "WEBP", quality=quality, method=5)
     else:
@@ -43,7 +47,7 @@ def resolve(output_dir, prefix):
         parts = ["photo_finish", "web", "photo"]
     folder = os.path.abspath(os.path.join(output_dir, *parts[:-1]))
     if os.path.commonpath([folder, os.path.abspath(output_dir)]) != os.path.abspath(output_dir):
-        raise ValueError(f"web export folder is outside the output folder: {prefix}")
+        raise ValueError(f"Web Export: prefix must stay inside ComfyUI's output folder (no .. or full paths); got {prefix!r}")
     return folder, parts[-1]
 
 

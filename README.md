@@ -24,15 +24,21 @@ If ComfyUI listens on your network (`--listen 0.0.0.0`, for example), ComfyUI-Ma
 version that its security scan flagged. To allow this pack, add the line `photo-finish` to `nodepack-whitelist.list`
 next to ComfyUI-Manager's `config.ini` (in `ComfyUI/user/__manager/`).
 
-- Describe Scene Colors and Fibo Edit Prompt use a vision model. That's a local one loaded with Load CLIP (for example
-  Qwen3.5), or Claude, which needs an API key. See Credentials below.
+- Describe Scene Colors and Fibo Edit Prompt use a vision model loaded with Load CLIP (for example Qwen3.5). Fibo Edit
+  Prompt can use Claude instead, which needs an API key. See Credentials below.
 - Face Identity Check and the QA Gate's face scores download FaceNet weights (about 110 MB) the first time they run.
   See Face recognition weights below.
 
 ## Examples
 
-The workflows are in [examples/](examples) and their photos in [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media). Copy the photos to
-`ComfyUI/input/photo_finish_examples/` and drag a workflow into ComfyUI. The times are on an RTX 5080.
+The workflows are in [examples/](examples) and their photos in [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media). Copy the photos
+straight into `ComfyUI/input/` (the `shoebox` folder too, as `ComfyUI/input/shoebox/`); GitHub can't download a folder,
+so the quickest way to get them all is the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip).
+Then drag a workflow into ComfyUI, or open it from ComfyUI's template browser, where the examples are listed under
+photo-finish. The times are on an RTX 5080.
+
+The before-and-after compare at the end of most examples needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node
+Design). In the classic look it shows only a placeholder, and the save node next to it shows the result.
 
 | Example | Shows | Needs | Time |
 | --- | --- | --- | --- |
@@ -121,8 +127,8 @@ with links.
 
 This example made the image at the top. It does the whole job on a badly damaged print, from the scan to the files
 for a web page. Claude writes the prompt, Fibo 2 repairs and colorizes the photo, and Color Only keeps the scan's own
-faces and detail everywhere except where the print was damaged. Nothing is saved until you approve the result at QA
-Gate.
+faces and detail everywhere except where the print was damaged. The finished photo and the web files are saved only
+once you approve the result at QA Gate.
 
 ![The father's face in four panels: the flaked scan, the damage Color Only found marked in red, Fibo's repaired but redrawn face, and the final result with his face from the scan and Fibo's repair in the damaged spots](docs/images/family_damage.jpg)
 
@@ -166,19 +172,20 @@ last, after any resizing.
 
 ### Restoration
 
-**Perspective Correct (Corner Pin)** straightens a photo of a print that was taken at an angle. You drag four handles
+**Perspective Correct** straightens a photo of a print that was taken at an angle. You drag four handles
 onto the print's corners in the editor, and it can recover the print's real proportions and snap to a standard print
 size.
 
 **Describe Scene Colors** asks a vision model for the natural colors of the photo's setting ("blue sky, green lawn,
 clear water"). It never describes the people. A filter drops phrases about people, animals, clothing and vehicles, and
-a yes/no check confirms sky, clouds, water and snow before they're kept.
+a yes/no check confirms sky, clouds, water and snow before they're kept. Its scene_prompt output is a sentence to add to
+the end of your restore prompt, for example with a text concatenate node before the text encoder.
 
 **Fibo Edit Prompt** writes an edit prompt in the format that Fibo 2 was trained on, which is a structured caption
 of the finished photo plus a short instruction. Close portraits get full detail, while groups and distant people are
 only mentioned in general terms, because Fibo 2 tends to invent people when small figures are described in detail.
 
-**Color Only (Keep Original Detail)** takes the color and broad light and shade from a colorized image, and the fine
+**Color Only** takes the color and broad light and shade from a colorized image, and the fine
 detail from the original at full resolution. Faces keep their exact features, expressions and grain. It finds where
 the colorized frame sits in the original by itself, even if the image was stretched or cropped for the colorizer.
 With remove_damage on, it takes the colorized image's detail wherever the original has dust, scratches, cracks or
@@ -193,14 +200,14 @@ drifted toward someone else. Both images are compared in grayscale, so colorizin
 each run, so a queue of runs works through the folder. A text file with the same name as a photo comes out of its
 `notes` output, which can feed Fibo Edit Prompt's known facts.
 
-**Output Names (per photo)** gives every save node a filename prefix that keeps each photo's outputs together in one
+**Output Names** gives every save node a filename prefix that keeps each photo's outputs together in one
 folder, with intermediate passes and web files in their own subfolders.
 
 **QA Gate** stops the run until you approve the image. It shows the image with a slider against the original, face
 similarity scores and any text. Approving re-runs the workflow, and since everything before the gate is cached, only
 what comes after it runs. Approval belongs to that exact image, so a new seed or prompt locks the gate again. With
-auto_approve_faces set, it passes images whose faces all score high enough, and its `held` output marks the rest, so a
-batch can save them for review.
+auto_approve_faces set, it passes images whose faces all score high enough, with none missing or added, and its `held`
+output marks the rest, so a batch can save them for review.
 
 **QA Video Gate** does the same for a video, with its sound, for example before a paid upscale.
 
@@ -212,7 +219,7 @@ node that uses it is skipped, so you can switch a whole branch on and off.
 
 ## Credentials
 
-With Claude selected, the nodes look for a key in this order and use the first one they find.
+With Claude selected, Fibo Edit Prompt looks for a key in this order and uses the first one it finds.
 
 1. The file `anthropic_api_key.txt` in the ComfyUI user folder (`ComfyUI/user/`).
 2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment. ComfyUI only sees a variable that was set

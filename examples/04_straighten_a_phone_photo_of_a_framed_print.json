@@ -1,8 +1,8 @@
 {
- "id": "b85cee03-1041-422c-a482-6e7a22c0c934",
+ "id": "6d8ab39d-2e38-4259-8570-212f23660497",
  "revision": 0,
- "last_node_id": 15,
- "last_link_id": 13,
+ "last_node_id": 10,
+ "last_link_id": 8,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
+    "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    ],
    "widgets_values_named": {
-    "text": "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/photo_finish_examples/`."
+    "text": "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -152,11 +152,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "photo_finish_examples/framed_pilot_portrait.jpg",
+    "framed_pilot_portrait.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "photo_finish_examples/framed_pilot_portrait.jpg",
+    "image": "framed_pilot_portrait.jpg",
     "upload": "image"
    }
   },
@@ -169,7 +169,7 @@
    ],
    "size": [
     450,
-    600
+    825
    ],
    "flags": {},
    "order": 3,
@@ -259,8 +259,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      3,
-      12
+      2,
+      7
      ]
     },
     {
@@ -277,13 +277,12 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      2
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "PhotoFinishPerspectiveCorrect"
+    "Node name for S&R": "PhotoFinishPerspectiveCorrect",
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     "[[0.0587,0.1465],[0.8567,0.164],[0.77,0.883],[0.132,0.897]]",
@@ -298,71 +297,14 @@
   },
   {
    "id": 5,
-   "type": "PreviewAny",
-   "pos": [
-    2000,
-    130
-   ],
-   "size": [
-    450,
-    150
-   ],
-   "flags": {},
-   "order": 5,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "source",
-     "locked": null,
-     "name": "source",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "*",
-     "pos": null,
-     "link": 2
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "STRING",
-     "locked": null,
-     "name": "STRING",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "slot_index": null,
-     "links": null
-    }
-   ],
-   "title": "Perspective report",
-   "properties": {
-    "Node name for S&R": "PreviewAny"
-   },
-   "widgets_values": [],
-   "widgets_values_named": {}
-  },
-  {
-   "id": 6,
    "type": "PhotoFinishSmartColorBalance",
    "pos": [
-    2650,
-    530
+    2075,
+    105
    ],
    "size": [
     325,
-    150
+    200
    ],
    "flags": {},
    "order": 4,
@@ -382,7 +324,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 3
+     "link": 2
     },
     {
      "color_off": null,
@@ -435,7 +377,7 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      5
+      3
      ]
     },
     {
@@ -452,13 +394,13 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      4
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "PhotoFinishSmartColorBalance"
+    "Node name for S&R": "PhotoFinishSmartColorBalance",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     0.7,
@@ -470,18 +412,18 @@
    }
   },
   {
-   "id": 7,
+   "id": 6,
    "type": "PhotoFinishSmartTone",
    "pos": [
-    3100,
-    405
+    2525,
+    105
    ],
    "size": [
     325,
-    200
+    250
    ],
    "flags": {},
-   "order": 6,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -498,7 +440,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 5
+     "link": 3
     },
     {
      "color_off": null,
@@ -585,7 +527,7 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      7
+      4
      ]
     },
     {
@@ -602,13 +544,13 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      6
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "PhotoFinishSmartTone"
+    "Node name for S&R": "PhotoFinishSmartTone",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     0.6,
@@ -624,18 +566,18 @@
    }
   },
   {
-   "id": 8,
+   "id": 7,
    "type": "PhotoFinishSmartSaturation",
    "pos": [
-    3550,
-    255
+    2975,
+    105
    ],
    "size": [
     325,
-    225
+    325
    ],
    "flags": {},
-   "order": 8,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -652,7 +594,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 7
+     "link": 4
     },
     {
      "color_off": null,
@@ -805,7 +747,7 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      9
+      5
      ]
     },
     {
@@ -822,13 +764,13 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      8
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "PhotoFinishSmartSaturation"
+    "Node name for S&R": "PhotoFinishSmartSaturation",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     0.12,
@@ -850,18 +792,18 @@
    }
   },
   {
-   "id": 9,
+   "id": 8,
    "type": "PhotoFinishSmartGrain",
    "pos": [
-    4000,
+    3425,
     105
    ],
    "size": [
     325,
-    250
+    325
    ],
    "flags": {},
-   "order": 10,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -878,7 +820,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 9
+     "link": 5
     },
     {
      "color_off": null,
@@ -999,8 +941,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      11,
-      13
+      6,
+      8
      ]
     },
     {
@@ -1017,13 +959,13 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      10
-     ]
+     "links": null
     }
    ],
    "properties": {
-    "Node name for S&R": "PhotoFinishSmartGrain"
+    "Node name for S&R": "PhotoFinishSmartGrain",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     "medium format (6x7)",
@@ -1045,238 +987,10 @@
    }
   },
   {
-   "id": 10,
-   "type": "PreviewAny",
-   "pos": [
-    3100,
-    705
-   ],
-   "size": [
-    325,
-    150
-   ],
-   "flags": {},
-   "order": 7,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "source",
-     "locked": null,
-     "name": "source",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "*",
-     "pos": null,
-     "link": 4
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "STRING",
-     "locked": null,
-     "name": "STRING",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "slot_index": null,
-     "links": null
-    }
-   ],
-   "title": "Report",
-   "properties": {
-    "Node name for S&R": "PreviewAny"
-   },
-   "widgets_values": [],
-   "widgets_values_named": {}
-  },
-  {
-   "id": 11,
-   "type": "PreviewAny",
-   "pos": [
-    3550,
-    580
-   ],
-   "size": [
-    325,
-    150
-   ],
-   "flags": {},
-   "order": 9,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "source",
-     "locked": null,
-     "name": "source",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "*",
-     "pos": null,
-     "link": 6
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "STRING",
-     "locked": null,
-     "name": "STRING",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "slot_index": null,
-     "links": null
-    }
-   ],
-   "title": "Report",
-   "properties": {
-    "Node name for S&R": "PreviewAny"
-   },
-   "widgets_values": [],
-   "widgets_values_named": {}
-  },
-  {
-   "id": 12,
-   "type": "PreviewAny",
-   "pos": [
-    4000,
-    455
-   ],
-   "size": [
-    325,
-    150
-   ],
-   "flags": {},
-   "order": 11,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "source",
-     "locked": null,
-     "name": "source",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "*",
-     "pos": null,
-     "link": 8
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "STRING",
-     "locked": null,
-     "name": "STRING",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "slot_index": null,
-     "links": null
-    }
-   ],
-   "title": "Report",
-   "properties": {
-    "Node name for S&R": "PreviewAny"
-   },
-   "widgets_values": [],
-   "widgets_values_named": {}
-  },
-  {
-   "id": 13,
-   "type": "PreviewAny",
-   "pos": [
-    4450,
-    130
-   ],
-   "size": [
-    325,
-    150
-   ],
-   "flags": {},
-   "order": 14,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "source",
-     "locked": null,
-     "name": "source",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "*",
-     "pos": null,
-     "link": 10
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "STRING",
-     "locked": null,
-     "name": "STRING",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "slot_index": null,
-     "links": null
-    }
-   ],
-   "title": "Report",
-   "properties": {
-    "Node name for S&R": "PreviewAny"
-   },
-   "widgets_values": [],
-   "widgets_values_named": {}
-  },
-  {
-   "id": 14,
+   "id": 9,
    "type": "SaveImage",
    "pos": [
-    4975,
+    3950,
     105
    ],
    "size": [
@@ -1284,7 +998,7 @@
     575
    ],
    "flags": {},
-   "order": 12,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1301,7 +1015,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 11
+     "link": 6
     },
     {
      "color_off": null,
@@ -1350,10 +1064,10 @@
    "color": "#a14a4a"
   },
   {
-   "id": 15,
+   "id": 10,
    "type": "ImageCompare",
    "pos": [
-    4975,
+    3950,
     780
    ],
    "size": [
@@ -1361,7 +1075,7 @@
     575
    ],
    "flags": {},
-   "order": 13,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1378,7 +1092,7 @@
      "shape": 7,
      "type": "IMAGE",
      "pos": null,
-     "link": 12
+     "link": 7
     },
     {
      "color_off": null,
@@ -1393,7 +1107,7 @@
      "shape": 7,
      "type": "IMAGE",
      "pos": null,
-     "link": 13
+     "link": 8
     },
     {
      "color_off": null,
@@ -1414,7 +1128,7 @@
     }
    ],
    "outputs": [],
-   "title": "Compare: straightened vs finished",
+   "title": "Compare (needs Nodes 2.0): straightened vs finished",
    "properties": {
     "Node name for S&R": "ImageCompare"
    },
@@ -1434,14 +1148,14 @@
   [
    2,
    4,
-   1,
+   0,
    5,
    0,
-   "STRING"
+   "IMAGE"
   ],
   [
    3,
-   4,
+   5,
    0,
    6,
    0,
@@ -1450,45 +1164,21 @@
   [
    4,
    6,
-   1,
-   10,
    0,
-   "STRING"
+   7,
+   0,
+   "IMAGE"
   ],
   [
    5,
+   7,
+   0,
+   8,
+   0,
+   "IMAGE"
+  ],
+  [
    6,
-   0,
-   7,
-   0,
-   "IMAGE"
-  ],
-  [
-   6,
-   7,
-   1,
-   11,
-   0,
-   "STRING"
-  ],
-  [
-   7,
-   7,
-   0,
-   8,
-   0,
-   "IMAGE"
-  ],
-  [
-   8,
-   8,
-   1,
-   12,
-   0,
-   "STRING"
-  ],
-  [
-   9,
    8,
    0,
    9,
@@ -1496,34 +1186,18 @@
    "IMAGE"
   ],
   [
-   10,
-   9,
-   1,
-   13,
-   0,
-   "STRING"
-  ],
-  [
-   11,
-   9,
-   0,
-   14,
-   0,
-   "IMAGE"
-  ],
-  [
-   12,
+   7,
    4,
    0,
-   15,
+   10,
    0,
    "IMAGE"
   ],
   [
-   13,
-   9,
+   8,
+   8,
    0,
-   15,
+   10,
    1,
    "IMAGE"
   ]
@@ -1560,8 +1234,8 @@
    "bounding": [
     1375,
     0,
-    1125,
-    800
+    550,
+    1025
    ],
    "color": "#3f789e",
    "flags": {}
@@ -1570,10 +1244,10 @@
    "id": 4,
    "title": "3. Finish (no models)",
    "bounding": [
-    2600,
+    2025,
     0,
-    2225,
-    950
+    1775,
+    525
    ],
    "color": "#8A8",
    "flags": {}
@@ -1582,7 +1256,7 @@
    "id": 5,
    "title": "4. Save & compare",
    "bounding": [
-    4925,
+    3900,
     0,
     550,
     1450
@@ -1595,10 +1269,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.45,
+   "scale": 0.85,
    "offset": [
-    40,
-    40
+    94,
+    129
    ]
   },
   "reroutes": null

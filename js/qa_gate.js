@@ -8,6 +8,8 @@ const NODE = "PhotoFinishQAGate";
 const VIDEO_NODE = "PhotoFinishQAVideoGate";
 const STATES = {
   idle: ["#3a3a3a", "Run the workflow; it stops here for your check."],
+  idleApproved: ["#2e6b3a", "Approved earlier. Run the workflow to carry on from here."],
+  idleLoaded: ["#2e6b3a", "An image is loaded. Run the workflow to pass it on from here."],
   waiting: ["#8a6212", "Waiting for your approval. Everything after this node is on hold."],
   approved: ["#2e6b3a", "Approved. The rest of the workflow runs from here."],
   auto: ["#2e5d6b", "Auto-approved: every face scored above the threshold."],
@@ -16,27 +18,28 @@ const STATES = {
 };
 
 const viewUrl = (f) => f && api.apiURL(`/view?filename=${encodeURIComponent(f.filename)}&subfolder=${encodeURIComponent(f.subfolder ?? "")}&type=${f.type ?? "temp"}`);
+// short tags for the faces that couldn't be scored
+const FACE_TAGS = { "face not found in the result": "missing", "face in the result that isn't in the original": "added" };
 const faceColor = (s) => (s == null ? "#ddd" : s >= 0.8 ? "#3cc85a" : s >= 0.65 ? "#f0c828" : "#eb3c32");
 
-function linkOf(id) {
-  const links = app.graph.links;
-  return links?.get ? links.get(id) : links?.[id];
-}
-
-// nearest node upstream with a seed widget: breadth-first, so a seed one hop away wins over one further back
+// nearest node upstream with a seed widget: breadth-first, so a seed one hop away wins over one further back.
+// Photo Finish's own seeds (Smart Grain) are skipped: a new take means a new sampler seed, not new grain.
 function seededUpstream(node) {
   const seen = new Set([node.id]);
   let frontier = [node];
   while (frontier.length) {
     const next = [];
     for (const n of frontier) {
-      for (const inp of n.inputs ?? []) {
-        if (inp.link == null) continue;
-        const src = app.graph.getNodeById(linkOf(inp.link)?.origin_id);
+      for (const i of (n.inputs ?? []).keys()) {
+        const link = n.getInputLink?.(i);
+        if (!link) continue;
+        const src = app.graph.getNodeById(link.origin_id);
         if (!src || seen.has(src.id)) continue;
         seen.add(src.id);
-        const w = src.widgets?.find((x) => x.name === "seed" || x.name === "noise_seed");
-        const linked = w && src.inputs?.find((i) => i.name === w.name && i.link != null);
+        const own = String(src.comfyClass ?? src.type ?? "").startsWith("PhotoFinish");
+        const w = !own && src.widgets?.find((x) => x.name === "seed" || x.name === "noise_seed");
+        const wi = w ? src.inputs?.findIndex((x) => x.name === w.name) ?? -1 : -1;
+        const linked = wi >= 0 && src.isInputConnected?.(wi);
         if (w && !linked) return { node: src, widget: w };
         next.push(src);
       }
@@ -52,13 +55,53 @@ async function queue() {
   else await app.queuePrompt(0, 1);
 }
 
+// Queue the run the gate is showing again, not the next one. A widget with a control after generate (Load Photo From
+// Folder's index, a randomized seed) has already moved on since that run was queued, so it would bring in the next
+// photo or a new take. Put each one back to the value the reviewed run used, from the server's history, hold it
+// fixed for this one queue, then restore the moved-on values for the next ordinary Run. `except` keeps its new value.
+async function queueReplay(promptId, gateId, except = null) {
+  const held = [];
+  try {
+    let prompt = null;
+    if (promptId) {
+      const r = await api.fetchApi(`/history/${encodeURIComponent(promptId)}`);
+      prompt = r.ok ? (await r.json())?.[promptId]?.prompt?.[2] : null;
+    } else {
+      // after a reload the panel no longer knows its run: take the latest one in which this gate ran
+      const r = await api.fetchApi("/history?max_items=32");
+      const runs = r.ok ? Object.values(await r.json()) : [];
+      prompt = runs.filter((h) => h?.outputs?.[String(gateId)]).at(-1)?.prompt?.[2] ?? null;
+    }
+    for (const n of prompt ? app.graph._nodes : []) {
+      const inputs = prompt[String(n.id)]?.inputs;
+      for (const w of inputs ? n.widgets ?? [] : []) {
+        const control = w.linkedWidgets?.find((l) => l.name === "control_after_generate");
+        const used = inputs[w.name];
+        if (!control || w === except || used === undefined || typeof used === "object") continue;
+        held.push([w, w.value, control, control.value]);
+        w.value = used;
+        control.value = "fixed";
+      }
+    }
+  } catch (err) {
+    console.warn("[PhotoFinish] QA Gate couldn't read the reviewed run's values:", err);
+  }
+  try {
+    await queue();
+  } finally {
+    for (const [w, value, control, mode] of held) { w.value = value; control.value = mode; }
+  }
+}
+
 function button(label, primary) {
   const b = document.createElement("button");
   b.textContent = label;
   Object.assign(b.style, {
-    flex: "1", padding: "7px 8px", borderRadius: "6px", cursor: "pointer", fontSize: "12px", fontWeight: "600",
+    flex: "1", padding: "7px 6px", borderRadius: "6px", cursor: "pointer", fontSize: "12px", fontWeight: "600",
+    whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: "0",
     border: "1px solid " + (primary ? "#3f8f55" : "#555"), background: primary ? "#2f7a45" : "#333", color: "#eee",
   });
+  b.title = label;
   b.addEventListener("pointerdown", (e) => e.stopPropagation());
   return b;
 }
@@ -71,16 +114,26 @@ function createPanel(node, inputName) {
   let state = "idle";
   let split = 0.5;
   let imgs = { result: null, original: null };
+  let cleared = false;                                // "clear" dropped the last result: don't restore it
+  let promptId = null;                                // the run whose result the panel shows
 
   const root = document.createElement("div");
+  // its own dark card, so the text, the face colors and the buttons read the same on ComfyUI's light theme
   Object.assign(root.style, { display: "flex", flexDirection: "column", gap: "6px", width: "100%", height: "100%",
-                              boxSizing: "border-box", padding: "4px 2px", fontSize: "12px", color: "#ddd" });
+                              boxSizing: "border-box", padding: "6px", fontSize: "12px", color: "#ddd",
+                              background: "#1c1c1c", borderRadius: "8px" });
   const banner = document.createElement("div");
   Object.assign(banner.style, { padding: "6px 8px", borderRadius: "6px", fontWeight: "600", lineHeight: "1.35" });
   const viewer = document.createElement("div");
   Object.assign(viewer.style, { position: "relative", flex: "1 1 auto", minHeight: "180px", background: "#111", borderRadius: "6px", overflow: "hidden" });
   const canvas = document.createElement("canvas");
   Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", cursor: "ew-resize" });
+  canvas.tabIndex = 0;
+  canvas.setAttribute("role", "slider");
+  canvas.setAttribute("aria-label", "Before and after split");
+  canvas.setAttribute("aria-valuemin", "0");
+  canvas.setAttribute("aria-valuemax", "100");
+  canvas.title = "Drag, or use the arrow keys, to compare before and after. Double-click or Enter opens the full image.";
   viewer.append(canvas);
   const player = document.createElement("video");
   Object.assign(player, { controls: true, loop: true, playsInline: true, preload: "auto" });
@@ -89,8 +142,11 @@ function createPanel(node, inputName) {
   if (isVideo) { canvas.style.display = "none"; viewer.append(player); }
   const faces = document.createElement("div");
   faces.style.lineHeight = "1.4";
+  const summary = document.createElement("div");
+  Object.assign(summary.style, { lineHeight: "1.4", fontSize: "11px", color: "#bbb" });
   const text = document.createElement("textarea");
   text.readOnly = true;
+  text.title = "The text being checked, e.g. a prompt or a report. It passes through once approved.";
   Object.assign(text.style, { display: "none", height: "110px", resize: "vertical", background: "#1b1b1b", color: "#ccc",
                               border: "1px solid #444", borderRadius: "6px", padding: "6px", fontSize: "11px", fontFamily: "inherit" });
   text.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -109,25 +165,33 @@ function createPanel(node, inputName) {
   const ovLine = document.createElement("div");
   Object.assign(ovLine.style, { display: "none", fontSize: "11px", color: "#9fd3a8" });
   const ovName = document.createElement("span");
-  const ovClear = document.createElement("a");
+  const ovClear = document.createElement("button");
+  ovClear.type = "button";
   ovClear.textContent = "clear";
-  Object.assign(ovClear.style, { marginLeft: "8px", color: "#bbb", cursor: "pointer", textDecoration: "underline" });
+  ovClear.title = "Stop using the loaded image; the next run checks the image that comes in";
+  Object.assign(ovClear.style, { marginLeft: "8px", padding: "0 6px", color: "#ddd", background: "#333", border: "1px solid #555",
+                                 borderRadius: "4px", cursor: "pointer", font: "inherit" });
   ovClear.addEventListener("pointerdown", (e) => e.stopPropagation());
   ovLine.append(ovName, ovClear);
   const note = document.createElement("div");
-  Object.assign(note.style, { color: "#999", fontSize: "11px", minHeight: "14px" });
-  root.append(banner, viewer, faces, text, row, ovLine, note, picker);
+  Object.assign(note.style, { color: "#aaa", fontSize: "11px", minHeight: "14px" });
+  root.append(banner, viewer, faces, summary, text, row, ovLine, note, picker);
 
   function draw() {
     if (isVideo) return;
-    const r = viewer.getBoundingClientRect();
+    // CSS size, not the bounding box: a zoomed-out canvas would otherwise draw at its tiny on-screen size, and a
+    // zoom (a CSS transform) doesn't fire the ResizeObserver that would redraw it sharp
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, Math.round(r.width * dpr));
-    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    const cw = viewer.clientWidth, ch = viewer.clientHeight;
+    if (!cw || !ch) return;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
     const ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const res = imgs.result;
+    canvas.style.cursor = imgs.original ? "ew-resize" : "default";
     if (!res) {
+      canvas.title = "";
       ctx.fillStyle = "#666";
       ctx.font = `${12 * dpr}px sans-serif`;
       ctx.textAlign = "center";
@@ -140,6 +204,10 @@ function createPanel(node, inputName) {
     ctx.drawImage(res, x0, y0, w, h);
     const org = imgs.original;
     const sx = x0 + w * split;
+    canvas.style.cursor = org ? "ew-resize" : "default";
+    canvas.title = org ? "Drag, or use the arrow keys, to compare before and after. Double-click or Enter opens the full image."
+                       : "Double-click or Enter opens the full image. Connect original for a before and after slider.";
+    canvas.setAttribute("aria-valuenow", String(Math.round(split * 100)));
     if (org) {
       ctx.save();
       ctx.beginPath();
@@ -159,19 +227,26 @@ function createPanel(node, inputName) {
         ctx.fillStyle = "#fff";
         ctx.fillText(s, align === "left" ? x + 5 * dpr : x - 5 * dpr, y0 + 9 * dpr);
       };
-      tag("before", x0 + 6 * dpr, "left");
-      tag("after", x0 + w - 6 * dpr, "right");
+      if (split > 0.08) tag("before", x0 + 6 * dpr, "left");
+      if (split < 0.92) tag("after", x0 + w - 6 * dpr, "right");
     }
     for (const [i, f] of (info?.faces ?? []).entries()) {
       const [a, b, c, d] = f.box;
       ctx.strokeStyle = faceColor(f.s);
       ctx.lineWidth = 2 * dpr;
       ctx.strokeRect(x0 + a * w, y0 + b * h, (c - a) * w, (d - b) * h);
-      ctx.fillStyle = faceColor(f.s);
       ctx.font = `600 ${11 * dpr}px sans-serif`;
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
-      ctx.fillText(`${i + 1}${f.s != null ? " " + f.s.toFixed(2) : ""}`, x0 + a * w, y0 + b * h - 2 * dpr);
+      // a small face gets just its number, so labels don't run into each other (the Faces line has the scores)
+      const small = (c - a) * w < 44 * dpr;
+      const label = `${i + 1}${f.s != null && !small ? ": " + f.s.toFixed(2) : ""}`;
+      const ly = Math.max(y0 + b * h - 2 * dpr, y0 + 14 * dpr); // inside the photo, even for a face at the top edge
+      ctx.lineWidth = 3 * dpr;                        // a dark outline, so the label reads on any photo
+      ctx.strokeStyle = "rgba(0,0,0,0.85)";
+      ctx.strokeText(label, x0 + a * w, ly);
+      ctx.fillStyle = faceColor(f.s);
+      ctx.fillText(label, x0 + a * w, ly);
     }
   }
 
@@ -184,7 +259,7 @@ function createPanel(node, inputName) {
   }
 
   function render() {
-    const [bg, msg] = STATES[state];
+    const [bg, msg] = STATES[state === "idle" && override ? "idleLoaded" : state === "idle" && approved ? "idleApproved" : state];
     banner.style.background = bg;
     banner.textContent = msg;
     const fs = info?.faces ?? [];
@@ -197,19 +272,27 @@ function createPanel(node, inputName) {
         const s = document.createElement("span");
         s.style.color = faceColor(f.s);
         s.style.marginRight = "10px";
-        s.textContent = `${i + 1} ${f.s != null ? f.s.toFixed(2) : f.note}`;
+        s.textContent = `${i + 1}: ${f.s != null ? f.s.toFixed(2) : FACE_TAGS[f.note] ?? f.note}`;
         faces.append(s);
       });
-    } else if (info?.original || isVideo) {
-      faces.textContent = (info?.report ?? [])[1] ?? "";
+    }
+    // the report minus its first line (the banner says it) and the per-face lines (listed above)
+    summary.innerHTML = "";
+    for (const line of (info?.report ?? []).slice(1).filter((l) => !/^face \d+:/.test(l))) {
+      const d = document.createElement("div");
+      d.textContent = line;
+      if (/held|not found|doesn't have|likely changed|check the|could be judged|same shape/.test(line)) d.style.color = "#f0c828";
+      summary.append(d);
     }
     text.style.display = info?.text ? "block" : "none";
     if (info?.text && text.value !== info.text) text.value = info.text;
     const canApprove = !!info && state === "waiting";
     approveBtn.disabled = !canApprove;
     approveBtn.style.opacity = canApprove ? "1" : "0.45";
+    approveBtn.style.cursor = canApprove ? "pointer" : "default";
     retryBtn.disabled = !info;
     retryBtn.style.opacity = info ? "1" : "0.45";
+    retryBtn.style.cursor = info ? "pointer" : "default";
     ovLine.style.display = override ? "block" : "none";
     ovName.textContent = override ? `Loaded image: ${override.split("/").pop()}` : "";
     draw();
@@ -223,7 +306,7 @@ function createPanel(node, inputName) {
     note.textContent = "";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try { await queue(); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
+    try { await queueReplay(promptId, node.id); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
   });
   retryBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
@@ -237,7 +320,7 @@ function createPanel(node, inputName) {
     state = "running";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try { await queue(); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
+    try { await queueReplay(promptId, node.id, found.widget); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
   });
 
   loadBtn.addEventListener("click", (e) => { e.stopPropagation(); picker.click(); });
@@ -259,7 +342,7 @@ function createPanel(node, inputName) {
       note.textContent = `Using ${f.name}; running the rest of the workflow.`;
       render();
       app.graph.setDirtyCanvas(true, true);
-      await queue();
+      await queueReplay(promptId, node.id);
     } catch (err) {
       note.textContent = `Couldn't load the image: ${err.message ?? err}`;
     }
@@ -267,8 +350,13 @@ function createPanel(node, inputName) {
   ovClear.addEventListener("click", (e) => {
     e.stopPropagation();
     override = "";
-    if (state === "override") state = info ? "waiting" : "idle";
-    note.textContent = "Cleared. The next run checks the image that comes in.";
+    // the last result belongs to the loaded image, so approving it would only stop at the gate again
+    info = null;
+    imgs = { result: null, original: null };
+    cleared = true;
+    state = "idle";
+    note.textContent = approved ? "Cleared. The next run checks the image that comes in; an earlier approval still counts if it's the same image."
+                                : "Cleared. The next run checks the image that comes in.";
     render();
     app.graph.setDirtyCanvas(true, true);
   });
@@ -295,10 +383,19 @@ function createPanel(node, inputName) {
   canvas.addEventListener("pointerup", end);
   canvas.addEventListener("pointercancel", end);
   canvas.addEventListener("mousedown", (e) => { if (imgs.original) e.stopPropagation(); });
-  canvas.addEventListener("dblclick", (e) => {
-    e.stopPropagation();
+  const openFull = () => {
     const u = viewUrl(info?.result);
     if (u) window.open(u, "_blank");
+  };
+  canvas.addEventListener("dblclick", (e) => { e.stopPropagation(); openFull(); });
+  canvas.addEventListener("keydown", (e) => {
+    const to = { ArrowLeft: split - 0.05, ArrowRight: split + 0.05, Home: 0, End: 1 }[e.key];
+    if (e.key === "Enter") { e.stopPropagation(); e.preventDefault(); openFull(); return; }
+    if (to === undefined || !imgs.original) return;
+    e.stopPropagation();
+    e.preventDefault();
+    split = Math.min(1, Math.max(0, to));
+    draw();
   });
 
   function apply(q) {
@@ -320,14 +417,14 @@ function createPanel(node, inputName) {
     const d = e.detail;
     if (String(d?.display_node ?? d?.node) !== String(node.id)) return;
     const q = d.output?.qa?.[0];
-    if (q) apply(q);
+    if (q) { cleared = false; promptId = d.prompt_id ?? promptId; apply(q); }
   };
   api.addEventListener("executed", onExecuted);
   // after a page reload or a workflow-tab switch the panel starts empty: pick up the last result
   // the frontend still holds for this node
   const restore = setInterval(() => {
     if (!node.graph && !root.isConnected) { clearInterval(restore); return; }
-    if (info) return;
+    if (info || cleared) return;
     const q = app.nodeOutputs?.[String(node.id)]?.qa?.[0];
     if (q) apply(q);
   }, 1000);
@@ -351,6 +448,9 @@ function createPanel(node, inputName) {
     },
     getMinHeight: () => 420,
     hideOnZoom: false,
+    // stay on the node: the properties panel would otherwise take the panel and leave the node half width
+    hideInPanel: true,
+    surfaces: { canvas: "shown", vueNode: "shown", panel: "never" },
   });
   render();
   return widget;
@@ -375,6 +475,6 @@ app.registerExtension({
   nodeCreated(node) {
     if (![NODE, VIDEO_NODE].includes(node.constructor?.comfyClass)) return;
     const [w, h] = node.size;
-    node.setSize([Math.max(w, 420), Math.max(h, 640)]);
+    node.setSize([Math.max(w, 460), Math.max(h, 800)]); // room for the photo, the text box and the buttons
   },
 });

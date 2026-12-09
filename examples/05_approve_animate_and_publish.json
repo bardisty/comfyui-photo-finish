@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/photo_finish_examples/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
+    "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
    ],
    "widgets_values_named": {
-    "text": "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/photo_finish_examples/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
+    "text": "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -236,11 +236,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "photo_finish_examples/mother_and_children_1903.jpg",
+    "mother_and_children_1903.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "photo_finish_examples/mother_and_children_1903.jpg",
+    "image": "mother_and_children_1903.jpg",
     "upload": "image"
    }
   },
@@ -366,7 +366,8 @@
    ],
    "title": "Crop the scan (corners from example 02)",
    "properties": {
-    "Node name for S&R": "PhotoFinishPerspectiveCorrect"
+    "Node name for S&R": "PhotoFinishPerspectiveCorrect",
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
@@ -471,11 +472,11 @@
     "Node name for S&R": "LoadImage"
    },
    "widgets_values": [
-    "photo_finish_examples/mother_and_children_1903_restored.jpg",
+    "mother_and_children_1903_restored.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "photo_finish_examples/mother_and_children_1903_restored.jpg",
+    "image": "mother_and_children_1903_restored.jpg",
     "upload": "image"
    }
   },
@@ -696,7 +697,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "PhotoFinishOutputNames"
+    "Node name for S&R": "PhotoFinishOutputNames",
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     "mother-and-children-1903",
@@ -891,7 +893,8 @@
    ],
    "title": "QA Gate: approve the photo",
    "properties": {
-    "Node name for S&R": "PhotoFinishQAGate"
+    "Node name for S&R": "PhotoFinishQAGate",
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     "",
@@ -1217,7 +1220,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProCanvas"
+    "Node name for S&R": "MiniMaxH3ProCanvas",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "768p (native, best)",
@@ -1753,7 +1757,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProContextIR"
+    "Node name for S&R": "MiniMaxH3ProContextIR",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "A studio portrait from 1903. A mother stands behind her daughter and son in front of a plain studio backdrop. She looks down at her children with a small, warm smile, and her hand rests on her daughter's shoulder. The girl with dark curls turns her head toward her brother and back to the camera, her pearls shifting a little. The boy keeps his arms crossed, glances up at his mother, and his mouth twitches into a grin. The colors stay as they are in the photo.",
@@ -2478,7 +2483,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProImageToVideo"
+    "Node name for S&R": "MiniMaxH3ProImageToVideo",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -2680,7 +2686,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "Quality: base model, 30 steps",
@@ -3354,7 +3361,8 @@
    ],
    "title": "QA Video Gate: approve the first pass",
    "properties": {
-    "Node name for S&R": "PhotoFinishQAVideoGate"
+    "Node name for S&R": "PhotoFinishQAVideoGate",
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     ""
@@ -3499,7 +3507,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "PhotoFinishRunIf"
+    "Node name for S&R": "PhotoFinishRunIf",
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     true
@@ -3759,7 +3768,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProEncodeFrames"
+    "Node name for S&R": "MiniMaxH3ProEncodeFrames",
+    "cnr_id": "minimax-h3-pro"
    }
   },
   {
@@ -4040,7 +4050,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProHiResPass"
+    "Node name for S&R": "MiniMaxH3ProHiResPass",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     true,
@@ -4243,7 +4254,8 @@
    ],
    "title": "Hi-res sampling (Turbo LoRA, 4 steps, denoise 0.30)",
    "properties": {
-    "Node name for S&R": "MiniMaxH3ProSamplingPreset"
+    "Node name for S&R": "MiniMaxH3ProSamplingPreset",
+    "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
     "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
@@ -5276,7 +5288,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "PhotoFinishWebExport"
+    "Node name for S&R": "PhotoFinishWebExport",
+    "cnr_id": "photo-finish"
    },
    "widgets_values": [
     "photo_finish/web/photo",
@@ -5975,10 +5988,10 @@
  "config": {},
  "extra": {
   "ds": {
-   "scale": 0.45,
+   "scale": 0.85,
    "offset": [
-    40,
-    40
+    94,
+    129
    ]
   },
   "reroutes": null

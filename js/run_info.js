@@ -1,0 +1,147 @@
+// Shows each Photo Finish node's report (what it measured and changed, where Web Export wrote its files) in a box on
+// the node, the same text preview that Preview Any uses. The box is added when a node is created, four lines tall, so
+// a node never changes size when it runs or loads. A longer report scrolls, with a visible scrollbar, and on nodes
+// without an image preview the box grows when you make the node taller. The node remembers it has the box (a property
+// saved with the workflow), so nodes saved before the box existed load at their old size, without it. The box's text
+// is never saved; a cached run re-sends it. Adapted from MiniMax H3 Pro's web/run_info.js.
+import { app } from "../../scripts/app.js";
+
+const PREFIX = "PhotoFinish";
+const SKIP = new Set(["PhotoFinishQAGate", "PhotoFinishQAVideoGate", "PhotoFinishRunIf"]); // the gates have a panel
+// Nodes that show an image get no box: in Nodes 2.0 a text box beside an image preview makes the node grow. Perspective
+// Correct shows its report in its editor, and Face Identity Check draws its summary onto the annotated image.
+const WITH_IMAGE = new Set(["PhotoFinishPerspectiveCorrect", "PhotoFinishFaceIdentityCheck"]);
+const LINE = 15;
+const BOX = 4 * LINE + 28; // four lines of 10 px monospace text, plus the box's padding and margin
+const MAX = 16 * LINE + 28;
+const FLAG = "photofinish_report_box";
+// fresh nodes big enough to use: Face Identity Check's photo (and the summary on it) readable, Fibo Edit Prompt's
+// text boxes more than a line each
+const MIN_SIZE = { PhotoFinishFaceIdentityCheck: [400, 560], PhotoFinishFiboEditPrompt: [420, 820] };
+const PLACEHOLDER = "The report appears here after a run.";
+
+function textOf(output) {
+  const text = output?.text;
+  if (text == null) return "";
+  return Array.isArray(text) ? text.filter((t) => t != null).join("\n\n") : String(text);
+}
+
+const boxOf = (node) => node.widgets?.find((w) => w.name === "preview_text");
+const previews = () => window.comfyAPI?.textPreviewWidgets;
+
+// the box's text area, in either renderer
+function areaOf(node) {
+  const el = boxOf(node)?.element;
+  return (el?.tagName === "TEXTAREA" ? el : el?.querySelector?.("textarea"))
+    ?? document.querySelector(`[data-node-id="${node.id}"] .widget-text-preview textarea`);
+}
+
+// a report longer than the box gets a scrollbar you can see, in the theme's text color
+function markOverflow(node, tries = 0) {
+  const area = areaOf(node);
+  if (!area) {
+    if (tries < 30) requestAnimationFrame(() => markOverflow(node, tries + 1));
+    return;
+  }
+  const more = area.scrollHeight > area.clientHeight + 1;
+  area.style.overflowY = more ? "scroll" : "auto";
+  area.style.scrollbarColor = more ? "var(--descrip-text, #999) transparent" : "";
+}
+
+function addBox(node, nodeType) {
+  const api = previews();
+  if (!api?.addTextPreviewWidgets || boxOf(node)) return;
+  const size = [...node.size];
+  api.addTextPreviewWidgets(node);
+  const mode = node.widgets.find((w) => w.name === "preview_mode");
+  if (mode) mode.hidden = true; // a report has no use for the Plain text / Markdown switch
+  const box = boxOf(node);
+  if (box?.options) {
+    box.options.getMinHeight = () => BOX;
+    box.options.getMaxHeight = () => MAX;
+  }
+  // the frontend still holds the last run's output after a tab switch or a reload of the same workflow
+  const last = textOf(app.nodeOutputs?.[String(node.id)]);
+  api.updateTextPreviewWidgets(node, { text: [last || PLACEHOLDER] });
+  node.properties ??= {};
+  node.properties[FLAG] = true;
+  const min = node.computeSize();
+  node.setSize([Math.max(size[0], min[0]), Math.max(size[1], min[1])]);
+  markOverflow(node);
+}
+
+function showText(node, output) {
+  const text = textOf(output);
+  const api = previews();
+  if (!text || !boxOf(node) || !api?.updateTextPreviewWidgets) return;
+  api.updateTextPreviewWidgets(node, output);
+  requestAnimationFrame(() => markOverflow(node));
+}
+
+// Nodes 2.0 lays the box out itself and would give it a tall node's spare height. Mark each Photo Finish node that
+// has a box whenever Nodes 2.0 mounts it (on load, or when the renderer is switched on later), and pin the box and its
+// wrapper with a stylesheet rule, which outlasts Vue re-rendering the node. The classic canvas uses getMinHeight above.
+const style = document.createElement("style");
+style.textContent = `
+[data-pf-report] .widget-text-preview { min-height: ${BOX}px !important; }
+[data-pf-report] .widget-text-preview textarea { min-height: ${BOX - 12}px !important; height: 100% !important; overflow-y: auto; }`;
+document.head.append(style);
+
+let pending = false;
+function markHosts() {
+  pending = false;
+  for (const host of document.querySelectorAll("[data-node-id]:not([data-pf-report])")) {
+    const node = app.graph?.getNodeById?.(host.dataset.nodeId);
+    if (!node?.properties?.[FLAG] || !boxOf(node)) continue;
+    host.dataset.pfReport = "1";
+    const area = host.querySelector(".widget-text-preview textarea");
+    // the wheel scrolls a report that overflows, instead of zooming the canvas under it
+    area?.addEventListener("wheel", (e) => { if (area.scrollHeight > area.clientHeight) e.stopPropagation(); }, { passive: true });
+  }
+}
+new MutationObserver(() => {
+  if (!pending) { pending = true; requestAnimationFrame(markHosts); }
+}).observe(document.body, { childList: true, subtree: true });
+
+// The classic canvas shows no tooltip over a multiline text box, so give each of the node's own text boxes its
+// tooltip as a hover title. Only widgets that are a text box themselves: a panel (QA Gate's) has its own titles.
+function titleTextBoxes(node, nodeData) {
+  const specs = { ...(nodeData.input?.required ?? {}), ...(nodeData.input?.optional ?? {}) };
+  for (const w of node.widgets ?? []) {
+    const tip = specs[w.name]?.[1]?.tooltip;
+    const area = w.element?.tagName === "TEXTAREA" ? w.element : w.inputEl?.tagName === "TEXTAREA" ? w.inputEl : null;
+    if (tip && area && !area.title) area.title = tip;
+  }
+}
+
+app.registerExtension({
+  name: "PhotoFinish.RunInfo",
+  async beforeRegisterNodeDef(nodeType, nodeData) {
+    if (!nodeData.name.startsWith(PREFIX)) return;
+    const reports = !SKIP.has(nodeData.name) && !WITH_IMAGE.has(nodeData.name)
+      && ((nodeData.output_name ?? []).includes("report") || nodeData.name === "PhotoFinishOutputNames");
+    const onNodeCreated = nodeType.prototype.onNodeCreated;
+    nodeType.prototype.onNodeCreated = function () {
+      const r = onNodeCreated?.apply(this, arguments);
+      // a node loaded from a workflow is configured right after it's created: wait to see whether it had the box
+      setTimeout(() => {
+        const min = MIN_SIZE[nodeData.name];
+        if (min && !this._pfConfigured) this.setSize([Math.max(this.size[0], min[0]), Math.max(this.size[1], min[1])]);
+        if (reports && (!this._pfConfigured || this.properties?.[FLAG])) addBox(this, nodeData.name);
+        titleTextBoxes(this, nodeData);
+      }, 0);
+      return r;
+    };
+    const onConfigure = nodeType.prototype.onConfigure;
+    nodeType.prototype.onConfigure = function () {
+      this._pfConfigured = true;
+      return onConfigure?.apply(this, arguments);
+    };
+    if (!reports) return;
+    const onExecuted = nodeType.prototype.onExecuted;
+    nodeType.prototype.onExecuted = function (output) {
+      onExecuted?.apply(this, arguments);
+      showText(this, output);
+    };
+  },
+});

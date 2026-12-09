@@ -10,7 +10,7 @@ import comfy.utils
 from comfy_api.latest import io, ui
 
 from . import delivery, faceid
-from .common import CATEGORY, _report, _face_summary, photo_id
+from .common import CATEGORY, _report, _ui, _face_summary, _shape_note, photo_id
 
 
 class OutputNames(io.ComfyNode):
@@ -21,21 +21,29 @@ class OutputNames(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="PhotoFinishOutputNames",
-            display_name="Output Names (per photo)",
-            search_aliases=["filename", "prefix", "output folder", "save names"],
+            display_name="Output Names",
+            search_aliases=["filename", "prefix", "output folder", "save names", "photo finish"],
             description="Filename prefixes that keep each photo's outputs together: <folder>/<photo>/<photo>_1_before, _2_after, _3_video_frame, _4_video, _5_video_upscaled, with intermediate passes in <folder>/<photo>/work/ and web-ready files in <folder>/<photo>/web/. _2_review is for a result that QA Gate held back in a batch. Connect each output to a save node's filename_prefix.",
-            category=CATEGORY,
+            category=CATEGORY + "/pipeline",
             inputs=[
                 io.String.Input("photo_name", default="",
-                                tooltip="A short name for this photo, e.g. \"maurice-1952\". Lowercased, spaces become dashes. Empty: a short code from the image's content, the same every time for the same photo."),
+                                tooltip="A short name for this photo, e.g. \"maurice-1952\". Lowercased, accents dropped (é becomes e), and anything other than letters and digits becomes a dash. Empty: a short code from the image's content, the same every time for the same photo."),
                 io.String.Input("folder", default="photo_finish", tooltip="Folder inside ComfyUI's output folder."),
                 io.Image.Input("image", optional=True, tooltip="The original photo, for the automatic name."),
             ],
-            outputs=[io.String.Output(display_name=n) for n, _ in cls.STAGES + cls.WORK] + [io.String.Output(display_name="photo_id"),
-                                                                                            io.String.Output(display_name="web"),
-                                                                                            io.String.Output(display_name="video_upscaled"),
-                                                                                            io.String.Output(display_name="review")],
+            outputs=[io.String.Output(display_name=n, tooltip=tip) for (n, _), tip in zip(cls.STAGES + cls.WORK, [
+                         "<photo>_1_before: the straightened, cropped scan.",
+                         "<photo>_2_after: the finished photo.",
+                         "<photo>_3_video_frame: the frame the video starts from.",
+                         "<photo>_4_video: the video's first pass.",
+                         "work/<photo>_fibo: the restore model's raw result.",
+                         "work/<photo>_hires: an intermediate hi-res pass."])]
+                    + [io.String.Output(display_name="photo_id", tooltip="The photo's name on its own, e.g. for a caption."),
+                       io.String.Output(display_name="web", tooltip="web/<photo>: connect to Web Export's prefix."),
+                       io.String.Output(display_name="video_upscaled", tooltip="<photo>_5_video_upscaled: the final video."),
+                       io.String.Output(display_name="review", tooltip="<photo>_2_review: a result QA Gate held back in a batch.")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
@@ -43,9 +51,8 @@ class OutputNames(io.ComfyNode):
         pid = photo_id(photo_name, image)
         root = "/".join(p for p in re.split(r"[\\/]+", folder.strip()) if p not in ("", ".", "..")) or "photo_finish"
         names = [f"{root}/{pid}/{pid}_{s}" for _, s in cls.STAGES] + [f"{root}/{pid}/work/{pid}_{s}" for _, s in cls.WORK]
-        _report(cls, [f"{root}/{pid}/"])
         return io.NodeOutput(*names, pid, f"{root}/{pid}/web/{pid}", f"{root}/{pid}/{pid}_5_video_upscaled",
-                             f"{root}/{pid}/{pid}_2_review")
+                             f"{root}/{pid}/{pid}_2_review", ui=_ui(_report(cls, [f"{root}/{pid}/"])))
 
 
 class LoadPhotoFromFolder(io.ComfyNode):
@@ -58,10 +65,10 @@ class LoadPhotoFromFolder(io.ComfyNode):
             display_name="Load Photo From Folder",
             search_aliases=["batch", "folder", "shoebox", "load images", "next image", "photo finish"],
             description="Loads one photo per run from a folder, in name order, so a queue of runs works through the folder one photo at a time. index goes up by one after each run. A text file next to a photo with the same name (photo.txt for photo.jpg) comes out as notes, e.g. for Fibo Edit Prompt's known facts.",
-            category=CATEGORY,
+            category=CATEGORY + "/pipeline",
             inputs=[
-                io.String.Input("folder", default="photo_finish_examples/shoebox",
-                                tooltip="A folder inside ComfyUI's input folder, or a full path."),
+                io.String.Input("folder", default="shoebox",
+                                tooltip="A folder inside ComfyUI's input folder (e.g. shoebox for ComfyUI/input/shoebox), or a full path."),
                 io.Int.Input("index", default=0, min=0, max=100000, control_after_generate=io.ControlAfterGenerate.increment,
                              tooltip="Which photo, counting from 0 in name order. Leave it on increment and queue one run per photo."),
             ],
@@ -69,6 +76,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                      io.String.Output(display_name="notes", tooltip="The text file with the same name, or empty."),
                      io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,
         )
 
     @classmethod
@@ -103,8 +111,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
 
         path, names = cls._files(folder)
         if index >= len(names):
-            raise ValueError(f"Load Photo From Folder: all {len(names)} photos are done (index {index}, and the photos are "
-                             f"0 to {len(names) - 1}). Set index back to 0 to start again.")
+            done = "the only photo is done" if len(names) == 1 else f"all {len(names)} photos are done (they're 0 to {len(names) - 1})"
+            raise ValueError(f"Load Photo From Folder: {done}, and index is {index}. Set index back to 0 to start again.")
         f = os.path.join(path, names[index])
         im = ImageOps.exif_transpose(Image.open(f))
         if im.mode.startswith("I"):                          # 16-bit scans
@@ -114,10 +122,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
             a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
         stem = os.path.splitext(names[index])[0]
         notes_path = os.path.join(path, stem + ".txt")
-        notes = open(notes_path, encoding="utf-8").read().strip() if os.path.isfile(notes_path) else ""
+        notes = open(notes_path, encoding="utf-8-sig", errors="replace").read().strip() if os.path.isfile(notes_path) else ""
         lines = [f"photo {index + 1} of {len(names)}: {names[index]} ({im.width}x{im.height})",
                  f"notes: {stem}.txt" if notes else "no notes file"]
-        return io.NodeOutput(torch.from_numpy(a)[None], stem, notes, _report(cls, lines))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(torch.from_numpy(a)[None], stem, notes, rep_text, ui=_ui(rep_text))
 
 
 def _preview_ref(image, cls, long_side=2560, size=None):
@@ -135,19 +144,19 @@ class QAGate(io.ComfyNode):
         return io.Schema(
             node_id="PhotoFinishQAGate",
             display_name="QA Gate",
-            search_aliases=["approve", "approval", "review", "checkpoint", "pause", "gate", "quality check"],
+            search_aliases=["approve", "approval", "review", "checkpoint", "pause", "gate", "quality check", "photo finish"],
             description="Stops the run here until you approve what came in. Shows the image (with a slider against the original, if connected), face similarity scores and any text. Approve & continue re-runs the workflow: everything before the gate is cached, so only what comes after it runs. New seed & run picks a new seed on the nearest seeded node upstream. Approval belongs to the exact image and text, so a new seed or prompt locks the gate again. Load image… replaces what came in with an image you pick (an earlier take, say) and passes it on. Bypass the node to skip QA.",
-            category=CATEGORY,
+            category=CATEGORY + "/pipeline",
             inputs=[
                 io.Image.Input("image", lazy=True, tooltip="What to check. Passed through once approved. Not computed at all while an image is loaded with Load image…, so nothing upstream re-runs."),
                 io.String.Input("approval", default="", socketless=True,   # js/qa_gate.js shows it as the panel
-                                tooltip="The approved fingerprint, set by the buttons."),
+                                tooltip="Approve here: once you approve, the gate passes what came in on. Saved as the approved image's fingerprint."),
                 io.Image.Input("original", optional=True, tooltip="The same frame before this step, for the slider and the face check."),
                 io.String.Input("text", optional=True, force_input=True, tooltip="Text to check and pass through, e.g. the video prompt."),
                 io.Float.Input("auto_approve_faces", default=0.0, min=0.0, max=1.0, step=0.01, advanced=True,
-                               tooltip="Pass without asking when every face scores at least this (needs original). 0 always asks."),
+                               tooltip="Pass without asking when every face scores at least this and no face is missing or added (needs original). 0 always asks."),
                 io.Int.Input("min_face", default=96, min=32, max=1024, advanced=True,
-                             tooltip="Faces narrower than this (pixels in the original) are counted but not judged."),
+                             tooltip="Faces smaller than this (pixels in the original) are counted but not judged."),
             ],
             outputs=[io.Image.Output(display_name="image"), io.String.Output(display_name="text"),
                      io.Image.Output(display_name="take", tooltip="The incoming image whether approved or not, e.g. to save every take. Skipped while an image is loaded."),
@@ -202,6 +211,9 @@ class QAGate(io.ComfyNode):
         take = ExecutionBlocker(None) if override else image
         if override:
             image = cls._load(override)
+        if image.shape[0] > 1:   # it shows and fingerprints one image, so it mustn't pass others unseen
+            raise ValueError(f"QA Gate checks one image at a time and got a batch of {image.shape[0]}. Put Image From Batch "
+                             "in front of it to pick one, or load one photo per run with Load Photo From Folder.")
         key = delivery.qa_key(image, text)
         res_ref, (pw, ph) = _preview_ref(image, cls)
         info = {"key": key, "result": res_ref, "original": None, "faces": [], "lowest": None, "text": text or "",
@@ -216,16 +228,29 @@ class QAGate(io.ComfyNode):
             info["faces"] = [{"box": [f["box"][0] / W, f["box"][1] / H, f["box"][2] / W, f["box"][3] / H],
                               "s": f["similarity"], "note": f["note"]} for f in faces]
             lines, lowest = _face_summary(faces, small, min_face, 0.80, 0.65)
+            lines += _shape_note(original, image)
             judged = any(f["similarity"] is not None for f in faces)
             info["lowest"] = lowest if (judged or lowest == 0.0) else None
-        auto = bool(auto_approve_faces > 0 and info["lowest"] is not None and info["lowest"] >= auto_approve_faces)
+            # a face the original doesn't have is a change too, whatever the others score
+            unmatched = any(f["similarity"] is None and f["note"] in ("face not found in the result",
+                                                                       "face in the result that isn't in the original")
+                            for f in faces)
+        else:
+            unmatched = False
+        auto = bool(auto_approve_faces > 0 and info["lowest"] is not None and info["lowest"] >= auto_approve_faces
+                    and not unmatched)
         approved = bool(override) or approval == key or auto
         info["state"] = "override" if override else "approved" if approval == key else ("auto" if auto else "waiting")
         lines.insert(0, {"override": f"using the loaded image {os.path.basename(override)}",
                          "approved": "approved", "auto": f"auto-approved: every face scores {auto_approve_faces:.2f} or more",
                          "waiting": "waiting for approval: everything after this node is on hold"}[info["state"]])
-        info["report"] = lines
-        _report(cls, lines)
+        if auto_approve_faces > 0 and not auto and info["state"] == "waiting" and original is None:
+            lines.insert(1, "held for you: auto_approve_faces needs original connected to score faces")
+        elif auto_approve_faces > 0 and not auto and info["state"] == "waiting":
+            lines.insert(1, "held for you: " + ("a face is missing or added" if unmatched else
+                                                f"a face scores under {auto_approve_faces:.2f}" if info["lowest"] is not None
+                                                else "no face could be judged"))
+        info["report"] = lines   # shown in the panel (js/qa_gate.js), so no progress text under it
         if approved:
             return io.NodeOutput(image, text or "", take, not override, False, ui={"qa": [info]})
         return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), take, not override, True, ui={"qa": [info]})
@@ -237,13 +262,13 @@ class QAVideoGate(io.ComfyNode):
         return io.Schema(
             node_id="PhotoFinishQAVideoGate",
             display_name="QA Video Gate",
-            search_aliases=["approve video", "video approval", "review video", "gate"],
+            search_aliases=["approve video", "video approval", "review video", "gate", "photo finish"],
             description="Stops the run here until you approve the video that came in, e.g. before a paid upscale. Plays the clip with its sound. Approve & continue re-runs the workflow: everything before the gate is cached, so only what comes after it runs. New seed & run picks a new seed on the nearest seeded node upstream (the video sampler's noise seed). Approval belongs to that exact clip, so a new take locks the gate again. Bypass the node to skip QA.",
-            category=CATEGORY,
+            category=CATEGORY + "/pipeline",
             inputs=[
                 io.Video.Input("video", lazy=True, tooltip="The clip to check. Passed through once approved."),
                 io.String.Input("approval", default="", socketless=True,   # js/qa_gate.js shows it as the panel
-                                tooltip="The approved fingerprint, set by the buttons."),
+                                tooltip="Approve here: once you approve, the gate passes what came in on. Saved as the approved clip's fingerprint."),
             ],
             outputs=[io.Video.Output(display_name="video")],
             hidden=[io.Hidden.unique_id],
@@ -292,7 +317,6 @@ class QAVideoGate(io.ComfyNode):
                  f"{width} x {height}, {i} frames, {i / fps:.2f} s at {fps:g} fps, {'with' if sound is not None else 'no'} sound"]
         info = {"key": key, "video": {"filename": name, "subfolder": "photofinish_qa", "type": "temp"},
                 "state": state, "report": lines, "faces": [], "text": "", "override": ""}
-        _report(cls, lines)
         return io.NodeOutput(video if state == "approved" else ExecutionBlocker(None), ui={"qa": [info]})
 
 
@@ -302,9 +326,9 @@ class WebExport(io.ComfyNode):
         return io.Schema(
             node_id="PhotoFinishWebExport",
             display_name="Web Export",
-            search_aliases=["web", "export", "avif", "webp", "manifest", "publish", "delivery"],
+            search_aliases=["web", "export", "avif", "webp", "manifest", "publish", "delivery", "photo finish"],
             description="Writes web-ready files with fixed names, replaced on every run: before and after resized to the same pixel size so they crossfade exactly, the video as H.264 MP4 that starts playing while it downloads, a poster image from the video's first frame, and <name>.json listing it all.",
-            category=CATEGORY,
+            category=CATEGORY + "/pipeline",
             inputs=[
                 io.Image.Input("before", tooltip="The old photo, straightened and cropped."),
                 io.Image.Input("after", tooltip="The finished photo."),
@@ -320,9 +344,10 @@ class WebExport(io.ComfyNode):
                 io.Int.Input("video_long_side", default=1920, min=0, max=8192, step=16,
                              tooltip="Long side of the web video in pixels; larger clips are scaled down. 1920 gives 1080 x 1920 for 9:16, which phones and laptops show sharp. 0 keeps the clip's size."),
                 io.Int.Input("video_crf", default=24, min=12, max=35, advanced=True,
-                             tooltip="H.264 quality: lower is better and bigger. 24 is about 5 MB for 8 s at H3's size and looks the same as the original; 20 doubles the size."),
+                             tooltip="H.264 quality: lower is better and bigger. 24 is about 5 MB for 8 s at 1080p and looks the same as the original; 20 doubles the size."),
             ],
-            outputs=[io.String.Output(display_name="manifest")],
+            outputs=[io.String.Output(display_name="manifest", tooltip="The path of <name>.json, which lists the files."),
+                     io.String.Output(display_name="report", tooltip="Where the files went, their sizes and how many.")],
             hidden=[io.Hidden.unique_id],
             is_output_node=True,
         )
@@ -345,7 +370,11 @@ class WebExport(io.ComfyNode):
                                 image_format, quality)
         manifest = {"id": stem, "caption": caption.strip(), "width": w, "height": h,
                     "before": files["before"], "after": files["after"], "video": None}
-        lines = [f"{os.path.relpath(folder, folder_paths.get_output_directory())}/", f"before + after: {w} x {h} {image_format}"]
+        lines = [os.path.relpath(folder, folder_paths.get_output_directory()).replace(os.sep, "/") + "/",
+                 f"before + after: {w} x {h} {image_format}"]
+        if abs(bw / bh - aw / ah) / (aw / ah) > 0.03:
+            lines.append(f"after ({aw}x{ah}) isn't the shape of before ({bw}x{bh}): it was resized to before's "
+                         "proportions, so connect the same crop to both")
         if video is not None:
             from . import streamvideo
 
@@ -370,16 +399,18 @@ class WebExport(io.ComfyNode):
                 video.save_to(vpath, format="mp4", codec="h264", crf=float(video_crf), chroma_subsampling="420", bit_depth=8)
                 poster = next(streamvideo.frames(video, batch=1))
             delivery.save_still(delivery.to_pil(poster), os.path.join(folder, pfile), image_format, quality)
+            files["video"], files["poster"] = vfile, pfile
             manifest["video"] = {"src": vfile, "poster": pfile, "width": vw, "height": vh,
                                  "duration": round(count / fps, 3), "fps": fps, "audio": sound is not None}
             mb = os.path.getsize(vpath) / 1e6
             lines.append(f"video: {vw} x {vh}, {manifest['video']['duration']:.2f} s, {mb:.1f} MB H.264")
         path = os.path.join(folder, f"{stem}.json")
         delivery.write_manifest(path, manifest)
-        sizes = sum(os.path.getsize(os.path.join(folder, f)) for f in os.listdir(folder) if f.startswith(stem)) / 1e6
-        lines.append(f"{len([f for f in os.listdir(folder) if f.startswith(stem)])} files, {sizes:.1f} MB in total")
-        _report(cls, lines)
-        return io.NodeOutput(path, ui={"text": ["\n".join(lines)]})
+        written = list(files.values()) + [f"{stem}.json"]
+        sizes = sum(os.path.getsize(os.path.join(folder, f)) for f in written) / 1e6
+        lines.append(f"{len(written)} files written, {sizes:.1f} MB in total")
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(path, rep_text, ui=_ui(rep_text))
 
 
 class RunIf(io.ComfyNode):
@@ -389,19 +420,21 @@ class RunIf(io.ComfyNode):
         return io.Schema(
             node_id="PhotoFinishRunIf",
             display_name="Run If",
-            search_aliases=["if", "enable", "toggle", "optional", "skip", "gate"],
+            search_aliases=["if", "enable", "toggle", "optional", "skip", "gate", "photo finish"],
             description="Passes value on when condition is on. When it's off, nothing upstream of value runs and every node that uses the output is skipped quietly, save nodes included. Use it to switch a whole branch, like the video upscale, on and off.",
-            category=CATEGORY,
+            category=CATEGORY + "/pipeline",
             inputs=[
-                io.Boolean.Input("condition", default=True),
-                io.MatchType.Input("value", template=template, lazy=True, optional=True),
+                io.Boolean.Input("condition", default=True,
+                                 tooltip="On: value passes through. Off: value's branch doesn't run, and nodes using the output are skipped."),
+                io.MatchType.Input("value", template=template, lazy=True,
+                                   tooltip="Anything: an image, text, a video. Only computed when condition is on."),
             ],
             outputs=[io.MatchType.Output(template=template, display_name="value")],
         )
 
     @classmethod
     def check_lazy_status(cls, condition, value=None):
-        return ["value"] if condition and value is None else []
+        return ["value"] if condition and value is None else []   # off: the branch never runs
 
     @classmethod
     def execute(cls, condition, value=None) -> io.NodeOutput:

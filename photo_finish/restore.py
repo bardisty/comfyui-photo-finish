@@ -7,7 +7,7 @@ import comfy.utils
 from comfy_api.latest import io, ui
 
 from . import caption, claude_llm, faceid, perspective, scene, transfer
-from .common import CATEGORY, _report, _batch_prefix, _face_summary, _verdict
+from .common import CATEGORY, _report, _ui, _batch_prefix, _face_summary, _shape_note, _verdict
 
 
 class PerspectiveCorrect(io.ComfyNode):
@@ -15,12 +15,12 @@ class PerspectiveCorrect(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="PhotoFinishPerspectiveCorrect",
-            display_name="Perspective Correct (Corner Pin)",
-            search_aliases=["perspective", "corner pin", "keystone", "warp", "deskew", "rectify", "photo finish"],
+            display_name="Perspective Correct",
+            search_aliases=["perspective", "corner pin", "keystone", "warp", "deskew", "rectify", "scan", "crop print", "photo finish"],
             description="Straightens a photo shot at an angle. Drag the four handles onto the print's corners; the output is the print, flat and square-on, at full resolution. Auto aspect recovers the print's real proportions from the perspective and snaps to a standard print size when it's close. Connect it directly to a Load Image node so the editor can show the photo before you run.",
-            category=CATEGORY,
+            category=CATEGORY + "/restoration",
             inputs=[
-                io.Image.Input("image"),
+                io.Image.Input("image", tooltip="The photo to straighten. Connect Load Image directly to see it in the editor before you run; any other node shows it after one run."),
                 # a plain string, so the workflow still loads and runs without js/corner_pin.js, which shows it as the editor
                 io.String.Input("corners", default="", socketless=True,
                                 tooltip="Drag the handles onto the four corners of the print. Reset puts them back on the frame corners."),
@@ -31,6 +31,7 @@ class PerspectiveCorrect(io.ComfyNode):
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
@@ -44,7 +45,9 @@ class PerspectiveCorrect(io.ComfyNode):
             w, h = info["size"]
             lines.append(f"{_batch_prefix(i, len(image))}{w}x{h}, aspect {max(info['ratio'], 1 / info['ratio']):.3f} "
                          f"({info['method']})")
-        return io.NodeOutput(torch.stack(outs), _report(cls, lines))
+        rep_text = _report(cls, lines)
+        source = ui.PreviewImage(image[:1, ..., :3], cls=cls).values[0]
+        return io.NodeOutput(torch.stack(outs), rep_text, ui=_ui(rep_text, {"corner_pin_source": [source]}))
 
 
 class DescribeSceneColors(io.ComfyNode):
@@ -55,7 +58,7 @@ class DescribeSceneColors(io.ComfyNode):
             display_name="Describe Scene Colors",
             search_aliases=["scene colors", "describe image", "caption", "vision prompt", "auto prompt", "photo finish"],
             description="Asks a vision model for the natural colors of the photo's setting (\"blue sky, green lawn, clear water\") and never its people or subjects. A filter drops any phrase about people, animals, clothing, painted surfaces or vehicles, and a yes/no check confirms sky, clouds, water and snow before they're kept, since models add those by reflex. It also detects flat padded borders (from Pad Image, for outpainting), describes the photo without them, and adds an instruction to extend the scene into them. Outputs text to append to the prompt, or nothing.",
-            category=CATEGORY,
+            category=CATEGORY + "/restoration",
             inputs=[
                 io.Clip.Input("clip", tooltip="A vision-language model from Load CLIP, e.g. qwen3.5_9b_w4a8_gptq."),
                 io.Image.Input("image", tooltip="The photo as it goes to the restore model (cropped)."),
@@ -65,16 +68,18 @@ class DescribeSceneColors(io.ComfyNode):
                                  tooltip="Confirm sky, clouds, water and snow with a yes/no question before keeping them."),
                 io.Float.Input("megapixels", default=0.5, min=0.1, max=2.0, step=0.05, advanced=True,
                                tooltip="Size the photo is shrunk to for the vision model. Colors of large areas don't need more."),
-                io.Int.Input("max_phrases", default=6, min=1, max=12, advanced=True),
-                io.String.Input("instructions", default=scene.INSTRUCTIONS, multiline=True, advanced=True,
+                io.Int.Input("max_phrases", default=6, min=1, max=12, advanced=True,
+                             tooltip="Most color phrases to keep, largest areas first."),
+                io.String.Input("instructions", default=caption.label("Color prompt: the system prompt that asks for the setting's colors.") + scene.INSTRUCTIONS, multiline=True, advanced=True,
                                 tooltip="System prompt for the vision model."),
                 io.Boolean.Input("detect_borders", default=True,
                                  tooltip="Find flat padded borders (Pad Image) and add an instruction to extend the scene into them."),
-                io.String.Input("outpaint_instruction", default=scene.OUTPAINT, multiline=True, advanced=True,
+                io.String.Input("outpaint_instruction", default=caption.label("Outpaint text: added to the prompt when padding is found.") + scene.OUTPAINT, multiline=True, advanced=True,
                                 tooltip="Added when padding is found. {color} becomes gray, black, white or solid-colored; {where} becomes 'around all four edges', 'along the top and bottom', and so on."),
             ],
             outputs=[io.String.Output(display_name="scene_prompt"), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
@@ -98,7 +103,7 @@ class DescribeSceneColors(io.ComfyNode):
                                          thinking=False, use_default_template=True, mtp="auto", system_prompt=system)
             return out.result[0]
 
-        raw = ask(scene.REQUEST, instructions)
+        raw = ask(scene.REQUEST, caption.strip_label(instructions))
         kept, dropped = scene.screen(scene.parse(raw), max_phrases)
         if verify:
             answers = {}
@@ -119,12 +124,13 @@ class DescribeSceneColors(io.ComfyNode):
         lines = [f"model: {raw.strip() or '(empty)'}", f"kept: {', '.join(kept) or 'nothing'}"]
         lines += [f"dropped: {p} ({why})" for p, why in dropped]
         if pad:
-            text = " ".join(t for t in (text, scene.outpaint_instruction(pad, outpaint_instruction)) if t)
+            text = " ".join(t for t in (text, scene.outpaint_instruction(pad, caption.strip_label(outpaint_instruction))) if t)
             sides = ", ".join(f"{k} {v}px" for k, v in pad["sides"].items())
             lines.append(f"padding: {scene.color_name(pad['color'])}, {sides} (outpaint instruction added)")
         elif detect_borders:
             lines.append("padding: none found")
-        return io.NodeOutput(text, _report(cls, lines))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(text, rep_text, ui=_ui(rep_text))
 
 
 def _provider_inputs():
@@ -132,7 +138,9 @@ def _provider_inputs():
         io.Combo.Input("provider", options=claude_llm.PROVIDERS, default=claude_llm.PROVIDERS[0],
                        tooltip="Who writes the prompt: the local vision model on the clip input, or Claude through the Anthropic API (needs an API key in ComfyUI/user/anthropic_api_key.txt, or the ANTHROPIC_API_KEY environment variable; billed to that key's account)."),
         io.Combo.Input("claude_model", options=claude_llm.MODELS, default=claude_llm.MODELS[0],
-                       tooltip="Claude model, when provider is claude. USD per million tokens in / out: opus-5-5 4 / 20, sonnet-5-5 2 / 10, haiku-5-5 0.10 / 0.50, fable-5-2 8 / 40."),
+                       tooltip="Claude model, when provider is claude. USD per million tokens in / out: "
+                               + ", ".join(f"{m.removeprefix('claude-')} {i:g} / {o:g}" for m, (i, o) in claude_llm.PRICES.items())
+                               + ". The report gives each run's cost."),
         io.Combo.Input("claude_effort", options=claude_llm.EFFORTS, default="medium",
                        tooltip="How hard Claude thinks before answering. medium suits prompt writing; higher costs more and takes longer."),
         io.String.Input("claude_model_custom", default="", advanced=True,
@@ -146,8 +154,14 @@ def _claude_session(provider, claude_model, claude_effort, claude_model_custom):
     return claude_llm.Session((claude_model_custom or "").strip() or claude_model, claude_effort)
 
 
+# ComfyUI leaves an unconnected optional input out of the call (so it gets this default) and passes None for a connected
+# lazy one that hasn't run yet. Ask only for the second: asking for an unconnected input stops the run with ComfyUI's
+# internal error, before execute() can say what to connect.
+_UNCONNECTED = object()
+
+
 def _need_clip(provider, clip):
-    if provider == "claude":
+    if provider == "claude" or clip is _UNCONNECTED:
         return []
     return ["clip"] if clip is None else []
 
@@ -160,9 +174,9 @@ class FiboEditPrompt(io.ComfyNode):
         return io.Schema(
             node_id="PhotoFinishFiboEditPrompt",
             display_name="Fibo Edit Prompt",
-            search_aliases=["vgl", "structured caption", "fibo prompt", "edit prompt", "caption", "photo finish"],
-            description="Writes the prompt in the format Fibo 2 was trained on for edits: a structured (VGL) caption of the finished photo plus a short edit instruction. A vision model writes the caption. Close portraits get full detail on clothing and gear; groups and distant people are only mentioned generically, since detailed descriptions of small figures invite invented people. Sky, clouds, water and snow are confirmed with a yes/no check before they're kept. Padded borders get an outpaint instruction. Connect the output to TextEncodeFibo2's prompt and leave its negative prompt empty.",
-            category=CATEGORY,
+            search_aliases=["vgl", "structured caption", "fibo prompt", "edit prompt", "caption", "restore", "repair", "old photo", "photo finish"],
+            description="Writes the prompt in the format Fibo 2 was trained on for edits: a structured (VGL) caption of the finished photo plus a short edit instruction. A vision model writes the caption. Close portraits get full detail on clothing and gear; groups and distant people are only mentioned generically, since detailed descriptions of small figures invite invented people. Sky, clouds, water and snow are confirmed with a yes/no check before they're kept. Padded borders get an outpaint instruction. Connect the output to TextEncodeFibo2's prompt. Damage words (stains, scratches, foxing) go in its negative prompt, as in the examples.",
+            category=CATEGORY + "/restoration",
             inputs=[
                 io.Clip.Input("clip", optional=True, lazy=True,
                               tooltip="A vision-language model from Load CLIP, e.g. qwen3.5_9b_w4a8_gptq. Only loaded when provider is local."),
@@ -179,15 +193,18 @@ class FiboEditPrompt(io.ComfyNode):
                                  tooltip="Find flat padded borders and add an instruction to extend the scene into them."),
                 io.Float.Input("megapixels", default=0.6, min=0.1, max=4.0, step=0.05, advanced=True,
                                tooltip="Size the photo is shrunk to for the vision model (1 MP = 1024 x 1024). Qwen improves up to about 2 MP, at the cost of time and VRAM. Claude reads up to about 3.75 MP (2576 px on the long edge); larger values are capped there. Claude's yes/no sky and water checks always use 1 MP."),
-                io.String.Input("portrait_instructions", default=caption.PORTRAIT, multiline=True, advanced=True),
-                io.String.Input("scene_instructions", default=caption.SCENE, multiline=True, advanced=True),
+                io.String.Input("portrait_instructions", default=caption.PORTRAIT_LABEL + caption.PORTRAIT, multiline=True, advanced=True,
+                                tooltip="System prompt for portraits (close faces, people described in full). Used when subject_detail picks portrait."),
+                io.String.Input("scene_instructions", default=caption.SCENE_LABEL + caption.SCENE, multiline=True, advanced=True,
+                                tooltip="System prompt for groups and scenes (people mentioned only generically). Used when subject_detail picks scene."),
             ] + _provider_inputs(),
             outputs=[io.String.Output(display_name="prompt"), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
-    def check_lazy_status(cls, provider=claude_llm.PROVIDERS[0], clip=None, **kwargs):
+    def check_lazy_status(cls, provider=claude_llm.PROVIDERS[0], clip=_UNCONNECTED, **kwargs):
         return _need_clip(provider, clip)
 
     @classmethod
@@ -237,7 +254,8 @@ class FiboEditPrompt(io.ComfyNode):
                                           images={"image1": small}, thinking=False, use_default_template=True, mtp="auto",
                                           system_prompt=system).result[0]
 
-        raw = ask(caption.user_message(known_facts), portrait_instructions if portrait else scene_instructions,
+        raw = ask(caption.user_message(known_facts),
+                  caption.strip_label(portrait_instructions if portrait else scene_instructions),
                   schema=claude_llm.FIBO_CAPTION)
         parsed = caption.parse(raw)
         if parsed is None:
@@ -258,8 +276,9 @@ class FiboEditPrompt(io.ComfyNode):
         lines.append(f"{len(cap.get('objects', []))} object{'s' if len(cap.get('objects', [])) != 1 else ''} described"
                      + (f", {people} of them people" if portrait else ", people left undescribed"))
         if bot is not None:
-            lines.append(bot.summary())
-        return io.NodeOutput(caption.build(cap, instruction.strip()), _report(cls, lines))
+            lines.insert(1, bot.summary())
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(caption.build(cap, instruction.strip()), rep_text, ui=_ui(rep_text))
 
 
 class ColorOnly(io.ComfyNode):
@@ -267,10 +286,10 @@ class ColorOnly(io.ComfyNode):
     def define_schema(cls):
         return io.Schema(
             node_id="PhotoFinishColorOnly",
-            display_name="Color Only (Keep Original Detail)",
-            search_aliases=["color transfer", "keep original", "detail transfer", "colorize only", "photo finish"],
+            display_name="Color Only",
+            search_aliases=["color transfer", "keep original", "detail transfer", "colorize only", "restore", "repair", "old photo", "vintage", "photo finish"],
             description="Builds the result from the original's fine detail at full resolution and the colorized image's color and broad light and shade. Faces keep the original's exact features, expressions and grain; the colorizer only decides colors and exposure. Turn on remove_damage when the colorizer also repaired the photo: dust, scratches, cracks and creases it removed are taken from its result, and the rest of the detail still comes from the original. For a black-and-white repair, connect the repaired image as colorized. Finds where the colorized frame sits in the original by itself, whether the image was stretched or center-cropped for the colorizer.",
-            category=CATEGORY,
+            category=CATEGORY + "/restoration",
             inputs=[
                 io.Image.Input("original", tooltip="The photo as it went into the colorizer, before any downscaling (e.g. the cropped scan)."),
                 io.Image.Input("colorized", tooltip="The colorizer's output (Fibo's VAE Decode)."),
@@ -286,6 +305,7 @@ class ColorOnly(io.ComfyNode):
             outputs=[io.Image.Output(), io.String.Output(display_name="report"),
                      io.Mask.Output(display_name="damage", tooltip="Where the result took the colorized image's detail (empty when remove_damage is off).")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
@@ -296,21 +316,26 @@ class ColorOnly(io.ComfyNode):
                                               colorized[0, ..., :3].to(device, torch.float32), detail_size, original_detail,
                                               damage_sensitivity if remove_damage else 0.0)
         x, y, w, h = info["region"]
-        lines = [f"{w}x{h} from the original at ({x}, {y}); colorized frame fit: {info['fit']} "
-                 f"(match {info['match']:.2f}), shift {info['shift_px'][0]:+d},{info['shift_px'][1]:+d} px"]
-        if info["padding"]:
-            lines.append("padded band filled from the colorized image")
+        lines = []
         if info["damaged"] is not None:
-            lines.append(f"damage taken from the colorized image: {100 * info['damaged']:.1f}% of the photo")
             if info["faces_taken_whole"]:
                 n = info["faces_taken_whole"]
                 lines.append(f"{n} face{'s' if n > 1 else ''} mostly lost to damage, taken whole from the colorized image: check {'them' if n > 1 else 'it'} by eye")
+            lines.append(f"damage taken from the colorized image: {100 * info['damaged']:.1f}% of the photo")
+        if info["match"] < 0.2:
+            lines.append("the colorized image barely lines up with the original: check that original is the same crop "
+                         "that went into the colorizer")
+        lines.append(f"{w}x{h} at ({x}, {y}), fit {info['fit']}, alignment {info['match']:.2f} (above 0.2 lines up)"
+                     + (f", shift {info['shift_px'][0]:+d},{info['shift_px'][1]:+d} px" if any(info["shift_px"]) else ""))
+        if info["padding"]:
+            lines.append("padded band filled from the colorized image")
         if original.shape[0] > 1 or colorized.shape[0] > 1:
             lines.append("batch: only the first image was used")
         if mask is None:
             mask = torch.zeros(out.shape[:2], device=out.device)
         inter = comfy.model_management.intermediate_device()
-        return io.NodeOutput(out[None].to(inter, original.dtype), _report(cls, lines), mask[None].to(inter, torch.float32))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(out[None].to(inter, original.dtype), rep_text, mask[None].to(inter, torch.float32), ui=_ui(rep_text))
 
 
 class FaceIdentityCheck(io.ComfyNode):
@@ -321,20 +346,22 @@ class FaceIdentityCheck(io.ComfyNode):
             display_name="Face Identity Check",
             search_aliases=["identity", "face check", "face similarity", "likeness", "drift", "photo finish"],
             description="Compares every face in the result with the same face in the original (FaceNet embeddings, both in grayscale so colorizing doesn't count) and flags faces that drifted toward someone else. Green = same person, yellow = check, red = likely changed. Faces smaller than min_face are counted but not judged; profiles and covered faces may not be found.",
-            category=CATEGORY,
+            category=CATEGORY + "/restoration",
             inputs=[
                 io.Image.Input("original", tooltip="The photo before restoration (e.g. the cropped scan)."),
                 io.Image.Input("result", tooltip="The finished image."),
                 io.Int.Input("min_face", default=96, min=32, max=1024, advanced=True,
-                             tooltip="Faces narrower than this (pixels in the original) are too small to judge reliably."),
+                             tooltip="Faces smaller than this (pixels in the original) are too small to judge reliably."),
                 io.Float.Input("ok_above", default=0.80, min=0.0, max=1.0, step=0.01, advanced=True,
                                tooltip="Similarity at or above this is the same person. Harmless changes (JPEG, blur, noise) score 0.82 to 1.0 on faces this size; different people scored at most 0.58 in testing."),
                 io.Float.Input("check_above", default=0.65, min=0.0, max=1.0, step=0.01, advanced=True,
                                tooltip="Between this and ok_above: worth a look. Below: likely changed."),
             ],
-            outputs=[io.Image.Output(display_name="annotated"), io.Float.Output(display_name="lowest_similarity"),
+            outputs=[io.Image.Output(display_name="annotated", tooltip="The result with a colored box and score on each face."),
+                     io.Float.Output(display_name="lowest_similarity", tooltip="The lowest face score; 0 when a face is missing or added, 1 when there's nothing to judge."),
                      io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
             is_output_node=True,
         )
 
@@ -360,8 +387,45 @@ class FaceIdentityCheck(io.ComfyNode):
             label = f"{n}: {s:.2f}" if s is not None else f"{n}: ?"
             draw.text((box[0], max(0, box[1] - font.size - 4)), label, fill=colr, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
         lines, lowest = _face_summary(faces, small, min_face, ok_above, check_above)
+        lines += _shape_note(original, result)
+        # the summary in a band above the photo (never over a face), short and large enough to read on the node
+        missing = sum(f["note"] == "face not found in the result" for f in faces)
+        added = sum(f["note"] == "face in the result that isn't in the original" for f in faces)
+        sims = [f["similarity"] for f in faces if f["similarity"] is not None]
+        heads = []
+        if sims:
+            heads.append(f"lowest {min(sims):.2f}: {_verdict(min(sims), ok_above, check_above)[0]}")
+        heads += [f"{n} face{'s' if n > 1 else ''} {what}" for n, what in ((missing, "missing"), (added, "added")) if n]
+        if not faces:
+            heads.append("no faces large enough" if small else "no faces found")
+        if _shape_note(original, result):
+            heads.append("not the same crop as original")
+        if original.shape[0] > 1 or result.shape[0] > 1:
+            heads.append("batch: first image only")
+            lines.append("batch: only the first image was used")
+        hfont = ImageFont.load_default(size=max(16, round(im.width / 18)))
+        rows = []
+        for h in heads:
+            row = ""
+            for word in h.split():
+                if row and draw.textlength(f"{row} {word}", font=hfont) > im.width - 24:
+                    rows.append(row)
+                    row = word
+                else:
+                    row = f"{row} {word}".strip()
+            rows.append(row)
+        step = hfont.size + 8
+        band = Image.new("RGB", (im.width, im.height + step * len(rows) + 12), (0, 0, 0))
+        band.paste(im, (0, step * len(rows) + 12))
+        bad = missing or added or not sims
+        colr = (235, 60, 50) if (missing or added) else (230, 230, 230) if bad else _verdict(min(sims), ok_above, check_above)[1]
+        bdraw = ImageDraw.Draw(band)
+        for i, row in enumerate(rows):
+            bdraw.text((12, 6 + i * step), row, fill=colr, font=hfont)
+        im = band
         annotated = torch.from_numpy(np.asarray(im, dtype=np.float32) / 255)[None]
-        return io.NodeOutput(annotated, lowest, _report(cls, lines), ui=ui.PreviewImage(annotated, cls=cls))
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(annotated, lowest, rep_text, ui=_ui(rep_text, ui.PreviewImage(annotated, cls=cls).as_dict()))
 
 
 NODES = [PerspectiveCorrect, DescribeSceneColors, FiboEditPrompt, ColorOnly, FaceIdentityCheck]
