@@ -23,7 +23,7 @@ class OutputNames(io.ComfyNode):
             node_id="PhotoFinishOutputNames",
             display_name="Output Names (per photo)",
             search_aliases=["filename", "prefix", "output folder", "save names"],
-            description="Filename prefixes that keep each photo's outputs together: <folder>/<photo>/<photo>_1_before, _2_after, _3_video_frame, _4_video, _5_video_upscaled, with intermediate passes in <folder>/<photo>/work/ and web-ready files in <folder>/<photo>/web/. Connect each output to a save node's filename_prefix.",
+            description="Filename prefixes that keep each photo's outputs together: <folder>/<photo>/<photo>_1_before, _2_after, _3_video_frame, _4_video, _5_video_upscaled, with intermediate passes in <folder>/<photo>/work/ and web-ready files in <folder>/<photo>/web/. _2_review is for a result that QA Gate held back in a batch. Connect each output to a save node's filename_prefix.",
             category=CATEGORY,
             inputs=[
                 io.String.Input("photo_name", default="",
@@ -33,7 +33,8 @@ class OutputNames(io.ComfyNode):
             ],
             outputs=[io.String.Output(display_name=n) for n, _ in cls.STAGES + cls.WORK] + [io.String.Output(display_name="photo_id"),
                                                                                             io.String.Output(display_name="web"),
-                                                                                            io.String.Output(display_name="video_upscaled")],
+                                                                                            io.String.Output(display_name="video_upscaled"),
+                                                                                            io.String.Output(display_name="review")],
             hidden=[io.Hidden.unique_id],
         )
 
@@ -43,7 +44,80 @@ class OutputNames(io.ComfyNode):
         root = "/".join(p for p in re.split(r"[\\/]+", folder.strip()) if p not in ("", ".", "..")) or "photo_finish"
         names = [f"{root}/{pid}/{pid}_{s}" for _, s in cls.STAGES] + [f"{root}/{pid}/work/{pid}_{s}" for _, s in cls.WORK]
         _report(cls, [f"{root}/{pid}/"])
-        return io.NodeOutput(*names, pid, f"{root}/{pid}/web/{pid}", f"{root}/{pid}/{pid}_5_video_upscaled")
+        return io.NodeOutput(*names, pid, f"{root}/{pid}/web/{pid}", f"{root}/{pid}/{pid}_5_video_upscaled",
+                             f"{root}/{pid}/{pid}_2_review")
+
+
+class LoadPhotoFromFolder(io.ComfyNode):
+    EXTENSIONS = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".bmp")
+
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="PhotoFinishLoadPhotoFromFolder",
+            display_name="Load Photo From Folder",
+            search_aliases=["batch", "folder", "shoebox", "load images", "next image", "photo finish"],
+            description="Loads one photo per run from a folder, in name order, so a queue of runs works through the folder one photo at a time. index goes up by one after each run. A text file next to a photo with the same name (photo.txt for photo.jpg) comes out as notes, e.g. for Fibo Edit Prompt's known facts.",
+            category=CATEGORY,
+            inputs=[
+                io.String.Input("folder", default="photo_finish_examples/shoebox",
+                                tooltip="A folder inside ComfyUI's input folder, or a full path."),
+                io.Int.Input("index", default=0, min=0, max=100000, control_after_generate=io.ControlAfterGenerate.increment,
+                             tooltip="Which photo, counting from 0 in name order. Leave it on increment and queue one run per photo."),
+            ],
+            outputs=[io.Image.Output(), io.String.Output(display_name="photo_name", tooltip="The file name without its extension, for Output Names."),
+                     io.String.Output(display_name="notes", tooltip="The text file with the same name, or empty."),
+                     io.String.Output(display_name="report")],
+            hidden=[io.Hidden.unique_id],
+        )
+
+    @classmethod
+    def _files(cls, folder):
+        import folder_paths
+        base = folder_paths.get_input_directory()
+        path = folder.strip()
+        path = path if os.path.isabs(path) else os.path.join(base, path)
+        if not os.path.isdir(path):
+            raise FileNotFoundError(f"Load Photo From Folder: no folder at {path}")
+        names = sorted((n for n in os.listdir(path) if n.lower().endswith(cls.EXTENSIONS)), key=str.lower)
+        if not names:
+            raise FileNotFoundError(f"Load Photo From Folder: no photos in {path}")
+        return path, names
+
+    @classmethod
+    def fingerprint_inputs(cls, folder, index):
+        try:
+            path, names = cls._files(folder)
+        except FileNotFoundError:
+            return f"{folder}|{index}|missing"
+        if index >= len(names):
+            return f"{folder}|{index}|done"
+        f = os.path.join(path, names[index])
+        notes = os.path.splitext(f)[0] + ".txt"
+        return f"{f}|{os.path.getmtime(f)}|{os.path.getmtime(notes) if os.path.isfile(notes) else ''}"
+
+    @classmethod
+    def execute(cls, folder, index) -> io.NodeOutput:
+        import numpy as np
+        from PIL import ImageOps
+
+        path, names = cls._files(folder)
+        if index >= len(names):
+            raise ValueError(f"Load Photo From Folder: all {len(names)} photos are done (index {index}, and the photos are "
+                             f"0 to {len(names) - 1}). Set index back to 0 to start again.")
+        f = os.path.join(path, names[index])
+        im = ImageOps.exif_transpose(Image.open(f))
+        if im.mode.startswith("I"):                          # 16-bit scans
+            a = np.asarray(im, dtype=np.float32) / 65535
+            a = np.repeat(a[..., None], 3, -1) if a.ndim == 2 else a[..., :3]
+        else:
+            a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
+        stem = os.path.splitext(names[index])[0]
+        notes_path = os.path.join(path, stem + ".txt")
+        notes = open(notes_path, encoding="utf-8").read().strip() if os.path.isfile(notes_path) else ""
+        lines = [f"photo {index + 1} of {len(names)}: {names[index]} ({im.width}x{im.height})",
+                 f"notes: {stem}.txt" if notes else "no notes file"]
+        return io.NodeOutput(torch.from_numpy(a)[None], stem, notes, _report(cls, lines))
 
 
 def _preview_ref(image, cls, long_side=2560, size=None):
@@ -77,7 +151,8 @@ class QAGate(io.ComfyNode):
             ],
             outputs=[io.Image.Output(display_name="image"), io.String.Output(display_name="text"),
                      io.Image.Output(display_name="take", tooltip="The incoming image whether approved or not, e.g. to save every take. Skipped while an image is loaded."),
-                     io.Boolean.Output(display_name="generated", tooltip="True when the image came from upstream, false when it was loaded. Feed it to Run If to skip upstream-only extras, like a prompt preview, when an image is loaded.")],
+                     io.Boolean.Output(display_name="generated", tooltip="True when the image came from upstream, false when it was loaded. Feed it to Run If to skip upstream-only extras, like a prompt preview, when an image is loaded."),
+                     io.Boolean.Output(display_name="held", tooltip="True while the gate holds the image back. In a batch, feed it to Run If with take to save held results for review.")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,   # re-send the panel's data on cached runs, or it stays empty
         )
@@ -152,8 +227,8 @@ class QAGate(io.ComfyNode):
         info["report"] = lines
         _report(cls, lines)
         if approved:
-            return io.NodeOutput(image, text or "", take, not override, ui={"qa": [info]})
-        return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), take, not override, ui={"qa": [info]})
+            return io.NodeOutput(image, text or "", take, not override, False, ui={"qa": [info]})
+        return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), take, not override, True, ui={"qa": [info]})
 
 
 class QAVideoGate(io.ComfyNode):
@@ -334,4 +409,4 @@ class RunIf(io.ComfyNode):
         return io.NodeOutput(value if condition else ExecutionBlocker(None))
 
 
-NODES = [OutputNames, QAGate, QAVideoGate, WebExport, RunIf]
+NODES = [OutputNames, LoadPhotoFromFolder, QAGate, QAVideoGate, WebExport, RunIf]

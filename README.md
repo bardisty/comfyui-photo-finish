@@ -42,6 +42,7 @@ The workflows are in [examples/](examples) and their photos in [examples/media/]
 | [04 Straighten a phone photo of a framed print](examples/04_straighten_a_phone_photo_of_a_framed_print.json) | Perspective Correct | No models | A few seconds |
 | [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), the H3 models | 19 min |
 | [06 Restore a damaged family photo](examples/06_restore_a_damaged_family_photo.json) | The whole job, from scan to web files, with Color Only's damage removal | Fibo 2, an Anthropic API key | 7 min |
+| [07 Restore a shoebox of photos](examples/07_restore_a_shoebox_of_photos.json) | Example 06 on a folder of photos, one per run, with Load Photo From Folder | Fibo 2, an Anthropic API key | 7 min a photo |
 
 ### Finish a faded print
 
@@ -129,6 +130,16 @@ Color Only found damage in a third of the photo and took Fibo's repair there. Th
 most of her face to flaking, so Color Only took her whole face from Fibo. Its report says so, and QA Gate flags her
 face at 0.34, so you know to check it by eye.
 
+### Restore a shoebox of photos
+
+Example 06's restoration, run on a whole folder. Load Photo From Folder loads one photo per run, and a text file
+next to a photo becomes its known facts. Set the queue's batch count to the number of photos and press Run once.
+
+QA Gate passes a photo on its own when every face scores 0.80 or more, and it's saved. A doubtful one is saved for
+review instead, and the batch carries on.
+
+![Four scans from the shoebox folder above their results: a North Carolina family, three schoolgirls in Taiwan and two women in Miaoli were saved with face scores of 0.96 or more, and the Wallin family was held for review with one face at 0.53](docs/images/shoebox.jpg)
+
 ## Nodes
 
 ### Finishing
@@ -178,12 +189,17 @@ drifted toward someone else. Both images are compared in grayscale, so colorizin
 
 ### Pipeline
 
+**Load Photo From Folder** loads one photo per run from a folder, in name order, and its index goes up by one after
+each run, so a queue of runs works through the folder. A text file with the same name as a photo comes out as notes.
+
 **Output Names (per photo)** gives every save node a filename prefix that keeps each photo's outputs together in one
 folder, with intermediate passes and web files in their own subfolders.
 
 **QA Gate** stops the run until you approve the image. It shows the image with a slider against the original, face
 similarity scores and any text. Approving re-runs the workflow, and since everything before the gate is cached, only
-what comes after it runs. Approval belongs to that exact image, so a new seed or prompt locks the gate again.
+what comes after it runs. Approval belongs to that exact image, so a new seed or prompt locks the gate again. With
+auto_approve_faces set, it passes images whose faces all score high enough, and its held output lets a batch save the
+rest for review.
 
 **QA Video Gate** does the same for a video, with its sound, for example before a paid upscale.
 
@@ -220,8 +236,15 @@ kept in `models/facenet/` in your ComfyUI models folder.
   [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/) on Flickr Commons.
 - The Wallin family is by Carl Jette, around 1907, from
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sofia_Jansdotter_Wallin_family.jpg).
+- Lu Yuye and her classmates are by Peng Ruilin, Taiwan, 1931 to 1935, and the two women in Miaoli are by Zhang
+  A-xiang, Taiwan, 1940 to 1945, both from Wikimedia Commons
+  ([classmates](https://commons.wikimedia.org/wiki/File:Portrait_photo_of_Lu_Yuye_with_classmates.jpg),
+  [two women](https://commons.wikimedia.org/wiki/File:Women_in_dresses_in_By%C5%8Dritsu.jpg)).
+- The family with three children is from the J. C. Knowles Collection at the
+  [State Archives of North Carolina](https://www.flickr.com/photos/north-carolina-state-archives/8720643985/), with no
+  known copyright restrictions.
 
-All three are in the public domain.
+The others are in the public domain.
 
 ## License
 
