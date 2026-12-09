@@ -163,7 +163,8 @@ def tone(img, strength=0.6, black=0.06, white=0.95, max_stretch=1.4, max_squeeze
     t_lo = lo + (black - lo) * strength
     t_hi = hi + (white - hi) * strength
     span = max(hi - lo, 1e-3)
-    scale = (t_hi - t_lo) / span
+    # (t_hi - t_lo) / span, with span in place of hi - lo so a flat image gets exactly 1 at strength 0
+    scale = 1 + ((white - hi) - (black - lo)) * strength / span
     clamped = min(max(scale, max_squeeze), max_stretch)
     if clamped != scale:  # keep the midpoint where the unclamped mapping put it
         mid = (t_lo + t_hi) / 2
