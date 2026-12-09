@@ -12,8 +12,12 @@ permissions:
   contents: read
 
 jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
   publish-node:
     name: Publish Custom Node to registry
+    needs: tests   # a failing test stops the release
     runs-on: ubuntu-latest
     # forks inherit this workflow; only publish from the original repo
     if: ${{ github.repository_owner == 'bardisty' }}
