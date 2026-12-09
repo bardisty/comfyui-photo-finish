@@ -4,14 +4,15 @@
 
 Photo Finish is a set of ComfyUI nodes for restoring old photos and finishing them so they look like photographs
 again. The finishing nodes measure each image and correct it toward a target, so one setting works for photos that
-start out very different. The restoration nodes straighten a print, keep the original's detail under new color, write
-edit prompts for Fibo 2, and check that faces still look like the same people. Approval gates pause a long pipeline
-until you've looked at the result.
+start out very different. The restoration nodes straighten a print, keep the original's detail under new color and
+repairs, write edit prompts for Fibo 2, and check that faces still look like the same people. Approval gates pause a
+long pipeline until you've looked at the result.
 
-![A cabinet card of a mother and her two children from 1903, wiping between the faded scan and the restored color photo](docs/images/hero.webp)
+![A Swedish family portrait from around 1907, a father with his four daughters and their late mother in an inset, wiping between the flaked, scratched scan and the restored color photo](docs/images/hero.webp)
 
-*A cabinet card from Batavia, 1903, cropped off its mount, restored and colorized with Fibo 2, and finished with the
-Smart nodes. Face Identity Check scores the mother and her children 0.94 to 0.97 against the scan.*
+*A family portrait from Sweden, around 1907, repaired and colorized by Fibo 2 in
+[example 06](#restore-a-damaged-family-photo). Color Only kept the scan's own detail except where the print had
+flaked, so five of the six faces score 0.84 to 0.98 against the scan.*
 
 ## Install
 
@@ -55,9 +56,11 @@ it's nearly monochrome and already grainier than the target.
 
 ### Restore and colorize a cabinet card
 
-This example made the image at the top. Perspective Correct crops the photo off its card, Fibo Edit Prompt writes the
-prompt with a local vision model, and Fibo 2 restores and colorizes the photo at 3.3 MP. The Smart nodes finish it,
-and Face Identity Check compares each face with the scan.
+Perspective Correct crops the photo off its card, Fibo Edit Prompt writes the prompt with a local vision model, and
+Fibo 2 restores and colorizes the photo at 3.3 MP. The Smart nodes finish it, and Face Identity Check compares each
+face with the scan.
+
+![A cabinet card of a mother and her two children from 1903, wiping between the faded scan and the restored color photo](docs/images/example_card.webp)
 
 ![The restore workflow in ComfyUI: cropping, sizing, the prompt and Fibo on top, and Color Only, the finish and the face check below](docs/images/workflow_restore.png)
 
@@ -115,18 +118,16 @@ with links.
 
 ### Restore a damaged family photo
 
-This one does the whole job on a badly damaged print, from the scan to the files for a web page. Claude writes the
-prompt, Fibo 2 repairs and colorizes the photo, and Color Only keeps the scan's own faces and detail everywhere except
-where the print was damaged. Nothing is saved until you approve the result at QA Gate.
-
-![A Swedish family portrait from around 1907, a father with his four daughters and their late mother in an inset, wiping between the flaked, scratched scan and the restored color photo](docs/images/example_family.webp)
+This example made the image at the top. It does the whole job on a badly damaged print, from the scan to the files
+for a web page. Claude writes the prompt, Fibo 2 repairs and colorizes the photo, and Color Only keeps the scan's own
+faces and detail everywhere except where the print was damaged. Nothing is saved until you approve the result at QA
+Gate.
 
 ![The father's face in four panels: the flaked scan, the damage Color Only found marked in red, Fibo's repaired but redrawn face, and the final result with his face from the scan and Fibo's repair in the damaged spots](docs/images/family_damage.jpg)
 
-Color Only found damage in a third of the photo and took Fibo's repair there. Everywhere else the detail is the
-scan's, so five of the six faces score 0.84 to 0.98 against it. The young woman in front had lost most of her face to
-flaking, so Color Only took her whole face from Fibo. Its report says so, and QA Gate flags her face at 0.34, so you
-know to check it by eye.
+Color Only found damage in a third of the photo and took Fibo's repair there. The young woman in front had lost
+most of her face to flaking, so Color Only took her whole face from Fibo. Its report says so, and QA Gate flags her
+face at 0.34, so you know to check it by eye.
 
 ## Nodes
 
