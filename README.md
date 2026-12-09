@@ -246,6 +246,19 @@ kept in `models/facenet/` in your ComfyUI models folder.
 
 The others are in the public domain.
 
+## Tests
+
+The tests cover the pure modules (perspective, color, captions, image sizes) and don't need ComfyUI. Most are
+property tests: [Hypothesis](https://hypothesis.readthedocs.io) generates inputs and shrinks any failure to a minimal
+case. One test runs the corner-pin editor's JavaScript with bun or node and checks that its preview matches the server's
+output size. It's skipped if neither is installed.
+
+```sh
+pip install pytest hypothesis   # into a Python that has torch, numpy and Pillow
+pytest                          # from the repo root
+pytest --hypothesis-profile=thorough   # 2000 examples per test instead of 100
+```
+
 ## License
 
 GPL-3.0-or-later, the same license as ComfyUI. See [LICENSE](LICENSE).

@@ -6,3 +6,8 @@ anthropic_api_key.txt
 *.pt
 *.safetensors
 tools/
+
+# local test environment
+.venv/
+.hypothesis/
+.pytest_cache/

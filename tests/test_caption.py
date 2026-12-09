@@ -1,0 +1,90 @@
+import json
+
+from hypothesis import given, strategies as st
+
+from photo_finish import caption as cap
+
+# words the cleanup acts on, mixed with ordinary ones, so generated sentences hit its rules often
+WORDS = ["a", "the", "woman", "man", "children", "dog", "backdrop", "gray", "plain", "light", "dark", "sky", "is", "of",
+         "and", "with", "softly", "slightly", "very", "blurry", "out-of-focus", "out of focus", "faded", "grainy",
+         "overexposed", "vignetting", "light leak", "sepia", "black and white", "scratched", "restored", "colorized",
+         "Joyful", "smiling", "wears", "a coat", ",", "in the background"]
+SENTENCE = st.lists(st.sampled_from(WORDS), min_size=1, max_size=10).map(" ".join).flatmap(
+    lambda s: st.sampled_from([".", "!", "?", ";", ""]).map(lambda p: s + p))
+PROSE = st.one_of(st.text(), st.lists(SENTENCE, min_size=1, max_size=4).map(" ".join))
+
+JSON = st.recursive(st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | PROSE,
+                    lambda inner: st.lists(inner, max_size=4) | st.dictionaries(st.text(max_size=8), inner, max_size=4),
+                    max_leaves=20)
+FIELDS = list(cap.KEYS) + list(cap.OBJECT_KEYS)
+OBJECT = st.dictionaries(st.sampled_from(cap.OBJECT_KEYS), PROSE | JSON, max_size=6)
+CAPTION = st.dictionaries(st.sampled_from(FIELDS) | st.text(max_size=8),
+                          PROSE | JSON | st.lists(OBJECT | JSON, max_size=5) |
+                          st.dictionaries(st.sampled_from(sum((k for k in cap.KEYS.values() if isinstance(k, tuple)), ())),
+                                          PROSE | JSON, max_size=4),
+                          max_size=10)
+
+
+def strings(v):
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, dict):
+        for x in v.values():
+            yield from strings(x)
+    elif isinstance(v, list):
+        for x in v:
+            yield from strings(x)
+
+
+@given(st.text())
+def test_parse_never_raises(text):
+    assert cap.parse(text) is None or isinstance(cap.parse(text), dict)
+
+
+@given(st.dictionaries(st.text(), JSON), st.text(alphabet="abc .\n"), st.booleans())
+def test_parse_finds_the_json_in_a_reply(d, prose, fenced):
+    body = json.dumps(d)
+    assert cap.parse(f"```json\n{body}\n```" if fenced else f"{prose.replace('{', '')}{body}") == d
+
+
+@given(PROSE)
+def test_cleaned_text_never_mentions_damage_or_the_edit(text):
+    out = cap._clean_text(text)
+    assert not cap.DAMAGE_OR_EDIT.search(out) and not cap.QUALITY.search(out)
+
+
+@given(SENTENCE)
+def test_stripped_sentence_is_whole_or_gone(sentence):
+    out = cap._strip_quality_words(sentence)
+    if not cap.QUALITY.search(sentence):
+        assert out == sentence
+    elif out:
+        assert out[-1] in ".!?;" and not cap.QUALITY.search(out)
+        assert not cap.DANGLING.search(out[:-1])
+
+
+@given(CAPTION, st.booleans(), st.none() | st.integers(0, 3))
+def test_sanitize_keeps_the_schema_and_drops_damage(caption, portrait, max_people):
+    out = cap.sanitize(caption, portrait, max_people)
+    assert set(out) <= set(cap.KEYS) | {"style_medium", "artistic_style"}
+    assert out["style_medium"] == "photograph" and out["artistic_style"] == "realistic"
+    assert not any(cap.DAMAGE_OR_EDIT.search(s) for s in strings(out))
+    for obj in out.get("objects", []):
+        assert set(obj) <= set(cap.OBJECT_KEYS) and obj["description"]
+    people = [o for o in out.get("objects", [])
+              if any(k in o for k in ("pose", "expression", "clothing", "gender"))
+              or cap.PEOPLE_OR_ANIMALS.search(o["description"])]
+    if not portrait:
+        assert not people
+    elif max_people is not None:
+        assert len(people) <= max_people
+
+
+@given(CAPTION, st.booleans(), st.sampled_from([r"\bdog\w*", r"\b(?:coat|sky)\b", r"\bwom[ae]n\b"]))
+def test_drop_mentions_leaves_no_mention(caption, portrait, pattern):
+    import re
+    out = cap.drop_mentions(cap.sanitize(caption, portrait), pattern)
+    rx = re.compile(pattern, re.I)
+    for key, v in out.items():
+        if key not in ("style_medium", "artistic_style"):
+            assert not any(rx.search(s) for s in strings(v))

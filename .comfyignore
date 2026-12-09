@@ -1,5 +1,6 @@
 # kept in git for the README and the examples, but left out of the registry package
 .github/
+tests/
 .gitignore
 docs/
 examples/media/

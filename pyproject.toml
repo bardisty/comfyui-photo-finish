@@ -15,3 +15,12 @@ Repository = "https://github.com/bardisty/comfyui-photo-finish"
 PublisherId = "bardisty"
 DisplayName = "Photo Finish"
 Icon = "https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/docs/images/icon.png"
+
+[dependency-groups]
+# tests only: `pip install --group dev` (pip 25.1+), or `pip install pytest hypothesis`
+dev = ["pytest>=8", "hypothesis>=6.100"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# the repo root is ComfyUI's package (__init__.py), which only imports inside ComfyUI; keep pytest out of it
+addopts = ["--confcutdir=tests"]

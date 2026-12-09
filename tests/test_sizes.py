@@ -1,0 +1,29 @@
+import math
+
+from hypothesis import given, strategies as st
+
+from photo_finish import claude_llm, delivery
+
+DIM = st.integers(1, 30000)
+
+
+@given(DIM, DIM, st.none() | st.floats(0.05, 4))
+def test_claude_gets_an_image_within_its_limits(w, h, megapixels):
+    fw, fh = claude_llm.fit(w, h, megapixels)
+    assert fw >= 28 and fh >= 28
+    assert -(-fw // 28) * -(-fh // 28) <= claude_llm.MAX_PATCHES
+    assert max(fw, fh) <= max(claude_llm.LONG_SIDE, 28)
+    assert fw <= max(w, 28) and fh <= max(h, 28)                  # never enlarged, except up to the minimum
+    if megapixels and min(fw, fh) > 28:   # a side raised to the 28 px minimum can push a sliver over the budget
+        assert fw * fh <= megapixels * 1024 * 1024 + fw + fh            # + rounding to whole pixels
+    if min(fw, fh) > 100 and min(w, h) > 100:
+        assert math.isclose(fw / fh, w / h, rel_tol=0.03)
+
+
+@given(DIM, DIM, st.integers(16, 8192))
+def test_web_export_size_is_even_and_fits_the_long_side(w, h, long_side):
+    fw, fh = delivery.fit(w, h, long_side)
+    assert fw % 2 == 0 and fh % 2 == 0 and fw >= 2 and fh >= 2
+    assert abs(max(fw, fh) - long_side) <= 1
+    if min(fw, fh) > 100:
+        assert math.isclose(fw / fh, w / h, rel_tol=0.03)
