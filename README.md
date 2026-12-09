@@ -26,8 +26,9 @@ next to ComfyUI-Manager's `config.ini` (in `ComfyUI/user/__manager/`).
 
 - Describe Scene Colors and Fibo Edit Prompt use a vision model loaded with Load CLIP (for example Qwen3.5). Fibo Edit
   Prompt can use Claude instead, which needs an API key. See Credentials below.
-- Face Identity Check and the QA Gate's face scores download FaceNet weights (about 110 MB) the first time they run.
-  See Face recognition weights below.
+- Face Identity Check and the QA Gate's face scores download FaceNet weights (about 110 MB) and kornia's small YuNet
+  face detector the first time they run, as do Fibo Edit Prompt's subject_detail auto and Color Only's remove_damage. See Face recognition weights
+  below.
 
 ## Examples
 
@@ -206,7 +207,8 @@ folder, with intermediate passes and web files in their own subfolders.
 **QA Gate** stops the run until you approve the image. It shows the image with a slider against the original, face
 similarity scores and any text. Approving re-runs the workflow, and since everything before the gate is cached, only
 what comes after it runs. Approval belongs to that exact image, so a new seed or prompt locks the gate again. With
-auto_approve_faces set, it passes images whose faces all score high enough, with none missing or added, and its `held`
+auto_approve_faces set, it passes images whose faces were all judged and score high enough, with none missing, added or
+too small to judge, and its `held`
 output marks the rest, so a batch can save them for review.
 
 **QA Video Gate** does the same for a video, with its sound, for example before a paid upscale.

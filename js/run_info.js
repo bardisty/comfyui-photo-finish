@@ -17,7 +17,8 @@ const MAX = 16 * LINE + 28;
 const FLAG = "photofinish_report_box";
 // fresh nodes big enough to use: Face Identity Check's photo (and the summary on it) readable, Fibo Edit Prompt's
 // text boxes more than a line each
-const MIN_SIZE = { PhotoFinishFaceIdentityCheck: [400, 560], PhotoFinishFiboEditPrompt: [420, 820] };
+const MIN_SIZE = { PhotoFinishFaceIdentityCheck: [400, 560], PhotoFinishFiboEditPrompt: [420, 820],
+                   PhotoFinishDescribeSceneColors: [420, 640] };
 const PLACEHOLDER = "The report appears here after a run.";
 
 function textOf(output) {
@@ -48,6 +49,16 @@ function markOverflow(node, tries = 0) {
   area.style.scrollbarColor = more ? "var(--descrip-text, #999) transparent" : "";
 }
 
+// Frontend 1.59 has updateTextPreviewWidgets; 1.61 dropped it, and the box's own value setter does the same job there.
+function setText(node, text) {
+  const api = previews();
+  if (api?.updateTextPreviewWidgets) api.updateTextPreviewWidgets(node, { text: [text] });
+  else {
+    const box = boxOf(node);
+    if (box) box.value = text;
+  }
+}
+
 function addBox(node, nodeType) {
   const api = previews();
   if (!api?.addTextPreviewWidgets || boxOf(node)) return;
@@ -60,21 +71,22 @@ function addBox(node, nodeType) {
     box.options.getMinHeight = () => BOX;
     box.options.getMaxHeight = () => MAX;
   }
-  // the frontend still holds the last run's output after a tab switch or a reload of the same workflow
-  const last = textOf(app.nodeOutputs?.[String(node.id)]);
-  api.updateTextPreviewWidgets(node, { text: [last || PLACEHOLDER] });
   node.properties ??= {};
   node.properties[FLAG] = true;
+  // the frontend still holds the last run's output after a tab switch or a reload of the same workflow
+  const last = textOf(app.nodeOutputs?.[String(node.id)]);
+  try { setText(node, last || PLACEHOLDER); } catch (err) { console.warn("[PhotoFinish] report box:", err); }
   const min = node.computeSize();
-  node.setSize([Math.max(size[0], min[0]), Math.max(size[1], min[1])]);
+  const vue = !!app.extensionManager?.setting?.get?.("Comfy.VueNodes.Enabled");
+  node.setSize([Math.max(size[0], min[0]), vue ? size[1] : Math.max(size[1], min[1])]);
   markOverflow(node);
 }
 
 function showText(node, output) {
   const text = textOf(output);
   const api = previews();
-  if (!text || !boxOf(node) || !api?.updateTextPreviewWidgets) return;
-  api.updateTextPreviewWidgets(node, output);
+  if (!text || !boxOf(node) || !api) return;
+  setText(node, text);
   requestAnimationFrame(() => markOverflow(node));
 }
 
@@ -125,8 +137,11 @@ app.registerExtension({
       const r = onNodeCreated?.apply(this, arguments);
       // a node loaded from a workflow is configured right after it's created: wait to see whether it had the box
       setTimeout(() => {
+        // the heights are for the classic canvas, which shows advanced inputs; Nodes 2.0 folds them away and sizes itself
         const min = MIN_SIZE[nodeData.name];
-        if (min && !this._pfConfigured) this.setSize([Math.max(this.size[0], min[0]), Math.max(this.size[1], min[1])]);
+        const vue = !!app.extensionManager?.setting?.get?.("Comfy.VueNodes.Enabled");
+        const folds = vue && nodeData.name !== "PhotoFinishFaceIdentityCheck";
+        if (min && !this._pfConfigured) this.setSize([Math.max(this.size[0], min[0]), folds ? this.size[1] : Math.max(this.size[1], min[1])]);
         if (reports && (!this._pfConfigured || this.properties?.[FLAG])) addBox(this, nodeData.name);
         titleTextBoxes(this, nodeData);
       }, 0);

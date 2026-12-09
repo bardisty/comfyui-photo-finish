@@ -153,8 +153,10 @@ class SmartHalation(io.ComfyNode):
     @classmethod
     def execute(cls, image, strength, radius, threshold, floor) -> io.NodeOutput:
         out, infos = _run(image, lambda im: effects.halation(im, strength, radius, threshold, floor))
-        lines = [f"{_batch_prefix(i, len(infos))}glow sources: the brightest {r['coverage'] * 100:.1f}% of the frame (luminance above {r['threshold']:.2f}), "
-                 f"radius {r['radius_px']:.0f}px, peak glow {r['peak_glow']:.3f}"
+        lines = [f"{_batch_prefix(i, len(infos))}"
+                 + ("no visible glow: no highlights bright enough to spill" if r["peak_glow"] < 0.01 else
+                    f"glow sources: the brightest {r['coverage'] * 100:.1f}% of the frame (luminance above {r['threshold']:.2f}), ")
+                 + ("" if r["peak_glow"] < 0.01 else f"radius {r['radius_px']:.0f}px, peak glow {r['peak_glow']:.3f}")
                  for i, r in enumerate(infos)]
         rep_text = _report(cls, lines)
         return io.NodeOutput(out, rep_text, ui=_ui(rep_text))

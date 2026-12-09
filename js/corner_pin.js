@@ -223,7 +223,10 @@ function createEditor(node, inputName) {
   let hover = -1;
   let sel = 0; // the handle the arrow keys move
   let loupeAt = null; // the loupe's corner, chosen when a drag starts
+  let missing = false; // the source image failed to load (Load Image's file isn't in input/)
   let focused = false;
+  let keyMode = false; // focus came from the keyboard: show the key help instead of the drag hint
+  let pointerAt = 0;
   let layout = { x: 0, y: 0, w: 1, h: 1 };
 
   const root = document.createElement("div");
@@ -280,8 +283,14 @@ function createEditor(node, inputName) {
     if (!img) {
       const slot = node.inputs?.findIndex((i) => i.name === "image") ?? -1;
       const linked = slot >= 0 && !!node.isInputConnected?.(slot);
-      msg.textContent = linked ? "Run the workflow once to bring in the image, or connect a Load Image node directly to see it now."
-                               : "Connect a Load Image node to place the corners.";
+      const fromLoad = node.getInputNode?.(slot)?.type === "LoadImage";
+      msg.textContent = missing ? (fromLoad ? "Load Image's file isn't in ComfyUI/input: pick or upload the photo there."
+                                            : "The photo couldn't be loaded. Run the workflow again to bring it in.")
+        : linked ? "Run the workflow once to bring in the image, or connect a Load Image node directly to see it now."
+        : "Connect a Load Image node to place the corners.";
+      hint.textContent = HINT;
+      hint.style.color = "";
+      hint.title = HINT;
       return;
     }
 
@@ -308,7 +317,7 @@ function createEditor(node, inputName) {
     ctx.restore();
 
     // red, and no grid (the mapping folds over itself), when the server would refuse these corners
-    hint.textContent = valid ? (focused ? `Arrow keys move the ${CORNER_NAMES[sel]} corner (Shift: faster); 1 to 4 pick a corner` : HINT)
+    hint.textContent = valid ? (focused && keyMode ? `Arrow keys move the ${CORNER_NAMES[sel]} corner (Shift: faster); 1 to 4 pick a corner` : HINT)
                              : "These corners can't outline a print: put each handle on its own corner";
     hint.style.color = valid ? "" : errorColor();
     hint.title = hint.textContent; // the full text, when the line is cut short
@@ -432,6 +441,7 @@ function createEditor(node, inputName) {
     stop(e);
     reorder(pts[drag]);
     drag = -1;
+    hover = nearest(local(e));
     canvas.style.cursor = hover >= 0 ? "grab" : "crosshair";
     draw();
     commit();
@@ -442,9 +452,11 @@ function createEditor(node, inputName) {
   canvas.addEventListener("mousedown", (e) => { if (nearest(local(e)) >= 0) e.stopPropagation(); });
   // keyboard: 1-4 pick a corner, arrows move it a screen pixel at a time (Shift: ten)
   let keyCommit = null;
-  canvas.addEventListener("focus", () => { focused = true; draw(); });
+  canvas.addEventListener("focus", () => { focused = true; keyMode = performance.now() - pointerAt > 300; draw(); });
+  canvas.addEventListener("pointerdown", () => { pointerAt = performance.now(); keyMode = false; }, true);
   canvas.addEventListener("blur", () => { focused = false; draw(); });
   canvas.addEventListener("keydown", (e) => {
+    if (!keyMode && /^([1-4]|Arrow)/.test(e.key)) keyMode = true;
     if (!img) return;
     if (/^[1-4]$/.test(e.key)) { sel = +e.key - 1; stop(e); draw(); return; }
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -496,6 +508,14 @@ function createEditor(node, inputName) {
   // put the preview on the node with the same id in the other workflow
   let removed = false;
   const onScreen = () => !removed && !!node.graph && (app.canvas?.graph ?? app.graph)?.getNodeById?.(node.id) === node;
+  function clearPreview() {
+    previewSig = null;
+    previewFile = null;
+    if (!onScreen()) return; // only this workflow's node, never one with the same id in another
+    outputStore()?.setNodeOutputImages?.(node, []);
+    node.imgs = null;
+    redraw();
+  }
   async function syncPreview() {
     const store = outputStore();
     if (!store || !img || drag >= 0 || inFlight || !onScreen()) return;
@@ -547,14 +567,16 @@ function createEditor(node, inputName) {
     const u = sourceUrl(node);
     if (u !== url) {
       url = u;
-      if (!u) { img = null; draw(); return; }
+      missing = false; // a new source (or none) clears the last load failure
+      if (!u) { img = null; clearPreview(); draw(); return; }
       const next = new Image();
       next.crossOrigin = "anonymous";
       next.onload = () => { if (url === u) { img = next; draw(); } };
+      next.onerror = () => { if (url === u) { img = null; missing = true; clearPreview(); draw(); } };
       next.src = u;
       return;
     }
-    const text = [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n");
+    const text = !img ? "" : [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n");
     if (report.textContent !== text) { report.textContent = text; report.title = text; }
     syncPreview().catch((err) => console.warn("[PhotoFinish] corner pin preview:", err));
   }, 400);

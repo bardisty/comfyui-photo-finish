@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import torch
 
 from PIL import Image
@@ -49,7 +48,11 @@ class OutputNames(io.ComfyNode):
     @classmethod
     def execute(cls, photo_name, folder, image=None) -> io.NodeOutput:
         pid = photo_id(photo_name, image)
-        root = "/".join(p for p in re.split(r"[\\/]+", folder.strip()) if p not in ("", ".", "..")) or "photo_finish"
+        raw = folder.strip().replace("\\", "/")
+        if raw.startswith("/") or os.path.isabs(raw) or ":" in raw or ".." in [p.strip() for p in raw.split("/")]:
+            raise ValueError(f"Output Names: folder is a folder inside ComfyUI's output folder, such as photo_finish/family. "
+                             f"Full paths, drive letters, colons and .. aren't allowed; got {folder!r}")
+        root = "/".join(p for p in raw.split("/") if p.strip() not in ("", ".")) or "photo_finish"
         names = [f"{root}/{pid}/{pid}_{s}" for _, s in cls.STAGES] + [f"{root}/{pid}/work/{pid}_{s}" for _, s in cls.WORK]
         return io.NodeOutput(*names, pid, f"{root}/{pid}/web/{pid}", f"{root}/{pid}/{pid}_5_video_upscaled",
                              f"{root}/{pid}/{pid}_2_review", ui=_ui(_report(cls, [f"{root}/{pid}/"])))
@@ -68,7 +71,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
             category=CATEGORY + "/pipeline",
             inputs=[
                 io.String.Input("folder", default="shoebox",
-                                tooltip="A folder inside ComfyUI's input folder (e.g. shoebox for ComfyUI/input/shoebox), or a full path."),
+                                tooltip="A folder inside ComfyUI's input folder (e.g. shoebox for ComfyUI/input/shoebox), or a full path. Blank: the input folder itself."),
                 io.Int.Input("index", default=0, min=0, max=100000, control_after_generate=io.ControlAfterGenerate.increment,
                              tooltip="Which photo, counting from 0 in name order. Leave it on increment and queue one run per photo."),
             ],
@@ -150,11 +153,11 @@ class QAGate(io.ComfyNode):
             inputs=[
                 io.Image.Input("image", lazy=True, tooltip="What to check. Passed through once approved. Not computed at all while an image is loaded with Load image…, so nothing upstream re-runs."),
                 io.String.Input("approval", default="", socketless=True,   # js/qa_gate.js shows it as the panel
-                                tooltip="Approve here: once you approve, the gate passes what came in on. Saved as the approved image's fingerprint."),
+                                tooltip="Approve here: once you approve, the gate passes on what came in. Saved as the approved image's fingerprint."),
                 io.Image.Input("original", optional=True, tooltip="The same frame before this step, for the slider and the face check."),
                 io.String.Input("text", optional=True, force_input=True, tooltip="Text to check and pass through, e.g. the video prompt."),
                 io.Float.Input("auto_approve_faces", default=0.0, min=0.0, max=1.0, step=0.01, advanced=True,
-                               tooltip="Pass without asking when every face scores at least this and no face is missing or added (needs original). 0 always asks."),
+                               tooltip="Pass without asking when every face is judged and scores at least this, and no face is missing, added or too small to judge (needs original). 0 always asks."),
                 io.Int.Input("min_face", default=96, min=32, max=1024, advanced=True,
                              tooltip="Faces smaller than this (pixels in the original) are counted but not judged."),
             ],
@@ -236,9 +239,9 @@ class QAGate(io.ComfyNode):
                                                                        "face in the result that isn't in the original")
                             for f in faces)
         else:
-            unmatched = False
+            unmatched, small = False, 0
         auto = bool(auto_approve_faces > 0 and info["lowest"] is not None and info["lowest"] >= auto_approve_faces
-                    and not unmatched)
+                    and not unmatched and not small)   # a face too small to judge wasn't checked, so it can't pass
         approved = bool(override) or approval == key or auto
         info["state"] = "override" if override else "approved" if approval == key else ("auto" if auto else "waiting")
         lines.insert(0, {"override": f"using the loaded image {os.path.basename(override)}",
@@ -247,9 +250,10 @@ class QAGate(io.ComfyNode):
         if auto_approve_faces > 0 and not auto and info["state"] == "waiting" and original is None:
             lines.insert(1, "held for you: auto_approve_faces needs original connected to score faces")
         elif auto_approve_faces > 0 and not auto and info["state"] == "waiting":
-            lines.insert(1, "held for you: " + ("a face is missing or added" if unmatched else
-                                                f"a face scores under {auto_approve_faces:.2f}" if info["lowest"] is not None
-                                                else "no face could be judged"))
+            why = (["a face is missing or added"] if unmatched else []) \
+                + ([f"a face scores under {auto_approve_faces:.2f}"] if info["lowest"] is not None and info["lowest"] < auto_approve_faces else []) \
+                + ([f"{small} face{'s are' if small > 1 else ' is'} too small to judge, so check by eye (or lower min_face)"] if small else [])
+            lines.insert(1, "held for you: " + ("; ".join(why) if why else "no face could be judged"))
         info["report"] = lines   # shown in the panel (js/qa_gate.js), so no progress text under it
         if approved:
             return io.NodeOutput(image, text or "", take, not override, False, ui={"qa": [info]})
@@ -268,7 +272,7 @@ class QAVideoGate(io.ComfyNode):
             inputs=[
                 io.Video.Input("video", lazy=True, tooltip="The clip to check. Passed through once approved."),
                 io.String.Input("approval", default="", socketless=True,   # js/qa_gate.js shows it as the panel
-                                tooltip="Approve here: once you approve, the gate passes what came in on. Saved as the approved clip's fingerprint."),
+                                tooltip="Approve here: once you approve, the gate passes on what came in. Saved as the approved clip's fingerprint."),
             ],
             outputs=[io.Video.Output(display_name="video")],
             hidden=[io.Hidden.unique_id],
@@ -308,7 +312,12 @@ class QAVideoGate(io.ComfyNode):
                 writer.write(batch[:, :height - height % 2, :width - width % 2])
         finally:
             writer.close()
-        h = hashlib.sha1("|".join(picked + [str(i), str(sound is not None)]).encode())
+        parts = picked + [str(i), f"{width}x{height}", f"{fps:.4f}"]
+        if sound is not None:   # coarse, like the frames: a re-encode keeps the approval, a new soundtrack doesn't
+            wave = sound["waveform"].float().flatten()
+            bins = torch.nn.functional.adaptive_avg_pool1d(wave.abs()[None, None], min(2048, max(1, wave.numel())))
+            parts += [str(sound["sample_rate"]), hashlib.sha1((bins.clamp(0, 1) * 63).round().to(torch.uint8).cpu().numpy().tobytes()).hexdigest()]
+        h = hashlib.sha1("|".join(parts).encode())
         key = h.hexdigest()[:16]
         name = f"{key}.mp4"
         os.replace(part, os.path.join(folder, name))
@@ -370,8 +379,11 @@ class WebExport(io.ComfyNode):
                                 image_format, quality)
         manifest = {"id": stem, "caption": caption.strip(), "width": w, "height": h,
                     "before": files["before"], "after": files["after"], "video": None}
-        lines = [os.path.relpath(folder, folder_paths.get_output_directory()).replace(os.sep, "/") + "/",
+        rel = os.path.relpath(folder, folder_paths.get_output_directory()).replace(os.sep, "/")
+        lines = ["output/" + ("" if rel == "." else rel + "/"),
                  f"before + after: {w} x {h} {image_format}"]
+        if before.shape[0] > 1 or after.shape[0] > 1:
+            lines.append("batch: only the first image was used")
         if abs(bw / bh - aw / ah) / (aw / ah) > 0.03:
             lines.append(f"after ({aw}x{ah}) isn't the shape of before ({bw}x{bh}): it was resized to before's "
                          "proportions, so connect the same crop to both")

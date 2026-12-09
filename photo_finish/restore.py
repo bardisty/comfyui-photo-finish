@@ -122,6 +122,8 @@ class DescribeSceneColors(io.ComfyNode):
 
         text = scene.format_prompt(kept, prefix)
         lines = [f"model: {raw.strip() or '(empty)'}", f"kept: {', '.join(kept) or 'nothing'}"]
+        if image.shape[0] > 1:
+            lines.append("batch: only the first image was used")
         lines += [f"dropped: {p} ({why})" for p, why in dropped]
         if pad:
             text = " ".join(t for t in (text, scene.outpaint_instruction(pad, caption.strip_label(outpaint_instruction))) if t)
@@ -277,6 +279,8 @@ class FiboEditPrompt(io.ComfyNode):
                      + (f", {people} of them people" if portrait else ", people left undescribed"))
         if bot is not None:
             lines.insert(1, bot.summary())
+        if image.shape[0] > 1:
+            lines.append("batch: only the first image was used")
         rep_text = _report(cls, lines)
         return io.NodeOutput(caption.build(cap, instruction.strip()), rep_text, ui=_ui(rep_text))
 
@@ -300,7 +304,7 @@ class ColorOnly(io.ComfyNode):
                 io.Boolean.Input("remove_damage", default=False,
                                  tooltip="Take dust, scratches, cracks and creases from the colorized image where it repaired them. Eyes need stronger evidence, so a catchlight isn't mistaken for a speck."),
                 io.Float.Input("damage_sensitivity", default=1.0, min=0.25, max=4.0, step=0.05,
-                               tooltip="Higher finds fainter damage, such as flaking on a white dress, and takes more of the colorized image's detail. Try 1.5 for a badly damaged print."),
+                               tooltip="Used when remove_damage is on. Higher finds fainter damage, such as flaking on a white dress, and takes more of the colorized image's detail. Try 1.5 for a badly damaged print."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report"),
                      io.Mask.Output(display_name="damage", tooltip="Where the result took the colorized image's detail (empty when remove_damage is off).")],
@@ -378,24 +382,27 @@ class FaceIdentityCheck(io.ComfyNode):
         k = min(1.0, 1600 / max(H, W))
         im = Image.fromarray((res * 255).round().astype(np.uint8)).resize((max(1, round(W * k)), max(1, round(H * k))), Image.LANCZOS)
         draw = ImageDraw.Draw(im)
-        font = ImageFont.load_default(size=max(14, round(im.width / 45)))
+        font = ImageFont.load_default(size=max(14, round(im.width / 28)))  # readable on the node's preview
         for n, f in enumerate(faces, 1):
             s = f["similarity"]
             colr = _verdict(s, ok_above, check_above)[1] if s is not None else (230, 230, 230)
             box = [v * k for v in f["box"]]
             draw.rectangle(box, outline=colr, width=max(2, round(im.width / 400)))
-            label = f"{n}: {s:.2f}" if s is not None else f"{n}: ?"
-            draw.text((box[0], max(0, box[1] - font.size - 4)), label, fill=colr, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
+            tag = {"face not found in the result": "missing", "face in the result that isn't in the original": "added"}
+            label = f"{n}: {s:.2f}" if s is not None else f"{n}: {tag.get(f['note'], '?')}"
+            below = f["note"] == "face in the result that isn't in the original"
+            ty = min(im.height - font.size - 4, box[3] + 4) if below else max(0, box[1] - font.size - 4)
+            draw.text((box[0], ty), label, fill=colr, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
         lines, lowest = _face_summary(faces, small, min_face, ok_above, check_above)
         lines += _shape_note(original, result)
         # the summary in a band above the photo (never over a face), short and large enough to read on the node
         missing = sum(f["note"] == "face not found in the result" for f in faces)
         added = sum(f["note"] == "face in the result that isn't in the original" for f in faces)
         sims = [f["similarity"] for f in faces if f["similarity"] is not None]
-        heads = []
+        heads = [f"{n} face{'s' if n > 1 else ''} {what}" for n, what in ((missing, "missing"), (added, "added")) if n]
         if sims:
-            heads.append(f"lowest {min(sims):.2f}: {_verdict(min(sims), ok_above, check_above)[0]}")
-        heads += [f"{n} face{'s' if n > 1 else ''} {what}" for n, what in ((missing, "missing"), (added, "added")) if n]
+            heads.append(f"{'others' if heads else 'lowest'} {min(sims):.2f}: {_verdict(min(sims), ok_above, check_above)[0]}"
+                         .replace("others ", "others' lowest "))
         if not faces:
             heads.append("no faces large enough" if small else "no faces found")
         if _shape_note(original, result):

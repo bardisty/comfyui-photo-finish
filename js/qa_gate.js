@@ -12,7 +12,7 @@ const STATES = {
   idleLoaded: ["#2e6b3a", "An image is loaded. Run the workflow to pass it on from here."],
   waiting: ["#8a6212", "Waiting for your approval. Everything after this node is on hold."],
   approved: ["#2e6b3a", "Approved. The rest of the workflow runs from here."],
-  auto: ["#2e5d6b", "Auto-approved: every face scored above the threshold."],
+  auto: ["#2e5d6b", "Auto-approved: every face scored at least auto_approve_faces."],
   running: ["#3a4a6b", "Queued. Everything before this node is cached, so only the new parts run."],
   override: ["#2e6b3a", "Using the image you loaded. The rest of the workflow runs from here."],
 };
@@ -139,7 +139,12 @@ function createPanel(node, inputName) {
   Object.assign(player, { controls: true, loop: true, playsInline: true, preload: "auto" });
   Object.assign(player.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "contain", background: "#111" });
   for (const ev of ["pointerdown", "mousedown", "wheel", "dblclick"]) player.addEventListener(ev, (e) => e.stopPropagation(), { passive: ev === "wheel" });
-  if (isVideo) { canvas.style.display = "none"; viewer.append(player); }
+  // until a clip arrives, a plain "no video yet" rather than an empty player that looks ready to play
+  const noVideo = document.createElement("div");
+  Object.assign(noVideo.style, { position: "absolute", inset: "0", display: "flex", alignItems: "center", justifyContent: "center",
+                                 color: "#666", fontSize: "12px" });
+  noVideo.textContent = "no video yet";
+  if (isVideo) { canvas.style.display = "none"; player.style.display = "none"; viewer.append(player, noVideo); }
   const faces = document.createElement("div");
   faces.style.lineHeight = "1.4";
   const summary = document.createElement("div");
@@ -259,7 +264,10 @@ function createPanel(node, inputName) {
   }
 
   function render() {
-    const [bg, msg] = STATES[state === "idle" && override ? "idleLoaded" : state === "idle" && approved ? "idleApproved" : state];
+    const [bg, base] = STATES[state === "idle" && override ? "idleLoaded" : state === "idle" && approved ? "idleApproved" : state];
+    // the auto banner says the threshold that passed, from the report's first line ("auto-approved: every face scores 0.80 or more")
+    const first = info?.report?.[0];
+    const msg = state === "auto" && first ? `${first[0].toUpperCase()}${first.slice(1)}.` : base;
     banner.style.background = bg;
     banner.textContent = msg;
     const fs = info?.faces ?? [];
@@ -272,6 +280,8 @@ function createPanel(node, inputName) {
         const s = document.createElement("span");
         s.style.color = faceColor(f.s);
         s.style.marginRight = "10px";
+        s.style.whiteSpace = "nowrap"; // a label wraps to the next line whole, never between its number and score
+        s.style.display = "inline-block";
         s.textContent = `${i + 1}: ${f.s != null ? f.s.toFixed(2) : FACE_TAGS[f.note] ?? f.note}`;
         faces.append(s);
       });
@@ -406,6 +416,8 @@ function createPanel(node, inputName) {
     note.textContent = "";
     if (changed && isVideo) {
       player.src = viewUrl(q.video) ?? "";
+      player.style.display = q.video ? "" : "none";
+      noVideo.style.display = q.video ? "none" : "flex";
     } else if (changed) {
       imgs = { result: null, original: null };
       load("result", q.result);
