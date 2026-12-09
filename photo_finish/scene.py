@@ -173,7 +173,7 @@ def outpaint_instruction(pad, template=OUTPAINT):
     else:
         parts = [names[s] for s in order]
         where = "along the " + (parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1])
-    return template.format(color=color_name(pad["color"]), where=where)
+    return template.replace("{color}", color_name(pad["color"])).replace("{where}", where)  # other braces stay as typed
 
 
 def crop_padding(img, pad):
