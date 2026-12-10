@@ -136,10 +136,10 @@
    "title": "Where the files go",
    "properties": {},
    "widgets_values": [
-    "### Where the files go\n\n**Output Names** puts everything for this photo in `output/photo_finish_examples/mother-and-children-1903/`: the video there, and Web Export's files in `web/`. Web Export writes webp here, which every ComfyUI install can encode; avif is smaller if your Pillow supports it."
+    "### Where the files go\n\n**Output Names** puts everything for this photo in `output/photo_finish_examples/mother-and-children-1903/`. The video goes there, and Web Export's files go in `web/`. In this example Web Export writes webp, which every ComfyUI install can encode; avif is smaller if your Pillow supports it."
    ],
    "widgets_values_named": {
-    "text": "### Where the files go\n\n**Output Names** puts everything for this photo in `output/photo_finish_examples/mother-and-children-1903/`: the video there, and Web Export's files in `web/`. Web Export writes webp here, which every ComfyUI install can encode; avif is smaller if your Pillow supports it."
+    "text": "### Where the files go\n\n**Output Names** puts everything for this photo in `output/photo_finish_examples/mother-and-children-1903/`. The video goes there, and Web Export's files go in `web/`. In this example Web Export writes webp, which every ComfyUI install can encode; avif is smaller if your Pillow supports it."
    },
    "color": "#432",
    "bgcolor": "#653"
