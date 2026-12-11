@@ -3,7 +3,10 @@
 <h1 align="center">Photo Finish</h1>
 
 <p align="center">
-  <a href="#installation">Install</a> · <a href="#examples">Examples</a> · <a href="#nodes">Nodes</a> · <a href="#credentials">Credentials</a>
+  <a href="#installation">Install</a>&emsp;
+  <a href="#examples">Examples</a>&emsp;
+  <a href="#nodes">Nodes</a>&emsp;
+  <a href="#credentials">Credentials</a>
 </p>
 
 Photo Finish is a ComfyUI custom node pack for restoring old photographs and giving scans or AI renders a natural photographic finish.
