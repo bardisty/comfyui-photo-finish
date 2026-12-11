@@ -57,7 +57,7 @@ The before-and-after compare slider at the end of most examples needs **Nodes 2.
 | [02 Restore and colorize a cabinet card](examples/02_restore_and_colorize_a_cabinet_card.json) | Perspective Correct, Fibo Edit Prompt, Color Only, Face Identity Check | Fibo 2, Qwen3.5 9B | ~7 min |
 | [03 Finish a generated image](examples/03_finish_a_generated_image.json) | Smart Tone, Saturation, Halation, Grain | None | A few seconds |
 | [04 Straighten a phone photo of a framed print](examples/04_straighten_a_phone_photo_of_a_framed_print.json) | Perspective Correct, Smart finishing | None | A few seconds |
-| [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), H3 models | ~19 min |
+| [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), H3 models | ~9 min |
 | [06 Restore a damaged family photo](examples/06_restore_a_damaged_family_photo.json) | Full scan-to-web restoration with Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min |
 | [07 Restore a shoebox of photos](examples/07_restore_a_shoebox_of_photos.json) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min / photo |
 | [08 Keep the original faces in any restoration](examples/08_keep_the_original_faces_in_any_restoration.json) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
