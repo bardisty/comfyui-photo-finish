@@ -2690,7 +2690,7 @@
     "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Quality: base model, 30 steps",
+    "Quality: 30 steps",
     "none",
     1,
     0,
@@ -2698,7 +2698,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Quality: base model, 30 steps",
+    "preset": "Quality: 30 steps",
     "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
@@ -4258,7 +4258,7 @@
     "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     1,
     0,
@@ -4266,7 +4266,7 @@
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA 768p, 4 steps (use denoise ~0.3)",
+    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
     "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
     "lora_strength": 1,
     "steps": 0,
