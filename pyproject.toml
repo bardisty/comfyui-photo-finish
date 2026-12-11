@@ -15,6 +15,7 @@ Repository = "https://github.com/bardisty/comfyui-photo-finish"
 PublisherId = "bardisty"
 DisplayName = "Photo Finish"
 Icon = "https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/docs/images/icon.png"
+Banner = "https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/docs/images/banner.png"
 
 [dependency-groups]
 # tests only: `pip install --group dev` (pip 25.1+), or `pip install pytest hypothesis`
