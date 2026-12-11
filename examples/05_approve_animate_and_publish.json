@@ -4312,18 +4312,18 @@
     "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Reference: 50 steps Euler (MiniMax default)",
+    "Hi-res pass: Euler, 12 steps, denoise 0.3",
     "none",
     1,
-    12,
+    0,
     0.3,
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Reference: 50 steps Euler (MiniMax default)",
+    "preset": "Hi-res pass: Euler, 12 steps, denoise 0.3",
     "turbo_lora": "none",
     "lora_strength": 1,
-    "steps": 12,
+    "steps": 0,
     "denoise": 0.3,
     "scheduler": "simple"
    }
@@ -5386,10 +5386,10 @@
    "title": "Hi-res sampling",
    "properties": {},
    "widgets_values": [
-    "### Hi-res sampling\n\nThe hi-res pass refines the upscaled latent with the base H3 model (12 Euler steps, denoise 0.30, no Turbo LoRA) to keep skin texture natural and avoid oversharpening.\n\nFor a faster 4-step pass (about 1.5 minutes quicker), download minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) into `loras/`, set **preset** to `Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3`, select it in **turbo_lora**, and set **steps** back to `0`."
+    "### Hi-res sampling\n\nThe hi-res pass refines the upscaled latent with the base H3 model (12 Euler steps, denoise 0.30, no Turbo LoRA) to keep skin texture natural and avoid oversharpening.\n\nFor a faster 4-step pass (about 1.5 minutes quicker), download minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) into `loras/`, set **preset** to `Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3`, and select it in **turbo_lora**."
    ],
    "widgets_values_named": {
-    "text": "### Hi-res sampling\n\nThe hi-res pass refines the upscaled latent with the base H3 model (12 Euler steps, denoise 0.30, no Turbo LoRA) to keep skin texture natural and avoid oversharpening.\n\nFor a faster 4-step pass (about 1.5 minutes quicker), download minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) into `loras/`, set **preset** to `Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3`, select it in **turbo_lora**, and set **steps** back to `0`."
+    "text": "### Hi-res sampling\n\nThe hi-res pass refines the upscaled latent with the base H3 model (12 Euler steps, denoise 0.30, no Turbo LoRA) to keep skin texture natural and avoid oversharpening.\n\nFor a faster 4-step pass (about 1.5 minutes quicker), download minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) into `loras/`, set **preset** to `Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3`, and select it in **turbo_lora**."
    },
    "color": "#432",
    "bgcolor": "#653"
