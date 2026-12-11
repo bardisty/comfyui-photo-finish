@@ -1,0 +1,16 @@
+# Security
+
+## Reporting
+
+Report vulnerabilities privately through [GitHub's private vulnerability reporting](https://github.com/bardisty/comfyui-photo-finish/security/advisories/new), not in a public issue.
+
+Only the latest release is supported. Fixes ship as a new version rather than a patch to an older release.
+
+## Threat model
+
+Photo Finish runs inside your ComfyUI server and browser frontend. The main trust boundaries are:
+
+- **API credentials.** When `provider` is set to `claude`, **Fibo Edit Prompt** reads an Anthropic API key from `ComfyUI/user/anthropic_api_key.txt`, `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN`, or `ant auth login`, and sends the resized photo and prompt to the Anthropic API. Keys are never stored in workflow JSON or saved image metadata; anything that leaks a key into logs, reports, workflows, or outputs is a bug.
+- **Model downloads.** **Face Identity Check** and **QA Gate** download FaceNet weights from `facenet-pytorch` once, verify the SHA-256 digest, and load them with `torch.load(..., weights_only=True)`. Face detection uses kornia's YuNet detector, which downloads its weights from GitHub on first use.
+- **File paths.** **Output Names** and **Web Export** keep writes inside ComfyUI's output folder and reject absolute paths, drive letters, colons, and `..`; bypassing that check is a bug. **Load Photo From Folder** intentionally accepts a full path for local batch runs, so treat ComfyUI's HTTP API as trusted rather than exposing it unauthenticated on a shared network.
+- **Browser extensions.** The scripts in `js/` render node reports, filenames, and QA Gate state in the ComfyUI UI. Any DOM or script injection through workflow inputs, filenames, or model output is a bug.
