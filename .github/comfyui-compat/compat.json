@@ -21,7 +21,8 @@
     "run_examples": [
       "01_finish_a_faded_print.json",
       "03_finish_a_generated_image.json",
-      "04_straighten_a_phone_photo_of_a_framed_print.json"
+      "04_straighten_a_phone_photo_of_a_framed_print.json",
+      "08_keep_the_original_faces_in_any_restoration.json"
     ]
   }
 }

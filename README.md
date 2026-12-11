@@ -58,6 +58,7 @@ The before-and-after compare slider at the end of most examples needs **Nodes 2.
 | [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), H3 models | ~19 min |
 | [06 Restore a damaged family photo](examples/06_restore_a_damaged_family_photo.json) | Full scan-to-web restoration with Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min |
 | [07 Restore a shoebox of photos](examples/07_restore_a_shoebox_of_photos.json) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min / photo |
+| [08 Keep the original faces in any restoration](examples/08_keep_the_original_faces_in_any_restoration.json) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
 
 ### Finish a faded print
 
@@ -131,6 +132,18 @@ Color Only detected damage across roughly a third of the scan and pulled Fibo's 
 
 Instead of stopping on every photo, **QA Gate** auto-approves any result where every face scores `0.80` or higher and saves the finished image and web files. Anything below that threshold is held back and routed through **Run If** into a separate review file, and the batch keeps moving. In the sample folder, three portraits pass automatically at `0.96` or better, while the flaked Wallin family scan gets set aside for review with one face at `0.53`.
 
+### Keep the original faces in any restoration
+
+[08_keep_the_original_faces_in_any_restoration.json](examples/08_keep_the_original_faces_in_any_restoration.json) runs with no models. Give it an original scan and a restored or colorized version from any tool, and **Color Only** takes color and broad light and shade from the restoration while pulling faces, hair, and fine texture back from the full-resolution scan. With `remove_damage` enabled, it still keeps the restoration's repairs wherever dust and scratches were cleaned up. The included sample uses the Fibo 2 result from [example 02](#restore-and-colorize-a-cabinet-card).
+
+![Close-up of the boy's face from the 1903 cabinet card: original scan, Fibo 2 restoration at 0.94, and Color Only result at 0.98](docs/images/any_restoration.jpg)
+
+**Face Identity Check** scores every face twice so you can compare the input restoration against the Color Only output. Both versions pass because the node treats `0.80` and up as the same person (harmless differences like JPEG compression score `0.82` to `1.0`). Fibo 2's output scores `0.94` to `0.97` across the three faces, but it still smoothed the skin and redrew the eyes and brows. After Color Only, the original features come back and all three faces reach `0.98`. The crop of the boy's face above (`0.94` to `0.98`) shows that difference much more clearly than the numbers alone. The scan's paper texture returns in the plain background too; lower `detail_size` if you want less of it.
+
+Color Only recovers fine detail, while broader face shape and proportions still come from the restoration. If a tool reshapes or shifts someone's face, most of that change carries through. On an Ideogram 4.6 restoration of the two women from Miaoli (in the [example 07](#restore-a-shoebox-of-photos) shoebox), the lower of the two face scores only moved from `0.86` to `0.89`. When a face still scores low after Color Only, the base restoration needs another run.
+
+To try this on your own photos, crop the scan in **Perspective Correct** to match the framing of your restoration, or click **Reset** if you restored the full scan. Beyond that, the restored image can be downscaled, stretched, or center-cropped. Color Only aligns it automatically and warns in its report if the two don't line up.
+
 ## Nodes
 
 ### Finishing
@@ -169,6 +182,8 @@ Flattens a photo of a print shot at an angle or crops a scan off its card mount 
 
 Asks a local vision model for the natural colors of the setting (such as blue sky, green lawn, or clear water) while leaving out the people. A filter removes phrases about people, animals, clothing, painted surfaces, and vehicles, and a yes/no pass confirms sky, clouds, water, and snow before keeping them. It also spots flat padded borders from `Pad Image` and appends an outpainting instruction. Append `scene_prompt` to your main restoration prompt before encoding.
 
+Use this node with restoration models that take a plain-text prompt. None of the example workflows include it because Fibo Edit Prompt already handles the same sky, water, and border checks for Fibo 2.
+
 #### Fibo Edit Prompt
 
 Writes a structured JSON (VGL) caption of the finished photo plus a short imperative edit instruction in the format Fibo 2 expects. Runs on a local vision model via `Load CLIP` or through Claude via the Anthropic API. Anything in `known_facts` overrides the model's guesses. In `auto` mode, close portraits get full detail on people, while group shots and distant scenes mention people only in general terms because describing small figures in detail encourages Fibo 2 to invent extra people. It also runs the yes/no check for sky and water and detects padded borders for outpainting.
@@ -186,7 +201,7 @@ Combines color and broad light and shade from a colorized image with fine full-r
 
 #### Face Identity Check
 
-Compares every face in the restored output with the matching face in the original using grayscale FaceNet embeddings (so colorization itself isn't counted as a change). Draws color-coded boxes and similarity scores on the `annotated` output (green for same person, yellow to check, red for likely drift), flags missing or newly added faces, and outputs `lowest_similarity` and `report`. An annotated result is shown in [Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card).
+Compares every face in the restored output with the matching face in the original using grayscale FaceNet embeddings (so colorization itself isn't counted as a change). Draws color-coded boxes and similarity scores on the `annotated` output (green for same person, yellow to check, red for likely drift), flags missing or newly added faces, and outputs `lowest_similarity` and `report`. See [Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card) for an annotated output, or [Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) to compare scores before and after Color Only.
 
 ### Pipeline
 
