@@ -47,6 +47,8 @@ The Smart finishing nodes, Perspective Correct, and most pipeline nodes don't ne
 
 The example workflows are in [examples/](examples) and also show up in ComfyUI's template browser under `photo-finish`. Sample photos are hosted in [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media) on GitHub because registry installs leave them out to keep the package small. Since GitHub doesn't download individual folders directly, the quickest way to grab all of them is the [repository zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy the images straight into `ComfyUI/input/` (with the `shoebox` subfolder at `ComfyUI/input/shoebox/`). Then drag any workflow JSON onto the ComfyUI canvas, or open it from the template browser.
 
+Green nodes hold the settings to check before you run a workflow on your own photos, and the properties panel (the button at the top right of the canvas) lists them under Favorited inputs. The model loaders carry download links, so ComfyUI's missing-models dialog can fetch any model you don't have yet.
+
 The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes below were measured on an RTX 5080.
 
 | Workflow | Highlights | Requirements | Time |
@@ -76,7 +78,7 @@ In [02_restore_and_colorize_a_cabinet_card.json](examples/02_restore_and_coloriz
 
 ![Cabinet card restoration workflow in ComfyUI](docs/images/workflow_restore.png)
 
-By default, Fibo 2 redraws the entire photo, faces included. Turning on the **Use Color Only** switch takes only color and broad light and shade from Fibo while pulling fine detail directly from the full-resolution scan. Faces keep their exact features and expressions. Original dust and scratches stay intact too unless you also turn on `remove_damage` in Color Only, as in [example 06](#restore-a-damaged-family-photo).
+Fibo 2 redraws the entire photo, faces included. The **Use Color Only** switch, on by default, takes only color and broad light and shade from Fibo while pulling fine detail directly from the full-resolution scan. Faces keep their exact features and expressions. With `remove_damage` on, Color Only still takes Fibo's repair wherever spots and scratches were cleaned up. Turn the switch off to finish Fibo's own redraw instead; Fibo's result is saved either way.
 
 ![Comparison of two faces from the cabinet card across the scan, Fibo 2 output, and Color Only output](docs/images/color_only.jpg)
 

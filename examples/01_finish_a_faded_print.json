@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same target colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Download [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same target colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\n**Green nodes** hold the settings to check before you run it on your own photo. The properties panel (the button at the top right of the canvas) also lists them under Favorited inputs.\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Download [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    ],
    "widgets_values_named": {
-    "text": "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same target colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Download [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same target colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\n**Green nodes** hold the settings to check before you run it on your own photo. The properties panel (the button at the top right of the canvas) also lists them under Favorited inputs.\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Download [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -159,7 +159,9 @@
    "widgets_values_named": {
     "image": "wedding_party_1920s.jpg",
     "upload": "image"
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 4,
@@ -850,7 +852,9 @@
     "seed": 31920417,
     "control_after_generate": "fixed",
     "account_for_existing": true
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 8,
@@ -1121,7 +1125,23 @@
     129
    ]
   },
-  "reroutes": null
+  "reroutes": null,
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeLocatorId": "3",
+     "widgetName": "image"
+    },
+    {
+     "nodeLocatorId": "7",
+     "widgetName": "film_format"
+    },
+    {
+     "nodeLocatorId": "7",
+     "widgetName": "iso"
+    }
+   ]
+  }
  },
  "version": 0.4
 }
