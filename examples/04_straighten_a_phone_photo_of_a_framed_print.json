@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\n**Green nodes** mark the photo loader and Perspective Correct. The image and `aspect_ratio` inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    ],
    "widgets_values_named": {
-    "text": "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\n**Green nodes** mark the photo loader and Perspective Correct. The image and `aspect_ratio` inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -158,7 +158,9 @@
    "widgets_values_named": {
     "image": "framed_pilot_portrait.jpg",
     "upload": "image"
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 4,
@@ -293,7 +295,9 @@
     "corners": "[[0.0587,0.1465],[0.8567,0.164],[0.77,0.883],[0.132,0.897]]",
     "aspect_ratio": "auto (recover from perspective)",
     "margin": 0
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 5,
@@ -1275,7 +1279,19 @@
     129
    ]
   },
-  "reroutes": null
+  "reroutes": null,
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeLocatorId": "3",
+     "widgetName": "image"
+    },
+    {
+     "nodeLocatorId": "4",
+     "widgetName": "aspect_ratio"
+    }
+   ]
+  }
  },
  "version": 0.4
 }

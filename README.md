@@ -23,7 +23,8 @@ Grading nodes shouldn't need re-tuning for every photo, and AI restoration shoul
 
 Search for **Photo Finish** in ComfyUI-Manager, install it, and restart ComfyUI.
 
-If ComfyUI listens on your network (for example with `--listen 0.0.0.0`), ComfyUI-Manager blocks registry packs whose security scan raised a flag. To allow this pack, add `photo-finish` on its own line in `nodepack-whitelist.list` next to `config.ini` inside `ComfyUI/user/__manager/`.
+> [!IMPORTANT]
+> If ComfyUI listens on your network (for example with `--listen 0.0.0.0`), ComfyUI-Manager blocks registry packs whose security scan raised a flag. To allow this pack, add `photo-finish` on its own line in `nodepack-whitelist.list` next to `config.ini` inside `ComfyUI/user/__manager/`.
 
 ### Manual install
 
@@ -47,18 +48,22 @@ The Smart finishing nodes, Perspective Correct, and most pipeline nodes don't ne
 
 The example workflows are in [examples/](examples) and also show up in ComfyUI's template browser under `photo-finish`. Sample photos are hosted in [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media) on GitHub because registry installs leave them out to keep the package small. Since GitHub doesn't download individual folders directly, the quickest way to grab all of them is the [repository zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy the images straight into `ComfyUI/input/` (with the `shoebox` subfolder at `ComfyUI/input/shoebox/`). Then drag any workflow JSON onto the ComfyUI canvas, or open it from the template browser.
 
-The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes below were measured on an RTX 5080.
+> [!TIP]
+> Nodes you'll want to change for your own photos are colored green. Their main inputs are also grouped under **Favorited inputs** in the properties panel (top right of the canvas, with no node selected). Download links for the required models are built into the workflows, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet.
 
 | Workflow | Highlights | Requirements | Time |
 | --- | --- | --- | --- |
-| [01 Finish a faded print](examples/01_finish_a_faded_print.json) | Smart finishing chain | None | ~20 s |
-| [02 Restore and colorize a cabinet card](examples/02_restore_and_colorize_a_cabinet_card.json) | Perspective Correct, Fibo Edit Prompt, Color Only, Face Identity Check | Fibo 2, Qwen3.5 9B | ~7 min |
-| [03 Finish a generated image](examples/03_finish_a_generated_image.json) | Smart Tone, Saturation, Halation, Grain | None | A few seconds |
-| [04 Straighten a phone photo of a framed print](examples/04_straighten_a_phone_photo_of_a_framed_print.json) | Perspective Correct, Smart finishing | None | A few seconds |
-| [05 Approve, animate and publish a restored photo](examples/05_approve_animate_and_publish.json) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), H3 models | ~19 min |
-| [06 Restore a damaged family photo](examples/06_restore_a_damaged_family_photo.json) | Full scan-to-web restoration with Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min |
-| [07 Restore a shoebox of photos](examples/07_restore_a_shoebox_of_photos.json) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min / photo |
-| [08 Keep the original faces in any restoration](examples/08_keep_the_original_faces_in_any_restoration.json) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
+| [01 Finish a faded print](#finish-a-faded-print) ([JSON](examples/01_finish_a_faded_print.json)) | Smart finishing chain | None | ~20 s |
+| [02 Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card) ([JSON](examples/02_restore_and_colorize_a_cabinet_card.json)) | Perspective Correct, Fibo Edit Prompt, Color Only, Face Identity Check | Fibo 2, Qwen3.5 9B | ~7 min |
+| [03 Finish a generated image](#finish-a-generated-image) ([JSON](examples/03_finish_a_generated_image.json)) | Smart Tone, Saturation, Halation, Grain | None | A few seconds |
+| [04 Straighten a phone photo of a framed print](#straighten-a-phone-photo-of-a-framed-print) ([JSON](examples/04_straighten_a_phone_photo_of_a_framed_print.json)) | Perspective Correct, Smart finishing | None | A few seconds |
+| [05 Approve, animate and publish a restored photo](#approve-animate-and-publish-a-restored-photo) ([JSON](examples/05_approve_animate_and_publish.json)) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), H3 models | ~9 min |
+| [06 Restore a damaged family photo](#restore-a-damaged-family-photo) ([JSON](examples/06_restore_a_damaged_family_photo.json)) | Full scan-to-web restoration with Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min |
+| [07 Restore a shoebox of photos](#restore-a-shoebox-of-photos) ([JSON](examples/07_restore_a_shoebox_of_photos.json)) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min / photo |
+| [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
+
+> [!NOTE]
+> The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes above were measured on an RTX 5080.
 
 ### Finish a faded print
 
@@ -74,9 +79,14 @@ In [02_restore_and_colorize_a_cabinet_card.json](examples/02_restore_and_coloriz
 
 ![Before and after wipe of a faded 1903 cabinet card of a mother and two children](docs/images/example_card.webp)
 
+<details>
+<summary>Workflow graph</summary>
+
 ![Cabinet card restoration workflow in ComfyUI](docs/images/workflow_restore.png)
 
-By default, Fibo 2 redraws the entire photo, faces included. Turning on the **Use Color Only** switch takes only color and broad light and shade from Fibo while pulling fine detail directly from the full-resolution scan. Faces keep their exact features and expressions. Original dust and scratches stay intact too unless you also turn on `remove_damage` in Color Only, as in [example 06](#restore-a-damaged-family-photo).
+</details>
+
+On its own, Fibo 2 redraws the entire photo, faces included. **Use Color Only** is enabled by default, so Color Only takes color and broad light and shade from Fibo while pulling fine detail directly from the full-resolution scan. Faces keep their exact features and expressions, and because `remove_damage` is also on, Color Only still uses Fibo's repairs wherever spots and scratches were cleaned up. Turn **Use Color Only** off if you'd rather finish Fibo's redraw directly. Either way, the workflow saves Fibo's raw output alongside the finished image.
 
 ![Comparison of two faces from the cabinet card across the scan, Fibo 2 output, and Color Only output](docs/images/color_only.jpg)
 
@@ -145,6 +155,8 @@ Color Only recovers fine detail, while broader face shape and proportions still 
 To try this on your own photos, crop the scan in **Perspective Correct** to match the framing of your restoration, or click **Reset** if you restored the full scan. Beyond that, the restored image can be downscaled, stretched, or center-cropped. Color Only aligns it automatically and warns in its report if the two don't line up.
 
 ## Nodes
+
+[Finishing](#finishing) (5)&emsp;[Restoration](#restoration) (5)&emsp;[Pipeline](#pipeline) (6)
 
 ### Finishing
 
@@ -257,7 +269,10 @@ API keys are never saved into workflows or image metadata.
 
 ## Face recognition weights
 
-Face Identity Check and QA Gate use FaceNet (`InceptionResnetV1`) from [facenet-pytorch](https://github.com/timesler/facenet-pytorch), whose code is MIT licensed. The weights were trained on the VGGFace2 dataset, which is licensed for non-commercial research only, so check whether those terms fit your use case. They download automatically from the facenet-pytorch release on the first face comparison, pass a SHA-256 checksum check, and cache to `models/facenet/` inside your ComfyUI models folder.
+Face Identity Check and QA Gate use FaceNet (`InceptionResnetV1`) from [facenet-pytorch](https://github.com/timesler/facenet-pytorch), whose code is MIT licensed. The weights download automatically from the facenet-pytorch release on the first face comparison, pass a SHA-256 checksum check, and cache to `models/facenet/` inside your ComfyUI models folder.
+
+> [!WARNING]
+> The FaceNet weights were trained on the VGGFace2 dataset, which is licensed for non-commercial research only. Check whether those terms fit your use case before using face scoring commercially.
 
 Face detection uses kornia's lightweight YuNet detector, which downloads its weights from GitHub on first use.
 

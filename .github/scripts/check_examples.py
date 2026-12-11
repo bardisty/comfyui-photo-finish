@@ -1,5 +1,7 @@
 """Checks the example workflows: each one parses, has a template thumbnail next to it, and names the pack of every
-node that comes from a custom node pack, so ComfyUI's missing-node dialog can offer to install it."""
+node that comes from a custom node pack, so ComfyUI's missing-node dialog can offer to install it. Every model file a
+node loads carries a download link for the missing-models dialog, and the settings to check before a run are favorited
+(listed in the properties panel) on nodes colored green."""
 
 import json
 import pathlib
@@ -7,6 +9,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKS = {"PhotoFinish": "photo-finish", "MiniMaxH3Pro": "minimax-h3-pro"}
+MODEL_EXTS = (".safetensors", ".ckpt", ".pt", ".pth", ".gguf")
+GREEN = ("#232", "#353")
 
 problems = []
 examples = sorted((ROOT / "examples").glob("*.json"))
@@ -27,6 +31,32 @@ for path in examples:
         got = node.get("properties", {}).get("cnr_id")
         if pack and got != pack:
             problems.append("%s: node %s (%s) has cnr_id %r, expected %r" % (path.name, node["id"], node["type"], got, pack))
+        links = {m.get("name"): m for m in node.get("properties", {}).get("models") or []}
+        for value in node.get("widgets_values") or []:
+            if not (isinstance(value, str) and value.endswith(MODEL_EXTS)):
+                continue
+            link = links.get(value)
+            if not link:
+                problems.append("%s: node %s (%s) loads %s without a download link in properties.models"
+                                % (path.name, node["id"], node["type"], value))
+            elif not (link.get("directory") and link.get("url", "").startswith("https://huggingface.co/")
+                      and "/resolve/" in link["url"] and link["url"].endswith("/" + value)):
+                problems.append("%s: node %s has a malformed download link for %s" % (path.name, node["id"], value))
+    nodes = {str(n["id"]): n for n in wf.get("nodes", [])}
+    favorites = ((wf.get("extra") or {}).get("favoritedWidgets") or {}).get("favorites") or []
+    if not favorites:
+        problems.append("%s: no favorited inputs (extra.favoritedWidgets)" % path.name)
+    for fav in favorites:
+        node = nodes.get(fav.get("nodeLocatorId"))
+        if node is None:
+            problems.append("%s: favorite %r names no node" % (path.name, fav))
+            continue
+        widgets = {i["widget"]["name"] for i in node.get("inputs", []) if i.get("widget")}
+        if fav.get("widgetName") not in widgets:
+            problems.append("%s: favorite %r: node %s has no widget %r"
+                            % (path.name, fav, node["id"], fav.get("widgetName")))
+        if (node.get("color"), node.get("bgcolor")) != GREEN:
+            problems.append("%s: favorited node %s (%s) isn't colored green %s/%s" % ((path.name, node["id"], node["type"]) + GREEN))
 
 print("\n".join(problems) or "%d example workflows OK" % len(examples))
 sys.exit(1 if problems else 0)

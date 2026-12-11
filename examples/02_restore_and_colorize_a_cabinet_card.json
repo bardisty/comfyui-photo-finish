@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features. The scan's dust and scratches stay too, unless you also turn on remove_damage in Color Only, as example 06 does.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore & colorize (Fibo 2).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. **Color Only** is on by default (via the **Use Color Only** switch). It takes color and broad light and shade from Fibo while pulling fine detail from the full-size scan, so faces keep their exact features. With **remove_damage** also on, it uses Fibo's repairs wherever spots and scratches were cleaned up. Turn the switch off to finish Fibo's redraw instead; Fibo's raw output is saved either way.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore & colorize (Fibo 2).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    ],
    "widgets_values_named": {
-    "text": "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. Fibo's result goes on to the finish. Turn on **Use Color Only** to take only Fibo's color and broad light and shade, with the fine detail from the full-size scan. Faces then keep their exact features. The scan's dust and scratches stay too, unless you also turn on remove_damage in Color Only, as example 06 does.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore & colorize (Fibo 2).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Restore and colorize a cabinet card\n\n**Fibo 2 restores and colorizes a scanned photo that is still on its card mount, and the result keeps the scan's fine detail.**\n\n1. **Perspective Correct** crops the photo off the card. Its handles sit on the photo's corners, just inside the mount. For a print shot at an angle, drag them onto its corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2, in multiples of 16. Fibo holds up well at 3 to 4 MP, especially on portraits. If it adds people or objects, lower the 3.3 in the math node.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B). Known facts override its guesses. Set provider to claude for a better caption.\n4. **Fibo 2 Dev** restores and colorizes in 50 steps.\n5. **Color Only** is on by default (via the **Use Color Only** switch). It takes color and broad light and shade from Fibo while pulling fine detail from the full-size scan, so faces keep their exact features. With **remove_damage** also on, it uses Fibo's repairs wherever spots and scratches were cleaned up. Turn the switch off to finish Fibo's redraw instead; Fibo's raw output is saved either way.\n6. Four of the Smart nodes finish it, and **Face Identity Check** compares every face with the scan. Smart Halation is left out, because its glow would push the white dress and sailor collar past white.\n7. **Output Names** puts every saved image in `photo_finish_examples/mother-and-children-1903/`.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo is a cabinet card of a mother with her daughter and son by Koene & Co. in Batavia, 28 September 1903, from the Rijksmuseum (public domain). The print has faded and picked up spots, and the mount is torn at one corner, which Perspective Correct crops away. Download [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore & colorize (Fibo 2).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -52,10 +52,10 @@
    "title": "Models",
    "properties": {},
    "widgets_values": [
-    "## Models\n\nFibo 2 needs fibo2_dev_int8_convrot in `diffusion_models/`, qwen3vl_4b_bf16 in `text_encoders/` and flux2-vae in `vae/`, all from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0).\n\nThe prompt's vision model is qwen3.5_9b_w4a8_gptq in `text_encoders/`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image). To use Claude instead, set provider to claude and put an API key in `ComfyUI/user/anthropic_api_key.txt`.\n\nFace Identity Check downloads its FaceNet weights (about 110 MB) the first time it runs."
+    "## Models\n\nFibo 2 needs fibo2_dev_int8_convrot in `diffusion_models/`, qwen3vl_4b_bf16 in `text_encoders/` and flux2-vae in `vae/`, all from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0).\n\nThe prompt's vision model is qwen3.5_9b_w4a8_gptq in `text_encoders/`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image). To use Claude instead, set provider to claude and put an API key in `ComfyUI/user/anthropic_api_key.txt`.\n\nFace Identity Check downloads its FaceNet weights (about 110 MB) the first time it runs.\n\nDownload links for the Fibo 2 and Qwen models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nFibo 2 needs fibo2_dev_int8_convrot in `diffusion_models/`, qwen3vl_4b_bf16 in `text_encoders/` and flux2-vae in `vae/`, all from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0).\n\nThe prompt's vision model is qwen3.5_9b_w4a8_gptq in `text_encoders/`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image). To use Claude instead, set provider to claude and put an API key in `ComfyUI/user/anthropic_api_key.txt`.\n\nFace Identity Check downloads its FaceNet weights (about 110 MB) the first time it runs."
+    "text": "## Models\n\nFibo 2 needs fibo2_dev_int8_convrot in `diffusion_models/`, qwen3vl_4b_bf16 in `text_encoders/` and flux2-vae in `vae/`, all from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0).\n\nThe prompt's vision model is qwen3.5_9b_w4a8_gptq in `text_encoders/`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image). To use Claude instead, set provider to claude and put an API key in `ComfyUI/user/anthropic_api_key.txt`.\n\nFace Identity Check downloads its FaceNet weights (about 110 MB) the first time it runs.\n\nDownload links for the Fibo 2 and Qwen models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -158,7 +158,9 @@
    "widgets_values_named": {
     "image": "mother_and_children_1903.jpg",
     "upload": "image"
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 4,
@@ -298,7 +300,9 @@
     "corners": "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 5,
@@ -546,7 +550,9 @@
    "widgets_values_named": {
     "photo_name": "mother-and-children-1903",
     "folder": "photo_finish_examples"
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 6,
@@ -1131,7 +1137,9 @@
    ],
    "widgets_values_named": {
     "value": "A studio portrait of a mother with her daughter and son, taken in Batavia in 1903. The mother wears a dark plum silk dress with a high collar and a cream lace front embroidered with small flowers. The girl on the left has dark curly hair and wears a white cotton dress with a lace collar and a string of small pearls. The boy on the right wears a navy wool sailor suit with a wide white collar and an anchor stitched on the sleeve, his arms crossed. The plain studio background fades to light."
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 12,
@@ -1223,7 +1231,14 @@
    ],
    "title": "Vision model (Qwen3.5 9B)",
    "properties": {
-    "Node name for S&R": "CLIPLoader"
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3.5_9b_w4a8_gptq.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
    },
    "widgets_values": [
     "qwen3.5_9b_w4a8_gptq.safetensors",
@@ -1556,7 +1571,9 @@
     "claude_model": "claude-opus-5-5",
     "claude_effort": "medium",
     "claude_model_custom": ""
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 14,
@@ -1688,7 +1705,14 @@
    ],
    "title": "Fibo 2 Dev",
    "properties": {
-    "Node name for S&R": "UNETLoader"
+    "Node name for S&R": "UNETLoader",
+    "models": [
+     {
+      "name": "fibo2_dev_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
    },
    "widgets_values": [
     "fibo2_dev_int8_convrot.safetensors",
@@ -1789,7 +1813,14 @@
    ],
    "title": "Fibo 2 text encoder",
    "properties": {
-    "Node name for S&R": "CLIPLoader"
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
    },
    "widgets_values": [
     "qwen3vl_4b_bf16.safetensors",
@@ -1858,7 +1889,14 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "VAELoader"
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "flux2-vae.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
    },
    "widgets_values": [
     "flux2-vae.safetensors"
@@ -2680,13 +2718,13 @@
    "widgets_values": [
     1,
     1,
-    false,
+    true,
     1
    ],
    "widgets_values_named": {
     "detail_size": 1,
     "original_detail": 1,
-    "remove_damage": false,
+    "remove_damage": true,
     "damage_sensitivity": 1
    }
   },
@@ -2749,11 +2787,13 @@
     "Node name for S&R": "PrimitiveBoolean"
    },
    "widgets_values": [
-    false
+    true
    ],
    "widgets_values_named": {
-    "value": false
-   }
+    "value": true
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 24,
@@ -2844,10 +2884,10 @@
     "Node name for S&R": "ComfySwitchNode"
    },
    "widgets_values": [
-    false
+    true
    ],
    "widgets_values_named": {
-    "switch": false
+    "switch": true
    }
   },
   {
@@ -4311,7 +4351,31 @@
     129
    ]
   },
-  "reroutes": null
+  "reroutes": null,
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeLocatorId": "3",
+     "widgetName": "image"
+    },
+    {
+     "nodeLocatorId": "11",
+     "widgetName": "value"
+    },
+    {
+     "nodeLocatorId": "23",
+     "widgetName": "value"
+    },
+    {
+     "nodeLocatorId": "13",
+     "widgetName": "provider"
+    },
+    {
+     "nodeLocatorId": "5",
+     "widgetName": "photo_name"
+    }
+   ]
+  }
  },
  "version": 0.4
 }

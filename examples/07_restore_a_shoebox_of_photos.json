@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Restore a shoebox of photos\n\n**This example runs example 06's restoration on a whole folder, one photo per run, and holds back only the doubtful results for you.**\n\n1. **Load Photo From Folder** loads the next photo in `ComfyUI/input/shoebox/`, in name order. A text file with the same name as a photo becomes its known facts.\n2. Fibo Edit Prompt (with Claude), Fibo 2 Dev and Color Only restore each photo as in example 06. Perspective Correct is left out, because a batch has no one to drag the corners, so this suits flat scans.\n3. **QA Gate** passes a photo on its own when every face scores 0.80 or more against the scan, and it's saved as `_2_after`. Otherwise the gate holds it back, and Run If saves it as `_2_review` for you to look at.\n4. **Output Names** gives each photo its own folder, named after the file, and **Web Export** writes each approved photo's before and after for a web page into that folder's `web/`.\n\n**To run the folder,** set the queue's batch count to the number of photos (4 here) and press Run once. Load Photo From Folder's index goes up by one after each run. Once every photo is done, the next run stops with a message. Set index back to 0 to start again.\n\nThe photos are Lu Yuye with her classmates (Peng Ruilin, Taiwan, 1931 to 1935), two women in Miaoli (Zhang A-xiang, Taiwan, 1940 to 1945), a family from the J. C. Knowles collection (North Carolina), and example 06's Wallin family. Copy the shoebox folder, with its text files, to `ComfyUI/input/shoebox/`. GitHub can't download a single folder, so download the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and take `examples/media/shoebox` from it, or look at the photos in the [shoebox folder](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox).\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\n### Held photos\n\nA held photo is saved as `_2_review` next to its scan, and the rest of the batch carries on. Look at each one by eye: a low score can mean a changed face, or a face so damaged in the scan that there was little left to compare.\n\nHere the Wallin family is held, because one daughter's face was mostly flaked away."
+    "## Restore a shoebox of photos\n\n**This example runs example 06's restoration on a whole folder, one photo per run, and holds back only the doubtful results for you.**\n\n1. **Load Photo From Folder** loads the next photo in `ComfyUI/input/shoebox/`, in name order. A text file with the same name as a photo becomes its known facts.\n2. Fibo Edit Prompt (with Claude), Fibo 2 Dev and Color Only restore each photo as in example 06. Perspective Correct is left out, because a batch has no one to drag the corners, so this suits flat scans.\n3. **QA Gate** passes a photo on its own when every face scores 0.80 or more against the scan, and it's saved as `_2_after`. Otherwise the gate holds it back, and Run If saves it as `_2_review` for you to look at.\n4. **Output Names** gives each photo its own folder, named after the file, and **Web Export** writes each approved photo's before and after for a web page into that folder's `web/`.\n\n**To run the folder,** set the queue's batch count to the number of photos (4 here) and press Run once. Load Photo From Folder's index goes up by one after each run. Once every photo is done, the next run stops with a message. Set index back to 0 to start again.\n\n**Green nodes** mark what to change for your own folder of photos. Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photos are Lu Yuye with her classmates (Peng Ruilin, Taiwan, 1931 to 1935), two women in Miaoli (Zhang A-xiang, Taiwan, 1940 to 1945), a family from the J. C. Knowles collection (North Carolina), and example 06's Wallin family. Copy the shoebox folder, with its text files, to `ComfyUI/input/shoebox/`. GitHub can't download a single folder, so download the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and take `examples/media/shoebox` from it, or look at the photos in the [shoebox folder](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox).\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\n### Held photos\n\nA held photo is saved as `_2_review` next to its scan, and the rest of the batch carries on. Look at each one by eye: a low score can mean a changed face, or a face so damaged in the scan that there was little left to compare.\n\nHere the Wallin family is held, because one daughter's face was mostly flaked away."
    ],
    "widgets_values_named": {
-    "text": "## Restore a shoebox of photos\n\n**This example runs example 06's restoration on a whole folder, one photo per run, and holds back only the doubtful results for you.**\n\n1. **Load Photo From Folder** loads the next photo in `ComfyUI/input/shoebox/`, in name order. A text file with the same name as a photo becomes its known facts.\n2. Fibo Edit Prompt (with Claude), Fibo 2 Dev and Color Only restore each photo as in example 06. Perspective Correct is left out, because a batch has no one to drag the corners, so this suits flat scans.\n3. **QA Gate** passes a photo on its own when every face scores 0.80 or more against the scan, and it's saved as `_2_after`. Otherwise the gate holds it back, and Run If saves it as `_2_review` for you to look at.\n4. **Output Names** gives each photo its own folder, named after the file, and **Web Export** writes each approved photo's before and after for a web page into that folder's `web/`.\n\n**To run the folder,** set the queue's batch count to the number of photos (4 here) and press Run once. Load Photo From Folder's index goes up by one after each run. Once every photo is done, the next run stops with a message. Set index back to 0 to start again.\n\nThe photos are Lu Yuye with her classmates (Peng Ruilin, Taiwan, 1931 to 1935), two women in Miaoli (Zhang A-xiang, Taiwan, 1940 to 1945), a family from the J. C. Knowles collection (North Carolina), and example 06's Wallin family. Copy the shoebox folder, with its text files, to `ComfyUI/input/shoebox/`. GitHub can't download a single folder, so download the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and take `examples/media/shoebox` from it, or look at the photos in the [shoebox folder](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox).\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\n### Held photos\n\nA held photo is saved as `_2_review` next to its scan, and the rest of the batch carries on. Look at each one by eye: a low score can mean a changed face, or a face so damaged in the scan that there was little left to compare.\n\nHere the Wallin family is held, because one daughter's face was mostly flaked away."
+    "text": "## Restore a shoebox of photos\n\n**This example runs example 06's restoration on a whole folder, one photo per run, and holds back only the doubtful results for you.**\n\n1. **Load Photo From Folder** loads the next photo in `ComfyUI/input/shoebox/`, in name order. A text file with the same name as a photo becomes its known facts.\n2. Fibo Edit Prompt (with Claude), Fibo 2 Dev and Color Only restore each photo as in example 06. Perspective Correct is left out, because a batch has no one to drag the corners, so this suits flat scans.\n3. **QA Gate** passes a photo on its own when every face scores 0.80 or more against the scan, and it's saved as `_2_after`. Otherwise the gate holds it back, and Run If saves it as `_2_review` for you to look at.\n4. **Output Names** gives each photo its own folder, named after the file, and **Web Export** writes each approved photo's before and after for a web page into that folder's `web/`.\n\n**To run the folder,** set the queue's batch count to the number of photos (4 here) and press Run once. Load Photo From Folder's index goes up by one after each run. Once every photo is done, the next run stops with a message. Set index back to 0 to start again.\n\n**Green nodes** mark what to change for your own folder of photos. Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photos are Lu Yuye with her classmates (Peng Ruilin, Taiwan, 1931 to 1935), two women in Miaoli (Zhang A-xiang, Taiwan, 1940 to 1945), a family from the J. C. Knowles collection (North Carolina), and example 06's Wallin family. Copy the shoebox folder, with its text files, to `ComfyUI/input/shoebox/`. GitHub can't download a single folder, so download the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and take `examples/media/shoebox` from it, or look at the photos in the [shoebox folder](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox).\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\n### Held photos\n\nA held photo is saved as `_2_review` next to its scan, and the rest of the batch carries on. Look at each one by eye: a low score can mean a changed face, or a face so damaged in the scan that there was little left to compare.\n\nHere the Wallin family is held, because one daughter's face was mostly flaked away."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -52,10 +52,10 @@
    "title": "Models",
    "properties": {},
    "widgets_values": [
-    "## Models\n\nThis example needs what example 06 needs: Fibo 2 Dev, its text encoder and flux2-vae from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0), and an Anthropic API key in `ComfyUI/user/anthropic_api_key.txt` for the prompt. To use a local vision model, set provider to local and connect the Load CLIP node to Fibo Edit Prompt's clip.\n\nEach photo takes about 7 minutes on an RTX 5080, and about 2 cents of Claude."
+    "## Models\n\nThis example needs what example 06 needs: Fibo 2 Dev, its text encoder and flux2-vae from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0), and an Anthropic API key in `ComfyUI/user/anthropic_api_key.txt` for the prompt. To use a local vision model, set provider to local and connect the Load CLIP node to Fibo Edit Prompt's clip.\n\nEach photo takes about 7 minutes on an RTX 5080, and about 2 cents of Claude.\n\nDownload links for the Fibo 2 and local vision models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nThis example needs what example 06 needs: Fibo 2 Dev, its text encoder and flux2-vae from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0), and an Anthropic API key in `ComfyUI/user/anthropic_api_key.txt` for the prompt. To use a local vision model, set provider to local and connect the Load CLIP node to Fibo Edit Prompt's clip.\n\nEach photo takes about 7 minutes on an RTX 5080, and about 2 cents of Claude."
+    "text": "## Models\n\nThis example needs what example 06 needs: Fibo 2 Dev, its text encoder and flux2-vae from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0), and an Anthropic API key in `ComfyUI/user/anthropic_api_key.txt` for the prompt. To use a local vision model, set provider to local and connect the Load CLIP node to Fibo Edit Prompt's clip.\n\nEach photo takes about 7 minutes on an RTX 5080, and about 2 cents of Claude.\n\nDownload links for the Fibo 2 and local vision models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -205,7 +205,9 @@
     "folder": "shoebox",
     "index": 0,
     "control_after_generate": "increment"
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 4,
@@ -1179,7 +1181,14 @@
    ],
    "title": "For provider local: connect to clip",
    "properties": {
-    "Node name for S&R": "CLIPLoader"
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3.5_9b_w4a8_gptq.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
    },
    "widgets_values": [
     "qwen3.5_9b_w4a8_gptq.safetensors",
@@ -1512,7 +1521,9 @@
     "claude_model": "claude-opus-5-5",
     "claude_effort": "medium",
     "claude_model_custom": ""
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 14,
@@ -1644,7 +1655,14 @@
    ],
    "title": "Fibo 2 Dev",
    "properties": {
-    "Node name for S&R": "UNETLoader"
+    "Node name for S&R": "UNETLoader",
+    "models": [
+     {
+      "name": "fibo2_dev_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
    },
    "widgets_values": [
     "fibo2_dev_int8_convrot.safetensors",
@@ -1745,7 +1763,14 @@
    ],
    "title": "Fibo 2 text encoder",
    "properties": {
-    "Node name for S&R": "CLIPLoader"
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
    },
    "widgets_values": [
     "qwen3vl_4b_bf16.safetensors",
@@ -1814,7 +1839,14 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "VAELoader"
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "flux2-vae.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ]
    },
    "widgets_values": [
     "flux2-vae.safetensors"
@@ -3553,7 +3585,9 @@
     "approval": "",
     "auto_approve_faces": 0.8,
     "min_face": 96
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 28,
@@ -4529,7 +4563,27 @@
     129
    ]
   },
-  "reroutes": null
+  "reroutes": null,
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeLocatorId": "3",
+     "widgetName": "folder"
+    },
+    {
+     "nodeLocatorId": "3",
+     "widgetName": "index"
+    },
+    {
+     "nodeLocatorId": "13",
+     "widgetName": "provider"
+    },
+    {
+     "nodeLocatorId": "27",
+     "widgetName": "auto_approve_faces"
+    }
+   ]
+  }
  },
  "version": 0.4
 }

@@ -1,7 +1,7 @@
 {
  "id": "5155749c-c819-42b8-8e21-2e39b6e76824",
  "revision": 0,
- "last_node_id": 44,
+ "last_node_id": 45,
  "last_link_id": 70,
  "nodes": [
   {
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
+    "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 12 Euler steps (no Turbo LoRA needed).\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored file is already saved from example 02's Fibo 2 pass, so you don't need that model to run this workflow."
    ],
    "widgets_values_named": {
-    "text": "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 4 Turbo steps.\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored photo is example 02's result, so this example doesn't need Fibo 2."
+    "text": "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 12 Euler steps (no Turbo LoRA needed).\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored file is already saved from example 02's Fibo 2 pass, so you don't need that model to run this workflow."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -52,10 +52,10 @@
    "title": "Nodes and models",
    "properties": {},
    "widgets_values": [
-    "## Nodes and models\n\nThe video nodes come from [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), another of my node packs.\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is written locally by qwen3vl_8b_fp8_scaled in `text_encoders/`, from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image). To have Claude write it instead, set provider to claude. See Credentials in the README."
+    "## Nodes and models\n\nThe video nodes come from [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), another of my node packs.\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe prompt is written locally by qwen3vl_8b_fp8_scaled in `text_encoders/`, from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image). To have Claude write it instead, set provider to claude. See Credentials in the README.\n\nDownload links for these models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
    ],
    "widgets_values_named": {
-    "text": "## Nodes and models\n\nThe video nodes come from [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), another of my node packs.\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler), and minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 in `loras/`, from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo).\n\nThe prompt is written locally by qwen3vl_8b_fp8_scaled in `text_encoders/`, from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image). To have Claude write it instead, set provider to claude. See Credentials in the README."
+    "text": "## Nodes and models\n\nThe video nodes come from [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), another of my node packs.\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe prompt is written locally by qwen3vl_8b_fp8_scaled in `text_encoders/`, from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image). To have Claude write it instead, set provider to claude. See Credentials in the README.\n\nDownload links for these models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -242,7 +242,9 @@
    "widgets_values_named": {
     "image": "mother_and_children_1903.jpg",
     "upload": "image"
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 7,
@@ -378,7 +380,9 @@
     "corners": "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 8,
@@ -467,7 +471,7 @@
      "links": null
     }
    ],
-   "title": "The restored photo (example 02's result)",
+   "title": "The restored photo (example 02's Fibo result)",
    "properties": {
     "Node name for S&R": "LoadImage"
    },
@@ -478,7 +482,9 @@
    "widgets_values_named": {
     "image": "mother_and_children_1903_restored.jpg",
     "upload": "image"
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 9,
@@ -707,7 +713,9 @@
    "widgets_values_named": {
     "photo_name": "mother-and-children-1903",
     "folder": "photo_finish_examples"
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 10,
@@ -1328,7 +1336,14 @@
    ],
    "title": "Local prompt LLM (Qwen3-VL 8B)",
    "properties": {
-    "Node name for S&R": "CLIPLoader"
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3vl_8b_fp8_scaled.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
    },
    "widgets_values": [
     "qwen3vl_8b_fp8_scaled.safetensors",
@@ -1795,7 +1810,9 @@
     "control_after_generate": "fixed",
     "temperature": 0.6,
     "max_tokens": 1400
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 14,
@@ -1928,7 +1945,14 @@
    ],
    "title": "H3 model",
    "properties": {
-    "Node name for S&R": "UNETLoader"
+    "Node name for S&R": "UNETLoader",
+    "models": [
+     {
+      "name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ]
    },
    "widgets_values": [
     "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
@@ -2029,7 +2053,14 @@
    ],
    "title": "H3 text encoder (Qwen3-VL-32B)",
    "properties": {
-    "Node name for S&R": "CLIPLoader"
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "directory": "text_encoders"
+     }
+    ]
    },
    "widgets_values": [
     "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -2102,7 +2133,14 @@
    ],
    "title": "H3 video VAE",
    "properties": {
-    "Node name for S&R": "VAELoader"
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+      "directory": "vae"
+     }
+    ]
    },
    "widgets_values": [
     "minimax_h3_video_vae_int8_convrot.safetensors"
@@ -2169,7 +2207,14 @@
    ],
    "title": "H3 audio VAE",
    "properties": {
-    "Node name for S&R": "VAELoader"
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "minimax_h3_audio_vae_fp32.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+      "directory": "vae"
+     }
+    ]
    },
    "widgets_values": [
     "minimax_h3_audio_vae_fp32.safetensors"
@@ -2233,7 +2278,14 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "LatentUpscaleModelLoader"
+    "Node name for S&R": "LatentUpscaleModelLoader",
+    "models": [
+     {
+      "name": "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+      "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
+      "directory": "latent_upscale_models"
+     }
+    ]
    },
    "widgets_values": [
     "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
@@ -3435,7 +3487,9 @@
    ],
    "widgets_values_named": {
     "value": true
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
   },
   {
    "id": 30,
@@ -4252,22 +4306,22 @@
      ]
     }
    ],
-   "title": "Hi-res sampling (Turbo LoRA, 4 steps, denoise 0.30)",
+   "title": "Hi-res sampling (Euler, 12 steps, denoise 0.30)",
    "properties": {
     "Node name for S&R": "MiniMaxH3ProSamplingPreset",
     "cnr_id": "minimax-h3-pro"
    },
    "widgets_values": [
-    "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
-    "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "Hi-res pass: Euler, 12 steps, denoise 0.3",
+    "none",
     1,
     0,
     0.3,
     "simple"
    ],
    "widgets_values_named": {
-    "preset": "Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3",
-    "turbo_lora": "minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "preset": "Hi-res pass: Euler, 12 steps, denoise 0.3",
+    "turbo_lora": "none",
     "lora_strength": 1,
     "steps": 0,
     "denoise": 0.3,
@@ -5308,7 +5362,37 @@
     "quality": 85,
     "video_long_side": 1920,
     "video_crf": 24
-   }
+   },
+   "color": "#232",
+   "bgcolor": "#353"
+  },
+  {
+   "id": 45,
+   "type": "MarkdownNote",
+   "pos": [
+    7850,
+    2005
+   ],
+   "size": [
+    575,
+    325
+   ],
+   "flags": {},
+   "order": 44,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [],
+   "outputs": [],
+   "title": "Hi-res sampling",
+   "properties": {},
+   "widgets_values": [
+    "### Hi-res sampling\n\nThe hi-res pass refines the upscaled latent with the base H3 model (12 Euler steps, denoise 0.30, no Turbo LoRA) to keep skin texture natural and avoid oversharpening.\n\nFor a faster 4-step pass (about 1.5 minutes quicker), download minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) into `loras/`, set **preset** to `Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3`, and select it in **turbo_lora**."
+   ],
+   "widgets_values_named": {
+    "text": "### Hi-res sampling\n\nThe hi-res pass refines the upscaled latent with the base H3 model (12 Euler steps, denoise 0.30, no Turbo LoRA) to keep skin texture natural and avoid oversharpening.\n\nFor a faster 4-step pass (about 1.5 minutes quicker), download minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16 from [lightx2v/Minimax-h3-Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) into `loras/`, set **preset** to `Hi-res pass: Turbo LoRA, 4 steps, denoise 0.3`, and select it in **turbo_lora**."
+   },
+   "color": "#432",
+   "bgcolor": "#653"
   }
  ],
  "links": [
@@ -5994,7 +6078,35 @@
     129
    ]
   },
-  "reroutes": null
+  "reroutes": null,
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeLocatorId": "6",
+     "widgetName": "image"
+    },
+    {
+     "nodeLocatorId": "8",
+     "widgetName": "image"
+    },
+    {
+     "nodeLocatorId": "13",
+     "widgetName": "idea"
+    },
+    {
+     "nodeLocatorId": "29",
+     "widgetName": "value"
+    },
+    {
+     "nodeLocatorId": "9",
+     "widgetName": "photo_name"
+    },
+    {
+     "nodeLocatorId": "44",
+     "widgetName": "caption"
+    }
+   ]
+  }
  },
  "version": 0.4
 }
