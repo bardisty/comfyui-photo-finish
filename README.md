@@ -137,6 +137,8 @@ Instead of stopping on every photo, **QA Gate** auto-approves any result where e
 
 Chain these five nodes in the order listed below, ending with Smart Grain after any resizing. Each node measures the incoming image, nudges it toward a target, and prints what it changed directly on the node.
 
+![The five finishing nodes chained after Load Image, each showing its settings and the report from a run on a photo of a woman at a cafe](docs/images/node_finishing.webp)
+
 #### Smart Color Balance
 
 Neutralizes color casts by reading the tint of the most neutral pixels and applying white-balance gains in linear light. When even the most neutral pixels carry real color (such as a scene dominated by grass and sky), it lowers confidence and reduces the correction.
@@ -161,7 +163,7 @@ Adds midtone-weighted film grain sized in millimeters for the chosen film format
 
 #### Perspective Correct
 
-Flattens a photo of a print shot at an angle or crops a scan off its card mount using an interactive four-handle corner editor right on the node. Connect it directly to `Load Image` to preview the photo and drag handles before running. With `aspect_ratio` on auto, it solves for the real print proportions from the perspective geometry and snaps to standard print ratios (`1:1`, `5:4`, `4:3`, `7:5`, `3.5x5`, `3:2`) when within 2.5%.
+Flattens a photo of a print shot at an angle or crops a scan off its card mount using an interactive four-handle corner editor right on the node. Connect it directly to `Load Image` to preview the photo and drag handles before running. With `aspect_ratio` on auto, it solves for the real print proportions from the perspective geometry and snaps to standard print ratios (`1:1`, `5:4`, `4:3`, `7:5`, `3.5x5`, `3:2`) when within 2.5%. The editor is shown in [Straighten a phone photo of a framed print](#straighten-a-phone-photo-of-a-framed-print).
 
 #### Describe Scene Colors
 
@@ -171,13 +173,20 @@ Asks a local vision model for the natural colors of the setting (such as blue sk
 
 Writes a structured JSON (VGL) caption of the finished photo plus a short imperative edit instruction in the format Fibo 2 expects. Runs on a local vision model via `Load CLIP` or through Claude via the Anthropic API. Anything in `known_facts` overrides the model's guesses. In `auto` mode, close portraits get full detail on people, while group shots and distant scenes mention people only in general terms because describing small figures in detail encourages Fibo 2 to invent extra people. It also runs the yes/no check for sky and water and detects padded borders for outpainting.
 
+<details>
+<summary>Screenshot</summary>
+
+<img src="docs/images/node_fibo_edit_prompt.webp" width="468" alt="Fibo Edit Prompt node with image and clip inputs, the known_facts and instruction boxes, and its advanced settings shown">
+
+</details>
+
 #### Color Only
 
 Combines color and broad light and shade from a colorized image with fine full-resolution detail (facial features, hair, texture) from the original, using guided filtering in OKLab so color stays clean along edges. It aligns the colorized output back to the original automatically, even if the image was stretched or center-cropped for the colorizer. With `remove_damage` enabled, it swaps in repaired detail wherever dust, scratches, cracks, or flaking were fixed, and outputs a `damage` mask showing what changed. Eyes get stricter thresholds so catchlights aren't mistaken for specks, while faces that are mostly gone are taken whole from the repair.
 
 #### Face Identity Check
 
-Compares every face in the restored output with the matching face in the original using grayscale FaceNet embeddings (so colorization itself isn't counted as a change). Draws color-coded boxes and similarity scores on the `annotated` output (green for same person, yellow to check, red for likely drift), flags missing or newly added faces, and outputs `lowest_similarity` and `report`.
+Compares every face in the restored output with the matching face in the original using grayscale FaceNet embeddings (so colorization itself isn't counted as a change). Draws color-coded boxes and similarity scores on the `annotated` output (green for same person, yellow to check, red for likely drift), flags missing or newly added faces, and outputs `lowest_similarity` and `report`. An annotated result is shown in [Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card).
 
 ### Pipeline
 
@@ -189,11 +198,25 @@ Loads one photo per run from a folder in alphabetical order and increments `inde
 
 Generates consistent `filename_prefix` paths for save nodes so all outputs for a photo stay in `<folder>/<photo>/`. Intermediate passes go into `work/`, web exports go into `web/`, and held batch results save under `_2_review`.
 
+<details>
+<summary>Screenshot</summary>
+
+<img src="docs/images/node_output_names.webp" width="428" alt="Output Names node with its ten filename outputs, photo_name and folder fields, and the folder it reported">
+
+</details>
+
 #### QA Gate
 
 Pauses execution until you review and approve the incoming image. The panel shows an interactive before-and-after slider (when `original` is connected), per-face similarity scores, and optional text. **Approve & continue** re-runs the workflow with upstream nodes cached; **New seed & run** rolls the nearest upstream sampler seed; **Load image...** swaps in an image from disk without re-running upstream nodes. Because approval matches the exact image and text fingerprint, a new seed or prompt locks the gate again.
 
-For unattended batches, set `auto_approve_faces` to pass photos automatically when every face is judged at or above the threshold (with none missing, added, or too small to judge). The `held` boolean marks the rest so a batch can save them for review.
+For unattended batches, set `auto_approve_faces` to pass photos automatically when every face is judged at or above the threshold (with none missing, added, or too small to judge). The `held` boolean marks the rest so a batch can save them for review. The panel is shown during a run in [Approve, animate and publish a restored photo](#approve-animate-and-publish-a-restored-photo).
+
+<details>
+<summary>Screenshot</summary>
+
+<img src="docs/images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, with its inputs and outputs, the empty review panel, and the auto_approve_faces and min_face settings">
+
+</details>
 
 #### QA Video Gate
 
