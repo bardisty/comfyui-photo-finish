@@ -1,0 +1,57 @@
+name: Bug report
+description: Something Photo Finish does wrong
+labels: [bug]
+body:
+  - type: input
+    id: pack-version
+    attributes:
+      label: Photo Finish version
+      description: Installed version from ComfyUI-Manager (or the git commit hash if cloned manually).
+      placeholder: 0.1.7
+    validations:
+      required: true
+  - type: input
+    id: comfyui-version
+    attributes:
+      label: ComfyUI and frontend version
+      description: Shown in ComfyUI's startup log or Settings > About.
+      placeholder: ComfyUI 0.x.y, frontend 1.x.y
+    validations:
+      required: true
+  - type: dropdown
+    id: canvas
+    attributes:
+      label: Canvas mode
+      options:
+        - Nodes 2.0 (Modern Node Design)
+        - Classic canvas
+        - Both / not UI-related
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: OS and GPU
+      placeholder: Windows 11, RTX 4080 (or macOS / Ubuntu, CPU)
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Node or example workflow
+      placeholder: Perspective Correct, QA Gate, example 06, etc.
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what you expected instead
+      description: Include steps to reproduce. If relevant, attach or paste the workflow JSON (with personal info removed).
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console or browser error log
+      description: Paste the traceback from ComfyUI's console (or browser DevTools console for UI issues). Never paste API keys.
+      render: text

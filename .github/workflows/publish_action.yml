@@ -12,17 +12,60 @@ permissions:
   contents: read
 
 jobs:
+  # Non-release edits to pyproject.toml (metadata, pytest options, dev deps) should skip cleanly rather than fail
+  # trying to re-upload an already-published version.
+  check:
+    name: Check whether this version is new
+    runs-on: ubuntu-latest
+    # forks inherit this workflow; only publish from the original repo
+    if: ${{ github.repository_owner == 'bardisty' }}
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: pyproject.toml
+
+      - id: check
+        run: |
+          python3 - <<'EOF'
+          import os, tomllib, urllib.error, urllib.parse, urllib.request
+
+          meta = tomllib.load(open("pyproject.toml", "rb"))["project"]
+          name = urllib.parse.quote(meta["name"], safe="")
+          version = urllib.parse.quote(meta["version"], safe="")
+          req = urllib.request.Request(
+              f"https://api.comfy.org/nodes/{name}/versions/{version}",
+              headers={"User-Agent": "comfyui-photo-finish-release"},
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  exists = r.status == 200
+          except urllib.error.HTTPError as e:
+              if e.code != 404:
+                  raise
+              exists = False
+
+          if exists:
+              print(f"{meta['name']} {meta['version']} is already on the Comfy Registry; skipping publish.")
+          else:
+              print(f"{meta['name']} {meta['version']} is not on the Comfy Registry yet; proceeding to publish.")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"publish={'false' if exists else 'true'}\n")
+          EOF
+
   tests:
+    needs: check
+    if: needs.check.outputs.publish == 'true'
     uses: ./.github/workflows/tests.yml
 
   publish-node:
     name: Publish Custom Node to registry
-    needs: tests   # a failing test stops the release
+    needs: [check, tests]   # a failing test stops the release
+    if: needs.check.outputs.publish == 'true'
     runs-on: ubuntu-latest
-    # forks inherit this workflow; only publish from the original repo
-    if: ${{ github.repository_owner == 'bardisty' }}
     steps:
       - name: Publish Custom Node
-        uses: Comfy-Org/publish-node-action@main
+        uses: Comfy-Org/publish-node-action@d2366e7abb6ab16f3bb03e3520ae25c8cf749bc9 # main
         with:
           personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
