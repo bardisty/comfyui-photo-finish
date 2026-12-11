@@ -2,6 +2,10 @@
 
 <h1 align="center">Photo Finish</h1>
 
+<p align="center">
+  <a href="#installation">Install</a> · <a href="#examples">Examples</a> · <a href="#nodes">Nodes</a> · <a href="#credentials">Credentials</a>
+</p>
+
 Photo Finish is a ComfyUI custom node pack for restoring old photographs and giving scans or AI renders a natural photographic finish.
 
 Grading nodes shouldn't need re-tuning for every photo, and AI restoration shouldn't turn real people into strangers. The Smart finishing nodes measure each image first and pull color balance, tone, saturation, halation, and film grain toward consistent targets. The restoration nodes flatten angled shots of prints, write structured edit prompts for Fibo 2, preserve original fine detail underneath AI colorization and repairs, and check whether faces still match. Pipeline nodes round out the pack with folder batching, interactive approval gates, conditional switches, and web exports.
