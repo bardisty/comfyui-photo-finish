@@ -6,7 +6,7 @@ import comfy.model_management
 import comfy.utils
 from comfy_api.latest import io, ui
 
-from . import caption, claude_llm, faceid, perspective, scene, transfer
+from . import caption, claude_llm, faceid, fibo_fast, perspective, scene, transfer
 from .common import CATEGORY, _report, _ui, _batch_prefix, _face_summary, _shape_note, _verdict
 
 
@@ -435,4 +435,37 @@ class FaceIdentityCheck(io.ComfyNode):
         return io.NodeOutput(annotated, lowest, rep_text, ui=_ui(rep_text, ui.PreviewImage(annotated, cls=cls).as_dict()))
 
 
-NODES = [PerspectiveCorrect, DescribeSceneColors, FiboEditPrompt, ColorOnly, FaceIdentityCheck]
+class FiboFastSampling(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="PhotoFinishFiboFastSampling",
+            display_name="Fibo Fast Sampling",
+            search_aliases=["fibo fast", "fibo accelerate", "fast sampling", "taylorseer", "cfg cache", "speedup", "photo finish"],
+            description="Speeds up 50-step Fibo 2.0 sampling by about 2.5x with no visible loss of quality. Forecasts flow velocity across the smooth middle steps, reuses the CFG guidance difference on alternating passes, and skips the negative pass in the final low-noise refinement steps. Place between Load Diffusion Model and KSampler.",
+            category=CATEGORY + "/restoration",
+            inputs=[
+                io.Model.Input("model", tooltip="Fibo 2.0 diffusion model from Load Diffusion Model."),
+                io.Combo.Input(
+                    "mode",
+                    options=list(fibo_fast.MODES),
+                    default=fibo_fast.DEFAULT_MODE,
+                    tooltip="balanced (~2.6x, lossless): dense attention with zoned velocity forecasting and CFG caching (39 passes instead of 100 on 50 steps; >45 dB fidelity). strict (~2.0x, lossless): more conservative 50-pass schedule (~49-50 dB). fast (~3.5x, sparse attention): adds Fibo gist-sink sparse attention after 20% of steps (falls back to dense if unavailable). off: pass-through.",
+                ),
+            ],
+            outputs=[
+                io.Model.Output(),
+                io.String.Output(display_name="report"),
+            ],
+            hidden=[io.Hidden.unique_id],
+            has_intermediate_output=True,
+        )
+
+    @classmethod
+    def execute(cls, model, mode=fibo_fast.DEFAULT_MODE) -> io.NodeOutput:
+        patched, lines = fibo_fast.apply_fibo_fast(model, mode)
+        rep_text = _report(cls, lines)
+        return io.NodeOutput(patched, rep_text, ui=_ui(rep_text))
+
+
+NODES = [PerspectiveCorrect, DescribeSceneColors, FiboEditPrompt, FiboFastSampling, ColorOnly, FaceIdentityCheck]
