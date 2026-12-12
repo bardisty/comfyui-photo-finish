@@ -1,8 +1,8 @@
 {
  "id": "318ec174-6434-4cc6-a440-1d05968ff675",
  "revision": 0,
- "last_node_id": 32,
- "last_link_id": 44,
+ "last_node_id": 33,
+ "last_link_id": 45,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Restore a damaged family photo\n\n**This example does the whole job on one badly damaged print. Fibo 2 repairs and colorizes it, and the result keeps the scan's own faces and detail everywhere except where the print was damaged.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. To crop a border, or to straighten a photo of a print taken at an angle, drag the handles onto the print's corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2.\n3. **Fibo Edit Prompt** has Claude write the edit prompt. Known facts override its guesses.\n4. **Fibo 2 Dev** repairs and colorizes the photo in 50 steps.\n5. **Color Only** takes Fibo's color and broad light and shade, and the fine detail from the full-size scan. With **remove_damage** on, it takes Fibo's repair wherever the scan has flaking, cracks or dust that Fibo removed. The damage mask shows where.\n6. Four of the Smart nodes finish it.\n7. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval; the cropped scan and Fibo's raw result are saved as soon as they're made.\n8. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows Anders Wallin, a widower, with his daughters Anna, Hilda, Berta and Gerda, by Carl Jette, probably in Nyköping, Sweden, around 1907. The small portrait at the top left is their mother, Sofia Jansdotter Wallin, who died in 1883. It's in the public domain, from Wikimedia Commons. Download [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Restore a damaged family photo\n\n**This example does the whole job on one badly damaged print. Fibo 2 repairs and colorizes it, and the result keeps the scan's own faces and detail everywhere except where the print was damaged.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. To crop a border, or to straighten a photo of a print taken at an angle, drag the handles onto the print's corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2.\n3. **Fibo Edit Prompt** has Claude write the edit prompt. Known facts override its guesses.\n4. **Fibo 2 Dev** repairs and colorizes the photo in 50 steps, accelerated by **Fibo Fast Sampling**.\n5. **Color Only** takes Fibo's color and broad light and shade, and the fine detail from the full-size scan. With **remove_damage** on, it takes Fibo's repair wherever the scan has flaking, cracks or dust that Fibo removed. The damage mask shows where.\n6. Four of the Smart nodes finish it.\n7. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval; the cropped scan and Fibo's raw result are saved as soon as they're made.\n8. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows Anders Wallin, a widower, with his daughters Anna, Hilda, Berta and Gerda, by Carl Jette, probably in Nyköping, Sweden, around 1907. The small portrait at the top left is their mother, Sofia Jansdotter Wallin, who died in 1883. It's in the public domain, from Wikimedia Commons. Download [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    ],
    "widgets_values_named": {
-    "text": "## Restore a damaged family photo\n\n**This example does the whole job on one badly damaged print. Fibo 2 repairs and colorizes it, and the result keeps the scan's own faces and detail everywhere except where the print was damaged.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. To crop a border, or to straighten a photo of a print taken at an angle, drag the handles onto the print's corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2.\n3. **Fibo Edit Prompt** has Claude write the edit prompt. Known facts override its guesses.\n4. **Fibo 2 Dev** repairs and colorizes the photo in 50 steps.\n5. **Color Only** takes Fibo's color and broad light and shade, and the fine detail from the full-size scan. With **remove_damage** on, it takes Fibo's repair wherever the scan has flaking, cracks or dust that Fibo removed. The damage mask shows where.\n6. Four of the Smart nodes finish it.\n7. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval; the cropped scan and Fibo's raw result are saved as soon as they're made.\n8. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows Anders Wallin, a widower, with his daughters Anna, Hilda, Berta and Gerda, by Carl Jette, probably in Nyköping, Sweden, around 1907. The small portrait at the top left is their mother, Sofia Jansdotter Wallin, who died in 1883. It's in the public domain, from Wikimedia Commons. Download [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Restore a damaged family photo\n\n**This example does the whole job on one badly damaged print. Fibo 2 repairs and colorizes it, and the result keeps the scan's own faces and detail everywhere except where the print was damaged.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. To crop a border, or to straighten a photo of a print taken at an angle, drag the handles onto the print's corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2.\n3. **Fibo Edit Prompt** has Claude write the edit prompt. Known facts override its guesses.\n4. **Fibo 2 Dev** repairs and colorizes the photo in 50 steps, accelerated by **Fibo Fast Sampling**.\n5. **Color Only** takes Fibo's color and broad light and shade, and the fine detail from the full-size scan. With **remove_damage** on, it takes Fibo's repair wherever the scan has flaking, cracks or dust that Fibo removed. The damage mask shows where.\n6. Four of the Smart nodes finish it.\n7. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval; the cropped scan and Fibo's raw result are saved as soon as they're made.\n8. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows Anders Wallin, a widower, with his daughters Anna, Hilda, Berta and Gerda, by Carl Jette, probably in Nyköping, Sweden, around 1907. The small portrait at the top left is their mother, Sofia Jansdotter Wallin, who died in 1883. It's in the public domain, from Wikimedia Commons. Download [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -174,7 +174,7 @@
     775
    ],
    "flags": {},
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -317,7 +317,7 @@
     375
    ],
    "flags": {},
-   "order": 10,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -569,7 +569,7 @@
     350
    ],
    "flags": {},
-   "order": 12,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -645,7 +645,7 @@
     100
    ],
    "flags": {},
-   "order": 11,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -736,7 +736,7 @@
     150
    ],
    "flags": {},
-   "order": 13,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -878,7 +878,7 @@
     125
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -998,7 +998,7 @@
     100
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1264,7 +1264,7 @@
     825
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1588,7 +1588,7 @@
     375
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1637,7 +1637,7 @@
    "id": 15,
    "type": "UNETLoader",
    "pos": [
-    7575,
+    7100,
     105
    ],
    "size": [
@@ -1725,18 +1725,115 @@
    }
   },
   {
+   "id": 33,
+   "type": "PhotoFinishFiboFastSampling",
+   "pos": [
+    7575,
+    105
+   ],
+   "size": [
+    400,
+    175
+   ],
+   "flags": {},
+   "order": 6,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "model",
+     "locked": null,
+     "name": "model",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "link": 27
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mode",
+     "locked": null,
+     "name": "mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "mode"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "MODEL",
+     "locked": null,
+     "name": "MODEL",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MODEL",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      45
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishFiboFastSampling",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "balanced (~2.6x, lossless)"
+   ],
+   "widgets_values_named": {
+    "mode": "balanced (~2.6x, lossless)"
+   }
+  },
+  {
    "id": 16,
    "type": "CLIPLoader",
    "pos": [
     7100,
-    280
+    305
    ],
    "size": [
     350,
     125
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1839,14 +1936,14 @@
    "type": "VAELoader",
    "pos": [
     7100,
-    505
+    530
    ],
    "size": [
     350,
     75
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1911,14 +2008,14 @@
    "type": "TextEncodeFibo2",
    "pos": [
     7575,
-    305
+    380
    ],
    "size": [
     400,
     325
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -2185,7 +2282,7 @@
     275
    ],
    "flags": {},
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -2202,7 +2299,7 @@
      "shape": null,
      "type": "MODEL",
      "pos": null,
-     "link": 27
+     "link": 45
     },
     {
      "color_off": null,
@@ -2407,7 +2504,7 @@
     50
    ],
    "flags": {},
-   "order": 20,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -2479,7 +2576,7 @@
     350
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -2555,7 +2652,7 @@
     275
    ],
    "flags": {},
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -2746,7 +2843,7 @@
     400
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -2801,7 +2898,7 @@
     200
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -2917,7 +3014,7 @@
     250
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -3071,7 +3168,7 @@
     325
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -3297,7 +3394,7 @@
     325
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -3491,7 +3588,7 @@
     350
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [],
@@ -3519,7 +3616,7 @@
     800
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -3734,7 +3831,7 @@
     400
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -3811,7 +3908,7 @@
     375
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -4052,7 +4149,7 @@
     475
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -4262,7 +4359,7 @@
    27,
    15,
    0,
-   19,
+   33,
    0,
    "MODEL"
   ],
@@ -4465,6 +4562,14 @@
    18,
    9,
    "INT"
+  ],
+  [
+   45,
+   33,
+   0,
+   19,
+   0,
+   "MODEL"
   ]
  ],
  "floatingLinks": null,

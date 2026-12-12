@@ -54,12 +54,12 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 | Workflow | Highlights | Requirements | Time |
 | --- | --- | --- | --- |
 | [01 Finish a faded print](#finish-a-faded-print) ([JSON](examples/01_finish_a_faded_print.json)) | Smart finishing chain | None | ~20 s |
-| [02 Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card) ([JSON](examples/02_restore_and_colorize_a_cabinet_card.json)) | Perspective Correct, Fibo Edit Prompt, Color Only, Face Identity Check | Fibo 2, Qwen3.5 9B | ~7 min |
+| [02 Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card) ([JSON](examples/02_restore_and_colorize_a_cabinet_card.json)) | Perspective Correct, Fibo Edit Prompt, Fibo Fast Sampling, Color Only, Face Identity Check | Fibo 2, Qwen3.5 9B | ~3 min |
 | [03 Finish a generated image](#finish-a-generated-image) ([JSON](examples/03_finish_a_generated_image.json)) | Smart Tone, Saturation, Halation, Grain | None | A few seconds |
 | [04 Straighten a phone photo of a framed print](#straighten-a-phone-photo-of-a-framed-print) ([JSON](examples/04_straighten_a_phone_photo_of_a_framed_print.json)) | Perspective Correct, Smart finishing | None | A few seconds |
 | [05 Approve, animate and publish a restored photo](#approve-animate-and-publish-a-restored-photo) ([JSON](examples/05_approve_animate_and_publish.json)) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), H3 models | ~9 min |
-| [06 Restore a damaged family photo](#restore-a-damaged-family-photo) ([JSON](examples/06_restore_a_damaged_family_photo.json)) | Full scan-to-web restoration with Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min |
-| [07 Restore a shoebox of photos](#restore-a-shoebox-of-photos) ([JSON](examples/07_restore_a_shoebox_of_photos.json)) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~7 min / photo |
+| [06 Restore a damaged family photo](#restore-a-damaged-family-photo) ([JSON](examples/06_restore_a_damaged_family_photo.json)) | Full scan-to-web restoration with Fibo Fast Sampling and Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
+| [07 Restore a shoebox of photos](#restore-a-shoebox-of-photos) ([JSON](examples/07_restore_a_shoebox_of_photos.json)) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min / photo |
 | [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
 
 > [!NOTE]
@@ -156,7 +156,7 @@ To try this on your own photos, crop the scan in **Perspective Correct** to matc
 
 ## Nodes
 
-[Finishing](#finishing) (5)&emsp;[Restoration](#restoration) (5)&emsp;[Pipeline](#pipeline) (6)
+[Finishing](#finishing) (5)&emsp;[Restoration](#restoration) (6)&emsp;[Pipeline](#pipeline) (6)
 
 ### Finishing
 
@@ -206,6 +206,10 @@ Writes a structured JSON (VGL) caption of the finished photo plus a short impera
 <img src="docs/images/node_fibo_edit_prompt.webp" width="468" alt="Fibo Edit Prompt node with image and clip inputs, the known_facts and instruction boxes, and its advanced settings shown">
 
 </details>
+
+#### Fibo Fast Sampling
+
+Speeds up 50-step Fibo 2.0 sampling by about 2.6× on an RTX 5080 (about 2 minutes 20 seconds instead of 6 minutes 15 seconds at 3.4 MP) with no visible loss of quality. Place it between `Load Diffusion Model` and `KSampler`. Across the smooth middle steps, it forecasts flow velocity in sigma instead of evaluating every step, reuses the CFG guidance difference on alternating passes, and skips the negative pass on the final low-noise refinement steps. Pick `strict` (~2.0×) for an even tighter match to stock 50-step sampling, `fast` (~3.5×) to add Fibo-aware block-sparse attention after the initial 20% colorization phase (keeping text gist tokens dense so colors stay true), or `off` to pass the model through unchanged.
 
 #### Color Only
 
@@ -289,7 +293,7 @@ All other sample images are in the public domain.
 
 ## Tests
 
-The test suite covers the standalone modules (perspective geometry, color corrections, Color Only and damage detection, grain, halation, border padding, caption parsing, image sizing, and Web Export path safety) without requiring ComfyUI. Most are property tests written with [Hypothesis](https://hypothesis.readthedocs.io), which generates random inputs and shrinks any failure down to a minimal case. One parity test runs `js/corner_pin.js` under `bun` or `node` to verify that the browser preview geometry matches the Python server; it skips cleanly if neither runtime is installed.
+The test suite covers the standalone modules (perspective geometry, color corrections, Color Only and damage detection, grain, halation, border padding, caption parsing, Fibo fast sampling schedules, image sizing, and Web Export path safety) without requiring ComfyUI. Most are property tests written with [Hypothesis](https://hypothesis.readthedocs.io), which generates random inputs and shrinks any failure down to a minimal case. One parity test runs `js/corner_pin.js` under `bun` or `node` to verify that the browser preview geometry matches the Python server; it skips cleanly if neither runtime is installed.
 
 ```sh
 pip install pytest hypothesis   # into a Python environment with torch, numpy, and Pillow
