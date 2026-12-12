@@ -209,12 +209,12 @@ Writes a structured JSON (VGL) caption of the finished photo plus a short impera
 
 #### Fibo Fast Sampling
 
-Speeds up 50-step Fibo 2 sampling by about 2.6× on an RTX 5080 (about 2 minutes 20 seconds instead of 6 minutes 15 seconds at 3.4 MP) with no visible loss of quality. Place it between `Load Diffusion Model` and `KSampler`. Across the smooth middle steps, it forecasts flow velocity in sigma instead of evaluating every step, reuses the CFG guidance difference on alternating passes, and skips the negative pass on the final low-noise refinement steps. Pick `strict` (~2.0×) for an even tighter match to stock 50-step sampling, `fast` (~3.5×) to add Fibo-aware block-sparse attention after the initial 20% colorization phase (keeping text gist tokens dense so colors stay true), or `off` to pass the model through unchanged.
+Speeds up 50-step Fibo 2 sampling by about 2.6× on an RTX 5080 (about 2 minutes 20 seconds instead of 6 minutes 15 seconds at 3.4 MP) with no visible loss of quality. Place it between `Load Diffusion Model` and `KSampler`. Across the smooth middle steps, it forecasts flow velocity in sigma instead of evaluating every step, reuses the guidance difference from CFG on alternating passes, and skips the negative pass on the final refinement steps when noise is low. Pick `strict` (~2.0×) for an even tighter match to stock 50-step sampling, or `off` to pass the model through unchanged. The `fast` preset (~3.5×) adds block-sparse attention tuned for Fibo 2 after the initial colorization phase (the first 20% of steps), keeping the text's gist tokens dense so colors stay true.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/fibo_fast_benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/fibo_fast_benchmarks_light.png">
-  <img width="960" height="853" alt="Fibo 2 50-step speedup versus PSNR fidelity chart and single-step CUDA profile measured on an RTX 5080" src="docs/images/fibo_fast_benchmarks_dark.png">
+  <img width="960" height="852" alt="Fibo 2 sampling speedup versus fidelity (PSNR) chart and single-step CUDA profile measured on an RTX 5080" src="docs/images/fibo_fast_benchmarks_dark.png">
 </picture>
 
 #### Color Only
