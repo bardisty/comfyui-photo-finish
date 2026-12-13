@@ -67,15 +67,21 @@ function seededUpstream(node) {
 }
 
 const nodeName = (n) => n.title || n.type;
-const PROP = "photo_finish_new_seed_on";              // node property: id of the node New seed & run changes, or unset for Auto
+// node property: what New seed & run changes. Unset is Auto, "all" is every seed upstream, a number is that node's id.
+const PROP = "photo_finish_new_seed_on";
+const ALL = "all";
 
-// The node New seed & run changes: the one picked in the panel, or Auto (the nearest seed behind the image).
+// The nodes New seed & run changes: the one picked in the panel, every seed upstream ("Everything upstream", a whole
+// new take: new prompt and new sampler noise), or Auto (the nearest seed behind the image).
 function seedTarget(node) {
   const all = seededUpstream(node);
   const auto = all.find((c) => c.fromMedia) ?? all[0] ?? null;
   const want = node.properties?.[PROP];
-  const picked = want == null || want === "" ? null : all.find((c) => String(c.node.id) === String(want));
-  return { all, auto, picked, stale: want != null && want !== "" && !picked, target: picked ?? auto };
+  const everything = want === ALL;
+  const picked = want == null || want === "" || everything ? null : all.find((c) => String(c.node.id) === String(want));
+  const stale = want != null && want !== "" && !everything && !picked;
+  const targets = everything ? all : picked ? [picked] : auto ? [auto] : [];
+  return { all, auto, picked, everything, stale, targets };
 }
 
 async function queue() {
@@ -87,8 +93,9 @@ async function queue() {
 // Queue the run the gate is showing again, not the next one. A widget with a control after generate (Load Photo From
 // Folder's index, a randomized seed) has already moved on since that run was queued, so it would bring in the next
 // photo or a new take. Put each one back to the value the reviewed run used, from the server's history, hold it
-// fixed for this one queue, then restore the moved-on values for the next ordinary Run. `except` keeps its new value.
-async function queueReplay(promptId, gateId, except = null) {
+// fixed for this one queue, then restore the moved-on values for the next ordinary Run. Widgets in `except` (the
+// seeds New seed & run just changed) keep their new values.
+async function queueReplay(promptId, gateId, except = new Set()) {
   const held = [];
   try {
     let prompt = null;
@@ -106,7 +113,7 @@ async function queueReplay(promptId, gateId, except = null) {
       for (const w of inputs ? n.widgets ?? [] : []) {
         const control = w.linkedWidgets?.find((l) => l.name === "control_after_generate");
         const used = inputs[w.name];
-        if (!control || w === except || used === undefined || typeof used === "object") continue;
+        if (!control || except.has(w) || used === undefined || typeof used === "object") continue;
         held.push([w, w.value, control, control.value]);
         w.value = used;
         control.value = "fixed";
@@ -190,7 +197,7 @@ function createPanel(node, inputName) {
   Object.assign(seedRow.style, { display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#aaa" });
   seedRow.append("New seed on");
   const seedPick = document.createElement("select");
-  seedPick.title = "The node whose seed New seed & run changes. Auto picks the nearest seed behind the image, usually its sampler.";
+  seedPick.title = "The node whose seed New seed & run changes. Auto picks the nearest seed behind the image, usually its sampler. Everything upstream changes every seed for a whole new take, such as a new prompt and a new image from it.";
   Object.assign(seedPick.style, { flex: "1", minWidth: "0", padding: "3px 4px", background: "#2a2a2a", color: "#ddd",
                                   border: "1px solid #555", borderRadius: "4px", font: "inherit", fontSize: "11px" });
   for (const ev of ["pointerdown", "mousedown", "wheel"]) seedPick.addEventListener(ev, (e) => e.stopPropagation(), { passive: ev === "wheel" });
@@ -201,11 +208,13 @@ function createPanel(node, inputName) {
     if (!force && document.activeElement === seedPick) return;
     let t;
     try { t = seedTarget(node); } catch { return; } // never let the list break the panel; the next refresh retries
-    const { all, auto, picked, stale } = t;
+    const { all, auto, picked, everything, stale } = t;
     const opts = [["", auto ? `Auto: ${nodeName(auto.node)}` : "Auto: no seeded node upstream"]];
     for (const c of all) opts.push([String(c.node.id), `${nodeName(c.node)} (#${c.node.id})`]);
+    // with one seed, Everything is the same as Auto: offer it only when it means more (or is already chosen)
+    if (all.length > 1 || everything) opts.push([ALL, `Everything upstream (${all.length} seed${all.length === 1 ? "" : "s"})`]);
     if (stale) opts.push([String(node.properties[PROP]), `#${node.properties[PROP]}: not upstream any more, using Auto`]);
-    const value = picked ? String(picked.node.id) : stale ? String(node.properties[PROP]) : "";
+    const value = everything ? ALL : picked ? String(picked.node.id) : stale ? String(node.properties[PROP]) : "";
     const sig = JSON.stringify([opts, value]);
     if (sig === seedSig) return;
     seedSig = sig;
@@ -218,7 +227,7 @@ function createPanel(node, inputName) {
     const graph = node.graph ?? app.graph;
     graph.beforeChange?.();                           // so the choice is undoable and marks the workflow as changed
     node.properties ??= {};
-    if (seedPick.value) node.properties[PROP] = Number(seedPick.value);
+    if (seedPick.value) node.properties[PROP] = seedPick.value === ALL ? ALL : Number(seedPick.value);
     else delete node.properties[PROP];
     graph.afterChange?.();
     seedPick.blur();
@@ -390,18 +399,22 @@ function createPanel(node, inputName) {
   });
   retryBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
-    const { target: found, stale } = seedTarget(node);
-    if (!found) { note.textContent = "No seeded node upstream: change the seed or prompt yourself and run."; return; }
+    const { targets, stale } = seedTarget(node);
+    if (!targets.length) { note.textContent = "No seeded node upstream: change the seed or prompt yourself and run."; return; }
     if (stale) refreshSeedPick(true);
-    const v = Math.floor(Math.random() * 2 ** 48);
     override = "";                                    // a new take replaces any loaded image
-    found.widget.value = v;
-    found.widget.callback?.(v);
-    note.textContent = `New seed ${v} on "${found.node.title || found.node.type}".`;
+    for (const { widget } of targets) {
+      const v = Math.floor(Math.random() * 2 ** 48);
+      widget.value = v;
+      widget.callback?.(v);
+    }
+    note.textContent = targets.length === 1
+      ? `New seed ${targets[0].widget.value} on "${nodeName(targets[0].node)}".`
+      : `New seeds on ${targets.map((c) => `"${nodeName(c.node)}"`).join(", ")}.`;
     state = "running";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try { await queueReplay(promptId, node.id, found.widget); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
+    try { await queueReplay(promptId, node.id, new Set(targets.map((c) => c.widget))); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
   });
 
   loadBtn.addEventListener("click", (e) => { e.stopPropagation(); picker.click(); });
