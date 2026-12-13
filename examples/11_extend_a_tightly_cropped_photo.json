@@ -1,5 +1,5 @@
 {
- "id": "0ec51d6d-e281-4d02-9c97-b174eab7aa35",
+ "id": "f9bddd5c-9751-4b24-8943-873aa0263f0a",
  "revision": 0,
  "last_node_id": 36,
  "last_link_id": 58,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Extend a torn, tightly cropped photo\n\n**A tightly framed school portrait with a torn corner, restored, colorized and extended to a 4:5 frame, with the scan's own faces and detail wherever the print survives.**\n\n1. **Pad Image for Outpainting** adds a flat gray band around the scan: 256 px on the left and right, 128 at the top and 256 at the bottom, which turns the 1771 x 2485 scan into a 2283 x 2869 frame, 4:5. Change the four numbers to extend only the sides you need.\n2. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n3. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. Its report says which sides it found.\n4. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**. Where the print cut things off, it finishes them: the left girl's shoulder, the lower half of the skirts, more of the backdrop.\n5. **Color Only** takes the new bands whole from Fibo, and the scan's faces and fine detail everywhere else. With **remove_damage** on, the torn-off bottom-left corner comes from Fibo too. The damage mask shows where.\n6. Four of the Smart nodes finish it.\n7. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval.\n8. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye, and keep the bands narrow where the edge cuts through a person.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows Lu Yuye with two middle-school classmates, a studio portrait by Peng Ruilin, Taiwan, between 1931 and 1935, from Wikimedia Commons. It's in example 07's shoebox folder: download [lu_yuye_and_classmates_1930s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/lu_yuye_and_classmates_1930s.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Extend a tightly cropped photo\n\n**A studio portrait cut off at the knees and at both sides, restored, colorized and extended to a 4:5 frame, with the scan's own faces and detail wherever the print survives.**\n\n1. **Perspective Correct** trims the worn edge of the print: its handles sit just inside it. Fibo reads a print's own pale border as a mount and keeps it, so it would frame the photo instead of extending it.\n2. **Pad Image for Outpainting** adds a flat gray band around the photo: 304 px on the left and right, 128 at the top and 256 at the bottom, which turns the trimmed 1586 x 2371 photo into a 2194 x 2755 frame, 4:5. Change the four numbers to extend only the sides you need.\n3. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n4. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. Its report says which sides it found.\n5. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**. Where the print cut things off, it finishes them: the dresses, the chair, the rug and the painted backdrop.\n6. **Color Only** takes the new bands whole from Fibo, and the scan's faces and fine detail everywhere else. With **remove_damage** on, it also takes Fibo's repair of the stains and worn spots. The damage mask shows where.\n7. Four of the Smart nodes finish it.\n8. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval.\n9. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye, and keep the bands narrow where the edge cuts through a person.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows two young women in a photo studio in Miaoli, Taiwan, between 1940 and 1945, by Zhang A-xiang, from Wikimedia Commons. It's in example 07's shoebox folder: download [two_women_miaoli_1940s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/two_women_miaoli_1940s.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    ],
    "widgets_values_named": {
-    "text": "## Extend a torn, tightly cropped photo\n\n**A tightly framed school portrait with a torn corner, restored, colorized and extended to a 4:5 frame, with the scan's own faces and detail wherever the print survives.**\n\n1. **Pad Image for Outpainting** adds a flat gray band around the scan: 256 px on the left and right, 128 at the top and 256 at the bottom, which turns the 1771 x 2485 scan into a 2283 x 2869 frame, 4:5. Change the four numbers to extend only the sides you need.\n2. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n3. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. Its report says which sides it found.\n4. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**. Where the print cut things off, it finishes them: the left girl's shoulder, the lower half of the skirts, more of the backdrop.\n5. **Color Only** takes the new bands whole from Fibo, and the scan's faces and fine detail everywhere else. With **remove_damage** on, the torn-off bottom-left corner comes from Fibo too. The damage mask shows where.\n6. Four of the Smart nodes finish it.\n7. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval.\n8. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye, and keep the bands narrow where the edge cuts through a person.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows Lu Yuye with two middle-school classmates, a studio portrait by Peng Ruilin, Taiwan, between 1931 and 1935, from Wikimedia Commons. It's in example 07's shoebox folder: download [lu_yuye_and_classmates_1930s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/lu_yuye_and_classmates_1930s.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Extend a tightly cropped photo\n\n**A studio portrait cut off at the knees and at both sides, restored, colorized and extended to a 4:5 frame, with the scan's own faces and detail wherever the print survives.**\n\n1. **Perspective Correct** trims the worn edge of the print: its handles sit just inside it. Fibo reads a print's own pale border as a mount and keeps it, so it would frame the photo instead of extending it.\n2. **Pad Image for Outpainting** adds a flat gray band around the photo: 304 px on the left and right, 128 at the top and 256 at the bottom, which turns the trimmed 1586 x 2371 photo into a 2194 x 2755 frame, 4:5. Change the four numbers to extend only the sides you need.\n3. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n4. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. Its report says which sides it found.\n5. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**. Where the print cut things off, it finishes them: the dresses, the chair, the rug and the painted backdrop.\n6. **Color Only** takes the new bands whole from Fibo, and the scan's faces and fine detail everywhere else. With **remove_damage** on, it also takes Fibo's repair of the stains and worn spots. The damage mask shows where.\n7. Four of the Smart nodes finish it.\n8. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval.\n9. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye, and keep the bands narrow where the edge cuts through a person.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows two young women in a photo studio in Miaoli, Taiwan, between 1940 and 1945, by Zhang A-xiang, from Wikimedia Commons. It's in example 07's shoebox folder: download [two_women_miaoli_1940s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/two_women_miaoli_1940s.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -153,11 +153,11 @@
    ],
    "title": "Change: the scan",
    "widgets_values": [
-    "lu_yuye_and_classmates_1930s.jpg",
+    "two_women_miaoli_1940s.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "lu_yuye_and_classmates_1930s.jpg",
+    "image": "two_women_miaoli_1940s.jpg",
     "upload": "image"
    },
    "color": "#232",
@@ -288,12 +288,12 @@
    ],
    "title": "Change: Perspective Correct (drag the corners)",
    "widgets_values": [
-    "[[0,0],[1,0],[1,1],[0,1]]",
+    "[[0.025,0.02],[0.975,0.02],[0.975,0.985],[0.025,0.985]]",
     "auto (average edge lengths)",
     0
    ],
    "widgets_values_named": {
-    "corners": "[[0,0],[1,0],[1,1],[0,1]]",
+    "corners": "[[0.025,0.02],[0.975,0.02],[0.975,0.985],[0.025,0.985]]",
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
    },
@@ -543,11 +543,11 @@
    ],
    "title": "Change: Output Names (the photo's name)",
    "widgets_values": [
-    "lu-yuye-and-classmates-1930s",
+    "two-women-miaoli-1940s",
     "photo_finish_examples"
    ],
    "widgets_values_named": {
-    "photo_name": "lu-yuye-and-classmates-1930s",
+    "photo_name": "two-women-miaoli-1940s",
     "folder": "photo_finish_examples"
    },
    "color": "#232",
@@ -1154,10 +1154,10 @@
    ],
    "title": "Change: known facts (people, colors, place, year)",
    "widgets_values": [
-    "Lu Yuye with two middle-school classmates, a studio portrait by Peng Ruilin, Taiwan, between 1931 and 1935. School uniforms."
+    "Two young women in a photo studio in Miaoli, Taiwan, between 1940 and 1945, by Zhang A-xiang. Printed dresses."
    ],
    "widgets_values_named": {
-    "value": "Lu Yuye with two middle-school classmates, a studio portrait by Peng Ruilin, Taiwan, between 1931 and 1935. School uniforms."
+    "value": "Two young women in a photo studio in Miaoli, Taiwan, between 1940 and 1945, by Zhang A-xiang. Printed dresses."
    },
    "color": "#232",
    "bgcolor": "#353"
@@ -3691,10 +3691,10 @@
    "outputs": [],
    "title": "The stop",
    "widgets_values": [
-    "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face scores, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands and the torn corner by eye: everything there is Fibo's.\n\nIf faint damage is left, raise **damage_sensitivity** in Color Only. If a face drifted, lower it."
+    "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face scores, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands by eye: everything there is Fibo's.\n\nIf faint damage is left, raise **damage_sensitivity** in Color Only. If a face drifted, lower it."
    ],
    "widgets_values_named": {
-    "text": "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face scores, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands and the torn corner by eye: everything there is Fibo's.\n\nIf faint damage is left, raise **damage_sensitivity** in Color Only. If a face drifted, lower it."
+    "text": "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face scores, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands by eye: everything there is Fibo's.\n\nIf faint damage is left, raise **damage_sensitivity** in Color Only. If a face drifted, lower it."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -4216,7 +4216,7 @@
    "title": "Change: Web Export (caption)",
    "widgets_values": [
     "photo_finish/web/photo",
-    "Lu Yuye and two classmates, Taiwan, 1931 to 1935",
+    "Two young women in Miaoli, Taiwan, 1940 to 1945",
     2048,
     "webp",
     85,
@@ -4225,7 +4225,7 @@
    ],
    "widgets_values_named": {
     "prefix": "photo_finish/web/photo",
-    "caption": "Lu Yuye and two classmates, Taiwan, 1931 to 1935",
+    "caption": "Two young women in Miaoli, Taiwan, 1940 to 1945",
     "long_side": 2048,
     "image_format": "webp",
     "quality": 85,
@@ -4638,16 +4638,16 @@
    ],
    "title": "Change: Pad Image (how far to extend each side)",
    "widgets_values": [
-    256,
+    304,
     128,
-    256,
+    304,
     256,
     40
    ],
    "widgets_values_named": {
-    "left": 256,
+    "left": 304,
     "top": 128,
-    "right": 256,
+    "right": 304,
     "bottom": 256,
     "feathering": 40
    },
@@ -5073,7 +5073,7 @@
   },
   {
    "id": 2,
-   "title": "1. The scan, extended to 4:5",
+   "title": "1. The scan, trimmed and extended to 4:5",
    "bounding": [
     775,
     0,
