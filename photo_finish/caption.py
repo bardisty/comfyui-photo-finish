@@ -160,6 +160,24 @@ INSTRUCTION_BW = ("Restore the photograph and keep it black and white: remove ev
                   "or as dark as in the original.")
 OUTPUTS = ["color", "black and white"]
 
+# When the photo is padded for outpainting, the caption is written about the photo without its band, so a place
+# ("in the lower left corner") points somewhere else in the padded frame, and Fibo paints the writing again there.
+_WRITING = ("The one exception is handwriting or text written on the photo, such as a signature or a dedication, often "
+            "faint pencil or ink near an edge: look for it, and describe it with its exact words (or as an illegible "
+            "handwritten line), its color and where it is.")
+WRITING_RULES = (_WRITING, _WRITING.replace("its color and where it is.", "its tone and where it is."))
+NO_WRITING = ("Leave out any handwriting or text written on the photo, such as a signature or a dedication: the editing "
+              "model keeps it where it is, and describing it would paint a second copy into the frame.")
+
+
+def without_writing(prompt):
+    """The prompt with its rule to describe writing on the photo swapped for one to leave it out; (prompt, changed).
+    A prompt without the built-in rule (edited by the user) stays as it is."""
+    for rule in WRITING_RULES:
+        if rule in prompt:
+            return prompt.replace(rule, NO_WRITING), True
+    return prompt, False
+
 KEYS = {
     "short_description": str, "objects": list, "background_setting": str, "lighting": ("conditions", "direction", "shadows"),
     "aesthetics": ("composition", "color_scheme", "mood_atmosphere"),
