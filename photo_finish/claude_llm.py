@@ -22,6 +22,8 @@ PRICES = {  # USD per million tokens (in, out)
     "claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.1, 0.5),
     "claude-fable-5-2": (8, 40), "claude-opus-5": (5, 25), "claude-sonnet-5": (2, 10), "claude-opus-4-8": (5, 25),
 }
+# what cached input costs, as a share of the input price: a 5-minute cache write, and a cache read
+CACHE_WRITE, CACHE_READ = 1.25, 0.1
 # models that accept server-side refusal fallbacks in "default" mode
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1", "claude-sonnet-5-5"}
 # Claude 4.7 and later read images up to 2576 px on the long edge (older models 1568) and 4784 visual tokens, one
@@ -148,8 +150,11 @@ def ask(system, user, image=None, model="claude-opus-5-5", effort="medium", sche
     if not text:
         raise ClaudeError("Claude returned an empty reply.")
     usage = getattr(msg, "usage", None)
-    ask.last = {"model": getattr(msg, "model", model), "input": getattr(usage, "input_tokens", 0),
-                "cached": getattr(usage, "cache_read_input_tokens", 0) or 0, "output": getattr(usage, "output_tokens", 0)}
+    # input_tokens counts only uncached input: the system prompt is in cache_creation on a first call and in
+    # cache_read on a repeat within 5 minutes
+    ask.last = {"model": getattr(msg, "model", model), "input": getattr(usage, "input_tokens", 0) or 0,
+                "written": getattr(usage, "cache_creation_input_tokens", 0) or 0,
+                "cached": getattr(usage, "cache_read_input_tokens", 0) or 0, "output": getattr(usage, "output_tokens", 0) or 0}
     return text
 
 
@@ -161,6 +166,7 @@ class Session:
     def __init__(self, model, effort):
         self.model, self.effort = model, effort
         self.calls = self.tokens_in = self.tokens_out = 0
+        self.price_in = 0.0   # input tokens weighted by what they cost: cache writes 1.25x, cache reads 0.1x
         self.image_size = None
 
     def ask(self, system, user, image=None, schema=None, effort=None, megapixels=None):
@@ -169,13 +175,15 @@ class Session:
             if self.image_size is None or image_block.last[0] * image_block.last[1] > self.image_size[0] * self.image_size[1]:
                 self.image_size = image_block.last
         self.calls += 1
-        self.tokens_in += ask.last.get("input", 0) + ask.last.get("cached", 0)
+        fresh, written, cached = (ask.last.get(k, 0) for k in ("input", "written", "cached"))
+        self.tokens_in += fresh + written + cached
+        self.price_in += fresh + written * CACHE_WRITE + cached * CACHE_READ
         self.tokens_out += ask.last.get("output", 0)
         return text
 
     def summary(self):
         price = PRICES.get(self.model)
-        cost = f", about ${(self.tokens_in * price[0] + self.tokens_out * price[1]) / 1e6:.3f}" if price else ""
+        cost = f", about ${(self.price_in * price[0] + self.tokens_out * price[1]) / 1e6:.3f}" if price else ""
         seen = f", image sent at {self.image_size[0]} x {self.image_size[1]}" if self.image_size else ""
         return (f"Claude {self.model} ({self.effort} effort): {self.calls} call{'s' if self.calls != 1 else ''}, "
                 f"{self.tokens_in} tokens in / {self.tokens_out} out{cost}{seen}")

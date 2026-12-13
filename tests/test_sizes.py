@@ -39,3 +39,20 @@ def test_claude_report_names_the_largest_image_sent(monkeypatch):
     bot.ask("", "caption", image=object(), megapixels=2.0)
     bot.ask("", "yes or no?", image=object(), megapixels=1.0)  # a later, smaller yes/no check
     assert bot.image_size == claude_llm.fit(4000, 3000, 2.0)
+
+
+def test_claude_report_counts_and_prices_cached_input(monkeypatch):
+    usage = iter([{"input": 2900, "written": 1300, "cached": 0, "output": 1600},    # first call writes the cache
+                  {"input": 900, "written": 0, "cached": 1300, "output": 10}])      # a later call reads it
+    def fake_ask(system, user, image, model, effort, schema, megapixels=None):
+        fake_ask.last = next(usage)
+        return "ok"
+    fake_ask.last = {}
+    monkeypatch.setattr(claude_llm, "ask", fake_ask)
+    bot = claude_llm.Session("claude-opus-5-5", "medium")
+    bot.ask("system", "caption")
+    bot.ask("system", "yes or no?")
+    assert bot.tokens_in == 2900 + 1300 + 900 + 1300
+    p_in, p_out = claude_llm.PRICES["claude-opus-5-5"]
+    cost = ((2900 + 1300 * 1.25 + 900 + 1300 * 0.1) * p_in + 1610 * p_out) / 1e6
+    assert f"about ${cost:.3f}" in bot.summary()
