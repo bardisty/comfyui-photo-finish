@@ -58,14 +58,16 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 | [03 Finish a generated image](#finish-a-generated-image) ([JSON](examples/03_finish_a_generated_image.json)) | Smart Tone, Saturation, Halation, Grain | None | A few seconds |
 | [04 Straighten a phone photo of a framed print](#straighten-a-phone-photo-of-a-framed-print) ([JSON](examples/04_straighten_a_phone_photo_of_a_framed_print.json)) | Perspective Correct, Smart finishing | None | A few seconds |
 | [05 Approve, animate and publish a restored photo](#approve-animate-and-publish-a-restored-photo) ([JSON](examples/05_approve_animate_and_publish.json)) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) v0.7.0+, H3 models | ~9 min |
-| [06 Restore a damaged family photo](#restore-a-damaged-family-photo) ([JSON](examples/06_restore_a_damaged_family_photo.json)) | Full scan-to-web restoration with Fibo Fast Sampling and Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
-| [07 Restore a shoebox of photos](#restore-a-shoebox-of-photos) ([JSON](examples/07_restore_a_shoebox_of_photos.json)) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min / photo |
+| [06 Restore a damaged family photo](#restore-a-damaged-family-photo) ([JSON](examples/06_restore_a_damaged_family_photo.json)) | Full scan-to-web restoration with Fibo Fast Sampling and Color Only damage removal | Fibo 2, Qwen3.5 9B (or an Anthropic API key) | ~3 min |
+| [07 Restore a shoebox of photos](#restore-a-shoebox-of-photos) ([JSON](examples/07_restore_a_shoebox_of_photos.json)) | Batch folder restoration with auto-approval and review triage | Fibo 2, Qwen3.5 9B (or an Anthropic API key) | ~3 min / photo |
 | [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
-| [09 Restore a damaged photo without colorizing it](#restore-a-damaged-photo-without-colorizing-it) ([JSON](examples/09_restore_a_damaged_photo_without_colorizing_it.json)) | Example 06's repair, kept black and white | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
+| [09 Restore a damaged photo without colorizing it](#restore-a-damaged-photo-without-colorizing-it) ([JSON](examples/09_restore_a_damaged_photo_without_colorizing_it.json)) | Example 06's repair, kept black and white | Fibo 2, Qwen3.5 9B (or an Anthropic API key) | ~3 min |
 | [10 Restore the color of a faded color photo](#restore-the-color-of-a-faded-color-photo) ([JSON](examples/10_restore_the_color_of_a_faded_color_photo.json)) | Smart Color Balance's faded color print mode | None | A few seconds |
 
 > [!NOTE]
 > The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes above were measured on an RTX 5080.
+>
+> The Fibo examples write their edit prompts with the local Qwen3.5 9B, which needs no API key. The results on this page were made with Claude writing the prompts, which gives better captions: set `provider` to `claude` in Fibo Edit Prompt to get the same (see [Credentials](#credentials)).
 
 ### Finish a faded print
 
@@ -130,7 +132,7 @@ Because the restored portrait is already included in `examples/media/`, you don'
 
 ### Restore a damaged family photo
 
-[06_restore_a_damaged_family_photo.json](examples/06_restore_a_damaged_family_photo.json) produced the hero image at the top of this page. It takes a badly flaked 1907 family portrait through the complete restoration and web export pipeline. Claude writes the Fibo edit prompt, Fibo 2 Dev repairs and colorizes the print, and Color Only keeps original faces and fine texture everywhere the paper is still intact. The final image and web files wait behind QA Gate until you approve the output.
+[06_restore_a_damaged_family_photo.json](examples/06_restore_a_damaged_family_photo.json) produced the hero image at the top of this page. It takes a badly flaked 1907 family portrait through the complete restoration and web export pipeline. Fibo Edit Prompt writes the edit prompt (here with Claude), Fibo 2 Dev repairs and colorizes the print, and Color Only keeps original faces and fine texture everywhere the paper is still intact. The final image and web files wait behind QA Gate until you approve the output.
 
 ![Four-panel comparison of the father's face: flaked scan, red damage mask, Fibo 2 repair, and final blend](docs/images/family_damage.jpg)
 
