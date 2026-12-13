@@ -243,7 +243,7 @@ Speeds up 50-step Fibo 2 sampling by about 2.6× on an RTX 5080 (about 2 minutes
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/fibo_fast_benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/fibo_fast_benchmarks_light.png">
-  <img width="960" height="854" alt="Fibo 2 sampling speedup versus fidelity (PSNR) chart and single-step CUDA profile measured on an RTX 5080" src="docs/images/fibo_fast_benchmarks_dark.png">
+  <img width="960" height="1254" alt="Fibo 2 on RTX 5080. Strict clears 45 dB on both photos at 1.98x and 1.97x speed. Balanced reaches 2.68x at 49.38 dB and 2.74x at 44.79 dB. Fast reaches 3.47x and 3.63x below 45 dB. Skipping 61 of 100 CFG passes saves work across all CUDA stages." src="docs/images/fibo_fast_benchmarks_dark.png">
 </picture>
 
 #### Color Only
