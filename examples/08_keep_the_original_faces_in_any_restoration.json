@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Keep the original faces in any restoration\n\n**This workflow runs with no models. Pair an original scan with a restored or colorized version from any tool, and Color Only pulls the original faces and fine detail back from the scan.**\n\n1. **Perspective Correct** crops the scan to match the framing of the restoration. Its handles are pre-set to the cabinet-card crop from example 02. If you restored a full scan, click **Reset** on the node.\n2. **The restoration** uses the Fibo 2 result from example 02 as a sample, though an image from any AI model, photo app, or manual edit works. It can be downscaled, stretched, or center-cropped, and Color Only aligns it automatically.\n3. **Color Only** takes color and broad light and shade from the restoration while pulling faces, hair, and fine texture from the full-resolution scan. With **remove_damage** enabled, it keeps the restoration's repairs wherever dust, scratches, or cracks were cleaned up. The mask preview beside it highlights those regions in white.\n4. **Face Identity Check** scores every face against the scan both before and after Color Only so you can compare them side by side.\n\n**Green nodes** mark what to change for your own photos. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), then copy both into `ComfyUI/input/`.\n\nThe compare slider at the end needs **Nodes 2.0** (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas it shows a placeholder, while the Save Image node next to it still displays the result."
+    "## Keep the original faces in any restoration\n\n**This workflow runs with no models. Pair an original scan with a restored or colorized version from any tool, and Color Only pulls the original faces and fine detail back from the scan.**\n\n1. **Perspective Correct** crops the scan to match the framing of the restoration. Its handles are pre-set to the cabinet-card crop from example 02. If you restored a full scan, click **Reset** on the node.\n2. **The restoration** uses the Fibo 2 result from example 02 as a sample, though an image from any AI model, photo app, or manual edit works. It can be downscaled, stretched, or center-cropped, and Color Only aligns it automatically.\n3. **Color Only** takes color and broad light and shade from the restoration while pulling faces, hair, and fine texture from the full-resolution scan. With **remove_damage** enabled, it keeps the restoration's repairs wherever dust, scratches, or cracks were cleaned up. The mask preview beside it highlights those regions in white.\n4. **Face Identity Check** scores every face against the scan both before and after Color Only so you can compare them side by side.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photos. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), then copy both into `ComfyUI/input/`.\n\nThe compare slider at the end needs **Nodes 2.0** (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas it shows a placeholder, while the Save Image node next to it still displays the result."
    ],
    "widgets_values_named": {
-    "text": "## Keep the original faces in any restoration\n\n**This workflow runs with no models. Pair an original scan with a restored or colorized version from any tool, and Color Only pulls the original faces and fine detail back from the scan.**\n\n1. **Perspective Correct** crops the scan to match the framing of the restoration. Its handles are pre-set to the cabinet-card crop from example 02. If you restored a full scan, click **Reset** on the node.\n2. **The restoration** uses the Fibo 2 result from example 02 as a sample, though an image from any AI model, photo app, or manual edit works. It can be downscaled, stretched, or center-cropped, and Color Only aligns it automatically.\n3. **Color Only** takes color and broad light and shade from the restoration while pulling faces, hair, and fine texture from the full-resolution scan. With **remove_damage** enabled, it keeps the restoration's repairs wherever dust, scratches, or cracks were cleaned up. The mask preview beside it highlights those regions in white.\n4. **Face Identity Check** scores every face against the scan both before and after Color Only so you can compare them side by side.\n\n**Green nodes** mark what to change for your own photos. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), then copy both into `ComfyUI/input/`.\n\nThe compare slider at the end needs **Nodes 2.0** (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas it shows a placeholder, while the Save Image node next to it still displays the result."
+    "text": "## Keep the original faces in any restoration\n\n**This workflow runs with no models. Pair an original scan with a restored or colorized version from any tool, and Color Only pulls the original faces and fine detail back from the scan.**\n\n1. **Perspective Correct** crops the scan to match the framing of the restoration. Its handles are pre-set to the cabinet-card crop from example 02. If you restored a full scan, click **Reset** on the node.\n2. **The restoration** uses the Fibo 2 result from example 02 as a sample, though an image from any AI model, photo app, or manual edit works. It can be downscaled, stretched, or center-cropped, and Color Only aligns it automatically.\n3. **Color Only** takes color and broad light and shade from the restoration while pulling faces, hair, and fine texture from the full-resolution scan. With **remove_damage** enabled, it keeps the restoration's repairs wherever dust, scratches, or cracks were cleaned up. The mask preview beside it highlights those regions in white.\n4. **Face Identity Check** scores every face against the scan both before and after Color Only so you can compare them side by side.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photos. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), then copy both into `ComfyUI/input/`.\n\nThe compare slider at the end needs **Nodes 2.0** (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas it shows a placeholder, while the Save Image node next to it still displays the result."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -76,7 +76,8 @@
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "LoadImage"
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
    },
    "inputs": [
     {
@@ -133,7 +134,7 @@
      "links": null
     }
    ],
-   "title": "The scan",
+   "title": "Change: the scan",
    "widgets_values": [
     "mother_and_children_1903.jpg",
     "image"
@@ -270,7 +271,7 @@
      "links": null
     }
    ],
-   "title": "Crop the scan (corners from example 02)",
+   "title": "Change: crop the scan (corners from example 02)",
    "widgets_values": [
     "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "auto (average edge lengths)",
@@ -300,7 +301,8 @@
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "LoadImage"
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
    },
    "inputs": [
     {
@@ -359,7 +361,7 @@
      "links": null
     }
    ],
-   "title": "The restoration (from any tool)",
+   "title": "Change: the restoration (from any tool)",
    "widgets_values": [
     "mother_and_children_1903_restored.jpg",
     "image"
@@ -560,7 +562,8 @@
     "damage_sensitivity": 1
    },
    "color": "#232",
-   "bgcolor": "#353"
+   "bgcolor": "#353",
+   "title": "Change: Color Only (remove_damage, detail_size)"
   },
   {
    "id": 7,
@@ -578,7 +581,8 @@
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "MaskPreview"
+    "Node name for S&R": "MaskPreview",
+    "cnr_id": "comfy-core"
    },
    "inputs": [
     {
@@ -960,7 +964,9 @@
    "order": 8,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {},
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
      "color_off": null,
@@ -1038,7 +1044,8 @@
    "mode": 0,
    "showAdvanced": null,
    "properties": {
-    "Node name for S&R": "ImageCompare"
+    "Node name for S&R": "ImageCompare",
+    "cnr_id": "comfy-core"
    },
    "inputs": [
     {

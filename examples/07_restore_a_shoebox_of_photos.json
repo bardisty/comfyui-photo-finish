@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Restore a shoebox of photos\n\n**This example runs example 06's restoration on a whole folder, one photo per run, and holds back only the doubtful results for you.**\n\n1. **Load Photo From Folder** loads the next photo in `ComfyUI/input/shoebox/`, in name order. A text file with the same name as a photo becomes its known facts.\n2. Fibo Edit Prompt (with Claude), Fibo 2 Dev and Color Only restore each photo as in example 06. Perspective Correct is left out, because a batch has no one to drag the corners, so this suits flat scans.\n3. **QA Gate** passes a photo on its own when every face scores 0.80 or more against the scan, and it's saved as `_2_after`. Otherwise the gate holds it back, and Run If saves it as `_2_review` for you to look at.\n4. **Output Names** gives each photo its own folder, named after the file, and **Web Export** writes each approved photo's before and after for a web page into that folder's `web/`.\n\n**To run the folder,** set the queue's batch count to the number of photos (4 here) and press Run once. Load Photo From Folder's index goes up by one after each run. Once every photo is done, the next run stops with a message. Set index back to 0 to start again.\n\n**Green nodes** mark what to change for your own folder of photos. Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photos are Lu Yuye with her classmates (Peng Ruilin, Taiwan, 1931 to 1935), two women in Miaoli (Zhang A-xiang, Taiwan, 1940 to 1945), a family from the J. C. Knowles collection (North Carolina), and example 06's Wallin family. Copy the shoebox folder, with its text files, to `ComfyUI/input/shoebox/`. GitHub can't download a single folder, so download the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and take `examples/media/shoebox` from it, or look at the photos in the [shoebox folder](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox).\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\n### Held photos\n\nA held photo is saved as `_2_review` next to its scan, and the rest of the batch carries on. Look at each one by eye: a low score can mean a changed face, or a face so damaged in the scan that there was little left to compare.\n\nHere the Wallin family is held, because one daughter's face was mostly flaked away."
+    "## Restore a shoebox of photos\n\n**This example runs example 06's restoration on a whole folder, one photo per run, and holds back only the doubtful results for you.**\n\n1. **Load Photo From Folder** loads the next photo in `ComfyUI/input/shoebox/`, in name order. A text file with the same name as a photo becomes its known facts.\n2. Fibo Edit Prompt (with Claude), Fibo 2 Dev and Color Only restore each photo as in example 06. Perspective Correct is left out, because a batch has no one to drag the corners, so this suits flat scans.\n3. **QA Gate** passes a photo on its own when every face scores 0.80 or more against the scan, and it's saved as `_2_after`. Otherwise the gate holds it back, and Run If saves it as `_2_review` for you to look at.\n4. **Output Names** gives each photo its own folder, named after the file, and **Web Export** writes each approved photo's before and after for a web page into that folder's `web/`.\n\n**To run the folder,** set the queue's batch count to the number of photos (4 here) and press Run once. Load Photo From Folder's index goes up by one after each run. Once every photo is done, the next run stops with a message. Set index back to 0 to start again.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own folder of photos. Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photos are Lu Yuye with her classmates (Peng Ruilin, Taiwan, 1931 to 1935), two women in Miaoli (Zhang A-xiang, Taiwan, 1940 to 1945), a family from the J. C. Knowles collection (North Carolina), and example 06's Wallin family. Copy the shoebox folder, with its text files, to `ComfyUI/input/shoebox/`. GitHub can't download a single folder, so download the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and take `examples/media/shoebox` from it, or look at the photos in the [shoebox folder](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox).\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\n### Held photos\n\nA held photo is saved as `_2_review` next to its scan, and the rest of the batch carries on. Look at each one by eye: a low score can mean a changed face, or a face so damaged in the scan that there was little left to compare.\n\nHere the Wallin family is held, because one daughter's face was mostly flaked away."
    ],
    "widgets_values_named": {
-    "text": "## Restore a shoebox of photos\n\n**This example runs example 06's restoration on a whole folder, one photo per run, and holds back only the doubtful results for you.**\n\n1. **Load Photo From Folder** loads the next photo in `ComfyUI/input/shoebox/`, in name order. A text file with the same name as a photo becomes its known facts.\n2. Fibo Edit Prompt (with Claude), Fibo 2 Dev and Color Only restore each photo as in example 06. Perspective Correct is left out, because a batch has no one to drag the corners, so this suits flat scans.\n3. **QA Gate** passes a photo on its own when every face scores 0.80 or more against the scan, and it's saved as `_2_after`. Otherwise the gate holds it back, and Run If saves it as `_2_review` for you to look at.\n4. **Output Names** gives each photo its own folder, named after the file, and **Web Export** writes each approved photo's before and after for a web page into that folder's `web/`.\n\n**To run the folder,** set the queue's batch count to the number of photos (4 here) and press Run once. Load Photo From Folder's index goes up by one after each run. Once every photo is done, the next run stops with a message. Set index back to 0 to start again.\n\n**Green nodes** mark what to change for your own folder of photos. Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photos are Lu Yuye with her classmates (Peng Ruilin, Taiwan, 1931 to 1935), two women in Miaoli (Zhang A-xiang, Taiwan, 1940 to 1945), a family from the J. C. Knowles collection (North Carolina), and example 06's Wallin family. Copy the shoebox folder, with its text files, to `ComfyUI/input/shoebox/`. GitHub can't download a single folder, so download the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and take `examples/media/shoebox` from it, or look at the photos in the [shoebox folder](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox).\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\n### Held photos\n\nA held photo is saved as `_2_review` next to its scan, and the rest of the batch carries on. Look at each one by eye: a low score can mean a changed face, or a face so damaged in the scan that there was little left to compare.\n\nHere the Wallin family is held, because one daughter's face was mostly flaked away."
+    "text": "## Restore a shoebox of photos\n\n**This example runs example 06's restoration on a whole folder, one photo per run, and holds back only the doubtful results for you.**\n\n1. **Load Photo From Folder** loads the next photo in `ComfyUI/input/shoebox/`, in name order. A text file with the same name as a photo becomes its known facts.\n2. Fibo Edit Prompt (with Claude), Fibo 2 Dev and Color Only restore each photo as in example 06. Perspective Correct is left out, because a batch has no one to drag the corners, so this suits flat scans.\n3. **QA Gate** passes a photo on its own when every face scores 0.80 or more against the scan, and it's saved as `_2_after`. Otherwise the gate holds it back, and Run If saves it as `_2_review` for you to look at.\n4. **Output Names** gives each photo its own folder, named after the file, and **Web Export** writes each approved photo's before and after for a web page into that folder's `web/`.\n\n**To run the folder,** set the queue's batch count to the number of photos (4 here) and press Run once. Load Photo From Folder's index goes up by one after each run. Once every photo is done, the next run stops with a message. Set index back to 0 to start again.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own folder of photos. Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photos are Lu Yuye with her classmates (Peng Ruilin, Taiwan, 1931 to 1935), two women in Miaoli (Zhang A-xiang, Taiwan, 1940 to 1945), a family from the J. C. Knowles collection (North Carolina), and example 06's Wallin family. Copy the shoebox folder, with its text files, to `ComfyUI/input/shoebox/`. GitHub can't download a single folder, so download the [repo as a zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and take `examples/media/shoebox` from it, or look at the photos in the [shoebox folder](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox).\n\nThe models it needs, with links, are in the Models note in group 4, Repair & colorize (Fibo 2 Dev).\n\n### Held photos\n\nA held photo is saved as `_2_review` next to its scan, and the rest of the batch carries on. Look at each one by eye: a low score can mean a changed face, or a face so damaged in the scan that there was little left to compare.\n\nHere the Wallin family is held, because one daughter's face was mostly flaked away."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -207,7 +207,8 @@
     "control_after_generate": "increment"
    },
    "color": "#232",
-   "bgcolor": "#353"
+   "bgcolor": "#353",
+   "title": "Change: Load Photo From Folder (folder, index)"
   },
   {
    "id": 4,
@@ -261,7 +262,8 @@
    ],
    "title": "Its notes (known facts)",
    "properties": {
-    "Node name for S&R": "PreviewAny"
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [],
    "widgets_values_named": {}
@@ -318,7 +320,8 @@
    ],
    "title": "The scan",
    "properties": {
-    "Node name for S&R": "PreviewImage"
+    "Node name for S&R": "PreviewImage",
+    "cnr_id": "comfy-core"
    }
   },
   {
@@ -641,7 +644,9 @@
     }
    ],
    "title": "Save: before (the scan)",
-   "properties": {},
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "ComfyUI"
    ],
@@ -737,7 +742,8 @@
    ],
    "title": "Scan size",
    "properties": {
-    "Node name for S&R": "GetImageSize"
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
    }
   },
   {
@@ -873,7 +879,8 @@
    ],
    "title": "Fibo size: the scan's MP, at most 3.3",
    "properties": {
-    "Node name for S&R": "ComfyMathExpression"
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "min(a * b / 1000000, 3.3)"
@@ -989,7 +996,8 @@
    ],
    "title": "Scale for Fibo (multiples of 16)",
    "properties": {
-    "Node name for S&R": "ImageScaleToTotalPixels"
+    "Node name for S&R": "ImageScaleToTotalPixels",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "area",
@@ -1090,7 +1098,8 @@
    ],
    "title": "Fibo size",
    "properties": {
-    "Node name for S&R": "GetImageSize"
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
    }
   },
   {
@@ -1188,7 +1197,8 @@
       "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
       "directory": "text_encoders"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "qwen3.5_9b_w4a8_gptq.safetensors",
@@ -1542,7 +1552,8 @@
     "claude_megapixels": 2.0
    },
    "color": "#232",
-   "bgcolor": "#353"
+   "bgcolor": "#353",
+   "title": "Change: Fibo Edit Prompt (provider)"
   },
   {
    "id": 14,
@@ -1596,7 +1607,8 @@
    ],
    "title": "Prompt (JSON caption + instruction)",
    "properties": {
-    "Node name for S&R": "PreviewAny"
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [],
    "widgets_values_named": {}
@@ -1681,7 +1693,8 @@
       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors",
       "directory": "diffusion_models"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "fibo2_dev_int8_convrot.safetensors",
@@ -1886,7 +1899,8 @@
       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
       "directory": "text_encoders"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "qwen3vl_4b_bf16.safetensors",
@@ -1962,7 +1976,8 @@
       "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors",
       "directory": "vae"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "flux2-vae.safetensors"
@@ -2221,7 +2236,8 @@
    ],
    "title": "Encode (negative prompt here)",
    "properties": {
-    "Node name for S&R": "TextEncodeFibo2"
+    "Node name for S&R": "TextEncodeFibo2",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "",
@@ -2439,7 +2455,8 @@
    ],
    "title": "Fibo sample",
    "properties": {
-    "Node name for S&R": "KSampler"
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     19311935,
@@ -2529,7 +2546,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "VAEDecode"
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
    }
   },
   {
@@ -2600,7 +2618,9 @@
     }
    ],
    "title": "Save: Fibo result",
-   "properties": {},
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "ComfyUI"
    ],
@@ -3687,7 +3707,7 @@
      ]
     }
    ],
-   "title": "QA Gate: auto-approve at 0.80",
+   "title": "Change: QA Gate (auto-approve at 0.80)",
    "properties": {
     "Node name for S&R": "PhotoFinishQAGate",
     "cnr_id": "photo-finish"
@@ -3773,7 +3793,9 @@
     }
    ],
    "title": "Save: after (approved)",
-   "properties": {},
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "ComfyUI"
    ],
@@ -3931,7 +3953,9 @@
     }
    ],
    "title": "Save: for review (held)",
-   "properties": {},
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "ComfyUI"
    ],

@@ -49,7 +49,7 @@ The Smart finishing nodes, Perspective Correct, and most pipeline nodes don't ne
 The example workflows are in [examples/](examples) and also show up in ComfyUI's template browser under `photo-finish`. Sample photos are hosted in [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media) on GitHub because registry installs leave them out to keep the package small. Since GitHub doesn't download individual folders directly, the quickest way to grab all of them is the [repository zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy the images straight into `ComfyUI/input/` (with the `shoebox` subfolder at `ComfyUI/input/shoebox/`). Then drag any workflow JSON onto the ComfyUI canvas, or open it from the template browser.
 
 > [!TIP]
-> Nodes you'll want to change for your own photos are colored green. Their main inputs are also grouped under **Favorited inputs** in the properties panel (top right of the canvas, with no node selected). Download links for the required models are built into the workflows, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet.
+> Nodes you'll want to change for your own photos are colored green, and their titles start with **Change:**. Their main inputs are also grouped under **Favorited inputs** in the properties panel (top right of the canvas, with no node selected). Download links for the required models are built into the workflows, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet.
 
 | Workflow | Highlights | Requirements | Time |
 | --- | --- | --- | --- |
