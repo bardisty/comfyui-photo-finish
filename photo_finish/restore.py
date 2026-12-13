@@ -203,6 +203,8 @@ class FiboEditPrompt(io.ComfyNode):
                 # last, so workflows saved before it keep their widget values in place
                 io.Float.Input("claude_megapixels", default=2.0, min=0.1, max=round(claude_llm.MAX_MEGAPIXELS, 2), step=0.05,
                                tooltip=f"Size the photo is sent to Claude at, when provider is claude (1 MP = 1024 x 1024). More shows Claude finer detail in the scan, which often gives a better prompt, for a few more input tokens: about 2,700 at 2 MP. Claude reads at most about {claude_llm.MAX_MEGAPIXELS:.2f} MP and 2576 px on the long edge. The yes/no sky and water checks use 1 MP at most."),
+                io.Combo.Input("output", options=caption.OUTPUTS, default="color",
+                               tooltip="black and white: Fibo repairs the photo and keeps it black and white, with every tone as light or as dark as in the scan. The caption describes tones instead of colors, and the instruction asks for a black-and-white photograph. Only the built-in instructions switch: ones you've edited are used as written. Leave colors out of known_facts, and take monochrome and sepia out of TextEncodeFibo2's negative prompt (add color tint instead), as example 09 does."),
             ],
             outputs=[io.String.Output(display_name="prompt"), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
@@ -217,7 +219,7 @@ class FiboEditPrompt(io.ComfyNode):
     def execute(cls, image, known_facts, instruction, subject_detail, verify=True, detect_borders=True,
                 megapixels=0.6, portrait_instructions=caption.PORTRAIT, scene_instructions=caption.SCENE, clip=None,
                 provider=claude_llm.PROVIDERS[0], claude_model=claude_llm.MODELS[0], claude_effort="medium",
-                claude_model_custom="", claude_megapixels=2.0) -> io.NodeOutput:
+                claude_model_custom="", claude_megapixels=2.0, output="color") -> io.NodeOutput:
         import re
         from comfy_extras.nodes_textgen import TextGenerateV2
 
@@ -228,6 +230,17 @@ class FiboEditPrompt(io.ComfyNode):
         device = comfy.model_management.get_torch_device()
         img = image[0, ..., :3].to(device, torch.float32)
         lines = []
+        bw = output == "black and white"
+        portrait_system = caption.strip_label(portrait_instructions)
+        scene_system = caption.strip_label(scene_instructions)
+        if bw:   # the built-in prompts switch to black and white; edited ones are the user's and stay as written
+            edited = [name for name, text, default in (("portrait instructions", portrait_system, caption.PORTRAIT),
+                                                       ("scene instructions", scene_system, caption.SCENE),
+                                                       ("instruction", instruction.strip(), caption.INSTRUCTION)) if text != default]
+            portrait_system = caption.PORTRAIT_BW if portrait_system == caption.PORTRAIT else portrait_system
+            scene_system = caption.SCENE_BW if scene_system == caption.SCENE else scene_system
+            instruction = caption.INSTRUCTION_BW if instruction.strip() == caption.INSTRUCTION else instruction
+            lines.append("output: black and white" + (f" (your {', '.join(edited)} used as written)" if edited else ""))
         pad = scene.detect_padding(img) if detect_borders else None
         if pad:
             img = scene.crop_padding(img, pad)
@@ -260,14 +273,14 @@ class FiboEditPrompt(io.ComfyNode):
                                           images={"image1": small}, thinking=False, use_default_template=True, mtp="auto",
                                           system_prompt=system).result[0]
 
-        raw = ask(caption.user_message(known_facts),
-                  caption.strip_label(portrait_instructions if portrait else scene_instructions),
+        raw = ask(caption.user_message(known_facts), portrait_system if portrait else scene_system,
                   schema=claude_llm.FIBO_CAPTION)
         parsed = caption.parse(raw)
         if parsed is None:
             lines.append("the vision model's reply wasn't valid JSON: using a minimal caption")
-            parsed = {"short_description": known_facts.strip() or "A natural full-color photograph."}
-        cap = caption.sanitize(parsed, portrait, max_people=max(1, n_faces) if (portrait and n_faces) else None)
+            parsed = {"short_description": known_facts.strip() or
+                      ("A clean, sharp black-and-white photograph." if bw else "A natural full-color photograph.")}
+        cap = caption.sanitize(parsed, portrait, max_people=max(1, n_faces) if (portrait and n_faces) else None, bw=bw)
 
         if verify:
             text = json.dumps(cap).lower()
@@ -290,6 +303,8 @@ class FiboEditPrompt(io.ComfyNode):
 
 
 class ColorOnly(io.ComfyNode):
+    COLORS = ["from the colorized image", "none (black and white)"]
+
     @classmethod
     def define_schema(cls):
         return io.Schema(
@@ -309,6 +324,9 @@ class ColorOnly(io.ComfyNode):
                                  tooltip="Take dust, scratches, cracks and creases from the colorized image where it repaired them. Eyes need stronger evidence, so a catchlight isn't mistaken for a speck."),
                 io.Float.Input("damage_sensitivity", default=1.0, min=0.25, max=4.0, step=0.05,
                                tooltip="Used when remove_damage is on. Higher finds fainter damage, such as flaking on a white dress, and takes more of the colorized image's detail. Try 1.5 for a badly damaged print."),
+                # last, so workflows saved before it keep their widget values in place
+                io.Combo.Input("color", options=cls.COLORS, default=cls.COLORS[0],
+                               tooltip="none (black and white): the result is neutral gray, for a black-and-white repair (Fibo Edit Prompt's output set to black and white). Light and shade still come from the colorized image and fine detail from the original."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report"),
                      io.Mask.Output(display_name="damage", tooltip="Where the result took the colorized image's detail (empty when remove_damage is off).")],
@@ -318,11 +336,12 @@ class ColorOnly(io.ComfyNode):
 
     @classmethod
     def execute(cls, original, colorized, detail_size, original_detail=1.0, remove_damage=False,
-                damage_sensitivity=1.0) -> io.NodeOutput:
+                damage_sensitivity=1.0, color=None) -> io.NodeOutput:
         device = comfy.model_management.get_torch_device()
+        keep_color = color != cls.COLORS[1]
         out, mask, info = transfer.color_only(original[0, ..., :3].to(device, torch.float32),
                                               colorized[0, ..., :3].to(device, torch.float32), detail_size, original_detail,
-                                              damage_sensitivity if remove_damage else 0.0)
+                                              damage_sensitivity if remove_damage else 0.0, keep_color=keep_color)
         x, y, w, h = info["region"]
         lines = []
         if info["damaged"] is not None:
@@ -337,6 +356,8 @@ class ColorOnly(io.ComfyNode):
                      + (f", shift {info['shift_px'][0]:+d},{info['shift_px'][1]:+d} px" if any(info["shift_px"]) else ""))
         if info["padding"]:
             lines.append("padded band filled from the colorized image")
+        if not keep_color:
+            lines.append("color: none (black and white)")
         if original.shape[0] > 1 or colorized.shape[0] > 1:
             lines.append("batch: only the first image was used")
         if mask is None:

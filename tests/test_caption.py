@@ -88,3 +88,33 @@ def test_drop_mentions_leaves_no_mention(caption, portrait, pattern):
     for key, v in out.items():
         if key not in ("style_medium", "artistic_style"):
             assert not any(rx.search(s) for s in strings(v))
+
+
+def test_black_and_white_prompts_ask_for_tones_not_colors():
+    import re
+    for color, bw in ((cap.PORTRAIT, cap.PORTRAIT_BW), (cap.SCENE, cap.SCENE_BW)):
+        assert "black-and-white photograph" in bw and "true-to-life color" not in bw
+        assert "Tone:" in bw and "- Color:" not in bw
+        # what's left of "color" only forbids it ("no color names at all", "never a color", "color casts")
+        assert not re.search(r"\b(?:blue|green|brown|navy|pink|cream)\b", bw)
+        assert len(bw) < len(color)
+    assert "keep it black and white" in cap.INSTRUCTION_BW and "colorize" not in cap.INSTRUCTION_BW
+
+
+@given(PROSE)
+def test_black_and_white_cleanup_still_drops_damage_and_the_edit(text):
+    out = cap._clean_text(text, bw=True)
+    assert not cap.DAMAGE_OR_EDIT_BW.search(out) and not cap.QUALITY.search(out)
+
+
+def test_a_black_and_white_caption_may_say_so():
+    s = "A black-and-white studio portrait of a family. The backdrop is scratched."
+    assert cap._clean_text(s, bw=True) == "A black-and-white studio portrait of a family."
+    assert cap._clean_text(s) == ""
+
+
+@given(CAPTION, st.booleans())
+def test_black_and_white_sanitize_keeps_the_schema_and_drops_damage(caption, portrait):
+    out = cap.sanitize(caption, portrait, bw=True)
+    assert set(out) <= set(cap.KEYS) | {"style_medium", "artistic_style"}
+    assert not any(cap.DAMAGE_OR_EDIT_BW.search(s) for s in strings(out))
