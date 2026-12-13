@@ -57,7 +57,7 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 | [02 Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card) ([JSON](examples/02_restore_and_colorize_a_cabinet_card.json)) | Perspective Correct, Fibo Edit Prompt, Fibo Fast Sampling, Color Only, Face Identity Check | Fibo 2, Qwen3.5 9B | ~3 min |
 | [03 Finish a generated image](#finish-a-generated-image) ([JSON](examples/03_finish_a_generated_image.json)) | Smart Tone, Saturation, Halation, Grain | None | A few seconds |
 | [04 Straighten a phone photo of a framed print](#straighten-a-phone-photo-of-a-framed-print) ([JSON](examples/04_straighten_a_phone_photo_of_a_framed_print.json)) | Perspective Correct, Smart finishing | None | A few seconds |
-| [05 Approve, animate and publish a restored photo](#approve-animate-and-publish-a-restored-photo) ([JSON](examples/05_approve_animate_and_publish.json)) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), H3 models | ~9 min |
+| [05 Approve, animate and publish a restored photo](#approve-animate-and-publish-a-restored-photo) ([JSON](examples/05_approve_animate_and_publish.json)) | QA Gate, QA Video Gate, Run If, Web Export | [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) v0.7.0+, H3 models | ~9 min |
 | [06 Restore a damaged family photo](#restore-a-damaged-family-photo) ([JSON](examples/06_restore_a_damaged_family_photo.json)) | Full scan-to-web restoration with Fibo Fast Sampling and Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
 | [07 Restore a shoebox of photos](#restore-a-shoebox-of-photos) ([JSON](examples/07_restore_a_shoebox_of_photos.json)) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min / photo |
 | [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
@@ -116,7 +116,7 @@ With `aspect_ratio` on auto, Perspective Correct recovers the true print proport
 
 ### Approve, animate and publish a restored photo
 
-[05_approve_animate_and_publish.json](examples/05_approve_animate_and_publish.json) animates the restored 1903 portrait from example 02 using nodes from my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) pack. Because video rendering and upscaling take time, the workflow pauses twice for your review before starting the slow stages.
+[05_approve_animate_and_publish.json](examples/05_approve_animate_and_publish.json) animates the restored 1903 portrait from example 02 using nodes from my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) pack. It needs v0.7.0 or later, which adds the **Fast Sampling** node the workflow uses to speed up both video passes. Because video rendering and upscaling take time, the workflow pauses twice for your review before starting the slow stages.
 
 ![Animated clip of the restored 1903 portrait of a mother and her two children](docs/images/example_animate.webp)
 
