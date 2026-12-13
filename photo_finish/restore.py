@@ -249,7 +249,7 @@ class FiboEditPrompt(io.ComfyNode):
             portrait_system, a = caption.without_writing(portrait_system)
             scene_system, b = caption.without_writing(scene_system)
             if a or b:
-                lines.append("writing on the photo left out of the caption: Fibo keeps it where it is, without a second copy")
+                lines.append("writing on the photo left out of the caption, so Fibo doesn't paint a second copy into the extension")
 
         if subject_detail == "auto":
             portrait, n_faces, largest = faceid.portrait_check(img)

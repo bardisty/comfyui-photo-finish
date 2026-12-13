@@ -167,7 +167,7 @@ _WRITING = ("The one exception is handwriting or text written on the photo, such
             "handwritten line), its color and where it is.")
 WRITING_RULES = (_WRITING, _WRITING.replace("its color and where it is.", "its tone and where it is."))
 NO_WRITING = ("Leave out any handwriting or text written on the photo, such as a signature or a dedication: the editing "
-              "model keeps it where it is, and describing it would paint a second copy into the frame.")
+              "model sees it in the photo, and describing it would paint a second copy into the frame.")
 
 
 def without_writing(prompt):
