@@ -33,7 +33,8 @@ REQUEST = "List the natural colors of the setting in this photo."
 VERIFY = {
     "sky": (r"\bsky\b", "Is any part of the sky visible in this photo? Answer yes or no."),
     "clouds": (r"\bclouds?\b", "Are distinct clouds visible in the sky in this photo? Answer yes or no."),
-    "water": (r"\b(water|river|lake|sea|ocean|pond|pool|stream|creek|waves?)\b",
+    # not "waves", "stream" or "pool": captions use them for hair ("soft waves") and light ("a pool of light")
+    "water": (r"\b(water|river|lake|sea|ocean|pond|creek)\b",
               "Is there water, such as a river, lake, sea or pool, visible in this photo? Answer yes or no."),
     "snow": (r"\bsnow\b", "Is there snow visible in this photo? Answer yes or no."),
 }
