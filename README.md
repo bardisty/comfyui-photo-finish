@@ -243,7 +243,7 @@ Speeds up 50-step Fibo 2 sampling by about 2.6× on an RTX 5080 (about 2 minutes
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/fibo_fast_benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/fibo_fast_benchmarks_light.png">
-  <img width="960" height="852" alt="Fibo 2 sampling speedup versus fidelity (PSNR) chart and single-step CUDA profile measured on an RTX 5080" src="docs/images/fibo_fast_benchmarks_dark.png">
+  <img width="960" height="854" alt="Fibo 2 sampling speedup versus fidelity (PSNR) chart and single-step CUDA profile measured on an RTX 5080" src="docs/images/fibo_fast_benchmarks_dark.png">
 </picture>
 
 #### Color Only
