@@ -27,3 +27,15 @@ def test_web_export_size_is_even_and_fits_the_long_side(w, h, long_side):
     assert abs(max(fw, fh) - long_side) <= 1
     if min(fw, fh) > 100:
         assert math.isclose(fw / fh, w / h, rel_tol=0.03)
+
+
+def test_claude_report_names_the_largest_image_sent(monkeypatch):
+    def fake_ask(system, user, image, model, effort, schema, megapixels=None):
+        claude_llm.image_block.last = claude_llm.fit(4000, 3000, megapixels)
+        return "yes"
+    fake_ask.last = {}
+    monkeypatch.setattr(claude_llm, "ask", fake_ask)
+    bot = claude_llm.Session("claude-opus-5-5", "medium")
+    bot.ask("", "caption", image=object(), megapixels=2.0)
+    bot.ask("", "yes or no?", image=object(), megapixels=1.0)  # a later, smaller yes/no check
+    assert bot.image_size == claude_llm.fit(4000, 3000, 2.0)

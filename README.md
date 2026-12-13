@@ -198,7 +198,7 @@ Use this node with restoration models that take a plain-text prompt. None of the
 
 #### Fibo Edit Prompt
 
-Writes a structured JSON (VGL) caption of the finished photo plus a short imperative edit instruction in the format Fibo 2 expects. Runs on a local vision model via `Load CLIP` or through Claude via the Anthropic API. Anything in `known_facts` overrides the model's guesses. In `auto` mode, close portraits get full detail on people, while group shots and distant scenes mention people only in general terms because describing small figures in detail encourages Fibo 2 to invent extra people. It also runs the yes/no check for sky and water and detects padded borders for outpainting.
+Writes a structured JSON (VGL) caption of the finished photo plus a short imperative edit instruction in the format Fibo 2 expects. Runs on a local vision model via `Load CLIP` or through Claude via the Anthropic API. Anything in `known_facts` overrides the model's guesses. In `auto` mode, close portraits get full detail on people, while group shots and distant scenes mention people only in general terms because describing small figures in detail encourages Fibo 2 to invent extra people. It also runs the yes/no check for sky and water and detects padded borders for outpainting. With Claude, `claude_megapixels` sets how large an image Claude sees (default 2 MP, up to about 3.58 MP). A larger image shows Claude more of the scan's detail, which often gives a better prompt, for about a cent more per prompt.
 
 <details>
 <summary>Screenshot</summary>

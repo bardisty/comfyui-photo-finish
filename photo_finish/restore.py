@@ -194,12 +194,16 @@ class FiboEditPrompt(io.ComfyNode):
                 io.Boolean.Input("detect_borders", default=True, advanced=True,
                                  tooltip="Find flat padded borders and add an instruction to extend the scene into them."),
                 io.Float.Input("megapixels", default=0.6, min=0.1, max=4.0, step=0.05, advanced=True,
-                               tooltip="Size the photo is shrunk to for the vision model (1 MP = 1024 x 1024). Qwen improves up to about 2 MP, at the cost of time and VRAM. Claude reads up to about 3.75 MP (2576 px on the long edge); larger values are capped there. Claude's yes/no sky and water checks always use 1 MP."),
+                               tooltip="Size the photo is shrunk to for the local vision model (1 MP = 1024 x 1024). Qwen improves up to about 2 MP, at the cost of time and VRAM. Claude uses claude_megapixels instead."),
                 io.String.Input("portrait_instructions", default=caption.PORTRAIT_LABEL + caption.PORTRAIT, multiline=True, advanced=True,
                                 tooltip="System prompt for portraits (close faces, people described in full). Used when subject_detail picks portrait."),
                 io.String.Input("scene_instructions", default=caption.SCENE_LABEL + caption.SCENE, multiline=True, advanced=True,
                                 tooltip="System prompt for groups and scenes (people mentioned only generically). Used when subject_detail picks scene."),
-            ] + _provider_inputs(),
+            ] + _provider_inputs() + [
+                # last, so workflows saved before it keep their widget values in place
+                io.Float.Input("claude_megapixels", default=2.0, min=0.1, max=round(claude_llm.MAX_MEGAPIXELS, 2), step=0.05,
+                               tooltip=f"Size the photo is sent to Claude at, when provider is claude (1 MP = 1024 x 1024). More shows Claude finer detail in the scan, which often gives a better prompt, for a few more input tokens: about 2,700 at 2 MP. Claude reads at most about {claude_llm.MAX_MEGAPIXELS:.2f} MP and 2576 px on the long edge. The yes/no sky and water checks use 1 MP at most."),
+            ],
             outputs=[io.String.Output(display_name="prompt"), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
@@ -213,7 +217,7 @@ class FiboEditPrompt(io.ComfyNode):
     def execute(cls, image, known_facts, instruction, subject_detail, verify=True, detect_borders=True,
                 megapixels=0.6, portrait_instructions=caption.PORTRAIT, scene_instructions=caption.SCENE, clip=None,
                 provider=claude_llm.PROVIDERS[0], claude_model=claude_llm.MODELS[0], claude_effort="medium",
-                claude_model_custom="") -> io.NodeOutput:
+                claude_model_custom="", claude_megapixels=2.0) -> io.NodeOutput:
         import re
         from comfy_extras.nodes_textgen import TextGenerateV2
 
@@ -251,7 +255,7 @@ class FiboEditPrompt(io.ComfyNode):
             if bot is not None:                           # yes/no checks run at low effort
                 yes_no = max_length <= 16
                 return bot.ask(system, question, img[None], schema, effort="low" if yes_no else None,
-                               megapixels=min(megapixels, 1.0) if yes_no else megapixels)
+                               megapixels=min(claude_megapixels, 1.0) if yes_no else claude_megapixels)
             return TextGenerateV2.execute(clip=clip, prompt=question, max_length=max_length, sampling_mode={"sampling_mode": "off"},
                                           images={"image1": small}, thinking=False, use_default_template=True, mtp="auto",
                                           system_prompt=system).result[0]
