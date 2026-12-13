@@ -62,6 +62,7 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 | [07 Restore a shoebox of photos](#restore-a-shoebox-of-photos) ([JSON](examples/07_restore_a_shoebox_of_photos.json)) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min / photo |
 | [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
 | [09 Restore a damaged photo without colorizing it](#restore-a-damaged-photo-without-colorizing-it) ([JSON](examples/09_restore_a_damaged_photo_without_colorizing_it.json)) | Example 06's repair, kept black and white | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
+| [10 Restore the color of a faded color photo](#restore-the-color-of-a-faded-color-photo) ([JSON](examples/10_restore_the_color_of_a_faded_color_photo.json)) | Smart Color Balance's faded color print mode | None | A few seconds |
 
 > [!NOTE]
 > The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes above were measured on an RTX 5080.
@@ -163,6 +164,14 @@ To try this on your own photos, crop the scan in **Perspective Correct** to matc
 
 Colorizing first and converting to gray afterward doesn't give the same result. The colorizer decides how bright each color is, so a dress that's mid-gray in the scan can come out nearly black once it has been painted dark purple. Restoring in black and white keeps the original's tones. To keep your own photo black and white in example 02 or 06, set the same two inputs, keep colors out of `known_facts`, and swap `monochrome, sepia` for `color tint, sepia` in the negative prompt.
 
+### Restore the color of a faded color photo
+
+[10_restore_the_color_of_a_faded_color_photo.json](examples/10_restore_the_color_of_a_faded_color_photo.json) runs with no models. The sample is a 1974 color slide whose dyes have faded unevenly, so the whole picture has turned red and magenta, with milky blacks and dull whites. **Smart Color Balance** in its `faded color print` mode moves each color channel's black and white points toward their average, which removes a cast that's different in the shadows than in the highlights, and then white-balances what's left. **Smart Tone** and **Smart Saturation** give back the contrast and some of the color.
+
+![The 1974 slide of a child laying pennies on a railroad track: the faded scan, the default white balance mode, and the faded color print mode](docs/images/faded_color.jpg)
+
+The default `white balance` mode applies one correction to every tone, so on a faded photo it removes only about half the cast: here it leaves `+0.014` on the OKLab red-green axis, and the platform stays yellow and the sky lavender. The faded mode brings that down to `+0.003`. Use it for prints and slides that have turned red, magenta, or yellow, and keep `white balance` for photos whose colors are meant to be strong, like a sunset, since the faded mode treats any difference between the channels as fading.
+
 ## Nodes
 
 [Finishing](#finishing) (5)&emsp;[Restoration](#restoration) (6)&emsp;[Pipeline](#pipeline) (6)
@@ -175,7 +184,7 @@ Chain these five nodes in the order listed below, ending with Smart Grain after 
 
 #### Smart Color Balance
 
-Neutralizes color casts by reading the tint of the most neutral pixels and applying white-balance gains in linear light. When even the most neutral pixels carry real color (such as a scene dominated by grass and sky), it lowers confidence and reduces the correction.
+Neutralizes color casts by reading the tint of the most neutral pixels and applying white-balance gains in linear light. When even the most neutral pixels carry real color (such as a scene dominated by grass and sky), it lowers confidence and reduces the correction. For a faded color print or slide, set `mode` to `faded color print`. Each color channel's black and white points then move toward the three channels' average before the white balance, since fading leaves a different cast in the shadows than in the highlights (see [example 10](#restore-the-color-of-a-faded-color-photo)).
 
 #### Smart Tone
 
@@ -303,6 +312,7 @@ Face detection uses kornia's lightweight YuNet detector, which downloads its wei
 - Lu Yuye and her classmates: Peng Ruilin, Taiwan, 1931 to 1935, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_photo_of_Lu_Yuye_with_classmates.jpg).
 - Two women in Miaoli: Zhang A-xiang, Taiwan, 1940 to 1945, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Women_in_dresses_in_By%C5%8Dritsu.jpg).
 - Family with three children: J. C. Knowles Collection at the [State Archives of North Carolina](https://www.flickr.com/photos/north-carolina-state-archives/8720643985/), no known copyright restrictions.
+- Child laying pennies on a railroad track in Albuquerque: Charles O'Rear for the EPA's DOCUMERICA project, June 1974, US National Archives, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A-child-places-pennies-on-the-track-at-the-albuquerque-new-mexico-train-station-and-will-wait-for-the-southwest-limited-to-flatten-them-as-a-souvenir-june-1974_7158191496_o.jpg), no known copyright restrictions.
 
 All other sample images are in the public domain.
 

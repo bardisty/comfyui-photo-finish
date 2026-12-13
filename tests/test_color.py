@@ -121,3 +121,35 @@ def test_saturation_keeps_lightness_and_hue(img, target, strength):
 def test_saturation_skips_monochrome(img):
     out, info = C.saturation(img)
     assert out is img and info["skipped"] == "near-monochrome"
+
+
+@given(images(), st.floats(0, 1))
+def test_faded_color_balance_output_is_a_valid_image(img, strength):
+    out, info = C.color_balance(img, strength=strength, faded=True)
+    assert_valid(out, img)
+    assert info["levels"] is not None
+
+
+@given(gray_images(), st.floats(0, 1))
+def test_faded_color_balance_leaves_gray_alone(img, strength):
+    out, _ = C.color_balance(img, strength=strength, faded=True)
+    assert torch.allclose(out, img, atol=1e-4)
+
+
+@given(images())
+def test_faded_color_balance_at_strength_zero_changes_nothing(img):
+    out, _ = C.color_balance(img, strength=0.0, faded=True)
+    assert torch.allclose(out, img, atol=1e-4)
+
+
+@given(st.floats(0.0, 0.12), st.floats(0.0, 0.12), st.floats(0.0, 0.12),
+       st.floats(0.75, 1.0), st.floats(0.75, 1.0), st.floats(0.75, 1.0))
+def test_channel_levels_undo_a_fade_that_differs_from_shadows_to_highlights(b_r, b_g, b_b, w_r, w_g, w_b):
+    # a gray ramp seen through dyes that faded by different amounts: each channel has its own black and white point
+    ramp = torch.linspace(0, 1, 4096).reshape(64, 64, 1).expand(64, 64, 3)
+    lo, hi = torch.tensor([b_r, b_g, b_b]), torch.tensor([w_r, w_g, w_b])
+    faded = lo + ramp * (hi - lo)
+    out, info = C.channel_levels(faded, strength=1.0, max_gain=2.0)
+    spread = out.max(-1).values - out.min(-1).values          # 0 where a pixel is gray again
+    assert spread.max() < 0.01
+    assert abs(out.mean() - faded.mean()) < 0.02              # the color comes back, not a contrast change
