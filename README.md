@@ -63,6 +63,7 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 | [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
 | [09 Restore a damaged photo without colorizing it](#restore-a-damaged-photo-without-colorizing-it) ([JSON](examples/09_restore_a_damaged_photo_without_colorizing_it.json)) | Example 06's repair, kept black and white | Fibo 2, Qwen3.5 9B (or an Anthropic API key) | ~3 min |
 | [10 Restore the color of a faded color photo](#restore-the-color-of-a-faded-color-photo) ([JSON](examples/10_restore_the_color_of_a_faded_color_photo.json)) | Smart Color Balance's faded color print mode | None | A few seconds |
+| [11 Extend a tightly cropped photo](#extend-a-tightly-cropped-photo) ([JSON](examples/11_extend_a_tightly_cropped_photo.json)) | Pad Image outpainting on all four sides | Fibo 2, Qwen3.5 9B (or an Anthropic API key) | ~3 min |
 
 > [!NOTE]
 > The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes above were measured on an RTX 5080.
@@ -173,6 +174,14 @@ Colorizing first and converting to gray afterward doesn't give the same result. 
 ![The 1974 slide of a child laying pennies on a railroad track: the faded scan, the default white balance mode, and the faded color print mode](docs/images/faded_color.jpg)
 
 The default `white balance` mode applies one correction to every tone, so on a faded photo it removes only about half the cast: here it leaves `+0.014` on the OKLab red-green axis, and the platform stays yellow and the sky lavender. The faded mode brings that down to `+0.003`. Use it for prints and slides that have turned red, magenta, or yellow, and keep `white balance` for photos whose colors are meant to be strong, like a sunset, since the faded mode treats any difference between the channels as fading.
+
+### Extend a tightly cropped photo
+
+[11_extend_a_tightly_cropped_photo.json](examples/11_extend_a_tightly_cropped_photo.json) restores a 1917 studio portrait framed so tightly that the actress's cap touches the top edge and the post she stands on runs off the bottom, and extends it on all four sides. It's example 06's pipeline with one extra node: **Pad Image for Outpainting** adds a flat gray band around the photo. **Fibo Edit Prompt** finds the band, describes the photo without it, and tells Fibo to extend the scene into it: more painted sky above her cap, more painted sea at the sides, more of the post below. Fibo's result goes straight to the finish, so the photo and the new bands share one surface. **Use Color Only** is off here: it would bring back the scan's dust, paper texture and grain, which stop where the bands begin and show as an edge.
+
+![The 1917 portrait padded on all four sides, the extended result, and a close-up of her cap at the top edge before and after](docs/images/extend.jpg)
+
+Two settings make it work. `subject_detail` is set to portrait, so the caption describes her costume (on auto, a figure this small counts as a scene and is left undescribed). The known facts give the costume's colors and the painted backdrop: each color names a visible area, like "the dark panel on the right side as you look at her", and without the backdrop described, Fibo turns the painted sky and sea into a real seascape. Extend where the new parts are simple, like sky, sea or a plain backdrop. Below seated people, Fibo has to invent legs and furniture. Everything outside the scan is invented and QA Gate scores only the face, so check the new bands by eye.
 
 ## Nodes
 
@@ -314,6 +323,7 @@ Face detection uses kornia's lightweight YuNet detector, which downloads its wei
 - Lu Yuye and her classmates: Peng Ruilin, Taiwan, 1931 to 1935, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_photo_of_Lu_Yuye_with_classmates.jpg).
 - Two women in Miaoli: Zhang A-xiang, Taiwan, 1940 to 1945, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Women_in_dresses_in_By%C5%8Dritsu.jpg).
 - Family with three children: J. C. Knowles Collection at the [State Archives of North Carolina](https://www.flickr.com/photos/north-carolina-state-archives/8720643985/), no known copyright restrictions.
+- Francelia Billington, American film actress: 1917, J. Willis Sayre Collection of Theatrical Photographs, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Actress_Francelia_Billington_(SAYRE_7602).jpg).
 - Child laying pennies on a railroad track in Albuquerque: Charles O'Rear for the EPA's DOCUMERICA project, June 1974, US National Archives, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A-child-places-pennies-on-the-track-at-the-albuquerque-new-mexico-train-station-and-will-wait-for-the-southwest-limited-to-flatten-them-as-a-souvenir-june-1974_7158191496_o.jpg), no known copyright restrictions.
 
 All other sample images are in the public domain.
