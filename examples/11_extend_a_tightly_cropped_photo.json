@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Read me",
    "widgets_values": [
-    "## Extend a tightly cropped photo\n\n**A studio portrait cut off at the knees and at both sides, restored, colorized and extended to a 4:5 frame, with no edge where the print used to end.**\n\n1. **Perspective Correct** trims the worn edge of the print: its handles sit just inside it. Fibo reads a print's own pale border as a mount and keeps it, so it would frame the photo instead of extending it.\n2. **Pad Image for Outpainting** adds a flat gray band around the photo: 304 px on the left and right, 128 at the top and 256 at the bottom, which turns the trimmed 1586 x 2371 photo into a 2194 x 2755 frame, 4:5. Change the four numbers to extend only the sides you need.\n3. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n4. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. Its report says which sides it found.\n5. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**. Where the print cut things off, it finishes them: the dresses, the chair, the rug and the painted backdrop.\n6. **Use Color Only** is off, so Fibo's result goes to the finish, and the photo and the new bands share one surface. Turn it on to keep the scan's exact faces and fine detail through **Color Only**: the scan's dust, paper texture and grain then stop where the bands begin, and that shows as an edge.\n7. Four of the Smart nodes finish it.\n8. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval.\n9. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye, and keep the bands narrow where the edge cuts through a person.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows two young women in a photo studio in Miaoli, Taiwan, between 1940 and 1945, by Zhang A-xiang, from Wikimedia Commons. It's in example 07's shoebox folder: download [two_women_miaoli_1940s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/two_women_miaoli_1940s.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Extend a tightly cropped photo\n\n**A 1917 studio portrait framed so tightly that her cap touches the top edge and the post runs off the bottom, restored, colorized and extended on all four sides, with no edge where the print used to end.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. If your print has a worn or pale border, drag the handles just inside it: Fibo reads a pale border as a mount and frames the photo in white instead of extending it.\n2. **Pad Image for Outpainting** adds a flat gray band around the photo: 256 px at the top, 168 on the left and right and 128 at the bottom, which turns the 2207 x 2796 scan into a 2543 x 3180 frame. Change the four numbers to extend only the sides you need. Extend where the new parts are simple, like sky, sea, grass or a plain backdrop: below seated people, Fibo has to invent legs and furniture.\n3. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n4. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. **subject_detail** is set to portrait, so the caption describes her costume: on auto, a figure this small counts as a scene, and the caption leaves her out. Writing on the photo stays out of the caption too, so Fibo doesn't paint a second copy into the extension.\n5. **Known facts** give the costume's colors and the painted backdrop. Each color names a visible area (\"the wide red band from under the stars to the waist\", \"the dark panel on the right side as you look at her\"): named only by garment, the red stripe came out navy. Without the backdrop described, Fibo turned the painted sky and sea into a real seascape and moved the horizon.\n6. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**: more sky above her cap, more of the painted sea at the sides, more of the post below.\n7. **Use Color Only** is off, so Fibo's result goes to the finish, and the photo and the new bands share one surface. Turn it on to keep the scan's exact face and fine detail through **Color Only**: the scan's dust, paper texture and grain then stop where the bands begin, and that shows as an edge.\n8. Four of the Smart nodes finish it.\n9. **QA Gate** stops the run so you can compare the result with the scan and check the face score. The finished photo and the web files wait for your approval.\n10. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows the American film actress Francelia Billington in 1917, from the J. Willis Sayre Collection of Theatrical Photographs, via Wikimedia Commons (public domain). Download [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    ],
    "widgets_values_named": {
-    "text": "## Extend a tightly cropped photo\n\n**A studio portrait cut off at the knees and at both sides, restored, colorized and extended to a 4:5 frame, with no edge where the print used to end.**\n\n1. **Perspective Correct** trims the worn edge of the print: its handles sit just inside it. Fibo reads a print's own pale border as a mount and keeps it, so it would frame the photo instead of extending it.\n2. **Pad Image for Outpainting** adds a flat gray band around the photo: 304 px on the left and right, 128 at the top and 256 at the bottom, which turns the trimmed 1586 x 2371 photo into a 2194 x 2755 frame, 4:5. Change the four numbers to extend only the sides you need.\n3. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n4. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. Its report says which sides it found.\n5. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**. Where the print cut things off, it finishes them: the dresses, the chair, the rug and the painted backdrop.\n6. **Use Color Only** is off, so Fibo's result goes to the finish, and the photo and the new bands share one surface. Turn it on to keep the scan's exact faces and fine detail through **Color Only**: the scan's dust, paper texture and grain then stop where the bands begin, and that shows as an edge.\n7. Four of the Smart nodes finish it.\n8. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval.\n9. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye, and keep the bands narrow where the edge cuts through a person.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows two young women in a photo studio in Miaoli, Taiwan, between 1940 and 1945, by Zhang A-xiang, from Wikimedia Commons. It's in example 07's shoebox folder: download [two_women_miaoli_1940s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/two_women_miaoli_1940s.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Extend a tightly cropped photo\n\n**A 1917 studio portrait framed so tightly that her cap touches the top edge and the post runs off the bottom, restored, colorized and extended on all four sides, with no edge where the print used to end.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. If your print has a worn or pale border, drag the handles just inside it: Fibo reads a pale border as a mount and frames the photo in white instead of extending it.\n2. **Pad Image for Outpainting** adds a flat gray band around the photo: 256 px at the top, 168 on the left and right and 128 at the bottom, which turns the 2207 x 2796 scan into a 2543 x 3180 frame. Change the four numbers to extend only the sides you need. Extend where the new parts are simple, like sky, sea, grass or a plain backdrop: below seated people, Fibo has to invent legs and furniture.\n3. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n4. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. **subject_detail** is set to portrait, so the caption describes her costume: on auto, a figure this small counts as a scene, and the caption leaves her out. Writing on the photo stays out of the caption too, so Fibo doesn't paint a second copy into the extension.\n5. **Known facts** give the costume's colors and the painted backdrop. Each color names a visible area (\"the wide red band from under the stars to the waist\", \"the dark panel on the right side as you look at her\"): named only by garment, the red stripe came out navy. Without the backdrop described, Fibo turned the painted sky and sea into a real seascape and moved the horizon.\n6. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**: more sky above her cap, more of the painted sea at the sides, more of the post below.\n7. **Use Color Only** is off, so Fibo's result goes to the finish, and the photo and the new bands share one surface. Turn it on to keep the scan's exact face and fine detail through **Color Only**: the scan's dust, paper texture and grain then stop where the bands begin, and that shows as an edge.\n8. Four of the Smart nodes finish it.\n9. **QA Gate** stops the run so you can compare the result with the scan and check the face score. The finished photo and the web files wait for your approval.\n10. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows the American film actress Francelia Billington in 1917, from the J. Willis Sayre Collection of Theatrical Photographs, via Wikimedia Commons (public domain). Download [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -153,11 +153,11 @@
    ],
    "title": "Change: the scan",
    "widgets_values": [
-    "two_women_miaoli_1940s.jpg",
+    "francelia_billington_1917.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "two_women_miaoli_1940s.jpg",
+    "image": "francelia_billington_1917.jpg",
     "upload": "image"
    },
    "color": "#232",
@@ -288,12 +288,12 @@
    ],
    "title": "Change: Perspective Correct (drag the corners)",
    "widgets_values": [
-    "[[0.025,0.02],[0.975,0.02],[0.975,0.985],[0.025,0.985]]",
+    "[[0,0],[1,0],[1,1],[0,1]]",
     "auto (average edge lengths)",
     0
    ],
    "widgets_values_named": {
-    "corners": "[[0.025,0.02],[0.975,0.02],[0.975,0.985],[0.025,0.985]]",
+    "corners": "[[0,0],[1,0],[1,1],[0,1]]",
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
    },
@@ -543,11 +543,11 @@
    ],
    "title": "Change: Output Names (the photo's name)",
    "widgets_values": [
-    "two-women-miaoli-1940s",
+    "francelia-billington-1917",
     "photo_finish_examples"
    ],
    "widgets_values_named": {
-    "photo_name": "two-women-miaoli-1940s",
+    "photo_name": "francelia-billington-1917",
     "folder": "photo_finish_examples"
    },
    "color": "#232",
@@ -1154,10 +1154,10 @@
    ],
    "title": "Change: known facts (people, colors, place, year)",
    "widgets_values": [
-    "Two young women in a photo studio in Miaoli, Taiwan, between 1940 and 1945, by Zhang A-xiang. Printed dresses."
+    "American film actress Francelia Billington in 1917, in a patriotic satin costume. Her peaked cap is red, with a white ruched band. The top of the dress, with the shoulders and the short sleeves, is blue, with three white stars on the chest. Below the stars, a wide red band runs across the dress down to the waist. On the skirt, the dark panel on the right side as you look at her is red, from the waist to the hem; the light panels on either side of it are white, and the panel at the far left is blue. Her bloomers are blue satin with white buttons at the knee, with blue ruffled ties at her ankles over striped shoes. She stands on a wooden post. Behind her is a painted studio backdrop: a soft cloudy sky that fills most of the frame, and a painted calm sea below it, with the horizon at the height of her knees."
    ],
    "widgets_values_named": {
-    "value": "Two young women in a photo studio in Miaoli, Taiwan, between 1940 and 1945, by Zhang A-xiang. Printed dresses."
+    "value": "American film actress Francelia Billington in 1917, in a patriotic satin costume. Her peaked cap is red, with a white ruched band. The top of the dress, with the shoulders and the short sleeves, is blue, with three white stars on the chest. Below the stars, a wide red band runs across the dress down to the waist. On the skirt, the dark panel on the right side as you look at her is red, from the waist to the hem; the light panels on either side of it are white, and the panel at the far left is blue. Her bloomers are blue satin with white buttons at the knee, with blue ruffled ties at her ankles over striped shoes. She stands on a wooden post. Behind her is a painted studio backdrop: a soft cloudy sky that fills most of the frame, and a painted calm sea below it, with the horizon at the height of her knees."
    },
    "color": "#232",
    "bgcolor": "#353"
@@ -1600,11 +1600,11 @@
      "links": null
     }
    ],
-   "title": "Change: Fibo Edit Prompt (provider)",
+   "title": "Change: Fibo Edit Prompt (provider, subject_detail)",
    "widgets_values": [
     "",
     "Restore and colorize the photograph: remove every scratch, crease, stain, speck of dust and sign of fading, and render it as a clean, natural full-color photograph.",
-    "auto",
+    "portrait: describe people",
     true,
     true,
     0.6,
@@ -1620,7 +1620,7 @@
    "widgets_values_named": {
     "known_facts": "",
     "instruction": "Restore and colorize the photograph: remove every scratch, crease, stain, speck of dust and sign of fading, and render it as a clean, natural full-color photograph.",
-    "subject_detail": "auto",
+    "subject_detail": "portrait: describe people",
     "verify": true,
     "detect_borders": true,
     "megapixels": 0.6,
@@ -3691,10 +3691,10 @@
    "outputs": [],
    "title": "The stop",
    "widgets_values": [
-    "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face scores, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands by eye: everything there is Fibo's.\n\nIf a face drifted, turn on **Use Color Only** to keep the scan's faces, at the cost of a visible edge where the bands begin."
+    "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face score, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands by eye: everything there is Fibo's.\n\nIf her face drifted, turn on **Use Color Only** to keep the scan's face, at the cost of a visible edge where the bands begin."
    ],
    "widgets_values_named": {
-    "text": "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face scores, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands by eye: everything there is Fibo's.\n\nIf a face drifted, turn on **Use Color Only** to keep the scan's faces, at the cost of a visible edge where the bands begin."
+    "text": "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face score, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands by eye: everything there is Fibo's.\n\nIf her face drifted, turn on **Use Color Only** to keep the scan's face, at the cost of a visible edge where the bands begin."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -4216,7 +4216,7 @@
    "title": "Change: Web Export (caption)",
    "widgets_values": [
     "photo_finish/web/photo",
-    "Two young women in Miaoli, Taiwan, 1940 to 1945",
+    "Francelia Billington, American film actress, 1917",
     2048,
     "webp",
     85,
@@ -4225,7 +4225,7 @@
    ],
    "widgets_values_named": {
     "prefix": "photo_finish/web/photo",
-    "caption": "Two young women in Miaoli, Taiwan, 1940 to 1945",
+    "caption": "Francelia Billington, American film actress, 1917",
     "long_side": 2048,
     "image_format": "webp",
     "quality": 85,
@@ -4638,17 +4638,17 @@
    ],
    "title": "Change: Pad Image (how far to extend each side)",
    "widgets_values": [
-    304,
-    128,
-    304,
+    168,
     256,
+    168,
+    128,
     40
    ],
    "widgets_values_named": {
-    "left": 304,
-    "top": 128,
-    "right": 304,
-    "bottom": 256,
+    "left": 168,
+    "top": 256,
+    "right": 168,
+    "bottom": 128,
     "feathering": 40
    },
    "color": "#232",
@@ -5073,7 +5073,7 @@
   },
   {
    "id": 2,
-   "title": "1. The scan, trimmed and extended to 4:5",
+   "title": "1. The scan, extended on all four sides",
    "bounding": [
     775,
     0,
@@ -5208,6 +5208,10 @@
     {
      "nodeLocatorId": "13",
      "widgetName": "provider"
+    },
+    {
+     "nodeLocatorId": "13",
+     "widgetName": "subject_detail"
     },
     {
      "nodeLocatorId": "34",
