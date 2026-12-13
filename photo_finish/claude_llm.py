@@ -28,6 +28,7 @@ FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "clau
 # per 28 x 28 px patch (about 3.75 MP)
 LONG_SIDE = 2576
 MAX_PATCHES = 4784
+MAX_MEGAPIXELS = MAX_PATCHES * 28 * 28 / (1024 * 1024)   # 3.58 MP, 1 MP = 1024 x 1024
 
 
 class ClaudeError(RuntimeError):
@@ -164,8 +165,9 @@ class Session:
 
     def ask(self, system, user, image=None, schema=None, effort=None, megapixels=None):
         text = ask(system, user, image, self.model, effort or self.effort, schema, megapixels=megapixels)
-        if image is not None:
-            self.image_size = image_block.last
+        if image is not None:   # report the largest image sent, not a later 1 MP yes/no check
+            if self.image_size is None or image_block.last[0] * image_block.last[1] > self.image_size[0] * self.image_size[1]:
+                self.image_size = image_block.last
         self.calls += 1
         self.tokens_in += ask.last.get("input", 0) + ask.last.get("cached", 0)
         self.tokens_out += ask.last.get("output", 0)
