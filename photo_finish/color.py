@@ -105,13 +105,35 @@ def smoothstep(e0, e1, x):
 
 
 
-def color_balance(img, strength=0.7, max_gain=1.25):
+def channel_levels(img, strength=1.0, max_gain=1.25, lo_p=0.005, hi_p=0.995):
+    """Move each channel's black and white point (sRGB, 0.5th / 99.5th percentile) toward the three channels' mean.
+
+    Each dye layer of a color print fades by its own amount, so the cast differs between the shadows and the
+    highlights, which one gain per channel can't undo. Matching the channels' ranges can, and leaves the overall
+    black and white points to Smart Tone. max_gain limits each channel's stretch or squeeze."""
+    s = stats_sample(img)
+    lo = torch.quantile(s.float(), lo_p, dim=0).to(img.dtype)
+    hi = torch.quantile(s.float(), hi_p, dim=0).to(img.dtype)
+    span = (hi - lo).clamp(min=1e-3)
+    new_lo = lo + strength * (lo.mean() - lo)
+    new_hi = hi + strength * (hi.mean() - hi)
+    slope = ((new_hi - new_lo) / span).clamp(1 / max_gain, max_gain)
+    out = ((img - lo) * slope + new_lo).clamp(0, 1)
+    r = lambda t: tuple(round(float(v), 3) for v in t)
+    return out, {"black_before": r(lo), "white_before": r(hi), "black_after": r(new_lo), "white_after": r(new_lo + span * slope)}
+
+
+def color_balance(img, strength=0.7, max_gain=1.25, faded=False):
     """Neutralize a color cast with per-channel gains in linear light (white balance).
 
     The cast is read from the image's most neutral pixels. If even those are clearly colored
     (a scene full of grass and sky), confidence drops and so does the correction, so a
-    colorful scene isn't forced gray.
+    colorful scene isn't forced gray. faded=True first matches the channels' black and white
+    points (channel_levels), for a faded color print whose cast differs from shadows to highlights.
     """
+    levels = None
+    if faded:
+        img, levels = channel_levels(img, strength, max_gain)
     s_lin = srgb_to_linear(stats_sample(img))
     luma = torch.tensor(LUMA, device=s_lin.device, dtype=s_lin.dtype)
     full = torch.ones(3, device=s_lin.device, dtype=s_lin.dtype)
@@ -141,6 +163,7 @@ def color_balance(img, strength=0.7, max_gain=1.25):
         "cast_after": cast(gains),
         "gains": tuple(round(float(g), 3) for g in gains),
         "confidence": confidence,
+        "levels": levels,
     }
 
 

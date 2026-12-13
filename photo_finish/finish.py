@@ -8,13 +8,15 @@ from .common import CATEGORY, _run, _report, _ui, _batch_prefix
 
 
 class SmartColorBalance(io.ComfyNode):
+    MODES = ["white balance", "faded color print"]
+
     @classmethod
     def define_schema(cls):
         return io.Schema(
             node_id="PhotoFinishSmartColorBalance",
             display_name="Smart Color Balance",
             search_aliases=["white balance", "color cast", "auto color", "neutralize", "photo finish"],
-            description="Removes a color cast. Reads the tint of the image's most neutral pixels and corrects it with white-balance gains in linear light. When even the most neutral pixels are clearly colored (a scene full of grass and sky), it lowers its confidence and corrects less.",
+            description="Removes a color cast. Reads the tint of the image's most neutral pixels and corrects it with white-balance gains in linear light. When even the most neutral pixels are clearly colored (a scene full of grass and sky), it lowers its confidence and corrects less. For a faded color print or slide, set mode to faded color print: it first matches the three color channels' black and white points, since fading leaves a different cast in the shadows than in the highlights.",
             category=CATEGORY + "/finishing",
             inputs=[
                 io.Image.Input("image", tooltip="The image to correct. A batch is corrected one image at a time."),
@@ -22,6 +24,9 @@ class SmartColorBalance(io.ComfyNode):
                                tooltip="How much of the measured cast to remove. 0 = off, 1 = fully neutral."),
                 io.Float.Input("max_gain", default=1.25, min=1.0, max=2.0, step=0.05, advanced=True,
                                tooltip="Limit on any one channel's gain, so a misread cast can't swing colors far."),
+                # last, so workflows saved before it keep their widget values in place
+                io.Combo.Input("mode", options=cls.MODES, default=cls.MODES[0],
+                               tooltip="faded color print: for a color print or slide whose dyes have faded (gone red, magenta or yellow). Each color channel's black and white point first moves toward the three channels' average, which removes a cast that's different in the shadows than in the highlights; then white balance removes what's left. Keep white balance for photos whose colors are meant to be strong, such as a sunset: this mode reads any difference between the channels as fading."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
@@ -29,9 +34,19 @@ class SmartColorBalance(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, image, strength, max_gain) -> io.NodeOutput:
-        out, infos = _run(image, lambda im: color.color_balance(im, strength, max_gain))
-        lines = [f"{_batch_prefix(i, len(infos))}color cast (OKLab a/b, 0 0 = neutral) {r['cast_before'][0]:+.3f} {r['cast_before'][1]:+.3f} -> "
+    def execute(cls, image, strength, max_gain, mode=None) -> io.NodeOutput:
+        faded = mode == cls.MODES[1]
+        out, infos = _run(image, lambda im: color.color_balance(im, strength, max_gain, faded=faded))
+        rgb = lambda t: " ".join(f"{v:.3f}" for v in t)
+
+        def levels(r):
+            lv = r["levels"]
+            if not lv:
+                return ""
+            return (f"faded color print: RGB black points {rgb(lv['black_before'])} -> {rgb(lv['black_after'])}, "
+                    f"white points {rgb(lv['white_before'])} -> {rgb(lv['white_after'])}\n")
+
+        lines = [f"{_batch_prefix(i, len(infos))}{levels(r)}color cast (OKLab a/b, 0 0 = neutral) {r['cast_before'][0]:+.3f} {r['cast_before'][1]:+.3f} -> "
                  f"{r['cast_after'][0]:+.3f} {r['cast_after'][1]:+.3f}\n"
                  f"confidence {r['confidence']:.2f}, RGB gains {r['gains'][0]:.3f} {r['gains'][1]:.3f} {r['gains'][2]:.3f}"
                  for i, r in enumerate(infos)]
