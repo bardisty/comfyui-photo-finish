@@ -224,11 +224,16 @@ DANGLING = re.compile(r"\b(?:is|are|was|were|of|the|a|an|to|by|in|on|at|from)$",
 
 def _strip_quality_words(sentence):
     """'A plain light gray backdrop, softly out of focus.' -> 'A plain light gray backdrop.';
-    '' when only a fragment is left ('The sky is overexposed.')."""
+    '' when only a fragment is left ('The sky is overexposed.').
+
+    A later clause (after a comma) with a print-quality word goes whole: taking out only the word leaves a fragment
+    ('..., with the background softly blurred' -> '..., with the background'). The first clause loses just the word,
+    so 'A grainy photograph of two women' keeps the rest."""
     if not QUALITY.search(sentence):
         return sentence
     end = sentence[-1] if sentence[-1] in ".!?;" else "."
-    t = QUALITY.sub("", sentence.rstrip(".!?;"))
+    first, *rest = re.split(r",\s*", sentence.rstrip(".!?;"))
+    t = ", ".join([QUALITY.sub("", first)] + [c for c in rest if not QUALITY.search(c)])
     t = re.sub(r"\s+", " ", t)
     t = re.sub(r"\s+([,;])", r"\1", t)
     t = re.sub(r"([,;])(\s*[,;])+", r"\1", t).strip(" ,;")
@@ -262,7 +267,7 @@ def sanitize(caption, portrait, max_people=None, bw=False):
             for o in v:
                 if not isinstance(o, dict):
                     continue
-                is_person = any(k in o for k in ("pose", "expression", "clothing", "gender")) or bool(PEOPLE_OR_ANIMALS.search(str(o.get("description", ""))))
+                is_person = _is_person(o)
                 if is_person and not portrait:
                     continue  # in scene mode the image shows the people, and describing small figures invites inventions
                 if is_person:
@@ -280,6 +285,10 @@ def sanitize(caption, portrait, max_people=None, bw=False):
     return out
 
 
+def _is_person(o):
+    return any(k in o for k in ("pose", "expression", "clothing", "gender")) or bool(PEOPLE_OR_ANIMALS.search(str(o.get("description", ""))))
+
+
 def drop_mentions(caption, pattern):
     rx = re.compile(pattern, re.I)
     def fix(s):
@@ -291,9 +300,10 @@ def drop_mentions(caption, pattern):
         elif isinstance(v, dict):
             caption[key] = {k: fix(s) for k, s in v.items() if fix(s)}
         elif isinstance(v, list):
-            # an object about the thing goes; any other object loses the sentences that mention it, in every field
+            # an object about the thing goes; any other object, and every person, loses the sentences that mention it,
+            # in every field: "dark hair in soft waves" mustn't take a woman out of the caption
             caption[key] = [{k: s for k, s in ((k, fix(s) if isinstance(s, str) else s) for k, s in o.items()) if s != ""}
-                            for o in v if not rx.search(o.get("description", ""))]
+                            for o in v if _is_person(o) or not rx.search(o.get("description", ""))]
     return {k: v for k, v in caption.items() if v}
 
 

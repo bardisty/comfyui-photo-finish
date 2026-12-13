@@ -118,3 +118,31 @@ def test_black_and_white_sanitize_keeps_the_schema_and_drops_damage(caption, por
     out = cap.sanitize(caption, portrait, bw=True)
     assert set(out) <= set(cap.KEYS) | {"style_medium", "artistic_style"}
     assert not any(cap.DAMAGE_OR_EDIT_BW.search(s) for s in strings(out))
+
+
+def test_a_later_clause_with_a_print_quality_word_goes_whole():
+    assert cap._strip_quality_words("Shallow depth of field, with the background softly blurred.") == "Shallow depth of field."
+    assert cap._strip_quality_words("A plain light backdrop, the lower part of the portrait fading gently into white "
+                                    "as the photographer printed it.") == "A plain light backdrop."
+    assert cap._strip_quality_words("A grainy photograph of two women.") == "A photograph of two women."
+    assert cap._strip_quality_words("A plain light gray backdrop, softly out of focus.") == "A plain light gray backdrop."
+
+
+def test_a_person_is_never_dropped_for_a_mention():
+    caption = {"short_description": "Two women by a studio backdrop.",
+               "objects": [{"description": "A young woman with dark hair in soft waves.", "clothing": "A leaf-print dress.",
+                            "pose": "Seated, an arm on her friend's shoulder."},
+                           {"description": "A painted lake with soft waves behind them.", "location": "background"}]}
+    out = cap.drop_mentions(caption, r"\bwaves?\b")
+    assert len(out["objects"]) == 1 and out["objects"][0]["clothing"] == "A leaf-print dress."
+    assert "waves" not in json.dumps(out)
+
+
+def test_hair_and_light_are_not_water():
+    from photo_finish import scene
+    pattern = scene.VERIFY["water"][0]
+    import re
+    for phrase in ("dark hair in soft finger waves", "a pool of warm light", "a stream of sunlight"):
+        assert not re.search(pattern, phrase)
+    for phrase in ("a calm lake", "the sea at dusk", "clear water"):
+        assert re.search(pattern, phrase)
