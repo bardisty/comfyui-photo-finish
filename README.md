@@ -76,7 +76,7 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 
 ![Before and after wipe of a yellowed 1920s wedding portrait and the finished result](docs/images/example_print.webp)
 
-Every Smart node prints what it measured and changed in a report box right on the node. On this print, Smart Color Balance applied RGB gains of `0.88`, `1.01`, and `1.17`, and Smart Tone lowered the black point from `0.169` to `0.103`. Smart Saturation and Smart Grain saw that the photo is nearly monochrome and already grainier than the target, so both stayed out of the way.
+Every Smart node prints what it measured and changed in a report box right on the node. On this print, Smart Color Balance applied RGB gains of `0.88`, `1.01`, and `1.17`, and Smart Tone, at full strength here, lowered the black point from `0.169` to `0.033`. Smart Saturation and Smart Grain saw that the photo is nearly monochrome and already grainier than the target, so both stayed out of the way.
 
 ### Restore and colorize a cabinet card
 
