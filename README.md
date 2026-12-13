@@ -63,7 +63,7 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 | [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
 | [09 Restore a damaged photo without colorizing it](#restore-a-damaged-photo-without-colorizing-it) ([JSON](examples/09_restore_a_damaged_photo_without_colorizing_it.json)) | Example 06's repair, kept black and white | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
 | [10 Restore the color of a faded color photo](#restore-the-color-of-a-faded-color-photo) ([JSON](examples/10_restore_the_color_of_a_faded_color_photo.json)) | Smart Color Balance's faded color print mode | None | A few seconds |
-| [11 Extend a torn, tightly cropped photo](#extend-a-torn-tightly-cropped-photo) ([JSON](examples/11_extend_a_torn_tightly_cropped_photo.json)) | Pad Image outpainting, a rebuilt torn corner | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
+| [11 Extend a torn, tightly cropped photo](#extend-a-torn-tightly-cropped-photo) ([JSON](examples/11_extend_a_torn_tightly_cropped_photo.json)) | Pad Image outpainting, a rebuilt torn corner | Fibo 2, Qwen3.5 9B (or an Anthropic API key) | ~3 min |
 
 > [!NOTE]
 > The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes above were measured on an RTX 5080.
