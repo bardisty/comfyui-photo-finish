@@ -24,10 +24,10 @@
    "title": "Read me",
    "properties": {},
    "widgets_values": [
-    "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack, v0.7.0 or later (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 12 Euler steps (no Turbo LoRA needed).\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored file is already saved from example 02's Fibo 2 pass, so you don't need that model to run this workflow."
+    "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack, v0.7.0 or later (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 12 Euler steps (no Turbo LoRA needed).\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored file is already saved from example 02's Fibo 2 pass, so you don't need that model to run this workflow."
    ],
    "widgets_values_named": {
-    "text": "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 12 Euler steps (no Turbo LoRA needed).\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\n**Green nodes** mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored file is already saved from example 02's Fibo 2 pass, so you don't need that model to run this workflow."
+    "text": "## Approve, animate and publish a restored photo\n\nThis example animates example 02's restored portrait of a mother and her children with MiniMax H3 and writes the files for a web page. It stops twice so that you can check the work before the slow parts run. It needs my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) node pack, v0.7.0 or later (search for MiniMax H3 Pro in ComfyUI-Manager) and the models in the next note.\n\n**The run stops at each QA gate on purpose.** Nothing after a gate runs, and its save nodes are skipped, until you press Approve & continue.\n\n1. **QA Gate** shows the restored photo with a slider against the scan and a similarity score on each face. Approve it to animate the photo.\n2. **Canvas & Timing**, **Context-IR Prompt** and **Image to Video** render 5 seconds at 768p.\n3. **QA Video Gate** plays that first pass with its sound. Approve it to run the hi-res pass, or press New seed & run for another take.\n4. The approved video is encoded back into a latent and refined at 1.5× in 12 Euler steps (no Turbo LoRA needed).\n5. **Web Export** writes the before and after, the video and a poster frame, with a JSON file that lists them.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), and copy them to `ComfyUI/input/`. The restored file is already saved from example 02's Fibo 2 pass, so you don't need that model to run this workflow."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -55,7 +55,7 @@
     "## Nodes and models\n\nThe video nodes come from [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), another of my node packs. It needs v0.7.0 or later for **Fast Sampling**, which sits after the H3 model and speeds up both passes. Without it the Sampling Presets run at stock speed.\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe prompt is written locally by qwen3vl_8b_fp8_scaled in `text_encoders/`, from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image). To have Claude write it instead, set provider to claude. See Credentials in the README.\n\nDownload links for these models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
    ],
    "widgets_values_named": {
-    "text": "## Nodes and models\n\nThe video nodes come from [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), another of my node packs.\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe prompt is written locally by qwen3vl_8b_fp8_scaled in `text_encoders/`, from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image). To have Claude write it instead, set provider to claude. See Credentials in the README.\n\nDownload links for these models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
+    "text": "## Nodes and models\n\nThe video nodes come from [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro), another of my node packs. It needs v0.7.0 or later for **Fast Sampling**, which sits after the H3 model and speeds up both passes. Without it the Sampling Presets run at stock speed.\n\nH3 needs minimax_h3_fl2va_pruned_int8_convrot in `diffusion_models/`, qwen3vl_32b_minimax_h3_nvfp4_awq in `text_encoders/`, and minimax_h3_video_vae_int8_convrot and minimax_h3_audio_vae_fp32 in `vae/`, all from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3).\n\nThe hi-res pass needs minimax_h3_latent_upscaler_3d_conv_v1_bf16 in `latent_upscale_models/`, from [LBH-123-AI/Minimax_h3_latent_Upscaler](https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler). No Turbo LoRA is needed.\n\nThe prompt is written locally by qwen3vl_8b_fp8_scaled in `text_encoders/`, from [Comfy-Org/Boogu-Image](https://huggingface.co/Comfy-Org/Boogu-Image). To have Claude write it instead, set provider to claude. See Credentials in the README.\n\nDownload links for these models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -92,7 +92,7 @@
    "id": 4,
    "type": "MarkdownNote",
    "pos": [
-    5225,
+    4700,
     1855
    ],
    "size": [
@@ -120,7 +120,7 @@
    "id": 5,
    "type": "MarkdownNote",
    "pos": [
-    10825,
+    10300,
     1855
    ],
    "size": [
@@ -231,9 +231,10 @@
      "links": null
     }
    ],
-   "title": "The scan",
+   "title": "Change: the scan",
    "properties": {
-    "Node name for S&R": "LoadImage"
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "mother_and_children_1903.jpg",
@@ -366,7 +367,7 @@
      "links": null
     }
    ],
-   "title": "Crop the scan (corners from example 02)",
+   "title": "Change: crop the scan (corners from example 02)",
    "properties": {
     "Node name for S&R": "PhotoFinishPerspectiveCorrect",
     "cnr_id": "photo-finish"
@@ -471,9 +472,10 @@
      "links": null
     }
    ],
-   "title": "The restored photo (example 02's Fibo result)",
+   "title": "Change: the restored photo (example 02's Fibo result)",
    "properties": {
-    "Node name for S&R": "LoadImage"
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "mother_and_children_1903_restored.jpg",
@@ -490,7 +492,7 @@
    "id": 9,
    "type": "PhotoFinishOutputNames",
    "pos": [
-    11400,
+    10875,
     2380
    ],
    "size": [
@@ -715,7 +717,8 @@
     "folder": "photo_finish_examples"
    },
    "color": "#232",
-   "bgcolor": "#353"
+   "bgcolor": "#353",
+   "title": "Change: Output Names (the photo's name)"
   },
   {
    "id": 10,
@@ -1343,7 +1346,8 @@
       "url": "https://huggingface.co/Comfy-Org/Boogu-Image/resolve/main/text_encoders/qwen3vl_8b_fp8_scaled.safetensors",
       "directory": "text_encoders"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "qwen3vl_8b_fp8_scaled.safetensors",
@@ -1766,9 +1770,7 @@
      "type": "STRING",
      "pos": null,
      "slot_index": null,
-     "links": [
-      10
-     ]
+     "links": []
     }
    ],
    "properties": {
@@ -1812,70 +1814,14 @@
     "max_tokens": 1400
    },
    "color": "#232",
-   "bgcolor": "#353"
-  },
-  {
-   "id": 14,
-   "type": "PreviewAny",
-   "pos": [
-    4625,
-    155
-   ],
-   "size": [
-    400,
-    350
-   ],
-   "flags": {},
-   "order": 24,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "source",
-     "locked": null,
-     "name": "source",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "*",
-     "pos": null,
-     "link": 10
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "STRING",
-     "locked": null,
-     "name": "STRING",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "slot_index": null,
-     "links": null
-    }
-   ],
-   "title": "Prompt report",
-   "properties": {
-    "Node name for S&R": "PreviewAny"
-   },
-   "widgets_values": [],
-   "widgets_values_named": {}
+   "bgcolor": "#353",
+   "title": "Change: Context-IR Prompt (the idea)"
   },
   {
    "id": 15,
    "type": "UNETLoader",
    "pos": [
-    5225,
+    4700,
     105
    ],
    "size": [
@@ -1951,7 +1897,8 @@
       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
       "directory": "diffusion_models"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
@@ -1966,7 +1913,7 @@
    "id": 46,
    "type": "MiniMaxH3ProFastSampling",
    "pos": [
-    5225,
+    4700,
     305
    ],
    "size": [
@@ -2047,7 +1994,7 @@
    "id": 16,
    "type": "CLIPLoader",
    "pos": [
-    5225,
+    4700,
     505
    ],
    "size": [
@@ -2140,7 +2087,8 @@
       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
       "directory": "text_encoders"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -2157,7 +2105,7 @@
    "id": 17,
    "type": "VAELoader",
    "pos": [
-    5225,
+    4700,
     730
    ],
    "size": [
@@ -2220,7 +2168,8 @@
       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_int8_convrot.safetensors",
       "directory": "vae"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "minimax_h3_video_vae_int8_convrot.safetensors"
@@ -2233,7 +2182,7 @@
    "id": 18,
    "type": "VAELoader",
    "pos": [
-    5225,
+    4700,
     930
    ],
    "size": [
@@ -2294,7 +2243,8 @@
       "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
       "directory": "vae"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "minimax_h3_audio_vae_fp32.safetensors"
@@ -2307,7 +2257,7 @@
    "id": 19,
    "type": "LatentUpscaleModelLoader",
    "pos": [
-    5225,
+    4700,
     1130
    ],
    "size": [
@@ -2365,7 +2315,8 @@
       "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler/resolve/main/minimax_h3_latent_upscaler_3d_conv_v1/minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors",
       "directory": "latent_upscale_models"
      }
-    ]
+    ],
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "minimax_h3_latent_upscaler_3d_conv_v1_bf16.safetensors"
@@ -2378,7 +2329,7 @@
    "id": 20,
    "type": "MiniMaxH3ProImageToVideo",
    "pos": [
-    5875,
+    5350,
     680
    ],
    "size": [
@@ -2631,7 +2582,7 @@
    "id": 21,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    5875,
+    5350,
     305
    ],
    "size": [
@@ -2842,7 +2793,7 @@
    "id": 22,
    "type": "RandomNoise",
    "pos": [
-    6400,
+    5875,
     105
    ],
    "size": [
@@ -2893,7 +2844,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "RandomNoise"
+    "Node name for S&R": "RandomNoise",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     1903,
@@ -2908,7 +2860,7 @@
    "id": 23,
    "type": "BasicGuider",
    "pos": [
-    6400,
+    5875,
     330
    ],
    "size": [
@@ -2973,14 +2925,15 @@
    ],
    "title": "BasicGuider (H3 is CFG-distilled)",
    "properties": {
-    "Node name for S&R": "BasicGuider"
+    "Node name for S&R": "BasicGuider",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 24,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    6825,
+    6300,
     430
    ],
    "size": [
@@ -3106,14 +3059,15 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "SamplerCustomAdvanced"
+    "Node name for S&R": "SamplerCustomAdvanced",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 25,
    "type": "VAEDecode",
    "pos": [
-    7250,
+    6725,
     355
    ],
    "size": [
@@ -3177,14 +3131,15 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "VAEDecode"
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 26,
    "type": "VAEDecodeAudio",
    "pos": [
-    7250,
+    6725,
     530
    ],
    "size": [
@@ -3248,14 +3203,15 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "VAEDecodeAudio"
+    "Node name for S&R": "VAEDecodeAudio",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 27,
    "type": "CreateVideo",
    "pos": [
-    7625,
+    7100,
     430
    ],
    "size": [
@@ -3404,7 +3360,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "CreateVideo"
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     24,
@@ -3425,7 +3382,7 @@
    "id": 28,
    "type": "PhotoFinishQAVideoGate",
    "pos": [
-    5950,
+    5425,
     1855
    ],
    "size": [
@@ -3507,7 +3464,7 @@
    "id": 29,
    "type": "PrimitiveBoolean",
    "pos": [
-    5950,
+    5425,
     2605
    ],
    "size": [
@@ -3558,9 +3515,10 @@
      ]
     }
    ],
-   "title": "Hi-res pass",
+   "title": "Change: Hi-res pass (off: publish the first pass)",
    "properties": {
-    "Node name for S&R": "PrimitiveBoolean"
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     true
@@ -3575,7 +3533,7 @@
    "id": 30,
    "type": "PhotoFinishRunIf",
    "pos": [
-    6675,
+    6150,
     2205
    ],
    "size": [
@@ -3655,7 +3613,7 @@
    "id": 31,
    "type": "GetVideoComponents",
    "pos": [
-    7175,
+    6650,
     2505
    ],
    "size": [
@@ -3770,14 +3728,15 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "GetVideoComponents"
+    "Node name for S&R": "GetVideoComponents",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 32,
    "type": "MiniMaxH3ProEncodeFrames",
    "pos": [
-    7600,
+    7075,
     2480
    ],
    "size": [
@@ -3910,7 +3869,7 @@
    "id": 33,
    "type": "MiniMaxH3LatentUpscaleWithModel",
    "pos": [
-    8025,
+    7500,
     2455
    ],
    "size": [
@@ -4008,7 +3967,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel"
+    "Node name for S&R": "MiniMaxH3LatentUpscaleWithModel",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     2560,
@@ -4023,7 +3983,7 @@
    "id": 34,
    "type": "MiniMaxH3ProHiResPass",
    "pos": [
-    8525,
+    8000,
     2430
    ],
    "size": [
@@ -4200,7 +4160,7 @@
    "id": 35,
    "type": "MiniMaxH3ProSamplingPreset",
    "pos": [
-    8525,
+    8000,
     2055
    ],
    "size": [
@@ -4412,7 +4372,7 @@
    "id": 36,
    "type": "RandomNoise",
    "pos": [
-    9100,
+    8575,
     1855
    ],
    "size": [
@@ -4464,7 +4424,8 @@
    ],
    "title": "Hi-res seed",
    "properties": {
-    "Node name for S&R": "RandomNoise"
+    "Node name for S&R": "RandomNoise",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     1904,
@@ -4479,7 +4440,7 @@
    "id": 37,
    "type": "BasicGuider",
    "pos": [
-    9100,
+    8575,
     2080
    ],
    "size": [
@@ -4543,14 +4504,15 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "BasicGuider"
+    "Node name for S&R": "BasicGuider",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 38,
    "type": "SamplerCustomAdvanced",
    "pos": [
-    9525,
+    9000,
     2180
    ],
    "size": [
@@ -4677,14 +4639,15 @@
    ],
    "title": "Hi-res sampler",
    "properties": {
-    "Node name for S&R": "SamplerCustomAdvanced"
+    "Node name for S&R": "SamplerCustomAdvanced",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 39,
    "type": "VAEDecode",
    "pos": [
-    9950,
+    9425,
     2105
    ],
    "size": [
@@ -4748,14 +4711,15 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "VAEDecode"
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 40,
    "type": "VAEDecodeAudio",
    "pos": [
-    9950,
+    9425,
     2280
    ],
    "size": [
@@ -4819,14 +4783,15 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "VAEDecodeAudio"
+    "Node name for S&R": "VAEDecodeAudio",
+    "cnr_id": "comfy-core"
    }
   },
   {
    "id": 41,
    "type": "CreateVideo",
    "pos": [
-    10325,
+    9800,
     2180
    ],
    "size": [
@@ -4975,7 +4940,8 @@
     }
    ],
    "properties": {
-    "Node name for S&R": "CreateVideo"
+    "Node name for S&R": "CreateVideo",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     24,
@@ -4996,7 +4962,7 @@
    "id": 42,
    "type": "ComfySwitchNode",
    "pos": [
-    11400,
+    10875,
     2155
    ],
    "size": [
@@ -5079,7 +5045,8 @@
    ],
    "title": "Pass 1 or hi-res",
    "properties": {
-    "Node name for S&R": "ComfySwitchNode"
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     false
@@ -5092,7 +5059,7 @@
    "id": 43,
    "type": "SaveVideo",
    "pos": [
-    11875,
+    11350,
     1855
    ],
    "size": [
@@ -5207,7 +5174,9 @@
     }
    ],
    "title": "Save the video",
-   "properties": {},
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "video/ComfyUI",
     "auto",
@@ -5226,7 +5195,7 @@
    "id": 44,
    "type": "PhotoFinishWebExport",
    "pos": [
-    11875,
+    11350,
     2780
    ],
    "size": [
@@ -5444,13 +5413,14 @@
     "video_crf": 24
    },
    "color": "#232",
-   "bgcolor": "#353"
+   "bgcolor": "#353",
+   "title": "Change: Web Export (caption)"
   },
   {
    "id": 45,
    "type": "MarkdownNote",
    "pos": [
-    7850,
+    7325,
     2005
    ],
    "size": [
@@ -5547,14 +5517,6 @@
    13,
    6,
    "CLIP"
-  ],
-  [
-   10,
-   13,
-   1,
-   14,
-   0,
-   "STRING"
   ],
   [
    11,
@@ -6089,7 +6051,7 @@
    "bounding": [
     3425,
     0,
-    1650,
+    1125,
     1025
    ],
    "color": "#a1309b",
@@ -6099,7 +6061,7 @@
    "id": 5,
    "title": "4. Models",
    "bounding": [
-    5175,
+    4650,
     0,
     550,
     1325
@@ -6111,7 +6073,7 @@
    "id": 6,
    "title": "5. First pass: 768p",
    "bounding": [
-    5825,
+    5300,
     0,
     2150,
     1125
@@ -6123,7 +6085,7 @@
    "id": 7,
    "title": "6. Approve the first pass",
    "bounding": [
-    5175,
+    4650,
     1750,
     1850,
     1050
@@ -6135,7 +6097,7 @@
    "id": 8,
    "title": "7. Hi-res pass",
    "bounding": [
-    7125,
+    6600,
     1750,
     3550,
     1125
@@ -6147,7 +6109,7 @@
    "id": 9,
    "title": "8. Save & publish",
    "bounding": [
-    10775,
+    10250,
     1750,
     1600,
     1550
