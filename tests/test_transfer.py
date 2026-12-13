@@ -103,3 +103,15 @@ def test_damage_removal_only_moves_toward_the_colorized_result(h, w, seed, scale
                           align_corners=False)[0, 0]
     L_plain, L_fixed = C.srgb_to_oklab(plain)[..., 0], C.srgb_to_oklab(fixed)[..., 0]
     assert ((L_fixed - L_col).abs() <= (L_plain - L_col).abs() + 2e-3).all()
+
+
+@given(SIZE, SIZE, SEED, TINT, st.booleans())
+def test_no_color_gives_neutral_gray_with_the_same_lightness(h, w, seed, ab, remove_damage):
+    original = bw_photo(h, w, seed)
+    colorized = tint(original, *ab)
+    sens = 1.0 if remove_damage else 0.0
+    out, _, _ = T.color_only(original, colorized, remove_damage=sens)
+    gray, _, _ = T.color_only(original, colorized, remove_damage=sens, keep_color=False)
+    lab = C.srgb_to_oklab(gray)
+    assert lab[..., 1:].abs().max() < 2e-3
+    assert torch.allclose(lab[..., 0], C.srgb_to_oklab(out)[..., 0], atol=2e-3)

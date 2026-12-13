@@ -164,13 +164,14 @@ def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0):
     return mask, lost
 
 
-def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove_damage=0.0):
+def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove_damage=0.0, keep_color=True):
     """original [H, W, 3] full res, colorized [h, w, 3] aligned with it up to scale + center crop.
 
     Lightness is split by scale. Broad light and shade (exposure, the sky's tone, stains) come
     from the colorized result, and the original gives the fine detail below `detail_size` percent
     of the short side (facial features, hair, grain). remove_damage > 0 (sensitivity, 1 = default)
-    also drops the original's detail where it's damage the colorized result doesn't have. Returns
+    also drops the original's detail where it's damage the colorized result doesn't have. keep_color=False
+    gives a neutral black-and-white result with the same lightness. Returns
     (image at the matched region of `original`, damage mask or None, info).
     """
     H, W = original.shape[:2]
@@ -245,6 +246,8 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
         L = L + m * (full_c[..., 0] - L)
         ab = ab + m[..., None] * (full_c[..., 1:] - ab)
 
+    if not keep_color:
+        ab = torch.zeros_like(ab)
     out = oklab_to_srgb(torch.cat([L[..., None], ab], -1))
     damaged = None if mask is None else float((mask > 0.5).float().mean())
     return out, mask, {"damaged": damaged, "faces_taken_whole": lost, "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,

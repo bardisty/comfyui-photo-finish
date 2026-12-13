@@ -61,6 +61,7 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 | [06 Restore a damaged family photo](#restore-a-damaged-family-photo) ([JSON](examples/06_restore_a_damaged_family_photo.json)) | Full scan-to-web restoration with Fibo Fast Sampling and Color Only damage removal | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
 | [07 Restore a shoebox of photos](#restore-a-shoebox-of-photos) ([JSON](examples/07_restore_a_shoebox_of_photos.json)) | Batch folder restoration with auto-approval and review triage | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min / photo |
 | [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
+| [09 Restore a damaged photo without colorizing it](#restore-a-damaged-photo-without-colorizing-it) ([JSON](examples/09_restore_a_damaged_photo_without_colorizing_it.json)) | Example 06's repair, kept black and white | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
 
 > [!NOTE]
 > The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes above were measured on an RTX 5080.
@@ -154,6 +155,14 @@ Color Only recovers fine detail, while broader face shape and proportions still 
 
 To try this on your own photos, crop the scan in **Perspective Correct** to match the framing of your restoration, or click **Reset** if you restored the full scan. Beyond that, the restored image can be downscaled, stretched, or center-cropped. Color Only aligns it automatically and warns in its report if the two don't line up.
 
+### Restore a damaged photo without colorizing it
+
+[09_restore_a_damaged_photo_without_colorizing_it.json](examples/09_restore_a_damaged_photo_without_colorizing_it.json) repairs the same flaked 1907 family portrait as [example 06](#restore-a-damaged-family-photo) and keeps it black and white. **Fibo Edit Prompt** has its `output` set to `black and white`, so the caption describes every garment and surface by its tone (white, mid-gray, black) instead of a color, and the instruction asks Fibo for a black-and-white photograph with every tone as light or as dark as in the scan. **Color Only** has its `color` set to `none`, so the result is neutral gray, with the scan's own faces and fine detail wherever the print is intact.
+
+![The father's face from the 1907 portrait: the flaked scan, Fibo 2's black-and-white repair, and the final result](docs/images/black_and_white.jpg)
+
+Colorizing first and converting to gray afterward doesn't give the same result. The colorizer decides how bright each color is, so a dress that's mid-gray in the scan can come out nearly black once it has been painted dark purple. Restoring in black and white keeps the original's tones. To keep your own photo black and white in example 02 or 06, set the same two inputs, keep colors out of `known_facts`, and swap `monochrome, sepia` for `color tint, sepia` in the negative prompt.
+
 ## Nodes
 
 [Finishing](#finishing) (5)&emsp;[Restoration](#restoration) (6)&emsp;[Pipeline](#pipeline) (6)
@@ -198,7 +207,7 @@ Use this node with restoration models that take a plain-text prompt. None of the
 
 #### Fibo Edit Prompt
 
-Writes a structured JSON (VGL) caption of the finished photo plus a short imperative edit instruction in the format Fibo 2 expects. Runs on a local vision model via `Load CLIP` or through Claude via the Anthropic API. Anything in `known_facts` overrides the model's guesses. In `auto` mode, close portraits get full detail on people, while group shots and distant scenes mention people only in general terms because describing small figures in detail encourages Fibo 2 to invent extra people. It also runs the yes/no check for sky and water and detects padded borders for outpainting. With Claude, `claude_megapixels` sets how large an image Claude sees (default 2 MP, up to about 3.58 MP). A larger image shows Claude more of the scan's detail, which often gives a better prompt, for about a cent more per prompt.
+Writes a structured JSON (VGL) caption of the finished photo plus a short imperative edit instruction in the format Fibo 2 expects. Runs on a local vision model via `Load CLIP` or through Claude via the Anthropic API. Anything in `known_facts` overrides the model's guesses. In `auto` mode, close portraits get full detail on people, while group shots and distant scenes mention people only in general terms because describing small figures in detail encourages Fibo 2 to invent extra people. It also runs the yes/no check for sky and water and detects padded borders for outpainting. With Claude, `claude_megapixels` sets how large an image Claude sees (default 2 MP, up to about 3.58 MP). A larger image shows Claude more of the scan's detail, which often gives a better prompt, for about a cent more per prompt. Set `output` to `black and white` to repair a photo without colorizing it: the caption then describes tones instead of colors, and the instruction asks for a black-and-white photograph (see [example 09](#restore-a-damaged-photo-without-colorizing-it)). Only the built-in prompts switch; instructions you've edited are used as written.
 
 <details>
 <summary>Screenshot</summary>
@@ -219,7 +228,7 @@ Speeds up 50-step Fibo 2 sampling by about 2.6× on an RTX 5080 (about 2 minutes
 
 #### Color Only
 
-Combines color and broad light and shade from a colorized image with fine full-resolution detail (facial features, hair, texture) from the original, using guided filtering in OKLab so color stays clean along edges. It aligns the colorized output back to the original automatically, even if the image was stretched or center-cropped for the colorizer. With `remove_damage` enabled, it swaps in repaired detail wherever dust, scratches, cracks, or flaking were fixed, and outputs a `damage` mask showing what changed. Eyes get stricter thresholds so catchlights aren't mistaken for specks, while faces that are mostly gone are taken whole from the repair.
+Combines color and broad light and shade from a colorized image with fine full-resolution detail (facial features, hair, texture) from the original, using guided filtering in OKLab so color stays clean along edges. It aligns the colorized output back to the original automatically, even if the image was stretched or center-cropped for the colorizer. With `remove_damage` enabled, it swaps in repaired detail wherever dust, scratches, cracks, or flaking were fixed, and outputs a `damage` mask showing what changed. Eyes get stricter thresholds so catchlights aren't mistaken for specks, while faces that are mostly gone are taken whole from the repair. Set `color` to `none (black and white)` for a black-and-white repair: the result keeps the same light, shade and detail in neutral gray.
 
 #### Face Identity Check
 

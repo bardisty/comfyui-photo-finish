@@ -96,6 +96,70 @@ REQUEST = "Write the JSON caption of the final image."
 INSTRUCTION = ("Restore and colorize the photograph: remove every scratch, crease, stain, speck of dust and sign of "
                "fading, and render it as a clean, natural full-color photograph.")
 
+# Black and white: the same prompts with every color sentence turned into one about tone, so Fibo repairs the photo and
+# keeps each thing as light or as dark as it is in the scan. Built from the color prompts, so an edit there carries over;
+# an edit to a sentence replaced here fails at import instead of drifting apart.
+_BW_COMMON = [
+    ("restores and colorizes old photographs. You receive the old photograph: it may be black and white, sepia,",
+     "restores old black-and-white photographs and keeps them black and white. You receive the old photograph: it may be sepia,"),
+    ("as a clean, sharp, well-exposed photograph in natural, true-to-life color.",
+     "as a clean, sharp, well-exposed black-and-white photograph with deep blacks, clean whites and a full range of grays."),
+    ("call the colors pale and they come out faded.", "call the tones flat and they come out faded."),
+    ("and overstated colors come out overstated.", "and overstated contrast comes out overstated."),
+    ("- Sky: describe it as the weather really was. A blank, white or washed-out sky on a sunny day is a clear blue sky; "
+     "describe clouds only where their shapes are visible.",
+     "- Sky: describe it by its tone as it appears in the photo (a pale sky, a light gray sky); describe clouds only where "
+     "their shapes are visible."),
+    ("- Color: give every thing its own true-to-life color, natural and believable (\"navy wool\", \"pale pink cotton\" for a "
+     "garment that is pale pink). Name colors plainly, without intensifiers such as vivid, bright, striking, piercing or rich, "
+     "which come out oversaturated. The color_scheme describes the real colors of the scene, not the photograph: never call "
+     "the image as a whole soft, pale, muted, faded, dull, washed-out, desaturated or low-contrast.",
+     "- Tone: describe every thing by its tone as it appears in this photo (white, light gray, mid-gray, dark gray, black), "
+     "never by hue: no color names at all. Keep every thing exactly as light or as dark as it is in the photo; a garment that "
+     "shows mid-gray is mid-gray, whatever color it might have been. The color_scheme describes the tonal range: deep blacks, "
+     "clean whites and smooth grays; never call the image soft, pale, muted, faded, dull, washed-out or low-contrast."),
+    ("its exact words (or as an illegible handwritten line), its color and where it is.",
+     "its exact words (or as an illegible handwritten line), its tone and where it is."),
+    ("- Describe the final image only: no \"black and white\", \"monochrome\", \"sepia\", \"old photo\",",
+     "- Describe the final image only: no \"sepia\", \"old photo\","),
+    ("- \"background_setting\": the environment, with its natural colors.", "- \"background_setting\": the environment, with its tones."),
+]
+
+
+def _swap(text, pairs):
+    for old, new in pairs:
+        if text.count(old) != 1:
+            raise AssertionError(f"black-and-white prompt: {old[:60]!r} isn't in the color prompt once; update caption.py")
+        text = text.replace(old, new)
+    return text
+
+
+PORTRAIT_BW = _swap(PORTRAIT, _BW_COMMON + [
+    ("so the colorizer can render every part of it: every garment with its material, texture and color,",
+     "so the editing model can render every part of it: every garment with its material, texture and tone,"),
+    ("For skin_tone_and_texture give a plain skin tone only (\"fair skin\"). If the known facts give an eye or hair color, "
+     "state it exactly once, plainly (\"blue eyes\"), in that person's description field and nowhere else, not even in "
+     "short_description: repeating it makes the editing model exaggerate it.",
+     "For skin_tone_and_texture give a plain tone only (\"light skin tone\"). Never name an eye or hair color."),
+    ("- Colors: the photo has little or no color, so give each thing its most likely natural color: leather is brown, "
+     "sheepskin fleece is cream, denim is blue, foliage is green. Where the color can't be inferred from the material, choose "
+     "a plain natural color for it, or say \"dark\" or \"light\".",
+     "- Tones: name each thing's tone as the photo shows it, never a color."),
+    ("(every visible garment with material and color, 80 words maximum)", "(every visible garment with material and tone, 80 words maximum)"),
+])
+SCENE_BW = _swap(SCENE, _BW_COMMON + [
+    ("never count them, and never describe their clothing, faces, hair, fur or colors.",
+     "never count them, and never describe their clothing, faces, hair, fur or tones."),
+    ("- Colors: the photo has little or no color, so give each thing its most likely natural color: skies are blue, grass "
+     "and foliage are green, dirt is brown, bare wood is brown or weathered gray. Leave out painted surfaces, fabrics and "
+     "anything else whose color can't be inferred.",
+     "- Tones: name each thing's tone as the photo shows it, never a color."),
+])
+INSTRUCTION_BW = ("Restore the photograph and keep it black and white: remove every scratch, crease, stain, speck of dust "
+                  "and sign of fading, and render it as a clean, sharp black-and-white photograph with every tone as light "
+                  "or as dark as in the original.")
+OUTPUTS = ["color", "black and white"]
+
 KEYS = {
     "short_description": str, "objects": list, "background_setting": str, "lighting": ("conditions", "direction", "shadows"),
     "aesthetics": ("composition", "color_scheme", "mood_atmosphere"),
@@ -104,12 +168,16 @@ KEYS = {
 OBJECT_KEYS = ("description", "location", "relative_size", "shape_and_color", "texture", "appearance_details", "relationship",
                "orientation", "pose", "expression", "clothing", "action", "gender", "skin_tone_and_texture")
 
-# sentences describing damage or the edit itself don't belong in a caption of the result
-DAMAGE_OR_EDIT = re.compile(r"\b(blurr\w*|out[- ]of[- ]focus|unsharp|soft[- ]focus|low[- ]contrast|washed[- ]out|"
-                            r"over-?exposed|under-?exposed|vignett\w*|light leaks?|nostalgi\w*|"
-                            r"black[- ]and[- ]white|monochrom\w*|sepia|gr[ae]yscale|desaturated|faded|fading|scratch\w*|"
-                            r"stain\w*|damage\w*|torn|tears?|creases?|creased|dust|specks?|grain(?:y)?|noise|old photo\w*|"
-                            r"restor\w*|coloriz\w*|colouris\w*|retouch\w*|edited|changed|original(?:ly)?)\b", re.I)
+# sentences describing damage or the edit itself don't belong in a caption of the result. A black-and-white result may
+# say it's black and white.
+_DAMAGE_OR_EDIT = (r"blurr\w*|out[- ]of[- ]focus|unsharp|soft[- ]focus|low[- ]contrast|washed[- ]out|"
+                   r"over-?exposed|under-?exposed|vignett\w*|light leaks?|nostalgi\w*|"
+                   r"sepia|desaturated|faded|fading|scratch\w*|"
+                   r"stain\w*|damage\w*|torn|tears?|creases?|creased|dust|specks?|grain(?:y)?|noise|old photo\w*|"
+                   r"restor\w*|coloriz\w*|colouris\w*|retouch\w*|edited|changed|original(?:ly)?")
+_MONOCHROME = r"black[- ]and[- ]white|monochrom\w*|gr[ae]yscale"
+DAMAGE_OR_EDIT = re.compile(rf"\b({_MONOCHROME}|{_DAMAGE_OR_EDIT})\b", re.I)
+DAMAGE_OR_EDIT_BW = re.compile(rf"\b({_DAMAGE_OR_EDIT})\b", re.I)
 PEOPLE_OR_ANIMALS = re.compile(r"\b(people|persons?|man|men|woman|women|boys?|girls?|child|children|kids?|bab(?:y|ies)|"
                                r"toddlers?|family|crowd|figures?|he|she|they|animals?|dogs?|puppy|cats?|horses?|birds?)\b", re.I)
 
@@ -127,7 +195,7 @@ def parse(text):
     return value if isinstance(value, dict) else None
 
 
-def _clean_text(s):
+def _clean_text(s, bw=False):
     """Remove the parts of a text about damage, print defects or the edit; returns '' if nothing is left.
 
     Only the offending clause goes, not its whole sentence: a field is often a single sentence, and
@@ -140,7 +208,7 @@ def _clean_text(s):
         if not sentence:
             continue
         sentence = _strip_quality_words(sentence)
-        if sentence and not DAMAGE_OR_EDIT.search(sentence):   # damage and edit talk still drops the sentence
+        if sentence and not (DAMAGE_OR_EDIT_BW if bw else DAMAGE_OR_EDIT).search(sentence):   # damage and edit talk still drops it
             kept.append(sentence)
     return " ".join(kept).strip()
 
@@ -174,17 +242,18 @@ def _strip_quality_words(sentence):
     return t + end
 
 
-def sanitize(caption, portrait, max_people=None):
+def sanitize(caption, portrait, max_people=None, bw=False):
+    clean = lambda v: _clean_text(v, bw)
     out = {}
     for key, kind in KEYS.items():
         v = caption.get(key)
         if kind is str:
-            v = _clean_text(v)
+            v = clean(v)
             if v:
                 out[key] = v
         elif isinstance(kind, tuple):
             if isinstance(v, dict):
-                sub = {k: _clean_text(v.get(k)) for k in kind}
+                sub = {k: clean(v.get(k)) for k in kind}
                 sub = {k: s for k, s in sub.items() if s}
                 if sub:
                     out[key] = sub
@@ -200,7 +269,7 @@ def sanitize(caption, portrait, max_people=None):
                     people += 1
                     if max_people is not None and people > max_people:
                         continue
-                obj = {k: _clean_text(o.get(k)) for k in OBJECT_KEYS}
+                obj = {k: clean(o.get(k)) for k in OBJECT_KEYS}
                 obj = {k: s for k, s in obj.items() if s}
                 if obj.get("description"):
                     objs.append(obj)
