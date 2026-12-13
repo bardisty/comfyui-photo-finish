@@ -63,6 +63,7 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 | [08 Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) ([JSON](examples/08_keep_the_original_faces_in_any_restoration.json)) | Color Only and Face Identity Check on any restored photo | None | ~8 s |
 | [09 Restore a damaged photo without colorizing it](#restore-a-damaged-photo-without-colorizing-it) ([JSON](examples/09_restore_a_damaged_photo_without_colorizing_it.json)) | Example 06's repair, kept black and white | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
 | [10 Restore the color of a faded color photo](#restore-the-color-of-a-faded-color-photo) ([JSON](examples/10_restore_the_color_of_a_faded_color_photo.json)) | Smart Color Balance's faded color print mode | None | A few seconds |
+| [11 Extend a torn, tightly cropped photo](#extend-a-torn-tightly-cropped-photo) ([JSON](examples/11_extend_a_torn_tightly_cropped_photo.json)) | Pad Image outpainting, a rebuilt torn corner | Fibo 2, Anthropic API key (or Qwen3.5 9B) | ~3 min |
 
 > [!NOTE]
 > The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes above were measured on an RTX 5080.
@@ -171,6 +172,14 @@ Colorizing first and converting to gray afterward doesn't give the same result. 
 ![The 1974 slide of a child laying pennies on a railroad track: the faded scan, the default white balance mode, and the faded color print mode](docs/images/faded_color.jpg)
 
 The default `white balance` mode applies one correction to every tone, so on a faded photo it removes only about half the cast: here it leaves `+0.014` on the OKLab red-green axis, and the platform stays yellow and the sky lavender. The faded mode brings that down to `+0.003`. Use it for prints and slides that have turned red, magenta, or yellow, and keep `white balance` for photos whose colors are meant to be strong, like a sunset, since the faded mode treats any difference between the channels as fading.
+
+### Extend a torn, tightly cropped photo
+
+[11_extend_a_torn_tightly_cropped_photo.json](examples/11_extend_a_torn_tightly_cropped_photo.json) restores a 1930s school portrait that was framed tightly and has lost its bottom-left corner, and extends it to a 4:5 frame. It's example 06's pipeline with one extra node: **Pad Image for Outpainting** adds a flat gray band around the scan. **Fibo Edit Prompt** finds the band, describes the photo without it, and tells Fibo to extend the scene into it, so Fibo finishes what the print cut off: the left girl's shoulder, the lower half of the skirts, more of the backdrop. **Color Only** takes the new bands whole from Fibo and keeps the scan's faces and fine detail everywhere else. With `remove_damage` on, it takes Fibo's rebuild of the torn corner as well.
+
+![The 1930s school portrait padded to 4:5, the extended result, and a close-up of the torn corner before and after](docs/images/extend.jpg)
+
+Everything outside the scan is invented: believable, but not what was there, and QA Gate scores only the faces. Check the new bands and the torn corner by eye, and keep the bands narrow where the edge cuts through a person.
 
 ## Nodes
 
