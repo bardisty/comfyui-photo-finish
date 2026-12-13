@@ -52,10 +52,10 @@
    "title": "The Smart nodes",
    "properties": {},
    "widgets_values": [
-    "These are four of the Smart nodes, in the order that works best. Each one measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Color Balance** removes a color cast at strength 0.7.\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6, with a soft roll-off instead of clipping.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85 and leaves near-monochrome images alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture already in the image. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
+    "These are four of the Smart nodes, in the order that works best. Each one measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Color Balance** removes a color cast at strength 0.7.\n- **Smart Tone** moves the black and white points all the way to 0.03 and 0.97 OKLab lightness (strength 1.0), with a soft roll-off instead of clipping. Its defaults (0.06, 0.95 and strength 0.6) are gentler; this print's shadows need the full move to turn black again.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85 and leaves near-monochrome images alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture already in the image. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
    ],
    "widgets_values_named": {
-    "text": "These are four of the Smart nodes, in the order that works best. Each one measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Color Balance** removes a color cast at strength 0.7.\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6, with a soft roll-off instead of clipping.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85 and leaves near-monochrome images alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture already in the image. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
+    "text": "These are four of the Smart nodes, in the order that works best. Each one measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Color Balance** removes a color cast at strength 0.7.\n- **Smart Tone** moves the black and white points all the way to 0.03 and 0.97 OKLab lightness (strength 1.0), with a soft roll-off instead of clipping. Its defaults (0.06, 0.95 and strength 0.6) are gentler; this print's shadows need the full move to turn black again.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85 and leaves near-monochrome images alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture already in the image. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
    },
    "color": "#432",
    "bgcolor": "#653"
@@ -422,15 +422,15 @@
     "cnr_id": "photo-finish"
    },
    "widgets_values": [
-    0.6,
-    0.06,
-    0.95,
+    1.0,
+    0.03,
+    0.97,
     1.4
    ],
    "widgets_values_named": {
-    "strength": 0.6,
-    "black_point": 0.06,
-    "white_point": 0.95,
+    "strength": 1.0,
+    "black_point": 0.03,
+    "white_point": 0.97,
     "max_stretch": 1.4
    }
   },
