@@ -246,6 +246,10 @@ class FiboEditPrompt(io.ComfyNode):
             img = scene.crop_padding(img, pad)
             instruction = f"{instruction.strip()} {scene.outpaint_instruction(pad)}"
             lines.append(f"padding: {scene.color_name(pad['color'])} on {', '.join(pad['sides'])} (outpaint instruction added)")
+            portrait_system, a = caption.without_writing(portrait_system)
+            scene_system, b = caption.without_writing(scene_system)
+            if a or b:
+                lines.append("writing on the photo left out of the caption, so Fibo doesn't paint a second copy into the extension")
 
         if subject_detail == "auto":
             portrait, n_faces, largest = faceid.portrait_check(img)
