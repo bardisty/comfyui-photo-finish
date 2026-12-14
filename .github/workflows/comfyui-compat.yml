@@ -2,7 +2,8 @@ name: ComfyUI compatibility
 
 # Tests this node pack against the newest ComfyUI and frontend.
 # Once a day a quick job looks up the current versions; the full test runs only when a version (or this pack's code)
-# changed since the last passing run. Run it by hand from the Actions tab to test now or to pin versions.
+# changed since the last passing run. A push that changes the pack runs it too, so a PR finds a break before it merges.
+# Run it by hand from the Actions tab to test now or to pin versions.
 
 on:
   schedule:
@@ -21,6 +22,11 @@ on:
         default: true
   push:
     paths:
+      - "__init__.py"
+      - "photo_finish/**"
+      - "js/**"
+      - "examples/**"
+      - "requirements*.txt"
       - ".github/comfyui-compat/**"
       - ".github/workflows/comfyui-compat.yml"
 
@@ -32,8 +38,9 @@ defaults:
     shell: bash # also on a Windows runner of your own, through Git Bash
 
 concurrency:
-  group: comfyui-compat
-  cancel-in-progress: false
+  # a push tests its own branch and gives way to a newer push there; scheduled and manual runs share one queue
+  group: comfyui-compat-${{ github.event_name == 'push' && github.ref || 'shared' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
   versions:
@@ -66,7 +73,7 @@ jobs:
 
       - name: Name this combination of versions and code
         env:
-          CODE: ${{ hashFiles('pack/**/*.py', 'pack/**/*.js', 'pack/**/requirements*.txt', 'pack/.github/comfyui-compat/**', 'pack/.github/workflows/comfyui-compat.yml') }}
+          CODE: ${{ hashFiles('pack/**/*.py', 'pack/**/*.js', 'pack/**/requirements*.txt', 'pack/examples/**', 'pack/.github/comfyui-compat/**', 'pack/.github/workflows/comfyui-compat.yml') }}
         run: echo "PASS_KEY=compat-pass-${{ matrix.lane }}-${{ matrix.comfyui_label }}-${{ matrix.frontend }}-$CODE" >> "$GITHUB_ENV"
 
       # skip when these exact versions and this exact code already passed
