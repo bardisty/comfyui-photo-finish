@@ -24,8 +24,9 @@ class SmartColorBalance(io.ComfyNode):
                                tooltip="How much of the measured cast to remove. 0 = off, 1 = fully neutral."),
                 io.Float.Input("max_gain", default=1.25, min=1.0, max=2.0, step=0.05, advanced=True,
                                tooltip="Limit on any one channel's gain, so a misread cast can't swing colors far."),
-                # last, so workflows saved before it keep their widget values in place
-                io.Combo.Input("mode", options=cls.MODES, default=cls.MODES[0],
+                # last, so UI workflows saved before it keep their widget values in place, and optional, so API
+                # prompts saved before it still validate (execute treats a missing mode as white balance)
+                io.Combo.Input("mode", options=cls.MODES, default=cls.MODES[0], optional=True,
                                tooltip="faded color print: for a color print or slide whose dyes have faded (gone red, magenta or yellow). Each color channel's black and white point first moves toward the three channels' average, which removes a cast that's different in the shadows than in the highlights; then white balance removes what's left. Keep white balance for photos whose colors are meant to be strong, such as a sunset: this mode reads any difference between the channels as fading."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
