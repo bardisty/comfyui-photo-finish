@@ -1,6 +1,6 @@
 [project]
 name = "photo-finish"
-description = "ComfyUI nodes for restoring and finishing old photos, with adaptive color balance, tone, saturation, halation and film grain, perspective correction, color-only transfer, Fibo 2 edit prompts, a face identity check, and approval gates for long pipelines."
+description = "Restore, colorize and finish old photographs with adaptive color balance, perspective correction, film grain, halation, color-only transfer, Fibo 2 prompt generation, face identity checks and interactive approval gates."
 version = "0.3.0"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
