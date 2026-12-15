@@ -1,7 +1,6 @@
 """No key is stored in the workflow, so keys never end up in the metadata of saved images."""
 import base64
 import io
-import json
 import os
 import sys
 
@@ -208,14 +207,6 @@ FIBO_CAPTION = _strict({
     "photographic_characteristics": _strict({"depth_of_field": S, "focus": S, "camera_angle": S, "lens_focal_length": S}),
     "context": S,
 })
-
-
-def parse(text):
-    try:
-        v = json.loads(text)
-        return v if isinstance(v, dict) else None
-    except (json.JSONDecodeError, TypeError):
-        return None
 
 
 image_block.last = None

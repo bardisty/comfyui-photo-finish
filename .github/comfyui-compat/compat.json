@@ -9,8 +9,13 @@
     {"file": "smoke_finish.json", "expect_text": [6, 7, 8], "timeout": 120}
   ],
   "frontend": {
-    "extensions": ["PhotoFinish.CornerPin", "PhotoFinish.QAGate"],
-    "report_widget": null,
+    "extensions": ["PhotoFinish.CornerPin", "PhotoFinish.QAGate", "PhotoFinish.RunInfo"],
+    "report_widget": {
+      "prefix": "PhotoFinish",
+      "widget": "preview_text",
+      "skip": ["PhotoFinishQAGate", "PhotoFinishQAVideoGate", "PhotoFinishRunIf",
+               "PhotoFinishPerspectiveCorrect", "PhotoFinishFaceIdentityCheck"]
+    },
     "on_executed": [],
     "widgets_on_create": {
       "PhotoFinishPerspectiveCorrect": {"corners": "PHOTOFINISH_CORNER_PIN"},
@@ -22,7 +27,8 @@
       "01_finish_a_faded_print.json",
       "03_finish_a_generated_image.json",
       "04_straighten_a_phone_photo_of_a_framed_print.json",
-      "08_keep_the_original_faces_in_any_restoration.json"
+      "08_keep_the_original_faces_in_any_restoration.json",
+      "10_restore_the_color_of_a_faded_color_photo.json"
     ]
   }
 }

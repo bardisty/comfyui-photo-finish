@@ -8,8 +8,8 @@ import comfy.model_management
 import comfy.utils
 from comfy_api.latest import io, ui
 
-from . import delivery, faceid
-from .common import CATEGORY, _report, _ui, _face_summary, _shape_note, photo_id
+from . import delivery, faceid, qa
+from .common import CATEGORY, _report, _ui, _shape_note, photo_id
 
 
 class OutputNames(io.ComfyNode):
@@ -160,6 +160,11 @@ class QAGate(io.ComfyNode):
                                tooltip="Pass without asking when every face is judged and scores at least this, and no face is missing, added or too small to judge (needs original). 0 always asks."),
                 io.Int.Input("min_face", default=96, min=32, max=1024, advanced=True,
                              tooltip="Faces smaller than this (pixels in the original) are counted but not judged."),
+                # optional, so API prompts saved before them still validate
+                io.Float.Input("ok_above", default=qa.OK_ABOVE, min=0.0, max=1.0, step=0.01, advanced=True, optional=True,
+                               tooltip="Face scores at or above this show green (same person). Match Face Identity Check's ok_above if you changed it there. Doesn't change auto_approve_faces."),
+                io.Float.Input("check_above", default=qa.CHECK_ABOVE, min=0.0, max=1.0, step=0.01, advanced=True, optional=True,
+                               tooltip="Face scores from this up to ok_above show yellow (worth a look); below it, red (likely changed)."),
             ],
             outputs=[io.Image.Output(display_name="image"), io.String.Output(display_name="text"),
                      io.Image.Output(display_name="take", tooltip="The incoming image whether approved or not, e.g. to save every take. Skipped while an image is loaded."),
@@ -207,7 +212,8 @@ class QAGate(io.ComfyNode):
         return approval
 
     @classmethod
-    def execute(cls, approval, image=None, original=None, text=None, auto_approve_faces=0.0, min_face=96) -> io.NodeOutput:
+    def execute(cls, approval, image=None, original=None, text=None, auto_approve_faces=0.0, min_face=96,
+                ok_above=qa.OK_ABOVE, check_above=qa.CHECK_ABOVE) -> io.NodeOutput:
         from comfy_execution.graph_utils import ExecutionBlocker
 
         approval, override = cls._parse(approval)
@@ -220,8 +226,8 @@ class QAGate(io.ComfyNode):
         key = delivery.qa_key(image, text)
         res_ref, (pw, ph) = _preview_ref(image, cls)
         info = {"key": key, "result": res_ref, "original": None, "faces": [], "lowest": None, "text": text or "",
-                "override": override}
-        lines = []
+                "override": override, "ok_above": ok_above, "check_above": check_above}
+        faces, small, lowest, lines = None, 0, 1.0, []
         if original is not None:
             info["original"] = _preview_ref(original, cls, size=(pw, ph))[0]
             device = comfy.model_management.get_torch_device()
@@ -230,32 +236,13 @@ class QAGate(io.ComfyNode):
             H, W = image.shape[1:3]
             info["faces"] = [{"box": [f["box"][0] / W, f["box"][1] / H, f["box"][2] / W, f["box"][3] / H],
                               "s": f["similarity"], "note": f["note"]} for f in faces]
-            lines, lowest = _face_summary(faces, small, min_face, 0.80, 0.65)
+            lines, lowest = qa.face_summary(faces, small, min_face, ok_above, check_above)
             lines += _shape_note(original, image)
-            judged = any(f["similarity"] is not None for f in faces)
-            info["lowest"] = lowest if (judged or lowest == 0.0) else None
-            # a face the original doesn't have is a change too, whatever the others score
-            unmatched = any(f["similarity"] is None and f["note"] in ("face not found in the result",
-                                                                       "face in the result that isn't in the original")
-                            for f in faces)
-        else:
-            unmatched, small = False, 0
-        auto = bool(auto_approve_faces > 0 and info["lowest"] is not None and info["lowest"] >= auto_approve_faces
-                    and not unmatched and not small)   # a face too small to judge wasn't checked, so it can't pass
-        approved = bool(override) or approval == key or auto
-        info["state"] = "override" if override else "approved" if approval == key else ("auto" if auto else "waiting")
-        lines.insert(0, {"override": f"using the loaded image {os.path.basename(override)}",
-                         "approved": "approved", "auto": f"auto-approved: every face scores {auto_approve_faces:.2f} or more",
-                         "waiting": "waiting for approval: everything after this node is on hold"}[info["state"]])
-        if auto_approve_faces > 0 and not auto and info["state"] == "waiting" and original is None:
-            lines.insert(1, "held for you: auto_approve_faces needs original connected to score faces")
-        elif auto_approve_faces > 0 and not auto and info["state"] == "waiting":
-            why = (["a face is missing or added"] if unmatched else []) \
-                + ([f"a face scores under {auto_approve_faces:.2f}"] if info["lowest"] is not None and info["lowest"] < auto_approve_faces else []) \
-                + ([f"{small} face{'s are' if small > 1 else ' is'} too small to judge, so check by eye (or lower min_face)"] if small else [])
-            lines.insert(1, "held for you: " + ("; ".join(why) if why else "no face could be judged"))
+        d = qa.gate(key, approval, override, auto_approve_faces, faces, small, lowest)
+        info["state"], info["lowest"] = d["state"], d["lowest"]
+        lines = d["head"] + lines
         info["report"] = lines   # shown in the panel (js/qa_gate.js), so no progress text under it
-        if approved:
+        if d["approved"]:
             return io.NodeOutput(image, text or "", take, not override, False, ui={"qa": [info]})
         return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), take, not override, True, ui={"qa": [info]})
 

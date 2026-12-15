@@ -6,8 +6,8 @@ import comfy.model_management
 import comfy.utils
 from comfy_api.latest import io, ui
 
-from . import caption, claude_llm, faceid, fibo_fast, perspective, scene, transfer
-from .common import CATEGORY, _report, _ui, _batch_prefix, _face_summary, _shape_note, _verdict
+from . import caption, claude_llm, faceid, fibo_fast, perspective, qa, scene, transfer
+from .common import CATEGORY, _report, _ui, _batch_prefix, _shape_note
 
 
 class PerspectiveCorrect(io.ComfyNode):
@@ -200,10 +200,12 @@ class FiboEditPrompt(io.ComfyNode):
                 io.String.Input("scene_instructions", default=caption.SCENE_LABEL + caption.SCENE, multiline=True, advanced=True,
                                 tooltip="System prompt for groups and scenes (people mentioned only generically). Used when subject_detail picks scene."),
             ] + _provider_inputs() + [
-                # last, so workflows saved before it keep their widget values in place
+                # last, so UI workflows saved before them keep their widget values in place, and optional, so API
+                # prompts saved before them still validate (execute defaults to 2 MP and color)
                 io.Float.Input("claude_megapixels", default=2.0, min=0.1, max=round(claude_llm.MAX_MEGAPIXELS, 2), step=0.05,
+                               optional=True,
                                tooltip=f"Size the photo is sent to Claude at, when provider is claude (1 MP = 1024 x 1024). More shows Claude finer detail in the scan, which often gives a better prompt, for a few more input tokens: about 2,700 at 2 MP. Claude reads at most about {claude_llm.MAX_MEGAPIXELS:.2f} MP and 2576 px on the long edge. The yes/no sky and water checks use 1 MP at most."),
-                io.Combo.Input("output", options=caption.OUTPUTS, default="color",
+                io.Combo.Input("output", options=caption.OUTPUTS, default="color", optional=True,
                                tooltip="black and white: Fibo repairs the photo and keeps it black and white, with every tone as light or as dark as in the scan. The caption describes tones instead of colors, and the instruction asks for a black-and-white photograph. Only the built-in instructions switch: ones you've edited are used as written. Leave colors out of known_facts, and take monochrome and sepia out of TextEncodeFibo2's negative prompt (add color tint instead), as example 09 does."),
             ],
             outputs=[io.String.Output(display_name="prompt"), io.String.Output(display_name="report")],
@@ -328,8 +330,9 @@ class ColorOnly(io.ComfyNode):
                                  tooltip="Take dust, scratches, cracks and creases from the colorized image where it repaired them. Eyes need stronger evidence, so a catchlight isn't mistaken for a speck."),
                 io.Float.Input("damage_sensitivity", default=1.0, min=0.25, max=4.0, step=0.05,
                                tooltip="Used when remove_damage is on. Higher finds fainter damage, such as flaking on a white dress, and takes more of the colorized image's detail. Try 1.5 for a badly damaged print."),
-                # last, so workflows saved before it keep their widget values in place
-                io.Combo.Input("color", options=cls.COLORS, default=cls.COLORS[0],
+                # last, so UI workflows saved before it keep their widget values in place, and optional, so API
+                # prompts saved before it still validate (execute treats a missing color as color)
+                io.Combo.Input("color", options=cls.COLORS, default=cls.COLORS[0], optional=True,
                                tooltip="none (black and white): the result is neutral gray, for a black-and-white repair (Fibo Edit Prompt's output set to black and white). Light and shade still come from the colorized image and fine detail from the original."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report"),
@@ -385,9 +388,9 @@ class FaceIdentityCheck(io.ComfyNode):
                 io.Image.Input("result", tooltip="The finished image."),
                 io.Int.Input("min_face", default=96, min=32, max=1024, advanced=True,
                              tooltip="Faces smaller than this (pixels in the original) are too small to judge reliably."),
-                io.Float.Input("ok_above", default=0.80, min=0.0, max=1.0, step=0.01, advanced=True,
+                io.Float.Input("ok_above", default=qa.OK_ABOVE, min=0.0, max=1.0, step=0.01, advanced=True,
                                tooltip="Similarity at or above this is the same person. Harmless changes (JPEG, blur, noise) score 0.82 to 1.0 on faces this size; different people scored at most 0.58 in testing."),
-                io.Float.Input("check_above", default=0.65, min=0.0, max=1.0, step=0.01, advanced=True,
+                io.Float.Input("check_above", default=qa.CHECK_ABOVE, min=0.0, max=1.0, step=0.01, advanced=True,
                                tooltip="Between this and ok_above: worth a look. Below: likely changed."),
             ],
             outputs=[io.Image.Output(display_name="annotated", tooltip="The result with a colored box and score on each face."),
@@ -399,7 +402,7 @@ class FaceIdentityCheck(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, original, result, min_face=96, ok_above=0.80, check_above=0.65) -> io.NodeOutput:
+    def execute(cls, original, result, min_face=96, ok_above=qa.OK_ABOVE, check_above=qa.CHECK_ABOVE) -> io.NodeOutput:
         from PIL import Image, ImageDraw, ImageFont
         import numpy as np
 
@@ -414,7 +417,7 @@ class FaceIdentityCheck(io.ComfyNode):
         font = ImageFont.load_default(size=max(14, round(im.width / 28)))  # readable on the node's preview
         for n, f in enumerate(faces, 1):
             s = f["similarity"]
-            colr = _verdict(s, ok_above, check_above)[1] if s is not None else (230, 230, 230)
+            colr = qa.verdict(s, ok_above, check_above)[1] if s is not None else (230, 230, 230)
             box = [v * k for v in f["box"]]
             draw.rectangle(box, outline=colr, width=max(2, round(im.width / 400)))
             tag = {"face not found in the result": "missing", "face in the result that isn't in the original": "added"}
@@ -422,7 +425,7 @@ class FaceIdentityCheck(io.ComfyNode):
             below = f["note"] == "face in the result that isn't in the original"
             ty = min(im.height - font.size - 4, box[3] + 4) if below else max(0, box[1] - font.size - 4)
             draw.text((box[0], ty), label, fill=colr, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
-        lines, lowest = _face_summary(faces, small, min_face, ok_above, check_above)
+        lines, lowest = qa.face_summary(faces, small, min_face, ok_above, check_above)
         lines += _shape_note(original, result)
         # the summary in a band above the photo (never over a face), short and large enough to read on the node
         missing = sum(f["note"] == "face not found in the result" for f in faces)
@@ -430,7 +433,7 @@ class FaceIdentityCheck(io.ComfyNode):
         sims = [f["similarity"] for f in faces if f["similarity"] is not None]
         heads = [f"{n} face{'s' if n > 1 else ''} {what}" for n, what in ((missing, "missing"), (added, "added")) if n]
         if sims:
-            heads.append(f"{'others' if heads else 'lowest'} {min(sims):.2f}: {_verdict(min(sims), ok_above, check_above)[0]}"
+            heads.append(f"{'others' if heads else 'lowest'} {min(sims):.2f}: {qa.verdict(min(sims), ok_above, check_above)[0]}"
                          .replace("others ", "others' lowest "))
         if not faces:
             heads.append("no faces large enough" if small else "no faces found")
@@ -454,7 +457,7 @@ class FaceIdentityCheck(io.ComfyNode):
         band = Image.new("RGB", (im.width, im.height + step * len(rows) + 12), (0, 0, 0))
         band.paste(im, (0, step * len(rows) + 12))
         bad = missing or added or not sims
-        colr = (235, 60, 50) if (missing or added) else (230, 230, 230) if bad else _verdict(min(sims), ok_above, check_above)[1]
+        colr = (235, 60, 50) if (missing or added) else (230, 230, 230) if bad else qa.verdict(min(sims), ok_above, check_above)[1]
         bdraw = ImageDraw.Draw(band)
         for i, row in enumerate(rows):
             bdraw.text((12, 6 + i * step), row, fill=colr, font=hfont)

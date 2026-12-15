@@ -20,7 +20,9 @@ const STATES = {
 const viewUrl = (f) => f && api.apiURL(`/view?filename=${encodeURIComponent(f.filename)}&subfolder=${encodeURIComponent(f.subfolder ?? "")}&type=${f.type ?? "temp"}`);
 // short tags for the faces that couldn't be scored
 const FACE_TAGS = { "face not found in the result": "missing", "face in the result that isn't in the original": "added" };
-const faceColor = (s) => (s == null ? "#ddd" : s >= 0.8 ? "#3cc85a" : s >= 0.65 ? "#f0c828" : "#eb3c32");
+// the gate sends its thresholds (ok_above, check_above); panel data from before they were sent uses the defaults
+const faceColor = (s, t) => (s == null ? "#ddd" : s >= (t?.ok_above ?? 0.8) ? "#3cc85a"
+  : s >= (t?.check_above ?? 0.65) ? "#f0c828" : "#eb3c32");
 
 // The seed widget New seed & run can change on `src`, or null. Photo Finish's own seeds (Smart Grain) are skipped:
 // a new take means a new sampler seed, not new grain. A seed driven by a link isn't settable from here.
@@ -328,7 +330,7 @@ function createPanel(node, inputName) {
     if (box) return; // no annotations over the close-up
     for (const [i, f] of (info?.faces ?? []).entries()) {
       const [a, b, c, d] = f.box;
-      ctx.strokeStyle = faceColor(f.s);
+      ctx.strokeStyle = faceColor(f.s, info);
       ctx.lineWidth = 2 * dpr;
       ctx.strokeRect(a * w, b * h, (c - a) * w, (d - b) * h);
       ctx.font = `600 ${11 * dpr}px sans-serif`;
@@ -341,7 +343,7 @@ function createPanel(node, inputName) {
       ctx.lineWidth = 3 * dpr;                        // a dark outline, so the label reads on any photo
       ctx.strokeStyle = "rgba(0,0,0,0.85)";
       ctx.strokeText(label, a * w, ly);
-      ctx.fillStyle = faceColor(f.s);
+      ctx.fillStyle = faceColor(f.s, info);
       ctx.fillText(label, a * w, ly);
     }
   }
@@ -383,7 +385,7 @@ function createPanel(node, inputName) {
       addView("Full photo", null, "#eee");
       fs.forEach((f, i) => {
         const score = f.s != null ? f.s.toFixed(2) : FACE_TAGS[f.note] ?? f.note;
-        addView(`${i + 1}: ${score}`, i, faceColor(f.s));
+        addView(`${i + 1}: ${score}`, i, faceColor(f.s, info));
       });
     }
     // the report minus its first line (the banner says it) and the per-face lines (listed above)
