@@ -13,7 +13,7 @@
    ],
    "size": [
     525,
-    325
+    500
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 04",
    "properties": {},
    "widgets_values": [
-    "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Save [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews"
+    "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Save [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Save [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews"
+    "text": "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Save [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     50,
-    500
+    675
    ],
    "size": [
     525,
@@ -1223,7 +1223,7 @@
     0,
     0,
     625,
-    825
+    1000
    ],
    "color": "#b58b2a",
    "flags": {}

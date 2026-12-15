@@ -13,7 +13,7 @@
    ],
    "size": [
     525,
-    350
+    525
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 01",
    "properties": {},
    "widgets_values": [
-    "## Finish a faded print\nRemove yellowing and restore deep blacks in a faded studio print. No models required.\n\n### Run the example\n1. Save [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the suits and shoes for deep blacks and the dresses for highlight detail.\n\n### Use your own photo\nLoad your scan. Match **Smart Grain** to the film format and ISO. Check the shadows before increasing contrast on another print.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Wedding party, 1920–1930. State Library of Queensland, Flickr Commons. No known copyright restrictions.*"
+    "## Finish a faded print\nRemove yellowing and restore deep blacks in a faded studio print. No models required.\n\n### Run the example\n1. Save [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the suits and shoes for deep blacks and the dresses for highlight detail.\n\n### Use your own photo\nLoad your scan. Match **Smart Grain** to the film format and ISO. Check the shadows before increasing contrast on another print.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Wedding party, 1920–1930. State Library of Queensland, Flickr Commons. No known copyright restrictions.*"
    ],
    "widgets_values_named": {
-    "text": "## Finish a faded print\nRemove yellowing and restore deep blacks in a faded studio print. No models required.\n\n### Run the example\n1. Save [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the suits and shoes for deep blacks and the dresses for highlight detail.\n\n### Use your own photo\nLoad your scan. Match **Smart Grain** to the film format and ISO. Check the shadows before increasing contrast on another print.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Wedding party, 1920–1930. State Library of Queensland, Flickr Commons. No known copyright restrictions.*"
+    "text": "## Finish a faded print\nRemove yellowing and restore deep blacks in a faded studio print. No models required.\n\n### Run the example\n1. Save [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the suits and shoes for deep blacks and the dresses for highlight detail.\n\n### Use your own photo\nLoad your scan. Match **Smart Grain** to the film format and ISO. Check the shadows before increasing contrast on another print.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Wedding party, 1920–1930. State Library of Queensland, Flickr Commons. No known copyright restrictions.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     50,
-    525
+    700
    ],
    "size": [
     525,
@@ -1081,7 +1081,7 @@
     0,
     0,
     625,
-    850
+    1025
    ],
    "color": "#b58b2a",
    "flags": {}

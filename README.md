@@ -49,11 +49,19 @@ The Smart finishing nodes, Perspective Correct, and most pipeline nodes don't ne
 The example workflows are in [examples/](examples) and also show up in ComfyUI's template browser under `photo-finish`. Sample photos are hosted in [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media) on GitHub because registry installs leave them out to keep the package small. Since GitHub doesn't download individual folders directly, the quickest way to grab all of them is the [repository zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy the images straight into `ComfyUI/input/` (with the `shoebox` subfolder at `ComfyUI/input/shoebox/`). Then drag any workflow JSON onto the ComfyUI canvas, or open it from the template browser.
 
 > [!TIP]
-> Start with the **blue** nodes labeled **Change:**. With no node selected, open **Favorited inputs** in the properties panel to find the main controls, including editable web captions. Drag crop handles directly on **Perspective Correct**.
->
-> **Green** nodes show temporary previews and comparisons. **Red** nodes save files, including **Web Export**. **Orange** marks sampling, **black** loads models, **brown** explains the workflow and **gray** handles other processing.
->
-> ComfyUI’s missing-models dialog provides download links. The model notes also link to the exact files by folder.
+> With no node selected, open **Favorited inputs** in the properties panel to find the main controls, including editable web captions. Drag crop handles directly on **Perspective Correct**. ComfyUI’s missing-models dialog and the model notes link to the required files.
+
+| Node color | What it does |
+| --- | --- |
+| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |
+| **🟢 Green** | Check temporary previews and comparisons. |
+| **🔴 Red** | Save files to the output folder. |
+| **🟠 Orange** | Run the sampler to generate or refine the result. |
+| **⚫ Black** | Load models and weights. |
+| **⚙️ Gray** | Process the image or route data between steps. |
+| **🟤 Brown** | Read setup instructions and troubleshooting tips. |
+
+### Choose a workflow
 
 | Workflow | Highlights | Requirements | Time |
 | --- | --- | --- | --- |

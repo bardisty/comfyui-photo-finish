@@ -13,7 +13,7 @@
    ],
    "size": [
     525,
-    350
+    525
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 03",
    "properties": {},
    "widgets_values": [
-    "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Save [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
+    "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Save [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
    ],
    "widgets_values_named": {
-    "text": "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Save [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
+    "text": "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Save [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     50,
-    525
+    700
    ],
    "size": [
     525,
@@ -1119,7 +1119,7 @@
     0,
     0,
     625,
-    825
+    1000
    ],
    "color": "#b58b2a",
    "flags": {}

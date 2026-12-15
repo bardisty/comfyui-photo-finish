@@ -63,7 +63,7 @@ done
 - Hugging Face download links in `properties.models` for any model files a node loads, so ComfyUI's missing-models dialog can download them.
 - Favorited inputs (`extra.favoritedWidgets`) for the settings users are meant to change, on blue **Change:** nodes. Keep editable captions favorited on the red **Web Export** node.
 
-Edit the checked-in workflow JSON directly. Preserve the graph, widget values and layout when changing presentation. Use a **Start here** group and a Markdown note with numbered steps, linked sample files and guidance for other photos. Keep both copies of note text in sync.
+Edit the checked-in workflow JSON directly. Preserve the graph, widget values and layout when changing presentation. Use a **Start here** group and a Markdown note with numbered steps, linked sample files and guidance for other photos. Include a legend table with an emoji and a written color name for each node color used in the workflow. Keep both copies of note text in sync.
 
 Use green for temporary previews and comparisons, red for file writers, orange for samplers, black for model loaders and brown for notes. Leave other processing nodes at the default gray. The exact color pairs are in [.github/scripts/check_examples.py](.github/scripts/check_examples.py).
 
