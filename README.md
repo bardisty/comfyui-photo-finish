@@ -291,7 +291,11 @@ Generates consistent `filename_prefix` paths for save nodes so all outputs for a
 
 Pauses execution until you review and approve the incoming image. The panel shows an interactive before-and-after slider (when `original` is connected), per-face similarity scores, and optional text. Click a face score to compare that face up close without the boxes. Click **Full photo** to return to the group. Double-click the preview to open the restored image in a new tab (up to 2560 pixels on the long side).
 
-**Approve & continue** re-runs the workflow with upstream nodes cached; **New seed & run** rolls a new seed on the node shown in **New seed on**; **Load image...** swaps in an image from disk without re-running upstream nodes. **New seed on** starts at Auto, the nearest seed behind the image (usually its sampler). To get a new prompt instead, or a new seed on any other upstream node, pick that node there. **Everything upstream** changes every seed behind the gate at once, for a whole new take: a new prompt and a new image from it. The choice is saved with the workflow. Because approval matches the exact image and text fingerprint, a new seed or prompt locks the gate again.
+- **Approve & continue** reruns the workflow using cached results from upstream nodes.
+- **New seed & run** changes the seed on the node selected in **New seed on** and reruns the workflow.
+- **Load image...** replaces the current image with one from disk without rerunning upstream nodes.
+
+**New seed on** starts at Auto, the nearest seed behind the image (usually its sampler). To get a new prompt instead, or a new seed on any other upstream node, pick that node there. **Everything upstream** changes every seed behind the gate at once, for a whole new take: a new prompt and a new image from it. The choice is saved with the workflow. Because approval matches the exact image and text fingerprint, a new seed or prompt locks the gate again.
 
 For unattended batches, set `auto_approve_faces` to pass photos automatically when every face is judged at or above the threshold (with none missing, added, or too small to judge). The `held` boolean marks the rest so a batch can save them for review. The panel is shown during a run in [Approve, animate and publish a restored photo](#approve-animate-and-publish-a-restored-photo).
 
