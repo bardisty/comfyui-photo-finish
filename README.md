@@ -147,6 +147,8 @@ Because the restored portrait is already included in `examples/media/`, you don'
 
 [06_restore_a_damaged_family_photo.json](examples/06_restore_a_damaged_family_photo.json) produced the hero image at the top of this page. It takes a badly flaked 1907 family portrait through the complete restoration and web export pipeline. Fibo Edit Prompt writes the edit prompt (here with Claude), Fibo 2 Dev repairs and colorizes the print, and Color Only keeps original faces and fine texture everywhere the paper is still intact. The final image and web files wait behind QA Gate until you approve the output.
 
+**Known facts** help the prompt writer interpret details it might misread. Count the people, identify objects and say who is holding what. For example, “Two children are eating popsicles. The child on the left holds a popsicle near their mouth. The child on the right holds one down by their side.” Include hair, eye or clothing colors only when you know them. Leave names and dates for the web caption.
+
 ![Four-panel comparison of the father's face: flaked scan, red damage mask, Fibo 2 repair, and final blend](docs/images/family_damage.jpg)
 
 Color Only detected damage across roughly a third of the scan and pulled Fibo's repair only in those regions. The young woman seated in front had lost most of her face to flaking, so Color Only took her entire face from Fibo and noted that in its report. QA Gate flags her similarity score at `0.34`. That's your cue to inspect her face closely before approving.
