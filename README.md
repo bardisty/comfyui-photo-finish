@@ -137,9 +137,11 @@ With `aspect_ratio` on auto, Perspective Correct recovers the true print proport
 
 ![Animated clip of the restored 1903 portrait of a mother and her two children](docs/images/example_animate.webp)
 
-First, **QA Gate** shows a before-and-after slider against the scan with similarity scores on every face. Approving the still starts a 5-second, 768p first pass. **QA Video Gate** then plays that clip with its audio. From there you can approve it to run the hi-res pass, click **New seed & run** for another take, or switch off the hi-res branch using **Run If**. At the end, **Web Export** writes the matched stills, streamable MP4, poster frame, and JSON manifest.
+In **QA Gate**, click a face score to inspect that face up close. Drag the divider to compare the scan with the restoration, then click **Full photo** to return to the group.
 
-![QA Gate waiting for approval with interactive slider and face scores](docs/images/qa_gate.webp)
+![Selecting the mother's score of 0.97 in QA Gate, comparing her face before and after restoration, and returning to the family portrait](docs/images/qa_gate.webp)
+
+Click **Approve & continue** to start the 5-second, 768p first pass. **QA Video Gate** then plays that clip with its audio. From there you can approve it to run the hi-res pass, click **New seed & run** for another take, or switch off the hi-res branch using **Run If**. At the end, **Web Export** writes the matched stills, streamable MP4, poster frame, and JSON manifest.
 
 Because the restored portrait is already included in `examples/media/`, you don't need Fibo 2 for this workflow. Links to the MiniMax H3 models are inside the workflow notes.
 
