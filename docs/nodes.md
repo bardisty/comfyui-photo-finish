@@ -1,0 +1,184 @@
+# Node reference
+
+[Back to README](../README.md)&emsp;[Examples guide](examples.md)
+
+[Finishing](#finishing) (5)&emsp;[Restoration](#restoration) (6)&emsp;[Pipeline](#pipeline) (6)
+
+Every node includes hover tooltips for its inputs and outputs inside ComfyUI.
+
+## Finishing
+
+Chain these five nodes in the order below, placing **Smart Grain** last after any resizing. Each node measures the incoming image, nudges it toward a target, and prints what it changed on the node.
+
+![The five finishing nodes chained after Load Image, each showing its settings and the report from a run on a photo of a woman at a cafe](images/node_finishing.webp)
+
+### Smart Color Balance
+
+Neutralizes color casts by reading the tint of the most neutral pixels and applying white-balance gains in linear light. When even the most neutral pixels carry real color (such as grass and sky), it lowers confidence and reduces the correction.
+
+For a faded color print or slide, set `mode` to `faded color print`. That moves each color channel's black and white endpoints toward the three channels' average before white balancing, which removes casts that differ between shadows and highlights. See [example 10](examples.md#10-restore-the-color-of-a-faded-color-photo).
+
+### Smart Tone
+
+Moves black and white points (the 0.5th and 99.5th percentiles of OKLab lightness) toward target levels with a smooth roll-off at both ends instead of hard clipping. Hue and chroma stay intact.
+
+### Smart Saturation
+
+Pulls overall colorfulness (90th-percentile OKLab chroma) toward a target so muted and oversaturated photos end up consistent. Cuts hit the most vivid colors hardest, boosts lift muted colors while protecting skin tones, and near-monochrome photos stay untouched. Connect an optional `reference` image to match the colorfulness of another finished photo across an album.
+
+### Smart Halation
+
+Adds the red-orange glow that film produces around bright highlights. Only glow spilling past a highlight edge is added, so large blown-out skies stay white instead of turning orange, and photos without bright highlights get no glow. Because the spread is measured as a percentage of the short side, the glow looks the same at any resolution.
+
+### Smart Grain
+
+Adds midtone-weighted film grain sized in millimeters for the chosen film format (`35mm`, `medium format (6x7)`, or `large format (4x5)`) and ISO (`100` to `1600`), so a preview and a high-res final match at print scale. It measures the fine noise already present in the flattest parts of the image and adds only the missing amount. Place it last, after any resizing.
+
+## Restoration
+
+### Perspective Correct
+
+Flattens a print shot at an angle or crops a scan off its card mount using an interactive four-handle corner editor on the node. Connect it directly to `Load Image` to preview the photo and drag handles before running. With `aspect_ratio` on auto, it estimates the original print proportions from the perspective geometry and snaps to standard print ratios (`1:1`, `5:4`, `4:3`, `7:5`, `3.5x5`, `3:2`) when within 2.5%. Shown in [example 04](examples.md#04-straighten-a-phone-photo-of-a-framed-print).
+
+### Describe Scene Colors
+
+Asks a local vision model for the natural colors of the setting (such as blue sky, green lawn, or clear water) while leaving out people. A filter strips mentions of people, animals, clothing, painted surfaces, and vehicles, and a yes/no pass verifies sky, clouds, water, and snow before keeping them. It also spots flat padded borders from `Pad Image` and appends an outpainting instruction.
+
+Append `scene_prompt` to your main prompt when using restoration models that take plain text. For Fibo 2, use [Fibo Edit Prompt](#fibo-edit-prompt), which runs the same checks internally.
+
+### Fibo Edit Prompt
+
+Writes a structured JSON (VGL) caption describing the finished photo and a short edit instruction for Fibo 2.
+
+| Input | What it does |
+| --- | --- |
+| `provider` | Selects a local vision model loaded through **Load CLIP** or Claude via the Anthropic API. |
+| `known_facts` | Overrides the model's guesses about people, objects, colors, or era. See [example 06](examples.md#06-restore-a-damaged-family-photo) for tips. |
+| `instruction` | Tells Fibo what to change, such as what to continue beyond each edge of a padded scan. |
+| `subject_detail` | Defaults to `auto`. Describes people closely in portraits and more generally in groups or distant scenes, where overly detailed descriptions can cause Fibo to invent extra people. |
+| `verify` | Checks whether sky, clouds, water, or snow are actually present before adding them to the caption. |
+| `detect_borders` | Detects flat padding around the photo and adds instructions to extend the scene into it. |
+| `claude_megapixels` | Controls how much detail Claude sees (default `2 MP`, max ~`3.58 MP`). Larger images can improve the prompt but use more input tokens. |
+| `output` | Setting `black and white` switches the caption to grayscale tones and asks Fibo to repair without colorizing. Only built-in instructions switch automatically; custom instructions stay as written. See [example 09](examples.md#09-restore-a-damaged-photo-without-colorizing-it). |
+
+When `provider` is set to `claude`, the node sends a resized copy of your photo to the Anthropic API and may incur API charges (the default local vision model stays on your machine). It checks for an Anthropic API key in this order and uses the first one found:
+
+1. `ComfyUI/user/anthropic_api_key.txt`
+2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment (restart ComfyUI after setting an environment variable so it picks up the change)
+3. An `ant auth login` profile
+
+API keys are never saved into workflows or image metadata.
+
+<details>
+<summary>Node screenshot</summary>
+
+<img src="images/node_fibo_edit_prompt.webp" width="468" alt="Fibo Edit Prompt node with image and clip inputs, the known_facts and instruction boxes, and its advanced settings shown">
+
+</details>
+
+### Fibo Fast Sampling
+
+Place **Fibo Fast Sampling** between **Load Diffusion Model** and **KSampler**. On an RTX 5080, the default `balanced` preset cuts a 50-step, 3.4 MP render from about 6 minutes 15 seconds to 2 minutes 20 seconds with no visible quality loss on the test images.
+
+| Preset | Approximate speedup | When to use it |
+| --- | --- | --- |
+| `balanced` (default) | 2.6× | Start here for most restorations. |
+| `strict` | 2.0× | Stay closer to the stock 50-step result. |
+| `fast` | 3.5× | Try variations quickly when sparse attention is available. |
+| `off` | 1.0× | Pass the model through unchanged for a baseline comparison. |
+
+During the smooth middle steps, the sampler forecasts flow velocity across noise levels and reuses the CFG guidance difference on alternating passes, then skips the negative pass during low-noise refinement. After the first 20% of steps, `fast` enables sparse attention while keeping the text's gist tokens dense to preserve colors.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/fibo_fast_benchmarks_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="images/fibo_fast_benchmarks_light.png">
+  <img width="960" alt="Fibo 2 on RTX 5080. Strict clears 45 dB on both photos at 1.98x and 1.97x speed. Balanced reaches 2.68x at 49.38 dB and 2.74x at 44.79 dB. Fast reaches 3.47x and 3.63x below 45 dB. Skipping 61 of 100 CFG passes saves work across all CUDA stages." src="images/fibo_fast_benchmarks_dark.png">
+</picture>
+
+### Color Only
+
+Takes color and broad light and shade from a colorized or restored image and restores fine detail (facial features, hair, and texture) from the full-resolution scan.
+
+- **Alignment.** Finds the restoration's frame in the scan automatically, even if it was downscaled, stretched, or center-cropped. Color is upsampled with guided filtering in OKLab so it doesn't bleed across edges.
+- **Damage removal.** With `remove_damage` enabled, repaired regions where dust, scratches, cracks, or flaking were fixed come from the restoration instead of the scan. Inspect the `damage` mask output to verify what changed. Stricter thresholds around eyes protect catchlights; when most of a face is missing, the whole face comes from the repair.
+- **Black-and-white repair.** Set `color` to `none (black and white)` to keep repairs and intact detail in neutral gray.
+
+See [example 02](examples.md#02-restore-and-colorize-a-cabinet-card) and [example 08](examples.md#08-keep-the-original-faces-in-any-restoration).
+
+### Face Identity Check
+
+Compares matching faces in the original and restored photos using grayscale FaceNet embeddings so colorization alone doesn't count as a change. Returns `annotated`, `lowest_similarity`, and `report`, and flags missing or newly added faces (`lowest_similarity` returns `0` when a face is missing or added, and `1` when there is nothing to judge).
+
+| Box color | Default similarity | Meaning |
+| --- | --- | --- |
+| Green | 0.80 or higher | Likely the same person. |
+| Yellow | 0.65 to below 0.80 | Check the face against the scan. |
+| Red | Below 0.65 | The face likely changed. |
+
+Harmless differences like JPEG compression score `0.82` to `1.0`. Adjust `ok_above` and `check_above` to change the thresholds.
+
+Face Identity Check and QA Gate use FaceNet (`InceptionResnetV1`) from [facenet-pytorch](https://github.com/timesler/facenet-pytorch) (MIT code). On the first face comparison, the weights (~110 MB) download automatically from the facenet-pytorch release, pass a SHA-256 checksum check, and cache to `models/facenet/` inside your ComfyUI models folder. Face detection uses kornia's lightweight YuNet detector, which downloads from GitHub on first use (also triggered by Fibo Edit Prompt with `subject_detail: auto` and Color Only with `remove_damage` enabled).
+
+> [!WARNING]
+> The FaceNet weights were trained on the VGGFace2 dataset, which is licensed for non-commercial research only. Check whether those terms fit your use case before using face scoring commercially.
+
+## Pipeline
+
+### Load Photo From Folder
+
+Loads one photo per run from a folder in alphabetical order and increments `index` automatically after each run. Queue as many runs as you have photos to process a full directory. When a `.txt` file sits next to a photo with the same base name, its contents come out on `notes` so you can wire them into `known_facts`.
+
+### Output Names
+
+Generates consistent `filename_prefix` paths for save nodes so every output for a photo lands in `<folder>/<photo>/`. Final stages save at the top level, intermediate passes go into `work/`, web exports go into `web/`, and held batch results use the `<photo>_2_review` prefix.
+
+<details>
+<summary>Node screenshot</summary>
+
+<img src="images/node_output_names.webp" width="428" alt="Output Names node with its ten filename outputs, photo_name and folder fields, and the folder it reported">
+
+</details>
+
+### QA Gate
+
+Pauses execution until you review and approve the incoming image. The panel shows an interactive before-and-after slider (when `original` is connected), per-face similarity scores, and optional text. Click any face score to compare that face up close without boxes, click **Full photo** to return to the group, or double-click the preview to open the restored image in a new tab (up to 2560 px on the long side).
+
+| Control | What it does |
+| --- | --- |
+| **Approve & continue** | Re-runs the workflow with upstream nodes cached so only downstream nodes run. Approval belongs to the exact image and text you reviewed, so a changed image or text pauses the gate again. |
+| **New seed & run** | Changes the seed selected in **New seed on** and reruns the workflow. |
+| **Load image...** | Replaces the current image with one from disk without rerunning upstream nodes. |
+
+The workflow saves your **New seed on** choice, which controls which upstream seed changes when you click **New seed & run**:
+
+- **Auto** picks the nearest upstream seed on the image branch, usually the sampler.
+- **A specific node name** changes only that node's seed (for example, the prompt writer).
+- **Everything upstream** changes all available upstream seeds for both a new prompt and a new image (shown when more than one seed is available).
+
+For unattended batches, set `auto_approve_faces` to a minimum face score (`0` always asks; example 07 uses `0.80`; requires `original` connected). The gate approves automatically when at least one face is judged, every face scores at least that threshold, and none is missing, added, or too small to judge. Photos that don't pass (including photos with no detectable faces) come out with `held` set so [Run If](#run-if) can save them for review. Shown in [example 05](examples.md#05-approve-animate-and-publish-a-restored-photo) and [example 07](examples.md#07-restore-a-shoebox-of-photos).
+
+<details>
+<summary>Node screenshot</summary>
+
+<img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, with its inputs and outputs, the empty review panel, and the auto_approve_faces and min_face settings">
+
+</details>
+
+### QA Video Gate
+
+Pauses execution for video clips with audio playback, using the same approval and reseed flow as [QA Gate](#qa-gate) so you can review a draft pass before running a slower upscale.
+
+### Web Export
+
+Writes web-ready files with consistent names on every run, using the last path segment of `prefix` as `<name>`.
+
+| File | Contents |
+| --- | --- |
+| `<name>_before.<ext>`, `<name>_after.<ext>` | Stills with identical pixel dimensions in AVIF, WebP, or JPEG. |
+| `<name>.json` | Manifest listing the exported files, caption, and dimensions. |
+| `<name>_video.mp4` | Fast-start H.264 video (written when `video` is connected). |
+| `<name>_poster.<ext>` | First video frame (written when `video` is connected). |
+
+### Run If
+
+Passes `value` through only when `condition` is enabled. When off, nothing upstream of `value` runs and downstream nodes (including save nodes) are skipped cleanly. Use it to toggle optional branches like a hi-res video pass or conditionally save held batch shots.

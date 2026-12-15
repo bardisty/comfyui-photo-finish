@@ -12,6 +12,7 @@ For security issues, use [GitHub's private advisory form](https://github.com/bar
 | `photo_finish/` | ComfyUI node definitions (`finish.py`, `restore.py`, `pipeline.py`) and the Python/PyTorch modules behind them. |
 | `js/` | Frontend scripts that ComfyUI serves directly as ES modules (`corner_pin.js`, `qa_gate.js`, `run_info.js`). |
 | `examples/` | Example workflows (`.json`), template thumbnails (`.jpg`), and sample photos in `examples/media/`. |
+| `docs/` | Detailed examples guide (`docs/examples.md`), node reference (`docs/nodes.md`), and documentation media in `docs/images/` (images are excluded from the registry package by `.comfyignore`). |
 | `tests/` | Pytest and Hypothesis tests for the standalone modules, plus a parity test that checks `js/corner_pin.js` against `photo_finish/perspective.py`. |
 | `.github/comfyui-compat/` | Compatibility checks that run the pack against released ComfyUI and frontend builds. |
 
@@ -67,7 +68,7 @@ Edit the checked-in workflow JSON directly. Preserve the graph, widget values an
 
 Use green for temporary previews and comparisons, red for file writers, orange for samplers, black for model loaders and brown for notes. Leave other processing nodes at the default gray. The exact color pairs are in [.github/scripts/check_examples.py](.github/scripts/check_examples.py).
 
-Sample photos go in `examples/media/`, which `.comfyignore` excludes from the Comfy Registry package so installs stay small. Only add public-domain or permissively licensed photos, and credit them under **Photo credits** in [README.md](README.md).
+Sample photos go in `examples/media/`, which `.comfyignore` excludes from the Comfy Registry package so installs stay small. Only add public-domain or permissively licensed photos, and credit them under **Photo credits** in [README.md](README.md). When adding an example or node, update its entry in [README.md](README.md) along with [docs/examples.md](docs/examples.md) or [docs/nodes.md](docs/nodes.md).
 
 ## Pull requests and releases
 

@@ -2,5 +2,5 @@
 .github/
 tests/
 .gitignore
-docs/
+docs/images/
 examples/media/
