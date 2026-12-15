@@ -59,11 +59,11 @@ Open the [example workflows](examples) under `photo-finish` (or `comfyui-photo-f
 1. Registry installs omit sample photos to keep the package small. To grab them all at once, download the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and copy the **contents** of `examples/media/` into `ComfyUI/input/`, keeping the `shoebox/` folder intact.
 2. With no node selected, open **Favorited inputs** in the properties panel for each workflow's main controls and editable web captions.
 
-Compare sliders need **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). Runtimes below were measured on an RTX 5080. See the **[examples guide](docs/examples.md)** for before-and-after walkthroughs and per-workflow tips.
+Compare sliders need **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). Runtimes below were measured on an RTX 5080.
 
 ### No diffusion or vision models
 
-| Workflow | What it shows | Time |
+| Example (guide & JSON) | What it shows | Time |
 | --- | --- | --- |
 | [01 Finish a faded print](docs/examples.md#01-finish-a-faded-print) ([JSON](examples/01_finish_a_faded_print.json)) | Neutralize yellowing, restore deep blacks, and target medium-format grain | ~20 s |
 | [03 Finish a generated image](docs/examples.md#03-finish-a-generated-image) ([JSON](examples/03_finish_a_generated_image.json)) | Add 35mm grain, shadow depth, and subtle halation to an AI render | A few seconds |
@@ -85,7 +85,7 @@ Compare sliders need **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node 
 
 Requires [Fibo 2 Dev](https://huggingface.co/Comfy-Org/Fibo-2.0) and local [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image) (or an Anthropic API key).
 
-| Workflow | What it shows | Time |
+| Example (guide & JSON) | What it shows | Time |
 | --- | --- | --- |
 | [02 Restore and colorize a cabinet card](docs/examples.md#02-restore-and-colorize-a-cabinet-card) ([JSON](examples/02_restore_and_colorize_a_cabinet_card.json)) | Crop a card mount, restore with Fibo Fast Sampling and Color Only, and score faces | ~3 min |
 | [06 Restore a damaged family photo](docs/examples.md#06-restore-a-damaged-family-photo) ([JSON](examples/06_restore_a_damaged_family_photo.json)) | Repair a flaked portrait with damage-aware blending and QA Gate (hero image) | ~3 min |
@@ -106,6 +106,15 @@ Requires [Fibo 2 Dev](https://huggingface.co/Comfy-Org/Fibo-2.0) and local [Qwen
   <img src="docs/images/qa_gate.webp" width="500" alt="Selecting a face score in QA Gate, comparing before and after restoration, and returning to the group portrait">
 </p>
 <p align="center"><em>Click any face score in QA Gate to zoom in with a before-and-after slider before approving (<a href="docs/examples.md#05-approve-animate-and-publish-a-restored-photo">example 05</a>).</em></p>
+
+### More before-and-after results
+
+| [Faded color slide (10)](docs/examples.md#10-restore-the-color-of-a-faded-color-photo) | [Shoebox batch triage (07)](docs/examples.md#07-restore-a-shoebox-of-photos) | [4-side outpainting (11)](docs/examples.md#11-extend-a-tightly-cropped-photo) |
+| :---: | :---: | :---: |
+| [![1974 faded slide before and after faded color print mode](docs/images/faded_color.jpg)](docs/examples.md#10-restore-the-color-of-a-faded-color-photo) | [![Four shoebox scans above their auto-approved and held results](docs/images/shoebox.jpg)](docs/examples.md#07-restore-a-shoebox-of-photos) | [![1917 studio portrait padded and extended on all four sides](docs/images/extend.jpg)](docs/examples.md#11-extend-a-tightly-cropped-photo) |
+
+> **[Browse all 11 before-and-after walkthroughs in the Examples guide →](docs/examples.md)**
+> Includes faded prints, 1974 color slides, damage-mask blends, black-and-white repair, 4-side outpainting, shoebox batching, and animation.
 
 ## Nodes
 
