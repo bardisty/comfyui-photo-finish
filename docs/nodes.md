@@ -157,6 +157,8 @@ The workflow saves your **New seed on** choice, which controls which upstream se
 
 For unattended batches, set `auto_approve_faces` to a minimum face score (`0` always asks; example 07 uses `0.80`; requires `original` connected). The gate approves automatically when at least one face is judged, every face scores at least that threshold, and none is missing, added, or too small to judge. Photos that don't pass (including photos with no detectable faces) come out with `held` set so [Run If](#run-if) can save them for review. Shown in [example 05](examples.md#05-approve-animate-and-publish-a-restored-photo) and [example 07](examples.md#07-restore-a-shoebox-of-photos).
 
+Face scores show green, yellow, and red at the same `0.80` and `0.65` thresholds as [Face Identity Check](#face-identity-check). If you changed them there, set `ok_above` and `check_above` in QA Gate's advanced settings to match. They change only the colors, not `auto_approve_faces`.
+
 <details>
 <summary>Node screenshot</summary>
 
