@@ -1139,16 +1139,16 @@
      ]
     }
    ],
-   "title": "Change: known facts (colors, clothing, setting)",
+   "title": "Change: known facts (people, clothing, objects)",
    "properties": {
     "Node name for S&R": "PrimitiveStringMultiline",
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "A studio portrait of a mother with her daughter and son, taken in Batavia in 1903. The mother wears a dark plum silk dress with a high collar and a cream lace front embroidered with small flowers. The girl on the left has dark curly hair and wears a white cotton dress with a lace collar and a string of small pearls. The boy on the right wears a navy wool sailor suit with a wide white collar and an anchor stitched on the sleeve, his arms crossed. The plain studio background fades to light."
+    "Studio portrait, 1903. One woman and two children. The girl on the left wears a white dress and a pearl necklace. The boy on the right wears a sailor suit with a white collar, his arms crossed."
    ],
    "widgets_values_named": {
-    "value": "A studio portrait of a mother with her daughter and son, taken in Batavia in 1903. The mother wears a dark plum silk dress with a high collar and a cream lace front embroidered with small flowers. The girl on the left has dark curly hair and wears a white cotton dress with a lace collar and a string of small pearls. The boy on the right wears a navy wool sailor suit with a wide white collar and an anchor stitched on the sleeve, his arms crossed. The plain studio background fades to light."
+    "value": "Studio portrait, 1903. One woman and two children. The girl on the left wears a white dress and a pearl necklace. The boy on the right wears a sailor suit with a white collar, his arms crossed."
    },
    "color": "#223544",
    "bgcolor": "#2c4557"

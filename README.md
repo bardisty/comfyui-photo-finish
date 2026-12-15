@@ -195,7 +195,7 @@ The default `white balance` mode applies one correction to every tone, so on a f
 
 ![The 1917 portrait padded on all four sides, the extended result, and a close-up of her cap at the top edge before and after](docs/images/extend.jpg)
 
-Two settings make it work. `subject_detail` is set to portrait, so the caption describes her costume (on auto, a figure this small counts as a scene and is left undescribed). The known facts give the costume's colors and the painted backdrop: each color names a visible area, like "the dark panel on the right side as you look at her", and without the backdrop described, Fibo turns the painted sky and sea into a real seascape. Extend where the new parts are simple, like sky, sea or a plain backdrop. Below seated people, Fibo has to invent legs and furniture. Everything outside the scan is invented and QA Gate scores only the face, so check the new bands by eye.
+Set `subject_detail` to `portrait` so the writer describes the costume even when the figure is small in the frame. **Known facts** identifies the painted sky and sea and places the horizon at knee height. In **Fibo Edit Prompt**, use `instruction` to specify what to extend at each edge. This example continues the sky above the cap, the clouds and sea on both sides, and the post and water below the shoes. The red, white and blue palette is a colorization choice. The sample above used more detailed color directions for individual panels, so the shorter prompt can place those colors differently. Extend where the new parts are simple, like sky, sea or a plain backdrop. Below seated people, Fibo has to invent legs and furniture. Everything outside the scan is invented and QA Gate scores only the face, so check the new bands by eye.
 
 ## Nodes
 
