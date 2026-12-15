@@ -13,7 +13,7 @@
    ],
    "size": [
     525,
-    575
+    500
    ],
    "flags": {},
    "order": 0,
@@ -21,27 +21,27 @@
    "showAdvanced": null,
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Photo Finish / Example 04",
    "properties": {},
    "widgets_values": [
-    "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\n**Green nodes**, whose titles start with **Change:**, mark the photo loader and Perspective Correct. The image and `aspect_ratio` inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Save [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Straighten a phone photo of a framed print\n\nThis example needs no models. Plenty of old photos never get scanned. They hang on a wall behind glass, and the quickest copy is a phone photo taken at an angle. Perspective Correct turns that photo back into a flat print, and the Smart nodes undo what the glass and the frame did to it.\n\nDrag the four handles in Perspective Correct onto the print's corners. Put them on the edge of the picture that you can see, inside the frame's shadow. With aspect_ratio on auto, the node works out the print's real proportions from the perspective, and snaps to a standard print size when it's within 2.5% of one.\n\n**Green nodes**, whose titles start with **Change:**, mark the photo loader and Perspective Correct. The image and `aspect_ratio` inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Save [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
     50,
-    780
+    675
    ],
    "size": [
     525,
-    525
+    275
    ],
    "flags": {},
    "order": 1,
@@ -49,16 +49,16 @@
    "showAdvanced": null,
    "inputs": [],
    "outputs": [],
-   "title": "The nodes",
+   "title": "Finishing order",
    "properties": {},
    "widgets_values": [
-    "Each node prints what it measured and changed.\n\n- **Perspective Correct** maps the four corners to a rectangle at full resolution.\n- **Smart Color Balance** removes the tint that the glass picks up from the room and the frame, at strength 0.7.\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6. On a photo through glass, that takes out most of the gray haze from the glare.\n- **Smart Saturation** leaves a black-and-white print alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture that's already in the print. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
+    "| Node | What to check |\n| --- | --- |\n| **Perspective Correct** | Map the four corners to a full-resolution rectangle. |\n| **Smart Color Balance** | Reduce the color cast at strength 0.7. |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Grain** | Medium format ISO 200. Account for existing texture after resizing. |\n\nEach node reports its measurements. Grain goes last."
    ],
    "widgets_values_named": {
-    "text": "Each node prints what it measured and changed.\n\n- **Perspective Correct** maps the four corners to a rectangle at full resolution.\n- **Smart Color Balance** removes the tint that the glass picks up from the room and the frame, at strength 0.7.\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6. On a photo through glass, that takes out most of the gray haze from the glare.\n- **Smart Saturation** leaves a black-and-white print alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture that's already in the print. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
+    "text": "| Node | What to check |\n| --- | --- |\n| **Perspective Correct** | Map the four corners to a full-resolution rectangle. |\n| **Smart Color Balance** | Reduce the color cast at strength 0.7. |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Grain** | Medium format ISO 200. Account for existing texture after resizing. |\n\nEach node reports its measurements. Grain goes last."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 3,
@@ -160,8 +160,8 @@
     "image": "framed_pilot_portrait.jpg",
     "upload": "image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -297,8 +297,8 @@
     "aspect_ratio": "auto (recover from perspective)",
     "margin": 0
    },
-   "color": "#232",
-   "bgcolor": "#353",
+   "color": "#223544",
+   "bgcolor": "#2c4557",
    "title": "Change: Perspective Correct (drag the corners)"
   },
   {
@@ -1069,7 +1069,8 @@
    "widgets_values_named": {
     "filename_prefix": "photo_finish_examples/framed_pilot_portrait_finished"
    },
-   "color": "#a14a4a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 10,
@@ -1142,7 +1143,9 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -1215,12 +1218,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
     625,
-    1400
+    1000
    ],
    "color": "#b58b2a",
    "flags": {}

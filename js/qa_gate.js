@@ -149,6 +149,7 @@ function createPanel(node, inputName) {
   let info = null;
   let state = "idle";
   let split = 0.5;
+  let focusFace = null;
   let imgs = { result: null, original: null };
   let cleared = false;                                // "clear" dropped the last result: don't restore it
   let promptId = null;                                // the run whose result the panel shows
@@ -163,7 +164,7 @@ function createPanel(node, inputName) {
   const viewer = document.createElement("div");
   Object.assign(viewer.style, { position: "relative", flex: "1 1 auto", minHeight: "180px", background: "#111", borderRadius: "6px", overflow: "hidden" });
   const canvas = document.createElement("canvas");
-  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", cursor: "ew-resize" });
+  Object.assign(canvas.style, { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "contain", cursor: "ew-resize" });
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "slider");
   canvas.setAttribute("aria-label", "Before and after split");
@@ -262,16 +263,30 @@ function createPanel(node, inputName) {
 
   function draw() {
     if (isVideo) return;
-    // CSS size, not the bounding box: a zoomed-out canvas would otherwise draw at its tiny on-screen size, and a
-    // zoom (a CSS transform) doesn't fire the ResizeObserver that would redraw it sharp
-    const dpr = window.devicePixelRatio || 1;
     const cw = viewer.clientWidth, ch = viewer.clientHeight;
     if (!cw || !ch) return;
-    canvas.width = Math.round(cw * dpr);
-    canvas.height = Math.round(ch * dpr);
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     const res = imgs.result;
+    // Graph zoom transforms the widget without firing ResizeObserver. Keep the
+    // entire preview in the backing store and let object-fit handle letterboxing.
+    let x = 0, y = 0, sw = res?.naturalWidth ?? cw, sh = res?.naturalHeight ?? ch;
+    const box = focusFace == null ? null : info?.faces?.[focusFace]?.box;
+    if (box && res) {
+      const [a, b, c, d] = box;
+      const side = Math.ceil(2 * Math.max((c - a) * sw, (d - b) * sh, 1));
+      x = Math.max(0, Math.min(sw - side, Math.round(((a + c) * sw - side) / 2)));
+      y = Math.max(0, Math.min(sh - side, Math.round(((b + d) * sh - side) / 2)));
+      sw = Math.min(sw, side);
+      sh = Math.min(sh, side);
+    }
+    // Give labels and the divider enough pixels even on a tiny face crop.
+    const fit = Math.min(cw / sw, ch / sh);
+    const scale = Math.max(1, Math.min(2560 / Math.max(sw, sh), fit * (window.devicePixelRatio || 1)));
+    const w = Math.round(sw * scale), h = Math.round(sh * scale);
+    const dpr = scale / fit;
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
     canvas.style.cursor = imgs.original ? "ew-resize" : "default";
     if (!res) {
       canvas.title = "";
@@ -281,12 +296,9 @@ function createPanel(node, inputName) {
       ctx.fillText(info ? "loading…" : "no image yet", canvas.width / 2, canvas.height / 2);
       return;
     }
-    const k = Math.min(canvas.width / res.naturalWidth, canvas.height / res.naturalHeight);
-    const w = res.naturalWidth * k, h = res.naturalHeight * k;
-    const x0 = (canvas.width - w) / 2, y0 = (canvas.height - h) / 2;
-    ctx.drawImage(res, x0, y0, w, h);
+    ctx.drawImage(res, x, y, sw, sh, 0, 0, w, h);
     const org = imgs.original;
-    const sx = x0 + w * split;
+    const sx = w * split;
     canvas.style.cursor = org ? "ew-resize" : "default";
     canvas.title = org ? "Drag, or use the arrow keys, to compare before and after. Double-click or Enter opens the full image."
                        : "Double-click or Enter opens the full image. Connect original for a before and after slider.";
@@ -294,42 +306,43 @@ function createPanel(node, inputName) {
     if (org) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x0, y0, w * split, h);
+      ctx.rect(0, 0, w * split, h);
       ctx.clip();
-      ctx.drawImage(org, x0, y0, w, h);
+      ctx.drawImage(org, x, y, sw, sh, 0, 0, w, h);
       ctx.restore();
       ctx.fillStyle = "#fff";
-      ctx.fillRect(sx - dpr, y0, 2 * dpr, h);
+      ctx.fillRect(sx - dpr, 0, 2 * dpr, h);
       ctx.font = `600 ${11 * dpr}px sans-serif`;
       ctx.textBaseline = "top";
       const tag = (s, x, align) => {
         ctx.textAlign = align;
         ctx.fillStyle = "rgba(0,0,0,0.55)";
         const tw = ctx.measureText(s).width + 10 * dpr;
-        ctx.fillRect(align === "left" ? x : x - tw, y0 + 6 * dpr, tw, 18 * dpr);
+        ctx.fillRect(align === "left" ? x : x - tw, 6 * dpr, tw, 18 * dpr);
         ctx.fillStyle = "#fff";
-        ctx.fillText(s, align === "left" ? x + 5 * dpr : x - 5 * dpr, y0 + 9 * dpr);
+        ctx.fillText(s, align === "left" ? x + 5 * dpr : x - 5 * dpr, 9 * dpr);
       };
-      if (split > 0.08) tag("before", x0 + 6 * dpr, "left");
-      if (split < 0.92) tag("after", x0 + w - 6 * dpr, "right");
+      if (split > 0.08) tag("before", 6 * dpr, "left");
+      if (split < 0.92) tag("after", w - 6 * dpr, "right");
     }
+    if (box) return; // no annotations over the close-up
     for (const [i, f] of (info?.faces ?? []).entries()) {
       const [a, b, c, d] = f.box;
       ctx.strokeStyle = faceColor(f.s);
       ctx.lineWidth = 2 * dpr;
-      ctx.strokeRect(x0 + a * w, y0 + b * h, (c - a) * w, (d - b) * h);
+      ctx.strokeRect(a * w, b * h, (c - a) * w, (d - b) * h);
       ctx.font = `600 ${11 * dpr}px sans-serif`;
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
       // a small face gets just its number, so labels don't run into each other (the Faces line has the scores)
       const small = (c - a) * w < 44 * dpr;
       const label = `${i + 1}${f.s != null && !small ? ": " + f.s.toFixed(2) : ""}`;
-      const ly = Math.max(y0 + b * h - 2 * dpr, y0 + 14 * dpr); // inside the photo, even for a face at the top edge
+      const ly = Math.max(b * h - 2 * dpr, 14 * dpr); // inside the photo, even for a face at the top edge
       ctx.lineWidth = 3 * dpr;                        // a dark outline, so the label reads on any photo
       ctx.strokeStyle = "rgba(0,0,0,0.85)";
-      ctx.strokeText(label, x0 + a * w, ly);
+      ctx.strokeText(label, a * w, ly);
       ctx.fillStyle = faceColor(f.s);
-      ctx.fillText(label, x0 + a * w, ly);
+      ctx.fillText(label, a * w, ly);
     }
   }
 
@@ -351,17 +364,26 @@ function createPanel(node, inputName) {
     const fs = info?.faces ?? [];
     faces.innerHTML = "";
     if (fs.length) {
-      const label = document.createElement("span");
-      label.textContent = "Faces: ";
-      faces.append(label);
-      fs.forEach((f, i) => {
-        const s = document.createElement("span");
-        s.style.color = faceColor(f.s);
-        s.style.marginRight = "10px";
-        s.style.whiteSpace = "nowrap"; // a label wraps to the next line whole, never between its number and score
-        s.style.display = "inline-block";
-        s.textContent = `${i + 1}: ${f.s != null ? f.s.toFixed(2) : FACE_TAGS[f.note] ?? f.note}`;
+      const addView = (label, index, color) => {
+        const active = focusFace === index;
+        const s = button(label, false);
+        Object.assign(s.style, { color, padding: "2px 5px", marginRight: "4px",
+          borderColor: active ? "#eee" : "#555", verticalAlign: "middle" });
+        s.title = index == null ? "Show the whole photo" : `Compare face ${index + 1} up close`;
+        s.setAttribute("aria-pressed", String(active));
+        s.addEventListener("click", (e) => {
+          e.stopPropagation();
+          focusFace = index;
+          split = 0.5;
+          render();
+          canvas.focus({ preventScroll: true }); // arrow keys now move the split
+        });
         faces.append(s);
+      };
+      addView("Full photo", null, "#eee");
+      fs.forEach((f, i) => {
+        const score = f.s != null ? f.s.toFixed(2) : FACE_TAGS[f.note] ?? f.note;
+        addView(`${i + 1}: ${score}`, i, faceColor(f.s));
       });
     }
     // the report minus its first line (the banner says it) and the per-face lines (listed above)
@@ -460,8 +482,7 @@ function createPanel(node, inputName) {
     const r = canvas.getBoundingClientRect();
     const res = imgs.result;
     if (!res) return;
-    const k = Math.min(r.width / res.naturalWidth, r.height / res.naturalHeight);
-    const w = res.naturalWidth * k;
+    const w = Math.min(r.width, r.height * canvas.width / canvas.height);
     split = Math.min(1, Math.max(0, (e.clientX - r.left - (r.width - w) / 2) / w));
     draw();
   };
@@ -495,6 +516,7 @@ function createPanel(node, inputName) {
   function apply(q) {
     const media = (x) => (x?.video ?? x?.result)?.filename;
     const changed = !info || media(info) !== media(q);
+    if (changed) focusFace = null;
     info = q;
     state = q.state;
     note.textContent = "";

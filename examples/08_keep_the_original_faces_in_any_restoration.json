@@ -22,26 +22,26 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Photo Finish / Example 08",
    "widgets_values": [
-    "## Keep the original faces in any restoration\n\n**This workflow runs with no models. Pair an original scan with a restored or colorized version from any tool, and Color Only pulls the original faces and fine detail back from the scan.**\n\n1. **Perspective Correct** crops the scan to match the framing of the restoration. Its handles are pre-set to the cabinet-card crop from example 02. If you restored a full scan, click **Reset** on the node.\n2. **The restoration** uses the Fibo 2 result from example 02 as a sample, though an image from any AI model, photo app, or manual edit works. It can be downscaled, stretched, or center-cropped, and Color Only aligns it automatically.\n3. **Color Only** takes color and broad light and shade from the restoration while pulling faces, hair, and fine texture from the full-resolution scan. With **remove_damage** enabled, it keeps the restoration's repairs wherever dust, scratches, or cracks were cleaned up. The mask preview beside it highlights those regions in white.\n4. **Face Identity Check** scores every face against the scan both before and after Color Only so you can compare them side by side.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photos. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), then copy both into `ComfyUI/input/`.\n\nThe compare slider at the end needs **Nodes 2.0** (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas it shows a placeholder, while the Save Image node next to it still displays the result."
+    "## Keep the original faces in any restoration\nRecover faces, hair and fine detail from a scan while keeping the restoration’s color and broad shading.\n\n### Run the example\n1. Save [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Use the preset crop from Example 02. The restored sample is already included, so no restoration model is needed.\n3. Run **Color Only** with `remove_damage` enabled. White in the mask marks areas where repairs replace damaged scan detail.\n4. Inspect the two **Face Identity Check** results at full size. FaceNet downloads about 110 MB on first use.\n\n### Use your own photo\nUse a scan and its restoration from any tool. Drag the corners to match the framing or press **Reset** for a full scan. Color Only aligns differences in scale and center crops.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Keep the original faces in any restoration\n\n**This workflow runs with no models. Pair an original scan with a restored or colorized version from any tool, and Color Only pulls the original faces and fine detail back from the scan.**\n\n1. **Perspective Correct** crops the scan to match the framing of the restoration. Its handles are pre-set to the cabinet-card crop from example 02. If you restored a full scan, click **Reset** on the node.\n2. **The restoration** uses the Fibo 2 result from example 02 as a sample, though an image from any AI model, photo app, or manual edit works. It can be downscaled, stretched, or center-cropped, and Color Only aligns it automatically.\n3. **Color Only** takes color and broad light and shade from the restoration while pulling faces, hair, and fine texture from the full-resolution scan. With **remove_damage** enabled, it keeps the restoration's repairs wherever dust, scratches, or cracks were cleaned up. The mask preview beside it highlights those regions in white.\n4. **Face Identity Check** scores every face against the scan both before and after Color Only so you can compare them side by side.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photos. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nDownload [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg), then copy both into `ComfyUI/input/`.\n\nThe compare slider at the end needs **Nodes 2.0** (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas it shows a placeholder, while the Save Image node next to it still displays the result."
+    "text": "## Keep the original faces in any restoration\nRecover faces, hair and fine detail from a scan while keeping the restoration’s color and broad shading.\n\n### Run the example\n1. Save [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Use the preset crop from Example 02. The restored sample is already included, so no restoration model is needed.\n3. Run **Color Only** with `remove_damage` enabled. White in the mask marks areas where repairs replace damaged scan detail.\n4. Inspect the two **Face Identity Check** results at full size. FaceNet downloads about 110 MB on first use.\n\n### Use your own photo\nUse a scan and its restoration from any tool. Drag the corners to match the framing or press **Reset** for a full scan. Color Only aligns differences in scale and center crops.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
     50,
-    780
+    750
    ],
    "size": [
     575,
-    350
+    225
    ],
    "flags": {},
    "order": 1,
@@ -52,13 +52,13 @@
    "outputs": [],
    "title": "Reading the scores",
    "widgets_values": [
-    "### Reading the scores\n\nBoth versions pass here. Face Identity Check treats 0.80 and up as the same person, and harmless differences like JPEG compression score 0.82 to 1.0. Fibo 2's output scores 0.94 to 0.97 across the three faces, but it still smoothed the skin and redrew the eyes and brows. Color Only brings the original features back and lifts the faces to 0.97 and 0.98. Inspect the faces at full size to see the change clearly.\n\nColor Only recovers fine detail, while broader face shape and proportions still come from the restoration. If a tool shifts or reshapes someone's face, most of that change carries through. On an Ideogram 4.6 restoration of another portrait, one face only moved from 0.86 to 0.89. When a face still scores low after Color Only, the base restoration needs another run.\n\nThe scan's paper texture comes back in the plain background too; lower **detail_size** if you want less of it.\n\nFace Identity Check downloads its FaceNet weights (about 110 MB) on its first run."
+    "| Example 02 faces | What changed |\n| --- | --- |\n| **Before / 0.94–0.97** | Fibo smoothed skin and redrew eyes and brows. |\n| **After / 0.97–0.98** | Color Only restores fine features from the scan. |\n\n**0.80** is the similarity threshold. Check the faces yourself even if both versions pass.\n\n- If face shape or proportions changed, redo the base restoration.\n- If too much paper texture returns, lower `detail_size`."
    ],
    "widgets_values_named": {
-    "text": "### Reading the scores\n\nBoth versions pass here. Face Identity Check treats 0.80 and up as the same person, and harmless differences like JPEG compression score 0.82 to 1.0. Fibo 2's output scores 0.94 to 0.97 across the three faces, but it still smoothed the skin and redrew the eyes and brows. Color Only brings the original features back and lifts the faces to 0.97 and 0.98. Inspect the faces at full size to see the change clearly.\n\nColor Only recovers fine detail, while broader face shape and proportions still come from the restoration. If a tool shifts or reshapes someone's face, most of that change carries through. On an Ideogram 4.6 restoration of another portrait, one face only moved from 0.86 to 0.89. When a face still scores low after Color Only, the base restoration needs another run.\n\nThe scan's paper texture comes back in the plain background too; lower **detail_size** if you want less of it.\n\nFace Identity Check downloads its FaceNet weights (about 110 MB) on its first run."
+    "text": "| Example 02 faces | What changed |\n| --- | --- |\n| **Before / 0.94–0.97** | Fibo smoothed skin and redrew eyes and brows. |\n| **After / 0.97–0.98** | Color Only restores fine features from the scan. |\n\n**0.80** is the similarity threshold. Check the faces yourself even if both versions pass.\n\n- If face shape or proportions changed, redo the base restoration.\n- If too much paper texture returns, lower `detail_size`."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 3,
@@ -143,8 +143,8 @@
     "image": "mother_and_children_1903.jpg",
     "upload": "image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -282,8 +282,8 @@
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 5,
@@ -370,8 +370,8 @@
     "image": "mother_and_children_1903_restored.jpg",
     "upload": "image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 6,
@@ -561,8 +561,8 @@
     "remove_damage": true,
     "damage_sensitivity": 1
    },
-   "color": "#232",
-   "bgcolor": "#353",
+   "color": "#223544",
+   "bgcolor": "#2c4557",
    "title": "Change: Color Only (remove_damage, detail_size)"
   },
   {
@@ -619,7 +619,9 @@
      "links": null
     }
    ],
-   "title": "Damage taken from the restoration (white)"
+   "title": "Damage taken from the restoration (white)",
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 8,
@@ -1026,7 +1028,8 @@
    "widgets_values_named": {
     "filename_prefix": "photo_finish_examples/mother_and_children_color_only"
    },
-   "color": "#a14a4a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 11,
@@ -1099,7 +1102,9 @@
    "outputs": [],
    "title": "Compare (needs Nodes 2.0): restoration vs Color Only",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -1196,12 +1201,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
     675,
-    1225
+    1025
    ],
    "color": "#b58b2a",
    "flags": {}

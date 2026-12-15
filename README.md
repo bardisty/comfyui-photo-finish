@@ -46,10 +46,26 @@ The Smart finishing nodes, Perspective Correct, and most pipeline nodes don't ne
 
 ## Examples
 
-The example workflows are in [examples/](examples) and also show up in ComfyUI's template browser under `photo-finish`. Sample photos are hosted in [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media) on GitHub because registry installs leave them out to keep the package small. Since GitHub doesn't download individual folders directly, the quickest way to grab all of them is the [repository zip](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy the images straight into `ComfyUI/input/` (with the `shoebox` subfolder at `ComfyUI/input/shoebox/`). Then drag any workflow JSON onto the ComfyUI canvas, or open it from the template browser.
+Find the [example workflows](examples) under `photo-finish` in ComfyUI's template browser. Registry installs omit the sample photos to keep the package small.
+
+1. Download the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and extract it, or download individual photos from [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media).
+2. Copy the contents of `examples/media/` into `ComfyUI/input/`. Keep the `shoebox` folder intact so its photos and matching text files land in `ComfyUI/input/shoebox/`.
+3. Choose a workflow in the template browser or drag its JSON file onto the ComfyUI canvas.
 
 > [!TIP]
-> Nodes you'll want to change for your own photos are colored green, and their titles start with **Change:**. Their main inputs are also grouped under **Favorited inputs** in the properties panel (top right of the canvas, with no node selected). Download links for the required models are built into the workflows, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet.
+> With no node selected, open **Favorited inputs** in the properties panel to find the main controls, including editable web captions. Drag crop handles directly on **Perspective Correct**. ComfyUI’s missing-models dialog and the model notes link to the required files.
+
+| Node color | What it does |
+| --- | --- |
+| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |
+| **🟢 Green** | Check temporary previews and comparisons. |
+| **🔴 Red** | Save files to the output folder. |
+| **🟠 Orange** | Run the sampler to generate or refine the result. |
+| **⚫ Black** | Load models and weights. |
+| **⚙️ Gray** | Process the image or route data between steps. |
+| **🟤 Brown** | Read setup instructions and troubleshooting tips. |
+
+### Choose a workflow
 
 | Workflow | Highlights | Requirements | Time |
 | --- | --- | --- | --- |
@@ -68,7 +84,7 @@ The example workflows are in [examples/](examples) and also show up in ComfyUI's
 > [!NOTE]
 > The before-and-after compare slider at the end of most examples needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result. All runtimes above were measured on an RTX 5080.
 >
-> The Fibo examples write their edit prompts with the local Qwen3.5 9B, which needs no API key. The results on this page were made with Claude writing the prompts, which gives better captions: set `provider` to `claude` in Fibo Edit Prompt to get the same (see [Credentials](#credentials)).
+> The Fibo examples use local Qwen3.5 9B by default, with no API key required. Example 11 shows a result from that setup. Most other Fibo results on this page used Claude. To try Claude, set `provider` to `claude` in **Fibo Edit Prompt** (see [Credentials](#credentials)).
 
 ### Finish a faded print
 
@@ -125,15 +141,28 @@ With `aspect_ratio` on auto, Perspective Correct recovers the true print proport
 
 ![Animated clip of the restored 1903 portrait of a mother and her two children](docs/images/example_animate.webp)
 
-First, **QA Gate** shows a before-and-after slider against the scan with similarity scores on every face. Approving the still starts a 5-second, 768p first pass. **QA Video Gate** then plays that clip with its audio. From there you can approve it to run the hi-res pass, click **New seed & run** for another take, or switch off the hi-res branch using **Run If**. At the end, **Web Export** writes the matched stills, streamable MP4, poster frame, and JSON manifest.
+In **QA Gate**, click a face score to inspect that face up close. Drag the divider to compare the scan with the restoration, then click **Full photo** to return to the group.
 
-![QA Gate waiting for approval with interactive slider and face scores](docs/images/qa_gate.webp)
+![Selecting the mother's score of 0.97 in QA Gate, comparing her face before and after restoration, and returning to the family portrait](docs/images/qa_gate.webp)
+
+Click **Approve & continue** to start the 5-second, 768p first pass. **QA Video Gate** then plays that clip with its audio. From there you can approve it to run the hi-res pass, click **New seed & run** for another take, or switch off the hi-res branch using **Run If**. At the end, **Web Export** writes the matched stills, streamable MP4, poster frame, and JSON manifest.
 
 Because the restored portrait is already included in `examples/media/`, you don't need Fibo 2 for this workflow. Links to the MiniMax H3 models are inside the workflow notes.
 
 ### Restore a damaged family photo
 
 [06_restore_a_damaged_family_photo.json](examples/06_restore_a_damaged_family_photo.json) produced the hero image at the top of this page. It takes a badly flaked 1907 family portrait through the complete restoration and web export pipeline. Fibo Edit Prompt writes the edit prompt (here with Claude), Fibo 2 Dev repairs and colorizes the print, and Color Only keeps original faces and fine texture everywhere the paper is still intact. The final image and web files wait behind QA Gate until you approve the output.
+
+Use **Known facts** to clarify details the prompt writer might misread.
+
+- Count the people and describe where they are.
+- Identify objects and say who holds them and how.
+- Include hair, eye or clothing colors only when you know them.
+- Give the year or an approximate date, such as “circa 1907”, when known. It helps the model interpret clothing, hairstyles and objects from that period.
+
+> Two children are eating popsicles. The child on the left holds a popsicle near their mouth. The child on the right holds one down by their side.
+
+Save names for the web caption.
 
 ![Four-panel comparison of the father's face: flaked scan, red damage mask, Fibo 2 repair, and final blend](docs/images/family_damage.jpg)
 
@@ -161,7 +190,10 @@ To try this on your own photos, crop the scan in **Perspective Correct** to matc
 
 ### Restore a damaged photo without colorizing it
 
-[09_restore_a_damaged_photo_without_colorizing_it.json](examples/09_restore_a_damaged_photo_without_colorizing_it.json) repairs the same flaked 1907 family portrait as [example 06](#restore-a-damaged-family-photo) and keeps it black and white. **Fibo Edit Prompt** has its `output` set to `black and white`, so the caption describes every garment and surface by its tone (white, mid-gray, black) instead of a color, and the instruction asks Fibo for a black-and-white photograph with every tone as light or as dark as in the scan. **Color Only** has its `color` set to `none`, so the result is neutral gray, with the scan's own faces and fine detail wherever the print is intact.
+[09_restore_a_damaged_photo_without_colorizing_it.json](examples/09_restore_a_damaged_photo_without_colorizing_it.json) repairs the same flaked 1907 family portrait as [example 06](#restore-a-damaged-family-photo) and keeps it black and white.
+
+- **Fibo Edit Prompt** uses `black and white` for `output`. The caption describes garments and surfaces in tones such as white, mid-gray and black. The instruction asks Fibo to preserve the brightness of each tone in the scan.
+- **Color Only** uses `none (black and white)` for `color`. The result is neutral gray and keeps the scan's original faces and fine detail wherever the print is intact.
 
 ![The father's face from the 1907 portrait: the flaked scan, Fibo 2's black-and-white repair, and the final result](docs/images/black_and_white.jpg)
 
@@ -181,7 +213,13 @@ The default `white balance` mode applies one correction to every tone, so on a f
 
 ![The 1917 portrait padded on all four sides, the extended result, and a close-up of her cap at the top edge before and after](docs/images/extend.jpg)
 
-Two settings make it work. `subject_detail` is set to portrait, so the caption describes her costume (on auto, a figure this small counts as a scene and is left undescribed). The known facts give the costume's colors and the painted backdrop: each color names a visible area, like "the dark panel on the right side as you look at her", and without the backdrop described, Fibo turns the painted sky and sea into a real seascape. Extend where the new parts are simple, like sky, sea or a plain backdrop. Below seated people, Fibo has to invent legs and furniture. Everything outside the scan is invented and QA Gate scores only the face, so check the new bands by eye.
+Three settings guide the extension in **Fibo Edit Prompt**.
+
+- `subject_detail` is set to `portrait` so the writer describes the costume even though the figure is small in the frame.
+- `known_facts` identifies the painted sky and sea, places the horizon at knee height and gives the costume's red, white and blue palette. Fibo chooses where each color goes.
+- `instruction` specifies what to continue at each edge. Here, the sky extends above the cap, clouds and sea fill both sides, and the post and water continue below the shoes.
+
+Simple backgrounds such as sky, sea or a plain backdrop are easiest to extend. Below seated people, Fibo may have to invent legs and furniture. Inspect every new edge yourself. QA Gate scores only the faces.
 
 ## Nodes
 
@@ -227,7 +265,16 @@ Use this node with restoration models that take a plain-text prompt. None of the
 
 #### Fibo Edit Prompt
 
-Writes a structured JSON (VGL) caption of the finished photo plus a short imperative edit instruction in the format Fibo 2 expects. Runs on a local vision model via `Load CLIP` or through Claude via the Anthropic API. Anything in `known_facts` overrides the model's guesses. In `auto` mode, close portraits get full detail on people, while group shots and distant scenes mention people only in general terms because describing small figures in detail encourages Fibo 2 to invent extra people. It also runs the yes/no check for sky and water and detects padded borders for outpainting. With Claude, `claude_megapixels` sets how large an image Claude sees (default 2 MP, up to about 3.58 MP). A larger image shows Claude more of the scan's detail, which often gives a better prompt, for about a cent more per prompt. Set `output` to `black and white` to repair a photo without colorizing it: the caption then describes tones instead of colors, and the instruction asks for a black-and-white photograph (see [example 09](#restore-a-damaged-photo-without-colorizing-it)). Only the built-in prompts switch; instructions you've edited are used as written.
+Writes a structured JSON (VGL) caption describing the finished photo and a short edit instruction for Fibo 2.
+
+- `provider` selects a local vision model connected through **Load CLIP** or Claude through the Anthropic API.
+- `known_facts` overrides the model's guesses about the photo. See [example 06](#restore-a-damaged-family-photo) for guidance.
+- `instruction` tells Fibo what to change. For example, specify what should continue beyond each edge of a padded scan.
+- `subject_detail` defaults to `auto`. It describes people in detail for close portraits and more generally for groups and distant scenes. Detailed descriptions of small figures can prompt Fibo to invent extra people.
+- `verify` checks whether sky, clouds, water or snow are present before including them in the caption.
+- `detect_borders` looks for flat padding and adds instructions to extend the scene into it.
+- `claude_megapixels` controls how much detail Claude sees. The default is 2 MP and the maximum is about 3.58 MP. Larger images can improve the prompt but use more input tokens.
+- `output` set to `black and white` makes the caption describe tones and asks Fibo to repair the photo without colorizing it. Only the built-in instructions switch automatically. Custom instructions stay as written. See [example 09](#restore-a-damaged-photo-without-colorizing-it).
 
 <details>
 <summary>Screenshot</summary>
@@ -238,7 +285,16 @@ Writes a structured JSON (VGL) caption of the finished photo plus a short impera
 
 #### Fibo Fast Sampling
 
-Speeds up 50-step Fibo 2 sampling by about 2.6× on an RTX 5080 (about 2 minutes 20 seconds instead of 6 minutes 15 seconds at 3.4 MP) with no visible loss of quality. Place it between `Load Diffusion Model` and `KSampler`. Across the smooth middle steps, it forecasts flow velocity in sigma instead of evaluating every step, reuses the guidance difference from CFG on alternating passes, and skips the negative pass on the final refinement steps when noise is low. Pick `strict` (~2.0×) for an even tighter match to stock 50-step sampling, or `off` to pass the model through unchanged. The `fast` preset (~3.5×) adds block-sparse attention tuned for Fibo 2 after the initial colorization phase (the first 20% of steps), keeping the text's gist tokens dense so colors stay true.
+Place **Fibo Fast Sampling** between **Load Diffusion Model** and **KSampler**. On an RTX 5080, the default `balanced` preset cut a 50-step, 3.4 MP render from about 6 minutes 15 seconds to 2 minutes 20 seconds with no visible quality loss in the test images.
+
+| Preset | Approximate speedup | When to use it |
+| --- | --- | --- |
+| `balanced` (default) | 2.6× | Start here for most restorations. |
+| `strict` | 2.0× | Stay closer to the stock 50-step result. |
+| `fast` | 3.5× | Try more variations quickly when sparse attention is available. |
+| `off` | 1.0× | Pass the model through unchanged for a baseline comparison. |
+
+During the smooth middle steps, the sampler forecasts flow velocity across noise levels and reuses the CFG guidance difference on alternating passes. It skips the negative pass during final refinement when noise is low. After the first 20% of steps, `fast` adds sparse attention while keeping the text's gist tokens dense to preserve colors.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/fibo_fast_benchmarks_dark.png">
@@ -248,11 +304,25 @@ Speeds up 50-step Fibo 2 sampling by about 2.6× on an RTX 5080 (about 2 minutes
 
 #### Color Only
 
-Combines color and broad light and shade from a colorized image with fine full-resolution detail (facial features, hair, texture) from the original, using guided filtering in OKLab so color stays clean along edges. It aligns the colorized output back to the original automatically, even if the image was stretched or center-cropped for the colorizer. With `remove_damage` enabled, it swaps in repaired detail wherever dust, scratches, cracks, or flaking were fixed, and outputs a `damage` mask showing what changed. Eyes get stricter thresholds so catchlights aren't mistaken for specks, while faces that are mostly gone are taken whole from the repair. Set `color` to `none (black and white)` for a black-and-white repair: the result keeps the same light, shade and detail in neutral gray.
+Takes color and broad light and shade from the colorized image and restores fine detail such as facial features, hair and texture from the full-resolution scan.
+
+- **Alignment** runs automatically, even if the colorizer stretched or center-cropped the image. Guided filtering in OKLab keeps color clean along edges.
+- **Damage removal** uses repaired detail where dust, scratches, cracks or flaking were fixed. Enable `remove_damage` and inspect the `damage` mask to see what changed. Stricter thresholds around eyes protect catchlights. When most of a face is missing, the whole face comes from the repair.
+- **Black-and-white repair** keeps the same light, shade and detail in neutral gray. Set `color` to `none (black and white)`.
 
 #### Face Identity Check
 
-Compares every face in the restored output with the matching face in the original using grayscale FaceNet embeddings (so colorization itself isn't counted as a change). Draws color-coded boxes and similarity scores on the `annotated` output (green for same person, yellow to check, red for likely drift), flags missing or newly added faces, and outputs `lowest_similarity` and `report`. See [Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card) for an annotated output, or [Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) to compare scores before and after Color Only.
+Compares matching faces in the original and restored photos using grayscale FaceNet embeddings so colorization alone doesn't count as a change. The `annotated` image shows a box and similarity score for each match.
+
+| Box color | Default similarity | Meaning |
+| --- | --- | --- |
+| 🟢 Green | 0.80 or higher | Likely the same person. |
+| 🟡 Yellow | 0.65 to below 0.80 | Check the face against the scan. |
+| 🔴 Red | Below 0.65 | The face likely changed. |
+
+Adjust `ok_above` and `check_above` to change the thresholds. The node also flags missing or newly added faces and returns `lowest_similarity` and `report`.
+
+See [Restore and colorize a cabinet card](#restore-and-colorize-a-cabinet-card) for an annotated output, or [Keep the original faces in any restoration](#keep-the-original-faces-in-any-restoration) to compare scores before and after Color Only.
 
 ### Pipeline
 
@@ -273,7 +343,19 @@ Generates consistent `filename_prefix` paths for save nodes so all outputs for a
 
 #### QA Gate
 
-Pauses execution until you review and approve the incoming image. The panel shows an interactive before-and-after slider (when `original` is connected), per-face similarity scores, and optional text. **Approve & continue** re-runs the workflow with upstream nodes cached; **New seed & run** rolls a new seed on the node shown in **New seed on**; **Load image...** swaps in an image from disk without re-running upstream nodes. **New seed on** starts at Auto, the nearest seed behind the image (usually its sampler). To get a new prompt instead, or a new seed on any other upstream node, pick that node there. **Everything upstream** changes every seed behind the gate at once, for a whole new take: a new prompt and a new image from it. The choice is saved with the workflow. Because approval matches the exact image and text fingerprint, a new seed or prompt locks the gate again.
+Pauses execution until you review and approve the incoming image. The panel shows an interactive before-and-after slider (when `original` is connected), per-face similarity scores, and optional text. Click a face score to compare that face up close without the boxes. Click **Full photo** to return to the group. Double-click the preview to open the restored image in a new tab (up to 2560 pixels on the long side).
+
+- **Approve & continue** reruns the workflow using cached results from upstream nodes.
+- **New seed & run** changes the seed on the node selected in **New seed on** and reruns the workflow.
+- **Load image...** replaces the current image with one from disk without rerunning upstream nodes.
+
+**New seed on** controls which seeds change when you click **New seed & run**.
+
+- **Auto** picks the nearest upstream seed on the image branch, usually the sampler's.
+- **Select a node by name** to change only its seed. Choose the prompt writer to generate a new prompt.
+- **Everything upstream** changes all available upstream seeds for a new prompt and a new image. This option appears when more than one seed is available.
+
+The workflow saves your selection. Approval applies to the exact image and text you reviewed, so a changed image or prompt pauses the gate again.
 
 For unattended batches, set `auto_approve_faces` to pass photos automatically when every face is judged at or above the threshold (with none missing, added, or too small to judge). The `held` boolean marks the rest so a batch can save them for review. The panel is shown during a run in [Approve, animate and publish a restored photo](#approve-animate-and-publish-a-restored-photo).
 
@@ -290,7 +372,15 @@ Pauses execution for video clips with audio playback, using the same approval fl
 
 #### Web Export
 
-Writes fixed-name, web-ready files on every run: `before` and `after` stills resized to matching pixel dimensions (AVIF, WebP, or JPEG) and a `<name>.json` manifest listing them. When a `video` is connected, it also exports a fast-start H.264 MP4 and a first-frame poster image.
+Writes web-ready files with consistent names on every run. The last part of `prefix` determines `<name>`.
+
+- `<name>_before.<ext>` and `<name>_after.<ext>` are stills with identical pixel dimensions in AVIF, WebP or JPEG.
+- `<name>.json` lists the files, caption and dimensions.
+
+Connecting `video` adds two files.
+
+- `<name>_video.mp4` is a fast-start H.264 video.
+- `<name>_poster.<ext>` shows the first video frame.
 
 #### Run If
 
