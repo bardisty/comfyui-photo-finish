@@ -13,7 +13,7 @@
    ],
    "size": [
     525,
-    525
+    350
    ],
    "flags": {},
    "order": 0,
@@ -21,27 +21,27 @@
    "showAdvanced": null,
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Photo Finish / Example 01",
    "properties": {},
    "widgets_values": [
-    "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same target colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\nTo run this on your own photo, look at the **green nodes**, whose titles start with **Change:** (the image loader and Smart Grain). Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Download [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Finish a faded print\nRemove yellowing and restore deep blacks in a faded studio print. No models required.\n\n### Run the example\n1. Save [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the suits and shoes for deep blacks and the dresses for highlight detail.\n\n### Use your own photo\nLoad your scan. Match **Smart Grain** to the film format and ISO. Check the shadows before increasing contrast on another print.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Wedding party, 1920–1930. State Library of Queensland, Flickr Commons. No known copyright restrictions.*"
    ],
    "widgets_values_named": {
-    "text": "## Finish a faded print\n\nThis example needs no models. The photo is a studio portrait from the 1920s, and the print has yellowed and lost its blacks. The Smart nodes take the yellow cast out, give it back a deep black and a clean white, and add film grain sized for a medium-format negative.\n\nThe same settings work on a different photo, because every node measures the image first. On a modern color photo, Smart Saturation will move the colors toward the same target colorfulness, and Smart Color Balance backs off on scenes whose most neutral pixels are clearly colored, like grass and sky.\n\nTo run this on your own photo, look at the **green nodes**, whose titles start with **Change:** (the image loader and Smart Grain). Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo is a wedding party from 1920 to 1930, from the State Library of Queensland's collection on Flickr Commons (no known copyright restrictions). Download [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Finish a faded print\nRemove yellowing and restore deep blacks in a faded studio print. No models required.\n\n### Run the example\n1. Save [wedding_party_1920s.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wedding_party_1920s.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the suits and shoes for deep blacks and the dresses for highlight detail.\n\n### Use your own photo\nLoad your scan. Match **Smart Grain** to the film format and ISO. Check the shadows before increasing contrast on another print.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Wedding party, 1920–1930. State Library of Queensland, Flickr Commons. No known copyright restrictions.*"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
     50,
-    730
+    525
    ],
    "size": [
     525,
-    450
+    275
    ],
    "flags": {},
    "order": 1,
@@ -49,16 +49,16 @@
    "showAdvanced": null,
    "inputs": [],
    "outputs": [],
-   "title": "The Smart nodes",
+   "title": "Finishing order",
    "properties": {},
    "widgets_values": [
-    "These are four of the Smart nodes, in the order that works best. Each one measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Color Balance** removes a color cast at strength 0.7.\n- **Smart Tone** moves the black and white points all the way to 0.03 and 0.97 OKLab lightness (strength 1.0), with a soft roll-off instead of clipping. Its defaults (0.06, 0.95 and strength 0.6) are gentler; this print's shadows need the full move to turn black again.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85 and leaves near-monochrome images alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture already in the image. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
+    "| Node | What to check |\n| --- | --- |\n| **Smart Color Balance** | Reduce the color cast at strength 0.7. |\n| **Smart Tone** | Target 0.03 and 0.97 OKLab lightness at strength 1.0. The gentler default leaves this print’s shadows gray. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Grain** | Medium format ISO 200. Account for existing texture after resizing. |\n\nEach node reports its measurements. Grain goes last."
    ],
    "widgets_values_named": {
-    "text": "These are four of the Smart nodes, in the order that works best. Each one measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Color Balance** removes a color cast at strength 0.7.\n- **Smart Tone** moves the black and white points all the way to 0.03 and 0.97 OKLab lightness (strength 1.0), with a soft roll-off instead of clipping. Its defaults (0.06, 0.95 and strength 0.6) are gentler; this print's shadows need the full move to turn black again.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85 and leaves near-monochrome images alone.\n- **Smart Grain** adds medium-format ISO 200 grain, minus the texture already in the image. It runs last.\n\nSmart Halation is left out, because its red-orange glow doesn't belong on a black-and-white print."
+    "text": "| Node | What to check |\n| --- | --- |\n| **Smart Color Balance** | Reduce the color cast at strength 0.7. |\n| **Smart Tone** | Target 0.03 and 0.97 OKLab lightness at strength 1.0. The gentler default leaves this print’s shadows gray. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Grain** | Medium format ISO 200. Account for existing texture after resizing. |\n\nEach node reports its measurements. Grain goes last."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 3,
@@ -161,8 +161,8 @@
     "image": "wedding_party_1920s.jpg",
     "upload": "image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -854,8 +854,8 @@
     "control_after_generate": "fixed",
     "account_for_existing": true
    },
-   "color": "#232",
-   "bgcolor": "#353",
+   "color": "#223544",
+   "bgcolor": "#2c4557",
    "title": "Change: Smart Grain (film format and ISO)"
   },
   {
@@ -935,7 +935,8 @@
    "widgets_values_named": {
     "filename_prefix": "photo_finish_examples/wedding_party_finished"
    },
-   "color": "#a14a4a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 9,
@@ -1008,7 +1009,9 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -1073,12 +1076,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
     625,
-    1275
+    850
    ],
    "color": "#b58b2a",
    "flags": {}

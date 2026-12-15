@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    875
+    475
    ],
    "flags": {},
    "order": 0,
@@ -22,15 +22,15 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Photo Finish / Example 11",
    "widgets_values": [
-    "## Extend a tightly cropped photo\n\n**A 1917 studio portrait framed so tightly that her cap touches the top edge and the post runs off the bottom, restored, colorized and extended on all four sides, with no edge where the print used to end.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. If your print has a worn or pale border, drag the handles just inside it: Fibo reads a pale border as a mount and frames the photo in white instead of extending it.\n2. **Pad Image for Outpainting** adds a flat gray band around the photo: 256 px at the top, 168 on the left and right and 128 at the bottom, which turns the 2207 x 2796 scan into a 2543 x 3180 frame. Change the four numbers to extend only the sides you need. Extend where the new parts are simple, like sky, sea, grass or a plain backdrop: below seated people, Fibo has to invent legs and furniture.\n3. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n4. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. **subject_detail** is set to portrait, so the caption describes her costume: on auto, a figure this small counts as a scene, and the caption leaves her out. Writing on the photo stays out of the caption too, so Fibo doesn't paint a second copy into the extension.\n5. **Known facts** give the costume's colors and the painted backdrop. Each color names a visible area (\"the wide red band from under the stars to the waist\", \"the dark panel on the right side as you look at her\"): named only by garment, the red stripe came out navy. Without the backdrop described, Fibo turned the painted sky and sea into a real seascape and moved the horizon.\n6. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**: more sky above her cap, more of the painted sea at the sides, more of the post below.\n7. **Use Color Only** is off, so Fibo's result goes to the finish, and the photo and the new bands share one surface. Turn it on to keep the scan's exact face and fine detail through **Color Only**: the scan's dust, paper texture and grain then stop where the bands begin, and that shows as an edge.\n8. Four of the Smart nodes finish it.\n9. **QA Gate** stops the run so you can compare the result with the scan and check the face score. The finished photo and the web files wait for your approval.\n10. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows the American film actress Francelia Billington in 1917, from the J. Willis Sayre Collection of Theatrical Photographs, via Wikimedia Commons (public domain). Download [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Save [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup**. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Name visible areas and the painted background in **Known facts**. Leave **Use Color Only** off for continuous texture across the new edges.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews  \n**Orange** sampling / **Black** model loaders / **Gray** processing\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Extend a tightly cropped photo\n\n**A 1917 studio portrait framed so tightly that her cap touches the top edge and the post runs off the bottom, restored, colorized and extended on all four sides, with no edge where the print used to end.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. If your print has a worn or pale border, drag the handles just inside it: Fibo reads a pale border as a mount and frames the photo in white instead of extending it.\n2. **Pad Image for Outpainting** adds a flat gray band around the photo: 256 px at the top, 168 on the left and right and 128 at the bottom, which turns the 2207 x 2796 scan into a 2543 x 3180 frame. Change the four numbers to extend only the sides you need. Extend where the new parts are simple, like sky, sea, grass or a plain backdrop: below seated people, Fibo has to invent legs and furniture.\n3. The padded photo is scaled to at most 3.3 MP for Fibo 2.\n4. **Fibo Edit Prompt** finds the flat band, describes the photo without it, and adds an instruction to extend the scene into it. **subject_detail** is set to portrait, so the caption describes her costume: on auto, a figure this small counts as a scene, and the caption leaves her out. Writing on the photo stays out of the caption too, so Fibo doesn't paint a second copy into the extension.\n5. **Known facts** give the costume's colors and the painted backdrop. Each color names a visible area (\"the wide red band from under the stars to the waist\", \"the dark panel on the right side as you look at her\"): named only by garment, the red stripe came out navy. Without the backdrop described, Fibo turned the painted sky and sea into a real seascape and moved the horizon.\n6. **Fibo 2 Dev** restores, colorizes and extends the photo in 50 steps, accelerated by **Fibo Fast Sampling**: more sky above her cap, more of the painted sea at the sides, more of the post below.\n7. **Use Color Only** is off, so Fibo's result goes to the finish, and the photo and the new bands share one surface. Turn it on to keep the scan's exact face and fine detail through **Color Only**: the scan's dust, paper texture and grain then stop where the bands begin, and that shows as an edge.\n8. Four of the Smart nodes finish it.\n9. **QA Gate** stops the run so you can compare the result with the scan and check the face score. The finished photo and the web files wait for your approval.\n10. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nEverything Fibo adds outside the scan is invented: believable, but not what was there. Check it by eye.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows the American film actress Francelia Billington in 1917, from the J. Willis Sayre Collection of Theatrical Photographs, via Wikimedia Commons (public domain). Download [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Restore, colorize & extend (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Save [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup**. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Name visible areas and the painted background in **Known facts**. Leave **Use Color Only** off for continuous texture across the new edges.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews  \n**Orange** sampling / **Black** model loaders / **Gray** processing\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 2,
@@ -41,7 +41,7 @@
    ],
    "size": [
     575,
-    400
+    275
    ],
    "flags": {},
    "order": 1,
@@ -50,15 +50,15 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Models",
+   "title": "Models and prompt setup",
    "widgets_values": [
-    "## Models\n\nFibo 2 needs fibo2_dev_int8_convrot in `diffusion_models/`, qwen3vl_4b_bf16 in `text_encoders/` and flux2-vae in `vae/`, all from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0).\n\nThe prompt's vision model is qwen3.5_9b_w4a8_gptq in `text_encoders/`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image). To use Claude instead, set provider to claude and put an API key in `ComfyUI/user/anthropic_api_key.txt`. One prompt costs a few cents, and Claude writes a better caption: the results in the README were made with it.\n\nQA Gate downloads FaceNet weights (about 110 MB) the first time it runs.\n\nDownload links for the Fibo 2 and Qwen models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
+    "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges.\n\n**First run**  FaceNet downloads about 110 MB for face checks."
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nFibo 2 needs fibo2_dev_int8_convrot in `diffusion_models/`, qwen3vl_4b_bf16 in `text_encoders/` and flux2-vae in `vae/`, all from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0).\n\nThe prompt's vision model is qwen3.5_9b_w4a8_gptq in `text_encoders/`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image). To use Claude instead, set provider to claude and put an API key in `ComfyUI/user/anthropic_api_key.txt`. One prompt costs a few cents, and Claude writes a better caption: the results in the README were made with it.\n\nQA Gate downloads FaceNet weights (about 110 MB) the first time it runs.\n\nDownload links for the Fibo 2 and Qwen models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
+    "text": "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges.\n\n**First run**  FaceNet downloads about 110 MB for face checks."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 3,
@@ -160,8 +160,8 @@
     "image": "francelia_billington_1917.jpg",
     "upload": "image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -297,8 +297,8 @@
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 5,
@@ -550,8 +550,8 @@
     "photo_name": "francelia-billington-1917",
     "folder": "photo_finish_examples"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 6,
@@ -629,7 +629,9 @@
    ],
    "widgets_values_named": {
     "filename_prefix": "ComfyUI"
-   }
+   },
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 7,
@@ -1159,8 +1161,8 @@
    "widgets_values_named": {
     "value": "American film actress Francelia Billington in 1917, in a patriotic satin costume. Her peaked cap is red, with a white ruched band. The top of the dress, with the shoulders and the short sleeves, is blue, with three white stars on the chest. Below the stars, a wide red band runs across the dress down to the waist. On the skirt, the dark panel on the right side as you look at her is red, from the waist to the hem; the light panels on either side of it are white, and the panel at the far left is blue. Her bloomers are blue satin with white buttons at the knee, with blue ruffled ties at her ankles over striped shoes. She stands on a wooden post. Behind her is a painted studio backdrop: a soft cloudy sky that fills most of the frame, and a painted calm sea below it, with the horizon at the height of her knees."
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 12,
@@ -1271,7 +1273,9 @@
     "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
     "type": "stable_diffusion",
     "device": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 13,
@@ -1633,8 +1637,8 @@
     "claude_megapixels": 2,
     "output": "color"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 14,
@@ -1692,7 +1696,9 @@
    ],
    "title": "Prompt (JSON caption + instruction)",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 15,
@@ -1784,7 +1790,9 @@
    "widgets_values_named": {
     "unet_name": "fibo2_dev_int8_convrot.safetensors",
     "weight_dtype": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 33,
@@ -1992,7 +2000,9 @@
     "clip_name": "qwen3vl_4b_bf16.safetensors",
     "type": "fibo2",
     "device": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 17,
@@ -2065,7 +2075,9 @@
    ],
    "widgets_values_named": {
     "vae_name": "flux2-vae.safetensors"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 18,
@@ -2541,7 +2553,9 @@
     "sampler_name": "euler",
     "scheduler": "simple",
     "denoise": 1
-   }
+   },
+   "color": "#50321f",
+   "bgcolor": "#764723"
   },
   {
    "id": 20,
@@ -2693,7 +2707,9 @@
    ],
    "widgets_values_named": {
     "filename_prefix": "ComfyUI"
-   }
+   },
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 22,
@@ -2903,8 +2919,8 @@
     "damage_sensitivity": 1.5,
     "color": "from the colorized image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 23,
@@ -2960,7 +2976,9 @@
      "links": null
     }
    ],
-   "title": "Damage taken from Fibo (white)"
+   "title": "Damage taken from Fibo (white)",
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 24,
@@ -3680,7 +3698,7 @@
    ],
    "size": [
     575,
-    350
+    150
    ],
    "flags": {},
    "order": 8,
@@ -3689,15 +3707,15 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "The stop",
+   "title": "Review before saving",
    "widgets_values": [
-    "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face score, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands by eye: everything there is Fibo's.\n\nIf her face drifted, turn on **Use Color Only** to keep the scan's face, at the cost of a visible edge where the bands begin."
+    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If the face drifted, enable **Use Color Only** and check for seams where the scan texture ends.\n\nPress **Approve & continue** to save the approved result."
    ],
    "widgets_values_named": {
-    "text": "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face score, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe gate scores only the faces. Look at the new bands by eye: everything there is Fibo's.\n\nIf her face drifted, turn on **Use Color Only** to keep the scan's face, at the cost of a visible edge where the bands begin."
+    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If the face drifted, enable **Use Color Only** and check for seams where the scan texture ends.\n\nPress **Approve & continue** to save the approved result."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 29,
@@ -3991,7 +4009,8 @@
    "widgets_values_named": {
     "filename_prefix": "ComfyUI"
    },
-   "color": "#a14a4a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 31,
@@ -4213,7 +4232,7 @@
      "links": null
     }
    ],
-   "title": "Change: Web Export (caption)",
+   "title": "Save: Web Export (edit caption)",
    "widgets_values": [
     "photo_finish/web/photo",
     "Francelia Billington, American film actress, 1917",
@@ -4232,8 +4251,8 @@
     "video_long_side": 1920,
     "video_crf": 24
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 32,
@@ -4306,7 +4325,9 @@
    "outputs": [],
    "title": "Compare (needs Nodes 2.0): before vs after",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 34,
@@ -4373,8 +4394,8 @@
    "widgets_values_named": {
     "value": false
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 35,
@@ -4651,8 +4672,8 @@
     "bottom": 128,
     "feathering": 40
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   }
  ],
  "links": [
@@ -5061,12 +5082,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
     675,
-    1075
+    625
    ],
    "color": "#b58b2a",
    "flags": {}

@@ -13,7 +13,7 @@
    ],
    "size": [
     525,
-    575
+    350
    ],
    "flags": {},
    "order": 0,
@@ -21,27 +21,27 @@
    "showAdvanced": null,
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Photo Finish / Example 03",
    "properties": {},
    "widgets_values": [
-    "## Finish a generated image\n\nThis example needs no models. The image is a render from Z-Image Turbo. Like most generated images, it's too clean to pass for a photograph. It has almost none of the fine grain that film or a camera sensor leaves, and its shadows stop at a milky gray instead of going black.\n\nThe Smart nodes measure that and correct it. Smart Tone gives the shadows a deep black, Smart Halation adds a faint red-orange glow around the headlights and string lights, and Smart Grain adds 35mm ISO 400 grain, minus the little texture that the render already has.\n\nTo finish your own render, load it in place of this one. The settings don't need to change, because every node measures the image first.\n\n**Green nodes**, whose titles start with **Change:**, mark the image loader and Smart Grain (in case you want a different film format or ISO). Those inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe render was made with ComfyUI's Z-Image Turbo template. Download [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Save [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
    ],
    "widgets_values_named": {
-    "text": "## Finish a generated image\n\nThis example needs no models. The image is a render from Z-Image Turbo. Like most generated images, it's too clean to pass for a photograph. It has almost none of the fine grain that film or a camera sensor leaves, and its shadows stop at a milky gray instead of going black.\n\nThe Smart nodes measure that and correct it. Smart Tone gives the shadows a deep black, Smart Halation adds a faint red-orange glow around the headlights and string lights, and Smart Grain adds 35mm ISO 400 grain, minus the little texture that the render already has.\n\nTo finish your own render, load it in place of this one. The settings don't need to change, because every node measures the image first.\n\n**Green nodes**, whose titles start with **Change:**, mark the image loader and Smart Grain (in case you want a different film format or ISO). Those inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe render was made with ComfyUI's Z-Image Turbo template. Download [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Save [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
     50,
-    780
+    525
    ],
    "size": [
     525,
-    500
+    250
    ],
    "flags": {},
    "order": 1,
@@ -49,16 +49,16 @@
    "showAdvanced": null,
    "inputs": [],
    "outputs": [],
-   "title": "The Smart nodes",
+   "title": "Finishing order",
    "properties": {},
    "widgets_values": [
-    "Each node measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6, with a soft roll-off instead of clipping.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85. Z-Image's colors are already close to that, so it barely changes this render, but it would tone down a more vivid one.\n- **Smart Halation** adds a red-orange glow just past bright highlight edges.\n- **Smart Grain** adds 35mm ISO 400 grain, minus the texture that's already in the image. It runs last, after any resizing.\n\nSmart Color Balance is left out. A render has no color cast to remove, and on a scene at dusk it would only push the warm light toward neutral."
+    "| Node | What to check |\n| --- | --- |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Halation** | Add a faint red-orange glow around bright edges. |\n| **Smart Grain** | 35mm ISO 400. Account for existing texture after resizing. |\n\nLeaving **Smart Color Balance** out preserves the warm dusk light."
    ],
    "widgets_values_named": {
-    "text": "Each node measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6, with a soft roll-off instead of clipping.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85. Z-Image's colors are already close to that, so it barely changes this render, but it would tone down a more vivid one.\n- **Smart Halation** adds a red-orange glow just past bright highlight edges.\n- **Smart Grain** adds 35mm ISO 400 grain, minus the texture that's already in the image. It runs last, after any resizing.\n\nSmart Color Balance is left out. A render has no color cast to remove, and on a scene at dusk it would only push the warm light toward neutral."
+    "text": "| Node | What to check |\n| --- | --- |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Halation** | Add a faint red-orange glow around bright edges. |\n| **Smart Grain** | 35mm ISO 400. Account for existing texture after resizing. |\n\nLeaving **Smart Color Balance** out preserves the warm dusk light."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 3,
@@ -161,8 +161,8 @@
     "image": "generated_cafe_at_dusk.jpg",
     "upload": "image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -892,8 +892,8 @@
     "control_after_generate": "fixed",
     "account_for_existing": true
    },
-   "color": "#232",
-   "bgcolor": "#353",
+   "color": "#223544",
+   "bgcolor": "#2c4557",
    "title": "Change: Smart Grain (film format and ISO)"
   },
   {
@@ -973,7 +973,8 @@
    "widgets_values_named": {
     "filename_prefix": "photo_finish_examples/generated_cafe_finished"
    },
-   "color": "#a14a4a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 9,
@@ -1046,7 +1047,9 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -1111,12 +1114,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
     625,
-    1375
+    825
    ],
    "color": "#b58b2a",
    "flags": {}

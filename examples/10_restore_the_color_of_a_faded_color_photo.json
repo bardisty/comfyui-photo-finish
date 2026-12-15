@@ -13,7 +13,7 @@
    ],
    "size": [
     525,
-    525
+    375
    ],
    "flags": {},
    "order": 0,
@@ -22,26 +22,26 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Photo Finish / Example 10",
    "widgets_values": [
-    "## Restore the color of a faded color photo\n\nThis example needs no models. The photo is a color slide from 1974, and its dyes have faded unevenly. The whole picture has gone red and magenta, the blacks are milky and the whites are dull. Smart Color Balance, in its faded color print mode, matches the three color channels' black and white points and then white-balances what's left. Smart Tone gives back deep blacks and clean whites, and Smart Saturation brings back some of the color that fading took.\n\nOn a faded photo, the default white balance mode removes only about half of the cast, because it applies one correction across the whole range, and fading isn't the same in the shadows as in the highlights. Use faded color print for prints and slides that have turned red, magenta or yellow over the years. Keep white balance for photos whose colors are meant to be strong, like a sunset: the faded mode reads any difference between the channels as fading.\n\nTo run this on your own photo, look at the **green nodes**, whose titles start with **Change:** (the image loader, Smart Color Balance and Smart Grain). Raise Smart Color Balance's strength toward 1 for a badly faded photo. Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows a child laying pennies on the track at the Albuquerque, New Mexico, train station, waiting for the Southwest Limited to flatten them as a souvenir. Charles O'Rear took it in June 1974 for the EPA's DOCUMERICA project, and it's in the US National Archives (no known copyright restrictions). Download [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/albuquerque_pennies_1974.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Restore the color of a faded color photo\nRecover a 1974 slide whose shadows and highlights faded at different rates. No models required.\n\n### Run the example\n1. Save [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/albuquerque_pennies_1974.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Compare shadows and highlights for remaining magenta. Check skin tones before adding more saturation.\n\n### Use your own photo\nChoose `faded color print` for aging dyes. Use `white balance` for an overall lighting cast. Match the grain to your film.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Albuquerque, June 1974. Charles O’Rear, EPA DOCUMERICA, US National Archives. No known copyright restrictions.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore the color of a faded color photo\n\nThis example needs no models. The photo is a color slide from 1974, and its dyes have faded unevenly. The whole picture has gone red and magenta, the blacks are milky and the whites are dull. Smart Color Balance, in its faded color print mode, matches the three color channels' black and white points and then white-balances what's left. Smart Tone gives back deep blacks and clean whites, and Smart Saturation brings back some of the color that fading took.\n\nOn a faded photo, the default white balance mode removes only about half of the cast, because it applies one correction across the whole range, and fading isn't the same in the shadows as in the highlights. Use faded color print for prints and slides that have turned red, magenta or yellow over the years. Keep white balance for photos whose colors are meant to be strong, like a sunset: the faded mode reads any difference between the channels as fading.\n\nTo run this on your own photo, look at the **green nodes**, whose titles start with **Change:** (the image loader, Smart Color Balance and Smart Grain). Raise Smart Color Balance's strength toward 1 for a badly faded photo. Their inputs are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows a child laying pennies on the track at the Albuquerque, New Mexico, train station, waiting for the Southwest Limited to flatten them as a souvenir. Charles O'Rear took it in June 1974 for the EPA's DOCUMERICA project, and it's in the US National Archives (no known copyright restrictions). Download [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/albuquerque_pennies_1974.jpg) and copy it to `ComfyUI/input/`.\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Restore the color of a faded color photo\nRecover a 1974 slide whose shadows and highlights faded at different rates. No models required.\n\n### Run the example\n1. Save [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/albuquerque_pennies_1974.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Compare shadows and highlights for remaining magenta. Check skin tones before adding more saturation.\n\n### Use your own photo\nChoose `faded color print` for aging dyes. Use `white balance` for an overall lighting cast. Match the grain to your film.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews\n\n*Albuquerque, June 1974. Charles O’Rear, EPA DOCUMERICA, US National Archives. No known copyright restrictions.*"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
     50,
-    730
+    550
    ],
    "size": [
     525,
-    450
+    275
    ],
    "flags": {},
    "order": 1,
@@ -50,15 +50,15 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "The Smart nodes",
+   "title": "Finishing order",
    "widgets_values": [
-    "These are four of the Smart nodes, in the order that works best. Each one measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Color Balance**, in faded color print mode at strength 0.85, moves each color channel's black and white points toward their average, then removes the cast that's left.\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6, with a soft roll-off instead of clipping.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85. The fading took more color than its 1.25x limit gives back, so the result stays a little soft, as a photo from 1974 should.\n- **Smart Grain** adds 35mm ISO 100 grain, like the slide film of the time, minus the grain already in the scan. It runs last.\n\nSmart Halation is left out, because a real photo already has whatever glow its film gave it."
+    "| Node | What to check |\n| --- | --- |\n| **Smart Color Balance** | Align channel endpoints, then correct the remaining cast at strength 0.85. |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. The 1.25× gain limit keeps this slide slightly muted. |\n| **Smart Grain** | 35mm ISO 100. Account for existing texture after resizing. |\n\nEach node reports its measurements. Grain goes last."
    ],
    "widgets_values_named": {
-    "text": "These are four of the Smart nodes, in the order that works best. Each one measures the image, corrects it toward a target and prints what it measured and changed.\n\n- **Smart Color Balance**, in faded color print mode at strength 0.85, moves each color channel's black and white points toward their average, then removes the cast that's left.\n- **Smart Tone** moves the black and white points toward 0.06 and 0.95 OKLab lightness at strength 0.6, with a soft roll-off instead of clipping.\n- **Smart Saturation** pulls colorfulness toward 0.12 at strength 0.85. The fading took more color than its 1.25x limit gives back, so the result stays a little soft, as a photo from 1974 should.\n- **Smart Grain** adds 35mm ISO 100 grain, like the slide film of the time, minus the grain already in the scan. It runs last.\n\nSmart Halation is left out, because a real photo already has whatever glow its film gave it."
+    "text": "| Node | What to check |\n| --- | --- |\n| **Smart Color Balance** | Align channel endpoints, then correct the remaining cast at strength 0.85. |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. The 1.25× gain limit keeps this slide slightly muted. |\n| **Smart Grain** | 35mm ISO 100. Account for existing texture after resizing. |\n\nEach node reports its measurements. Grain goes last."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 3,
@@ -161,8 +161,8 @@
     "image": "albuquerque_pennies_1974.jpg",
     "upload": "image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -299,8 +299,8 @@
     "max_gain": 1.25,
     "mode": "faded color print"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 5,
@@ -877,8 +877,8 @@
     "control_after_generate": "fixed",
     "account_for_existing": true
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 8,
@@ -957,7 +957,8 @@
    "widgets_values_named": {
     "filename_prefix": "photo_finish_examples/albuquerque_pennies_restored"
    },
-   "color": "#a14a4a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 9,
@@ -1030,7 +1031,9 @@
    "outputs": [],
    "title": "Compare (needs Nodes 2.0): the scan vs restored",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
@@ -1095,12 +1098,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
     625,
-    1275
+    875
    ],
    "color": "#b58b2a",
    "flags": {}

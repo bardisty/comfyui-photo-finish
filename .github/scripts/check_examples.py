@@ -1,8 +1,8 @@
 """Checks the example workflows: each one parses, has a template thumbnail next to it, and names the pack of every
 node (comfy-core for ComfyUI's own), so ComfyUI's missing-node dialog can offer to install or update it. Every model file a
 node loads carries a download link for the missing-models dialog, and the settings to check before a run are favorited
-(listed in the properties panel) on nodes colored green, whose titles start with "Change:" so the cue works without
-color. A note's text is the same in widgets_values and widgets_values_named."""
+(listed in the properties panel) on blue "Change:" nodes or on the red Web Export node for its caption.
+A note's text is the same in widgets_values and widgets_values_named."""
 
 import json
 import pathlib
@@ -11,7 +11,15 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PACKS = {"PhotoFinish": "photo-finish", "MiniMaxH3Pro": "minimax-h3-pro"}
 MODEL_EXTS = (".safetensors", ".ckpt", ".pt", ".pth", ".gguf")
-GREEN = ("#232", "#353")
+BLUE = ("#223544", "#2c4557")
+ROLES = {
+    ("#302219", "#3c3023"): {"MarkdownNote", "Note"},
+    ("#21382b", "#2c4c3a"): {"PreviewImage", "PreviewAny", "MaskPreview", "ImageCompare"},
+    ("#52282b", "#71373b"): {"SaveImage", "SaveVideo", "PhotoFinishWebExport"},
+    ("#222", "#000"): {"CLIPLoader", "UNETLoader", "VAELoader", "LatentUpscaleModelLoader"},
+    ("#50321f", "#764723"): {"KSampler", "SamplerCustomAdvanced"},
+}
+NODE_COLORS = {kind: colors for colors, kinds in ROLES.items() for kind in kinds}
 FRONTEND_ONLY = {"MarkdownNote", "Note"}
 
 problems = []
@@ -35,11 +43,12 @@ for path in examples:
         got = node.get("properties", {}).get("cnr_id")
         if got != pack:
             problems.append("%s: node %s (%s) has cnr_id %r, expected %r" % (path.name, node["id"], node["type"], got, pack))
-        green = (node.get("color"), node.get("bgcolor")) == GREEN
-        if green != (node.get("title") or "").startswith("Change:"):
-            problems.append("%s: node %s (%s) is %s but its title %r %s with \"Change:\""
-                            % (path.name, node["id"], node["type"], "green" if green else "not green", node.get("title"),
-                               "doesn't start" if green else "starts"))
+        colors = (node.get("color"), node.get("bgcolor"))
+        editable = (node.get("title") or "").startswith("Change:")
+        expected = NODE_COLORS.get(node["type"], BLUE if editable else (None, None))
+        if colors != expected or editable != (colors == BLUE):
+            problems.append("%s: node %s (%s) has colors %r, expected %r. Only blue settings use Change: titles."
+                            % (path.name, node["id"], node["type"], colors, expected))
         named = (node.get("widgets_values_named") or {}).get("text")
         if node["type"] in FRONTEND_ONLY and named is not None and named != (node.get("widgets_values") or [None])[0]:
             problems.append("%s: note %s (%r) has different text in widgets_values_named" % (path.name, node["id"], node.get("title")))
@@ -67,8 +76,9 @@ for path in examples:
         if fav.get("widgetName") not in widgets:
             problems.append("%s: favorite %r: node %s has no widget %r"
                             % (path.name, fav, node["id"], fav.get("widgetName")))
-        if (node.get("color"), node.get("bgcolor")) != GREEN:
-            problems.append("%s: favorited node %s (%s) isn't colored green %s/%s" % ((path.name, node["id"], node["type"]) + GREEN))
+        export_caption = node["type"] == "PhotoFinishWebExport" and fav.get("widgetName") == "caption"
+        if not export_caption and (node.get("color"), node.get("bgcolor")) != BLUE:
+            problems.append("%s: favorited input %r needs a blue settings node" % (path.name, fav))
 
 print("\n".join(problems) or "%d example workflows OK" % len(examples))
 sys.exit(1 if problems else 0)

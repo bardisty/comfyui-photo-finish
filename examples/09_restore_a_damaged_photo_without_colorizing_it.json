@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    875
+    500
    ],
    "flags": {},
    "order": 0,
@@ -22,15 +22,15 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Read me",
+   "title": "Photo Finish / Example 09",
    "widgets_values": [
-    "## Restore a damaged photo without colorizing it\n\n**The damaged print from example 06, repaired by Fibo 2 and kept black and white, with every tone as light or as dark as it is in the scan.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. To crop a border, or to straighten a photo of a print taken at an angle, drag the handles onto the print's corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B), with **output** set to black and white. Set provider to claude for a better caption. The caption describes each thing by its tone (white, mid-gray, black) and never by a color, and the instruction asks for a black-and-white photograph. Keep colors out of the known facts, or Fibo paints them in.\n4. **Fibo 2 Dev** repairs the photo in 50 steps, accelerated by **Fibo Fast Sampling**. Its negative prompt rules out color tints and sepia, where the color examples rule out monochrome.\n5. **Color Only** takes Fibo's repairs and broad light and shade, and the fine detail and faces from the full-size scan, with **color** set to none so the result is neutral gray. Turn off **Use Color Only** to finish Fibo's own redraw instead.\n6. **Smart Tone** sets the black and white points, and **Smart Grain** adds grain with no color in it.\n7. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval.\n8. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nTo keep a photo black and white in example 02 or 06 instead, set **output** on Fibo Edit Prompt and **color** on Color Only, and change the negative prompt as here.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows Anders Wallin, a widower, with his daughters Anna, Hilda, Berta and Gerda, by Carl Jette, probably in Nyköping, Sweden, around 1907. The small portrait at the top left is their mother, Sofia Jansdotter Wallin, who died in 1883. It's in the public domain, from Wikimedia Commons. Download [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Repair in black and white (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "## Restore a damaged photo without colorizing it\nRepair the same print as Example 06 in black and white. The prompt describes tones and **Color Only** uses `color` set to `none`.\n\n### Run the example\n1. Save [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup**. Keep the full scan for this example.\n3. Check **Known facts** before running. They guide the local prompt writer.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw. Bypassing the node passes the scan through.\n\n### Use your own photo\nSet the crop, output name and web caption. Describe people, place and year in **Known facts**. Leave out colors so Fibo keeps the print neutral.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews  \n**Orange** sampling / **Black** model loaders / **Gray** processing\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore a damaged photo without colorizing it\n\n**The damaged print from example 06, repaired by Fibo 2 and kept black and white, with every tone as light or as dark as it is in the scan.**\n\n1. **Perspective Correct** passes the whole scan on, since its handles sit on the image's corners. To crop a border, or to straighten a photo of a print taken at an angle, drag the handles onto the print's corners.\n2. The photo is scaled to at most 3.3 MP for Fibo 2.\n3. **Fibo Edit Prompt** writes the edit prompt with a local vision model (Qwen3.5 9B), with **output** set to black and white. Set provider to claude for a better caption. The caption describes each thing by its tone (white, mid-gray, black) and never by a color, and the instruction asks for a black-and-white photograph. Keep colors out of the known facts, or Fibo paints them in.\n4. **Fibo 2 Dev** repairs the photo in 50 steps, accelerated by **Fibo Fast Sampling**. Its negative prompt rules out color tints and sepia, where the color examples rule out monochrome.\n5. **Color Only** takes Fibo's repairs and broad light and shade, and the fine detail and faces from the full-size scan, with **color** set to none so the result is neutral gray. Turn off **Use Color Only** to finish Fibo's own redraw instead.\n6. **Smart Tone** sets the black and white points, and **Smart Grain** adds grain with no color in it.\n7. **QA Gate** stops the run so you can compare the result with the scan and check the face scores. The finished photo and the web files wait for your approval.\n8. The approved photo is saved, and **Web Export** writes the before and after for a web page.\n\nTo keep a photo black and white in example 02 or 06 instead, set **output** on Fibo Edit Prompt and **color** on Color Only, and change the negative prompt as here.\n\n**Green nodes**, whose titles start with **Change:**, mark what to change for your own photo. Their inputs (other than the corner handles on Perspective Correct) are also grouped under **Favorited inputs** in the properties panel (top right, with no node selected).\n\nThe photo shows Anders Wallin, a widower, with his daughters Anna, Hilda, Berta and Gerda, by Carl Jette, probably in Nyköping, Sweden, around 1907. The small portrait at the top left is their mother, Sofia Jansdotter Wallin, who died in 1883. It's in the public domain, from Wikimedia Commons. Download [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) and copy it to `ComfyUI/input/`.\n\nThe models it needs, with links, are in the Models note in group 4, Repair in black and white (Fibo 2 Dev).\n\nThe compare node needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). In the classic look it shows only a placeholder, and the save node shows the result."
+    "text": "## Restore a damaged photo without colorizing it\nRepair the same print as Example 06 in black and white. The prompt describes tones and **Color Only** uses `color` set to `none`.\n\n### Run the example\n1. Save [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup**. Keep the full scan for this example.\n3. Check **Known facts** before running. They guide the local prompt writer.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw. Bypassing the node passes the scan through.\n\n### Use your own photo\nSet the crop, output name and web caption. Describe people, place and year in **Known facts**. Leave out colors so Fibo keeps the print neutral.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n**Blue** settings (Change:) / **Red** saves files / **Green** temporary previews  \n**Orange** sampling / **Black** model loaders / **Gray** processing\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 2,
@@ -41,7 +41,7 @@
    ],
    "size": [
     575,
-    400
+    275
    ],
    "flags": {},
    "order": 1,
@@ -50,15 +50,15 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Models",
+   "title": "Models and prompt setup",
    "widgets_values": [
-    "## Models\n\nFibo 2 needs fibo2_dev_int8_convrot in `diffusion_models/`, qwen3vl_4b_bf16 in `text_encoders/` and flux2-vae in `vae/`, all from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0).\n\nThe prompt's vision model is qwen3.5_9b_w4a8_gptq in `text_encoders/`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image). To use Claude instead, set provider to claude and put an API key in `ComfyUI/user/anthropic_api_key.txt`. One prompt costs a few cents, and Claude writes a better caption: the results in the README were made with it.\n\nQA Gate downloads FaceNet weights (about 110 MB) the first time it runs.\n\nDownload links for the Fibo 2 and Qwen models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
+    "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges.\n\n**First run**  FaceNet downloads about 110 MB for face checks."
    ],
    "widgets_values_named": {
-    "text": "## Models\n\nFibo 2 needs fibo2_dev_int8_convrot in `diffusion_models/`, qwen3vl_4b_bf16 in `text_encoders/` and flux2-vae in `vae/`, all from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0).\n\nThe prompt's vision model is qwen3.5_9b_w4a8_gptq in `text_encoders/`, from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image). To use Claude instead, set provider to claude and put an API key in `ComfyUI/user/anthropic_api_key.txt`. One prompt costs a few cents, and Claude writes a better caption: the results in the README were made with it.\n\nQA Gate downloads FaceNet weights (about 110 MB) the first time it runs.\n\nDownload links for the Fibo 2 and Qwen models are built into the workflow, so ComfyUI's missing-models dialog gives you direct downloads for any files you don't have yet."
+    "text": "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges.\n\n**First run**  FaceNet downloads about 110 MB for face checks."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 3,
@@ -160,8 +160,8 @@
     "image": "wallin_family_1907.jpg",
     "upload": "image"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 4,
@@ -304,8 +304,8 @@
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 5,
@@ -557,8 +557,8 @@
     "photo_name": "wallin-family-1907-bw",
     "folder": "photo_finish_examples"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 6,
@@ -636,7 +636,9 @@
    ],
    "widgets_values_named": {
     "filename_prefix": "ComfyUI"
-   }
+   },
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 7,
@@ -1166,8 +1168,8 @@
    "widgets_values_named": {
     "value": "Anders Wallin, a widower, with his four grown daughters in a photographer's studio, probably in Nyköping, Sweden, around 1907. The small portrait in the top left corner is their late mother, from an older photograph of around 1877. The young woman seated in front wears a white dress."
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 12,
@@ -1278,7 +1280,9 @@
     "clip_name": "qwen3.5_9b_w4a8_gptq.safetensors",
     "type": "stable_diffusion",
     "device": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 13,
@@ -1640,8 +1644,8 @@
     "claude_megapixels": 2,
     "output": "black and white"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 14,
@@ -1699,7 +1703,9 @@
    ],
    "title": "Prompt (JSON caption + instruction)",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 15,
@@ -1791,7 +1797,9 @@
    "widgets_values_named": {
     "unet_name": "fibo2_dev_int8_convrot.safetensors",
     "weight_dtype": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 33,
@@ -1999,7 +2007,9 @@
     "clip_name": "qwen3vl_4b_bf16.safetensors",
     "type": "fibo2",
     "device": "default"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 17,
@@ -2072,7 +2082,9 @@
    ],
    "widgets_values_named": {
     "vae_name": "flux2-vae.safetensors"
-   }
+   },
+   "color": "#222",
+   "bgcolor": "#000"
   },
   {
    "id": 18,
@@ -2548,7 +2560,9 @@
     "sampler_name": "euler",
     "scheduler": "simple",
     "denoise": 1
-   }
+   },
+   "color": "#50321f",
+   "bgcolor": "#764723"
   },
   {
    "id": 20,
@@ -2700,7 +2714,9 @@
    ],
    "widgets_values_named": {
     "filename_prefix": "ComfyUI"
-   }
+   },
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 22,
@@ -2910,8 +2926,8 @@
     "damage_sensitivity": 1.5,
     "color": "none (black and white)"
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 23,
@@ -2967,7 +2983,9 @@
      "links": null
     }
    ],
-   "title": "Damage taken from Fibo (white)"
+   "title": "Damage taken from Fibo (white)",
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 25,
@@ -3326,7 +3344,7 @@
    ],
    "size": [
     575,
-    350
+    175
    ],
    "flags": {},
    "order": 10,
@@ -3335,15 +3353,15 @@
    "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "The stop",
+   "title": "Review before saving",
    "widgets_values": [
-    "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face scores, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe young woman in front scores low, because her face was mostly flaked away in the scan. Color Only took that face whole from Fibo and says so in its report, so check it by eye.\n\nIf faint damage is left, raise **damage_sensitivity** in Color Only. If a face drifted, lower it."
+    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect the young woman in front. Flaking destroyed most of her face, so Color Only uses Fibo’s reconstruction. Check the report.\n3. Raise `damage_sensitivity` for remaining damage. Lower it if a face changes.\n\nPress **Approve & continue** to save the approved result."
    ],
    "widgets_values_named": {
-    "text": "### The stop\n\nThe run stops at QA Gate the first time. Drag the slider to compare the result with the scan, check the face scores, then press **Approve & continue**. Only the saves run, because everything before the gate is cached.\n\nThe young woman in front scores low, because her face was mostly flaked away in the scan. Color Only took that face whole from Fibo and says so in its report, so check it by eye.\n\nIf faint damage is left, raise **damage_sensitivity** in Color Only. If a face drifted, lower it."
+    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect the young woman in front. Flaking destroyed most of her face, so Color Only uses Fibo’s reconstruction. Check the report.\n3. Raise `damage_sensitivity` for remaining damage. Lower it if a face changes.\n\nPress **Approve & continue** to save the approved result."
    },
-   "color": "#432",
-   "bgcolor": "#653"
+   "color": "#302219",
+   "bgcolor": "#3c3023"
   },
   {
    "id": 29,
@@ -3637,7 +3655,8 @@
    "widgets_values_named": {
     "filename_prefix": "ComfyUI"
    },
-   "color": "#a14a4a"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 31,
@@ -3859,7 +3878,7 @@
      "links": null
     }
    ],
-   "title": "Change: Web Export (caption)",
+   "title": "Save: Web Export (edit caption)",
    "widgets_values": [
     "photo_finish/web/photo",
     "Anders Wallin and his daughters, Sweden, around 1907",
@@ -3878,8 +3897,8 @@
     "video_long_side": 1920,
     "video_crf": 24
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   },
   {
    "id": 32,
@@ -3952,7 +3971,9 @@
    "outputs": [],
    "title": "Compare (needs Nodes 2.0): before vs after",
    "widgets_values": [],
-   "widgets_values_named": {}
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   },
   {
    "id": 34,
@@ -4019,8 +4040,8 @@
    "widgets_values_named": {
     "value": true
    },
-   "color": "#232",
-   "bgcolor": "#353"
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   },
   {
    "id": 35,
@@ -4501,12 +4522,12 @@
  "groups": [
   {
    "id": 1,
-   "title": "Read me",
+   "title": "Start here",
    "bounding": [
     0,
     0,
     675,
-    1075
+    650
    ],
    "color": "#b58b2a",
    "flags": {}
