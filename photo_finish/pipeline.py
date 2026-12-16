@@ -135,7 +135,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
         key = f"{f}|{os.path.getmtime(f)}|{os.path.getmtime(notes) if os.path.isfile(notes) else ''}"
         if only == "every photo":
             return key
-        try:   # re-run when a result is saved, so a cached run doesn't load a finished photo or an older take
+        if only == "not finished":
+            # saved results stay out: QA Gate's Approve & continue and New seed & run replay this index after it saved
+            # _2_review or _2_after, and the cached load lets the photo through. Another index misses the cache anyway.
+            return f"{key}|{only}|{output_folder}"
+        try:   # a new held take or an approval re-runs it, so the cache never serves an older take or a finished photo
             where, photo_dir, saved = cls._saved(path, names, index, output_folder)
         except ValueError:
             return f"{key}|{only}|{output_folder}"
