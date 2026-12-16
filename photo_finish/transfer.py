@@ -127,13 +127,14 @@ DAMAGE_FULL = 0.06  # at full size: dust and specks too small to survive the dow
 LOST_FACE = 0.5     # a face with more of its box damaged than this is taken whole from the colorized image
 
 
-def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0):
+def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=None):
     """([H, W] in 0..1, faces taken whole): where the original's fine detail is damage that the colorized/repaired
     image removed.
 
     Eyes need twice the evidence: a catchlight or a lash looks like a speck, and eyes carry identity. A face that is
     mostly damage is taken whole instead, since a patchwork of the scan's few intact pieces and the repair looks worse
-    than either.
+    than either. `repair` and `protect` ([H, W], drawn by the user) add to the detected damage and remove from it;
+    protected pixels count as intact when deciding whether a face is lost, and the face stays out of them.
     """
     from . import faceid
     Hh, Ww = L_full.shape
@@ -155,23 +156,54 @@ def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0):
     ex_full = _excess_detail(L_full, L_up, max(2, round(0.004 * min(Hh, Ww))), 2 * math.ceil(s) + 1)
     m_full = F.max_pool2d((ex_full > DAMAGE_FULL / sensitivity * (1 + eyes)).float()[None, None], 3, 1, 1)[0, 0]
     mask = _box(torch.maximum(m_low, m_full)[None], max(1, round(s)))[0].clamp(0, 1)
+    if repair is not None:
+        mask = torch.maximum(mask, repair)
+    if protect is not None:
+        mask = mask * (1 - protect)
     lost = 0
     for f in faces:
         x0, y0, x1, y1 = (int(v) for v in f["box"])
         if (mask[max(0, y0):y1, max(0, x0):x1] > 0.5).float().mean() > LOST_FACE:
             _soft_ellipse(mask, (x0 + x1) / 2, (y0 + y1) / 2, 0.62 * (x1 - x0), 0.62 * (y1 - y0))
             lost += 1
+    if protect is not None and lost:
+        mask = mask * (1 - protect)
     return mask, lost
 
 
-def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove_damage=0.0, keep_color=True):
+def _user_masks(masks, H, W, crop, r):
+    """Masks drawn on the original ([H, W] or another size, then stretched to it) -> their matched crop, feathered.
+
+    Returns ({name: mask}, {name: "empty" or the size it was drawn at}). An empty mask (Load Image's placeholder
+    for a photo without one) counts as not connected.
+    """
+    Y0, Y1, X0, X1 = crop
+    out, notes = {}, {}
+    for name, m in masks.items():
+        if m is None:
+            continue
+        m = m.to(torch.float32).clamp(0, 1)
+        if not float(m.max()) > 0:
+            notes[name] = "empty"
+            continue
+        if tuple(m.shape) != (H, W):
+            notes[name] = f"{m.shape[1]}x{m.shape[0]}"
+            m = F.interpolate(m[None, None], size=(H, W), mode="bilinear", align_corners=False, antialias=True)[0, 0]
+        out[name] = _box(m[Y0:Y1, X0:X1][None], r)[0].clamp(0, 1)
+    return out, notes
+
+
+def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove_damage=0.0, keep_color=True,
+               repair_mask=None, protect_mask=None):
     """original [H, W, 3] full res, colorized [h, w, 3] aligned with it up to scale + center crop.
 
     Lightness is split by scale. Broad light and shade (exposure, the sky's tone, stains) come
     from the colorized result, and the original gives the fine detail below `detail_size` percent
     of the short side (facial features, hair, grain). remove_damage > 0 (sensitivity, 1 = default)
-    also drops the original's detail where it's damage the colorized result doesn't have. keep_color=False
-    gives a neutral black-and-white result with the same lightness. Returns
+    also drops the original's detail where it's damage the colorized result doesn't have. repair_mask and protect_mask
+    ([H, W] drawn on the original) take the colorized detail there, or keep the original's, whatever remove_damage
+    found; repair_mask works with remove_damage off too. keep_color=False gives a neutral black-and-white result
+    with the same lightness. Returns
     (image at the matched region of `original`, damage mask or None, info).
     """
     H, W = original.shape[:2]
@@ -226,9 +258,16 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     agree = 1 - ((blur(L_full) - blur(L_col)).abs() - 0.12).clamp(0, 0.2) / 0.2
     L = base_c + agree * detail
 
+    # Hand-drawn masks are feathered over the detail band's own width: a sharper edge would cut its texture in
+    # half and leave a seam in the grain.
+    user, notes = _user_masks({"repair_mask": repair_mask, "protect_mask": protect_mask}, H, W, (Y0, Y1, X0, X1), r_px)
+    repair, protect = user.get("repair_mask"), user.get("protect_mask")
     mask, lost = None, 0
     if remove_damage > 0:
-        mask, lost = damage_mask(orig, L_full, L_low, lab_c[..., 0], remove_damage)
+        mask, lost = damage_mask(orig, L_full, L_low, lab_c[..., 0], remove_damage, repair, protect)
+    elif repair is not None:  # manual repair only: exactly what was drawn, no face detection
+        mask = repair if protect is None else repair * (1 - protect)
+    if mask is not None:
         L = L + mask * (L_col - L)
 
     # padded bands have no original content, so the colorized result fills them
@@ -249,6 +288,7 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     if not keep_color:
         ab = torch.zeros_like(ab)
     out = oklab_to_srgb(torch.cat([L[..., None], ab], -1))
-    damaged = None if mask is None else float((mask > 0.5).float().mean())
-    return out, mask, {"damaged": damaged, "faces_taken_whole": lost, "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
-                 "fit": fit, "match": scored[fit], "padding": bool(pad)}
+    share = lambda m: None if m is None else float((m > 0.5).float().mean())
+    return out, mask, {"damaged": share(mask), "faces_taken_whole": lost, "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
+                 "fit": fit, "match": scored[fit], "padding": bool(pad),
+                 "repair": share(repair), "protected": share(protect), "mask_notes": notes}
