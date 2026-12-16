@@ -32,18 +32,40 @@ class PerspectiveCorrect(io.ComfyNode):
                 # prompts saved before it still validate (execute treats a missing mode as manual)
                 io.Combo.Input("corners_mode", options=perspective.CORNERS_MODES, default="manual", optional=True,
                                tooltip="manual uses the handles. auto: print finds a print's corners against a flat background, such as a flatbed scan; auto: photo inside mount finds the photo on a card mount (a cabinet card) instead of the card. Each image of a batch is found separately. When nothing is found clearly, the handles are used and the report says so."),
+                io.Mask.Input("mask", optional=True,
+                              tooltip="A mask drawn on the image (for example with the mask editor on Load Image), such as Color Only's repair_mask. It comes out of the mask output straightened with the image, so it still lines up."),
+                io.Mask.Input("mask_2", optional=True,
+                              tooltip="A second mask, such as Color Only's protect_mask, straightened the same way to the mask_2 output."),
             ],
-            outputs=[io.Image.Output(), io.String.Output(display_name="report")],
+            # masks after report: saved links use output slots 0 and 1
+            outputs=[io.Image.Output(), io.String.Output(display_name="report"),
+                     io.Mask.Output(display_name="mask", tooltip="The mask input, straightened with the image. Empty when mask isn't connected."),
+                     io.Mask.Output(display_name="mask_2", tooltip="The mask_2 input, straightened with the image. Empty when mask_2 isn't connected.")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
-    def execute(cls, image, corners, aspect_ratio, margin=0.0, corners_mode="manual") -> io.NodeOutput:
+    def execute(cls, image, corners, aspect_ratio, margin=0.0, corners_mode="manual", mask=None,
+                mask_2=None) -> io.NodeOutput:
         saved = perspective.parse_corners(corners)
         auto = corners_mode != "manual"
         device = comfy.model_management.get_torch_device()
         outs, lines, found = [], [], []
+        masks = {}
+        for name, m in (("mask", mask), ("mask_2", mask_2)):
+            if m is None:
+                continue
+            m = m[None] if m.dim() == 2 else m   # a MASK is [B, H, W]; some nodes drop the batch
+            if len(m) not in (1, len(image)):
+                raise ValueError(f"Perspective Correct: {name} holds {len(m)} masks and image {len(image)} photos. "
+                                 "Connect one mask for all of them, or one for each photo.")
+            # Load Image's placeholder for a photo without a mask is all zero: it warps to zero, without a size note
+            if float(m.max()) > 0 and tuple(m.shape[1:]) != tuple(image.shape[1:3]):
+                lines.append(f"{name} is {m.shape[2]}x{m.shape[1]}, not the image's size ({image.shape[2]}x"
+                             f"{image.shape[1]}): stretched to fit, so check the {name} output lines up")
+            masks[name] = m
+        warped = {name: [] for name in masks}
         for i, img in enumerate(image):
             img, pts, prefix = img.to(device, torch.float32), saved, _batch_prefix(i, len(image))
             if auto:
@@ -55,7 +77,10 @@ class PerspectiveCorrect(io.ComfyNode):
                 else:
                     used = "the full frame" if saved == perspective.FULL else "the saved corners"
                     lines.append(f"{prefix}auto: {f['reason']}, used {used}")
-            out, info = perspective.warp(img, pts, aspect_ratio, margin)
+            mine = {name: m[i if len(m) > 1 else 0] for name, m in masks.items()}
+            mine = {name: m for name, m in mine.items() if float(m.max()) > 0}
+            out, info = perspective.warp(img, pts, aspect_ratio, margin, [m.to(device) for m in mine.values()])
+            mine = dict(zip(mine, info.get("masks", [])))
             w, h = info["size"]
             line = f"{prefix}{w}x{h}, aspect {max(info['ratio'], 1 / info['ratio']):.3f} ({info['method']})"
             if outs and out.shape != outs[0].shape:   # one batch, one size: each photo's own corners give its own
@@ -65,14 +90,20 @@ class PerspectiveCorrect(io.ComfyNode):
                                      f"{w}x{h} and photo 1 {fw}x{fh}, and one batch holds one size. Load them one at "
                                      "a time, for example with Load Photo From Folder, or use manual corners.")
                 out = comfy.utils.common_upscale(out.movedim(-1, 0)[None], fw, fh, "bicubic", "disabled")[0].movedim(0, -1)
+                mine = {name: comfy.utils.common_upscale(m[None, None], fw, fh, "bilinear", "disabled")[0, 0].clamp(0, 1)
+                        for name, m in mine.items()}
                 line += f", resized to {fw}x{fh} to match the batch's first image"
             outs.append(out.to(comfy.model_management.intermediate_device(), image.dtype))
+            for name in warped:   # an empty mask stays empty: zero at the output size
+                warped[name].append(mine.get(name, torch.zeros(out.shape[:2], device=out.device)))
             lines.append(line)
         rep_text = _report(cls, lines)
         extra = {"corner_pin_source": [ui.PreviewImage(image[:1, ..., :3], cls=cls).values[0]]}
         if auto:   # a separate key, so the editor can draw what was found without it becoming the saved corners
             extra["corner_pin_detected"] = [{"mode": corners_mode, "corners": found[0]}]
-        return io.NodeOutput(torch.stack(outs), rep_text, ui=_ui(rep_text, extra))
+        empty = torch.zeros(len(outs), *outs[0].shape[:2], device=outs[0].device)
+        mask_outs = [torch.stack(warped[name]).to(empty) if name in warped else empty.clone() for name in ("mask", "mask_2")]
+        return io.NodeOutput(torch.stack(outs), rep_text, *mask_outs, ui=_ui(rep_text, extra))
 
 
 class DescribeSceneColors(io.ComfyNode):

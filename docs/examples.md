@@ -118,7 +118,7 @@ Save people's names for the web caption.
 Color Only detects damage across roughly a third of the scan and pulls Fibo's repair only in those regions. The young woman seated in front lost most of her face to flaking, so Color Only takes her entire face from Fibo and notes that in its report. QA Gate flags her similarity score at `0.34` so you know to inspect her face closely before approving.
 
 > [!TIP]
-> If Color Only gets a region wrong, correct just that region. Open the mask editor on the scan's Load Image node, paint over the region, and connect the node's `MASK` output to Color Only's `protect_mask` to keep the scan's detail there (a face you'd rather keep than take whole), or to `repair_mask` to take Fibo's repair where the detector missed a stain or tear. For both masks, load the scan a second time. This works while Perspective Correct's corners stay on the image's corners, as they are here; see [Color Only](nodes.md#color-only) if you straighten the scan.
+> If Color Only gets a region wrong, correct just that region. Open the mask editor on the scan's Load Image node, paint over the region, and connect the node's `MASK` output to Color Only's `protect_mask` to keep the scan's detail there (a face you'd rather keep than take whole), or to `repair_mask` to take Fibo's repair where the detector missed a stain or tear. For both masks, load the scan a second time. If you move Perspective Correct's corners, connect the masks through its `mask` and `mask_2` inputs and take them from its matching outputs, so they're straightened with the scan.
 
 ### 07 Restore a shoebox of photos
 
