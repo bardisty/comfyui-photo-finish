@@ -196,8 +196,67 @@ def _user_masks(masks, H, W, crop, r):
     return out, notes
 
 
-def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove_damage=0.0, keep_color=True,
-               repair_mask=None, protect_mask=None):
+TONE_BINS = 20  # lightness bins for the print tone; sepia shifts warmer in the midtones than in the highlights
+
+
+def fit_print_tone(L, ab, keep):
+    """The print's own tint as a function of lightness: median a/b per lightness bin of the pixels in `keep`,
+    smoothed, [TONE_BINS, 2], and how many pixels each bin had.
+
+    A median ignores JPEG chroma noise (a gray scan comes back gray) and stains covering less than half of a bin.
+    Bins with few pixels (deep shadows, clipped whites) lean on the median of the whole print instead of guessing.
+    """
+    L, ab = L[keep], ab[keep]
+    if not L.numel():
+        return torch.zeros(TONE_BINS, 2, device=ab.device), [0] * TONE_BINS
+    overall = ab.median(0).values
+    k = max(50.0, 0.002 * L.numel())   # a bin with this many pixels is weighted half its own, half the overall
+    idx = (L * TONE_BINS).long().clamp(0, TONE_BINS - 1)
+    rows, counts = [], []
+    for i in range(TONE_BINS):
+        sel = ab[idx == i]
+        n = sel.shape[0]
+        rows.append((n * sel.median(0).values + k * overall) / (n + k) if n else overall)
+        counts.append(n)
+    c = torch.stack(rows)
+    c = torch.cat([c[:1], c, c[-1:]])
+    return (c[:-2] + 2 * c[1:-1] + c[2:]) / 4, counts
+
+
+def apply_print_tone(curve, L):
+    """a/b [H, W, 2] for lightness L [H, W] from a fit_print_tone curve, interpolated between bin centers."""
+    x = (L * TONE_BINS - 0.5).clamp(0, TONE_BINS - 1)
+    i0 = x.floor().long().clamp(max=TONE_BINS - 2)
+    t = (x - i0)[..., None]
+    return curve[i0] * (1 - t) + curve[i0 + 1] * t
+
+
+def describe_print_tone(curve, counts):
+    """For the report: {"kind": warm, cool, split, neutral or unmeasured, "parts": [(range, a, b), ...]}, the tint
+    where it's strongest, plus any other range tinted clearly differently (brown shadows under greenish whites).
+    Only lightness bins the print really has count."""
+    total = sum(counts)
+    if not total:
+        return {"kind": "unmeasured", "parts": []}
+    best = {}
+    for i, n in enumerate(counts):
+        Lc = (i + 0.5) / TONE_BINS
+        r = "shadows" if Lc < 0.45 else "midtones" if Lc < 0.8 else "highlights"
+        a, b = float(curve[i, 0]), float(curve[i, 1])
+        if n >= 0.02 * total and (r not in best or math.hypot(a, b) > math.hypot(*best[r])):
+            best[r] = (a, b)
+    main = max(best, key=lambda r: math.hypot(*best[r]))
+    if math.hypot(*best[main]) < 0.004:
+        return {"kind": "neutral", "parts": []}
+    hue = lambda r: math.degrees(math.atan2(best[r][1], best[r][0]))
+    others = [r for r in ("shadows", "midtones", "highlights") if r != main and r in best
+              and math.hypot(*best[r]) >= 0.008 and abs((hue(r) - hue(main) + 180) % 360 - 180) > 60]
+    kind = "split" if others else "warm" if -45 <= hue(main) <= 120 else "cool"
+    return {"kind": kind, "parts": [(r, *best[r]) for r in [main] + others]}
+
+
+def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove_damage=0.0, color="colorized",
+               repair_mask=None, protect_mask=None, keep_color=None):
     """original [H, W, 3] full res, colorized [h, w, 3] aligned with it up to scale + center crop.
 
     Lightness is split by scale. Broad light and shade (exposure, the sky's tone, stains) come
@@ -205,10 +264,17 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     of the short side (facial features, hair, grain). remove_damage > 0 (sensitivity, 1 = default)
     also drops the original's detail where it's damage the colorized result doesn't have. repair_mask and protect_mask
     ([H, W] drawn on the original) take the colorized detail there, or keep the original's, whatever remove_damage
-    found; repair_mask works with remove_damage off too. keep_color=False gives a neutral black-and-white result
-    with the same lightness. Returns
+    found; repair_mask works with remove_damage off too. color="none" (or the older keep_color=False) gives a neutral
+    black-and-white result with the same lightness, and color="print tone" tints it like the original print: the
+    original's a/b by lightness, fitted where its detail was kept, applied by the result's lightness. Returns
     (image at the matched region of `original`, damage mask or None, info).
     """
+    if keep_color is not None:
+        color = keep_color
+    if isinstance(color, bool):   # keep_color's old place and meaning
+        color = "colorized" if color else "none"
+    if color not in ("colorized", "none", "print tone"):
+        raise ValueError(f"unknown color mode {color!r}")
     H, W = original.shape[:2]
     h, w = colorized.shape[:2]
     lab_c = srgb_to_oklab(colorized)
@@ -276,6 +342,7 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
 
     # padded bands have no original content, so the colorized result fills them
     pad = detect_padding(orig)
+    m = None
     if pad:
         Hh, Ww = L.shape
         m = torch.zeros(Hh, Ww, device=L.device)
@@ -289,10 +356,21 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
         L = L + m * (full_c[..., 0] - L)
         ab = ab + m[..., None] * (full_c[..., 1:] - ab)
 
-    if not keep_color:
+    tone = None
+    if color == "none":
         ab = torch.zeros_like(ab)
+    elif color == "print tone":
+        # fitted on the print where its own detail was kept (not damage, repairs or padding), at about 1 MP
+        keep = torch.ones_like(L, dtype=torch.bool)
+        for out_of in (mask, m):
+            if out_of is not None:
+                keep &= out_of < 0.5
+        st = max(1, round(math.sqrt(L.numel() / 1e6)))
+        curve, counts = fit_print_tone(L_full[::st, ::st], lab_o[::st, ::st, 1:], keep[::st, ::st])
+        ab = apply_print_tone(curve, L)
+        tone = describe_print_tone(curve, counts)
     out = oklab_to_srgb(torch.cat([L[..., None], ab], -1))
     share = lambda m: None if m is None else float((m > 0.5).float().mean())
     return out, mask, {"damaged": share(mask), "faces_taken_whole": lost, "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
                  "fit": fit, "match": scored[fit], "padding": bool(pad),
-                 "repair": share(repair), "protected": share(protect), "mask_notes": notes}
+                 "repair": share(repair), "protected": share(protect), "mask_notes": notes, "print_tone": tone}
