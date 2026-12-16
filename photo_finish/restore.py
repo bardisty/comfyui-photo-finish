@@ -60,6 +60,10 @@ class PerspectiveCorrect(io.ComfyNode):
             line = f"{prefix}{w}x{h}, aspect {max(info['ratio'], 1 / info['ratio']):.3f} ({info['method']})"
             if outs and out.shape != outs[0].shape:   # one batch, one size: each photo's own corners give its own
                 fh, fw = outs[0].shape[:2]
+                if abs(w / h - fw / fh) > 0.03 * fw / fh:   # a few pixels off can be resized; a different shape can't
+                    raise ValueError(f"Perspective Correct: in auto corners mode, photo {i + 1} of the batch comes out "
+                                     f"{w}x{h} and photo 1 {fw}x{fh}, and one batch holds one size. Load them one at "
+                                     "a time, for example with Load Photo From Folder, or use manual corners.")
                 out = comfy.utils.common_upscale(out.movedim(-1, 0)[None], fw, fh, "bicubic", "disabled")[0].movedim(0, -1)
                 line += f", resized to {fw}x{fh} to match the batch's first image"
             outs.append(out.to(comfy.model_management.intermediate_device(), image.dtype))

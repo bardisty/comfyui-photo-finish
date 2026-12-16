@@ -311,8 +311,8 @@ def _refine(img, quad, bg, reach):
         p = base[:, None, None] + s[None, :, None, None] * out + along[None, None, :, None] * u  # [T, S, 5, 2]
         grid = torch.stack([p[..., 0] / W * 2 - 1, p[..., 1] / H * 2 - 1], -1).reshape(1, len(t), -1, 2)
         rgb = F.grid_sample(img.permute(2, 0, 1)[None], grid.to(img), mode="bilinear", padding_mode="border",
-                            align_corners=False)[0].permute(1, 2, 0).reshape(len(t), len(s), 5, -1)
-        prof = (rgb - bg.to(rgb)).norm(dim=-1).mean(-1).double()              # [T, S]
+                            align_corners=False)[0].permute(1, 2, 0).reshape(len(t), len(s), 5, -1).cpu()
+        prof = (rgb - bg).norm(dim=-1).mean(-1).double()                       # [T, S], on the CPU like the rest
         step = prof[:, 4:] - prof[:, :-4]                                      # rise over one pixel, going inward
         best = step.argmax(1)
         ok = step.gather(1, best[:, None])[:, 0] > 0.04
@@ -360,7 +360,7 @@ def find_print(img, inside_mount=False):
     q, fit, bg, why = _find(small)
     card = None
     if q is not None:
-        card = _refine(img, [[x * W / w, y * H / h] for x, y in q], bg.to(img.device), reach)
+        card = _refine(img, [[x * W / w, y * H / h] for x, y in q], bg, reach)
         card = [[x / W, y / H] for x, y in card]
     if not inside_mount:
         if card is None:
@@ -380,7 +380,7 @@ def find_print(img, inside_mount=False):
     q = [[float(p[0] / p[2]) * W, float(p[1] / p[2]) * H] for p in q]
     if not is_convex(q):
         return {"corners": None, "confidence": 0.0, "reason": "no card or photo found: the outline folds over"}
-    photo = _refine(img, q, bg.to(img.device), reach)
+    photo = _refine(img, q, bg, reach)
     return {"corners": _rounded([[x / W, y / H] for x, y in photo]), "confidence": inner_fit,
             "reason": "photo found inside the mount" + ("" if card else " (the frame is the card)")}
 

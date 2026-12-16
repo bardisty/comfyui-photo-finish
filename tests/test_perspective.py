@@ -257,3 +257,13 @@ def test_found_corners_are_stored_like_the_editor_stores_them():
     found = P.find_print(scene(*SCANS[0]))["corners"]
     assert found == P.parse_corners(json.dumps(found))
     assert all(v == round(v, 5) for p in found for v in p)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU, where ComfyUI runs Perspective Correct")
+@pytest.mark.parametrize("inside_mount", [False, True])
+def test_find_print_runs_on_the_gpu(inside_mount):
+    W, H, quad, bg = SCANS[0]
+    img = scene(W, H, quad, bg)
+    on_cpu, on_gpu = P.find_print(img, inside_mount), P.find_print(img.cuda(), inside_mount)
+    assert on_gpu["reason"] == on_cpu["reason"]
+    assert corner_error(on_gpu["corners"], [[x * W, y * H] for x, y in on_cpu["corners"]], W, H) < 0.05
