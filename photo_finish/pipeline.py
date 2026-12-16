@@ -419,6 +419,8 @@ class WebExport(io.ComfyNode):
                 # optional, so API prompts saved before it still validate
                 io.String.Input("details", optional=True, force_input=True,
                                 tooltip="QA Gate's qa output: how the photo was approved and its face scores, saved in the manifest under qa."),
+                io.String.Input("color_only", optional=True, force_input=True,
+                                tooltip="Color Only's details output: how much of the photo was repaired from the colorized image and how many faces were taken whole from it, saved in the manifest under color_only. When a switch picks between Color Only and the colorized image, as in the examples, pass this through a second switch on the same boolean, so the manifest describes Color Only only when its result is the one exported."),
             ],
             outputs=[io.String.Output(display_name="manifest", tooltip="The path of <name>.json, which lists the files."),
                      io.String.Output(display_name="report", tooltip="Where the files went, their sizes and how many.")],
@@ -428,10 +430,11 @@ class WebExport(io.ComfyNode):
 
     @classmethod
     def execute(cls, before, after, prefix, video=None, caption="", long_side=2048, image_format="avif",
-                quality=80, video_long_side=1920, video_crf=24, details=None) -> io.NodeOutput:
+                quality=80, video_long_side=1920, video_crf=24, details=None, color_only=None) -> io.NodeOutput:
         import folder_paths
 
         checks, details_note = delivery.parse_details(details)
+        found, color_only_note = delivery.parse_color_only(color_only)
         folder, stem = delivery.resolve(folder_paths.get_output_directory(), prefix)
         os.makedirs(folder, exist_ok=True)
         ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]
@@ -487,6 +490,11 @@ class WebExport(io.ComfyNode):
             lines.append(f"qa: {checks['state']} saved in the manifest")
         elif details_note:
             lines.append(details_note)
+        if found is not None:
+            manifest["color_only"] = found
+            lines.append("color_only: Color Only's details saved in the manifest")
+        elif color_only_note:
+            lines.append(color_only_note)
         path = os.path.join(folder, f"{stem}.json")
         delivery.write_manifest(path, manifest)
         written = list(files.values()) + [f"{stem}.json"]

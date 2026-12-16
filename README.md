@@ -224,7 +224,7 @@ Chain the nodes you need in the order below. Put **Smart Grain** last, after res
 | [Output Names](docs/nodes.md#output-names) | Keeps each photo's intermediate files, review copies and final exports together with consistent filenames. |
 | [QA Gate](docs/nodes.md#qa-gate) | Pauses for a before-and-after comparison or auto-approves by face score. Records how each photo was approved. |
 | [QA Video Gate](docs/nodes.md#qa-video-gate) | Lets you watch a clip with audio and request another take before upscaling. |
-| [Web Export](docs/nodes.md#web-export) | Writes matched before-and-after stills, a JSON manifest with review details and optional H.264 video and poster. |
+| [Web Export](docs/nodes.md#web-export) | Writes matched before-and-after stills, a JSON manifest with review and repair details, and optional H.264 video and poster. |
 | [Run If](docs/nodes.md#run-if) | Skips an optional branch, including upstream work needed only by that branch. |
 
 ## Photo credits

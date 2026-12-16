@@ -10,6 +10,7 @@ import torch
 from PIL import Image
 
 from .qa import DETAIL_KEYS
+from .transfer import DETAIL_KEYS as COLOR_ONLY_KEYS
 
 
 def qa_key(image, text=None):
@@ -112,20 +113,48 @@ def batch_skip(only, saved):
 MANIFEST_SCHEMA = 1   # Web Export's <name>.json: add keys freely, but bump this when one changes meaning or goes away
 
 
+def _load(text):
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return None
+
+
+def _is_qa(value):
+    return isinstance(value, dict) and value.get("state") in ("approved", "auto", "override", "held")
+
+
+def _is_color_only(value):
+    return isinstance(value, dict) and all(k in value for k in COLOR_ONLY_KEYS)
+
+
 def parse_details(text):
     """Web Export's details input: (QA Gate's qa record or None, a report line or None). Anything else is left out
     rather than refused: a bypassed QA Gate passes its text input on in place of qa (ComfyUI routes a bypassed node's
     outputs to inputs of the same type), and bypassing it means skip QA, not stop the export."""
     if text is None or not text.strip():
         return None, None
-    try:
-        value = json.loads(text)
-    except json.JSONDecodeError:
-        value = None
-    if isinstance(value, dict) and value.get("state") in ("approved", "auto", "override", "held"):
+    value = _load(text)
+    if _is_qa(value):
         return {k: value[k] for k in DETAIL_KEYS if k in value}, None   # QA Gate's fields only, nothing else that came along
+    if _is_color_only(value):   # the output is called details too
+        return None, "details left out of the manifest: that's Color Only's details output, so connect it to color_only"
     return None, (f"details left out of the manifest: {text.strip()[:40]!r} isn't QA Gate's qa output "
                   "(a bypassed QA Gate passes its text there)")
+
+
+def parse_color_only(text):
+    """Web Export's color_only input: (Color Only's details record or None, a report line or None). Like details,
+    anything else is left out with a report line rather than refused. Nothing connected, or a switch that passes
+    nothing on because Color Only's result isn't the one exported, gives (None, None)."""
+    if text is None or not text.strip():
+        return None, None
+    value = _load(text)
+    if _is_color_only(value):
+        return {k: value[k] for k in COLOR_ONLY_KEYS}, None
+    if _is_qa(value):
+        return None, "color_only left out of the manifest: that's QA Gate's qa output, so connect it to details"
+    return None, f"color_only left out of the manifest: {text.strip()[:40]!r} isn't Color Only's details output"
 
 
 def write_manifest(path, data):

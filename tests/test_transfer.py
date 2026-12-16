@@ -1,3 +1,5 @@
+import json
+
 import pytest
 import torch
 import torch.nn.functional as F
@@ -252,6 +254,28 @@ def test_a_protected_face_is_not_taken_whole():
         _, mask, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=repair,
                                      protect_mask=rect(h, w, 28, 28, 100, 100))
         assert info["faces_taken_whole"] == 0 and (mask[32:96, 32:96] == 0).all()
+
+
+def test_details_say_what_was_taken_from_the_colorized_image():
+    h, w = 128, 128
+    original, clean = specked(h, w, 7)
+    colorized = tint(clean, 0.02, 0.02)
+    face = {"box": (32.0, 32.0, 96.0, 96.0), "eyes": ((50.0, 55.0), (78.0, 55.0)), "score": 1.0}
+    repair, protect = rect(h, w, 32, 32, 96, 96), rect(h, w, 0, 0, 16, 16)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(faceid, "detect", lambda img, **kw: [face])
+        _, _, info = T.color_only(original, colorized, remove_damage=1.5, repair_mask=repair, protect_mask=protect)
+    d = T.details(info, "print tone", 1.5)
+    assert tuple(d) == T.DETAIL_KEYS and json.loads(json.dumps(d)) == d
+    assert d["color"] == "print tone" and d["faces_taken_whole"] == 1 and not d["padding"] and d["fit"] == "stretch"
+    for k in ("damaged", "repair", "protected", "match"):
+        assert d[k] == round(info[k], 3) and 0 < d[k] <= 1
+    # remove_damage off: no face was judged, so the count is unknown rather than 0
+    _, _, info = T.color_only(original, colorized, repair_mask=repair)
+    d = T.details(info, "colorized", 0.0)
+    assert d["faces_taken_whole"] is None and d["damaged"] == d["repair"] > 0 and d["protected"] is None
+    _, _, info = T.color_only(original, colorized)
+    assert T.details(info, "none", 0.0)["damaged"] is None
 
 
 def sepia(img, a0, a1, b0, b1):

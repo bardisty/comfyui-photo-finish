@@ -423,3 +423,21 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
                  "fit": fit, "match": scored[fit], "padding": bool(pad),
                  "repair": share(repair), "protected": share(protect), "mask_notes": notes, "print_tone": tone,
                  "edge": edge}
+
+
+# the keys details() writes; Web Export keeps only these from its color_only input
+DETAIL_KEYS = ("color", "damaged", "faces_taken_whole", "repair", "protected", "padding", "fit", "match")
+
+
+def details(info, color, remove_damage):
+    """What the result took from where, as JSON-ready data for Color Only's details output and Web Export's manifest.
+
+    info is color_only's, color its color mode and remove_damage the sensitivity it ran with (0 = off). Shares of the
+    photo and the alignment score are rounded to 3 decimals. faces_taken_whole is None when remove_damage was off: no
+    face was judged, which a published 0 would hide. Nothing path-like or pixel-sized, so it's safe to publish.
+    """
+    r = lambda v: None if v is None else round(float(v), 3)
+    return {"color": color, "damaged": r(info["damaged"]),
+            "faces_taken_whole": int(info["faces_taken_whole"]) if remove_damage > 0 else None,
+            "repair": r(info["repair"]), "protected": r(info["protected"]), "padding": bool(info["padding"]),
+            "fit": info["fit"], "match": r(info["match"])}
