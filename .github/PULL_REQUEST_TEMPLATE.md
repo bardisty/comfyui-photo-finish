@@ -1,5 +1,7 @@
 <!-- Title: short summary, e.g. "fix: handle 16-bit grayscale TIFFs in Load Photo From Folder".
-     GitHub uses merged PR titles to generate the release notes. -->
+     The GitHub release lists merged PR titles under its notes.
+     A PR that bumps the version also adds that version's section to CHANGELOG.md, which becomes the release notes.
+     See "Releases" in CONTRIBUTING.md. -->
 
 ## What and why
 
