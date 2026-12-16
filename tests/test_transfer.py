@@ -193,7 +193,7 @@ def test_masks_follow_the_matched_region(H, W, seed, how, data):
     x0 = data.draw(st.integers(X0, X0 + rw - 12)); x1 = data.draw(st.integers(x0 + 10, X0 + rw))
     out, mask, _ = T.color_only(original, colorized, repair_mask=rect(H, W, y0, x0, y1, x1))
     m = 3                                         # the feather's reach at this size, with a pixel to spare
-    inside = rect(rh, rw, y0 - Y0 + m, x0 - X0 + m, y1 - Y0 - m, x1 - X0 - m).bool()
+    inside = rect(rh, rw, y0 - Y0, x0 - X0, y1 - Y0, x1 - X0).bool()
     outside = ~rect(rh, rw, y0 - Y0 - m, x0 - X0 - m, y1 - Y0 + m, x1 - X0 + m).bool()
     assert torch.allclose(out[inside], full[inside], atol=1e-5)
     assert torch.allclose(out[outside], plain[outside], atol=1e-5)
@@ -216,9 +216,22 @@ def test_protect_mask_wins_over_repair_mask(h, w, seed, ab, remove_damage):
     protect = rect(h, w, h // 4, w // 4, 3 * h // 4, 3 * w // 4)
     out, mask, info = T.color_only(original, colorized, remove_damage=remove_damage,
                                    repair_mask=torch.ones(h, w), protect_mask=protect)
-    inside = rect(h, w, h // 4 + 3, w // 4 + 3, 3 * h // 4 - 3, 3 * w // 4 - 3).bool()
+    inside = protect.bool()
     assert (mask[inside] == 0).all() and torch.allclose(out[inside], plain[inside], atol=1e-6)
-    assert (mask[~protect.bool()] > 0.5).all()
+    assert (mask[~rect(h, w, h // 4 - 2, w // 4 - 2, 3 * h // 4 + 2, 3 * w // 4 + 2).bool()] == 1).all()
+
+
+@given(SEED, st.integers(1, 6), st.sampled_from([0.0, 1.0]))
+def test_a_thin_stroke_takes_full_effect_on_a_large_scan(seed, width, remove_damage):
+    H, W = 600, 800                               # a feather of several pixels, wider than the stroke
+    original = bw_photo(H, W, seed)
+    colorized = tint(original, 0.02, 0.0)
+    stroke = rect(H, W, 100, 400, 500, 400 + width)
+    _, mask, info = T.color_only(original, colorized, detail_size=1.0, remove_damage=remove_damage, repair_mask=stroke)
+    assert (mask[stroke.bool()] == 1).all() and info["repair"] > 0
+    _, mask, _ = T.color_only(original, colorized, detail_size=1.0, remove_damage=remove_damage,
+                              repair_mask=torch.ones(H, W), protect_mask=stroke)
+    assert (mask[stroke.bool()] == 0).all()
 
 
 def test_a_protected_face_is_not_taken_whole():

@@ -172,7 +172,8 @@ def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=
 
 
 def _user_masks(masks, H, W, crop, r):
-    """Masks drawn on the original ([H, W] or another size, then stretched to it) -> their matched crop, feathered.
+    """Masks drawn on the original ([H, W] or another size, then stretched to it) -> their matched crop, feathered
+    outward by about 2r, so all of what was drawn takes full effect.
 
     Returns ({name: mask}, {name: "empty" or the size it was drawn at}). An empty mask (Load Image's placeholder
     for a photo without one) counts as not connected.
@@ -189,7 +190,9 @@ def _user_masks(masks, H, W, crop, r):
         if tuple(m.shape) != (H, W):
             notes[name] = f"{m.shape[1]}x{m.shape[0]}"
             m = F.interpolate(m[None, None], size=(H, W), mode="bilinear", align_corners=False, antialias=True)[0, 0]
-        out[name] = _box(m[Y0:Y1, X0:X1][None], r)[0].clamp(0, 1)
+        m = m[Y0:Y1, X0:X1][None, None]
+        m = F.max_pool2d(F.max_pool2d(m, (1, 2 * r + 1), 1, (0, r)), (2 * r + 1, 1), 1, (r, 0))
+        out[name] = _box(m[0], r)[0].clamp(0, 1)
     return out, notes
 
 
@@ -258,9 +261,10 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     agree = 1 - ((blur(L_full) - blur(L_col)).abs() - 0.12).clamp(0, 0.2) / 0.2
     L = base_c + agree * detail
 
-    # Hand-drawn masks are feathered over the detail band's own width: a sharper edge would cut its texture in
+    # Hand-drawn masks fade out over about the detail band's radius: a sharper edge would cut its texture in
     # half and leave a seam in the grain.
-    user, notes = _user_masks({"repair_mask": repair_mask, "protect_mask": protect_mask}, H, W, (Y0, Y1, X0, X1), r_px)
+    user, notes = _user_masks({"repair_mask": repair_mask, "protect_mask": protect_mask}, H, W, (Y0, Y1, X0, X1),
+                              max(1, r_px // 2))
     repair, protect = user.get("repair_mask"), user.get("protect_mask")
     mask, lost = None, 0
     if remove_damage > 0:
