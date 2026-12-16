@@ -107,6 +107,24 @@ def batch_skip(only, saved):
     return None
 
 
+MANIFEST_SCHEMA = 1   # Web Export's <name>.json: add keys freely, but bump this when one changes meaning or goes away
+
+
+def parse_details(text):
+    """Web Export's details input: a JSON object (QA Gate's qa output), or None when empty. Anything else is refused,
+    so the manifest's qa key is always an object for the code that reads it."""
+    if text is None or not text.strip():
+        return None
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError as e:
+        value = e
+    if not isinstance(value, dict):
+        raise ValueError(f"Web Export: details takes QA Gate's qa output, a JSON object; got {text.strip()[:60]!r}. "
+                         "Connect qa there, or leave details unconnected.")
+    return value
+
+
 def write_manifest(path, data):
     data = dict(data, created=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     with open(path, "w", encoding="utf-8") as f:

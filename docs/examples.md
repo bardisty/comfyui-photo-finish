@@ -163,7 +163,7 @@ Because video rendering and upscaling take time, the workflow pauses twice for r
 
 ![Selecting the mother's score of 0.97 in QA Gate, comparing her face before and after restoration, and returning to the family portrait](images/qa_gate.webp)
 
-At the end, [Web Export](nodes.md#web-export) writes matched before/after stills, a streamable MP4, a poster frame, and a JSON manifest.
+At the end, [Web Export](nodes.md#web-export) writes matched before/after stills, a streamable MP4, a poster frame, and a JSON manifest that records QA Gate's face scores and how you approved the photo.
 
 ### 12 Approve held photos from a batch
 
