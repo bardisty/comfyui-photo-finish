@@ -2,30 +2,33 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
-## 0.4.0: Batch review, auto corners and Color Only masks
+## 0.4.0: Batch review, auto corner detection, and Color Only masks
 
 ### Before you update
 
-- Reload examples 05, 06, 07, 09 and 11 to get what's new in them. In 05, 06 and 09, Web Export's manifest now records how QA Gate approved the photo. 07 crops each print off a flatbed scan, picks up a stopped batch where it left off, and records approvals too. 11 has **Color Only** on again, with the new edge fade.
-- **Color Only** has a new `edge_transition` setting (default 3). Workflows saved in the UI before 0.4.0 get the default when they load, so a padded original now fades the scan's texture into the outpainted margins. Set it to 0 to keep the old look. API prompts saved before 0.4.0 run as before.
-- **QA Gate** in a batch: an image loaded with **Load image…** in a workflow saved before 0.4.0 isn't tied to a photo, so clear it and load it again. In a batch, **Load image…** now waits until the workflow has run once.
-- Everything else loads and runs as before: the new inputs are optional.
+- Reload examples 05, 06, 07, 09, and 11 if you want their new behavior:
+  - **Examples 05, 06, and 09** now connect QA Gate to Web Export so the exported manifest records how each photo was approved.
+  - **Example 07** now automatically crops each print off a flatbed scan, resumes a stopped batch where it left off, and records approvals in the manifest.
+  - **Example 11** turns Color Only back on with the new edge fade for outpainted margins and also records approvals in the manifest.
+- **Color Only** adds an `edge_transition` setting under its advanced inputs, with a default of `3`. Workflows saved in the ComfyUI interface before 0.4.0 pick up that default when you open them, so on any scan padded for outpainting, Color Only fades the scan's texture into the outpainted margins. Set `edge_transition` to `0` to keep the old look. API prompts saved before 0.4.0 aren't affected and continue to run as before.
+- **QA Gate** now ties any image you load with **Load image…** to the current photo in a batch, so it won't carry over to the next photo. If a batch workflow saved before 0.4.0 already has a loaded image in QA Gate, that saved entry isn't tied to a photo yet, so clear it and load it again before running the batch. You also need to run a batch workflow once before clicking **Load image…** so QA Gate knows which photo the loaded image replaces.
+- Everything else loads and runs as before because all of the new inputs are optional.
 
 ### New
 
-- **Load Photo From Folder** has an `only` setting. `not finished` skips photos that already have a `_2_after` or `_2_review`, so a stopped batch picks up where it left off. `held for review` loads only the photos QA Gate held back, with their newest saved take on the new `held_take` output. Set `output_folder` to Output Names' folder. `index` still counts every photo, and a skipped photo's run does nothing.
-- **Example 12** is the review pass for example 07. It loads each held photo with its saved take straight into QA Gate, so you approve it and write the final and web files without sampling again. See the [guide](https://github.com/bardisty/comfyui-photo-finish/blob/main/docs/examples.md#12-approve-held-photos-from-a-batch).
-- **Perspective Correct** can find corners by itself. Set `corners_mode` to `auto: print` for a print on a flatbed scan or a plain table, or `auto: photo inside mount` for the photo on a cabinet card. The editor shows the corners it found in orange. When it isn't sure, it uses your handles and says so. For flatbed scans, set `aspect_ratio` to `auto (average edge lengths)`. Example 07 uses `auto: print`.
-- **Color Only** takes hand-drawn masks. `repair_mask` takes the restoration's repair where the damage detector missed a stain or tear. `protect_mask` keeps the scan's own detail where it shouldn't change, such as lace or a faint face, and stops a protected face from being taken whole. If Perspective Correct straightens the scan, run the masks through its new `mask` and `mask_2` inputs so they stay lined up.
-- **Color Only** has a third `color` option, `print tone (from the original)`. A black-and-white repair keeps a sepia or toned print's own tint instead of turning neutral gray.
-- **Color Only** fades the scan's grain and paper texture out near padded sides, over `edge_transition` percent of the short side, so outpainted margins no longer leave a seam.
-- **QA Gate** and **Web Export** record how each photo was approved. Connect QA Gate's new `qa` output to Web Export's new `details` input. The manifest then gets a `qa` record: the approval state, each face's score, and why the photo was held. Every manifest now carries a `"schema": 1` field. See the [node reference](https://github.com/bardisty/comfyui-photo-finish/blob/main/docs/nodes.md#web-export).
+- **Load Photo From Folder** adds an `only` setting to filter which photos in a folder get processed. Set `only` to `not finished` to skip photos that already have a finished `_2_after` file or a held `_2_review` file, so a stopped batch picks up where it left off. Set it to `held for review` to load only the photos that QA Gate held back (those with a `_2_review` file and no `_2_after` file yet) and send the newest saved review image for each photo to the new `held_take` output. Set the new `output_folder` input to match the `folder` setting on Output Names so the loader checks the right folder for saved results. In both modes, `index` still counts every photo in the folder, and a run on a skipped photo does nothing.
+- **Example 12** adds a review workflow for photos that example 07 held back during a batch. It uses the new `held for review` mode to load each held photo along with its saved review image straight into QA Gate, so you can inspect the result, approve it, and write the final and web files without running the sampler again. See the [example 12 guide](https://github.com/bardisty/comfyui-photo-finish/blob/main/docs/examples.md#12-approve-held-photos-from-a-batch) for a walkthrough.
+- **Perspective Correct** can now find a print's corners automatically. Set `corners_mode` to `auto: print` for a print on a flatbed scanner or a plain table, or choose `auto: photo inside mount` to find the photo on a cabinet card. After a run, the editor draws the detected corners in orange. When it can't find the corners clearly, it falls back to your manual handles and says why in the report. For flatbed scans, which have no camera perspective to recover, set `aspect_ratio` to `auto (average edge lengths)`. Example 07 now uses this setup with `auto: print`.
+- **Color Only** now accepts hand-drawn masks when you want to override what the automatic damage detector keeps or replaces. Connect a mask to `repair_mask` to pull in the restoration's repair where the detector missed a stain or tear, and connect one to `protect_mask` to preserve the scan's own detail in areas you don't want changed, such as lace or a faint face. Protecting a face with `protect_mask` also keeps Color Only from replacing that whole face with the restoration. If Perspective Correct straightens the scan beforehand, route your masks through its new `mask` and `mask_2` inputs and outputs so they warp along with the photo and stay aligned.
+- **Color Only** adds a third `color` option, `print tone (from the original)`, for black-and-white restorations of sepia or toned prints. Instead of turning the repaired photo neutral gray, it measures the original print's tint and keeps that tint across the result, including repaired areas.
+- **Color Only** now fades a scan's grain and paper texture out near padded sides so outpainted margins join the scan without a visible seam. When the original image is padded for outpainting, the texture fades across `edge_transition` percent of the short side (default `3`, under advanced inputs).
+- **QA Gate** and **Web Export** can now record how each photo was approved in the exported JSON manifest. Connect QA Gate's new `qa` output to Web Export's new `details` input to add a `qa` record with the approval state, each face's similarity score, and any reasons the photo was held. Every manifest now includes a `"schema": 1` field as well. See the [Web Export reference](https://github.com/bardisty/comfyui-photo-finish/blob/main/docs/nodes.md#web-export) for an example manifest.
 
 ### Fixed
 
-- **QA Gate** no longer passes an image loaded with **Load image…** on to the next photo of a batch, which saved it as that photo's result under its name. On the next photo it now sets the image aside and checks the incoming one.
-- **QA Gate** no longer says "a face scores under" the threshold when a face is missing or added and every face it scored passes.
-- **Perspective Correct**'s straightened preview no longer shows the previous image after you pick a new one.
+- **QA Gate** no longer reuses an image loaded with **Load image…** for the next photo in a batch, where it was saved as the result under the new photo's name. When the next photo arrives, QA Gate now sets the earlier loaded image aside and checks the incoming image instead.
+- **QA Gate** no longer reports "a face scores under" the threshold when it holds a photo for a missing or added face even though every scored face passed.
+- **Perspective Correct** no longer keeps showing the previous photo in its straightened preview after you pick a new image.
 
 ## 0.3.1: Older API prompts validate again
 
