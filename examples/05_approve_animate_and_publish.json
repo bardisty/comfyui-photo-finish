@@ -5432,7 +5432,7 @@
      "name": "details",
      "nameLocked": null,
      "removable": null,
-     "shape": null,
+     "shape": 7,
      "type": "STRING",
      "link": 72
     }

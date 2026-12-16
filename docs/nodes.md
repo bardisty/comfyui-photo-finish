@@ -193,7 +193,7 @@ Writes web-ready files with consistent names on every run, using the last path s
 | `<name>_video.mp4` | Fast-start H.264 video (written when `video` is connected). |
 | `<name>_poster.<ext>` | First video frame (written when `video` is connected). |
 
-Connect QA Gate's `qa` output to `details` to record how the photo was approved. Anything other than a JSON object stops the node before it writes a file, so `qa` in a manifest is always an object. For example, the manifest of a photo held back for one low face and then approved by hand, with its faces cut to two:
+Connect QA Gate's `qa` output to `details` to record how the photo was approved. Anything else connected there, such as the text a bypassed QA Gate passes on in place of `qa`, is left out with a note in the report, so `qa` in a manifest is always QA Gate's record. For example, the manifest of a photo held back for one low face and then approved by hand, with its faces cut to two:
 
 ```json
 {

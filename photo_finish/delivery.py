@@ -111,18 +111,19 @@ MANIFEST_SCHEMA = 1   # Web Export's <name>.json: add keys freely, but bump this
 
 
 def parse_details(text):
-    """Web Export's details input: a JSON object (QA Gate's qa output), or None when empty. Anything else is refused,
-    so the manifest's qa key is always an object for the code that reads it."""
+    """Web Export's details input: (QA Gate's qa record or None, a report line or None). Anything else is left out
+    rather than refused: a bypassed QA Gate passes its text input on in place of qa (ComfyUI routes a bypassed node's
+    outputs to inputs of the same type), and bypassing it means skip QA, not stop the export."""
     if text is None or not text.strip():
-        return None
+        return None, None
     try:
         value = json.loads(text)
-    except json.JSONDecodeError as e:
-        value = e
-    if not isinstance(value, dict):
-        raise ValueError(f"Web Export: details takes QA Gate's qa output, a JSON object; got {text.strip()[:60]!r}. "
-                         "Connect qa there, or leave details unconnected.")
-    return value
+    except json.JSONDecodeError:
+        value = None
+    if isinstance(value, dict) and value.get("state") in ("approved", "auto", "override", "held"):
+        return value, None
+    return None, (f"details left out of the manifest: {text.strip()[:40]!r} isn't QA Gate's qa output "
+                  "(a bypassed QA Gate passes its text there)")
 
 
 def write_manifest(path, data):

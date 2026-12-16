@@ -6,15 +6,19 @@ import pytest
 from photo_finish import delivery
 
 
-def test_details_parse_to_an_object_or_nothing():
-    assert delivery.parse_details(None) is None and delivery.parse_details("  ") is None
-    assert delivery.parse_details('{"state": "auto", "lowest": 0.91}') == {"state": "auto", "lowest": 0.91}
+def test_details_parse_to_qa_gates_record_or_nothing():
+    assert delivery.parse_details(None) == delivery.parse_details("  ") == (None, None)
+    for state in ("approved", "auto", "override", "held"):
+        assert delivery.parse_details(json.dumps({"state": state, "lowest": 0.91})) == ({"state": state, "lowest": 0.91}, None)
 
 
-@pytest.mark.parametrize("text", ["face 1: 0.91 same person", "[1, 2]", '"auto"', "0.9", "null", "{not json"])
-def test_details_that_are_not_a_json_object_are_refused(text):
-    with pytest.raises(ValueError, match="^Web Export: details takes QA Gate's qa output"):
-        delivery.parse_details(text)
+@pytest.mark.parametrize("text", [
+    "damage taken from the colorized image: 0.0% of the photo",   # Color Only's report, from a bypassed QA Gate's text
+    '{"short_description": "A family portrait", "objects": []}',  # a JSON prompt, the same way
+    '{"state": "waiting"}', "[1, 2]", '"auto"', "0.9", "null", "{not json"])
+def test_anything_else_is_left_out_with_a_report_line(text):
+    record, note = delivery.parse_details(text)
+    assert record is None and note.startswith("details left out of the manifest: ")
 
 
 def test_the_manifest_keeps_its_fields_and_adds_the_creation_time(tmp_path):

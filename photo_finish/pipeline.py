@@ -412,7 +412,7 @@ class WebExport(io.ComfyNode):
                 quality=80, video_long_side=1920, video_crf=24, details=None) -> io.NodeOutput:
         import folder_paths
 
-        checks = delivery.parse_details(details)   # before any file is written
+        checks, details_note = delivery.parse_details(details)
         folder, stem = delivery.resolve(folder_paths.get_output_directory(), prefix)
         os.makedirs(folder, exist_ok=True)
         ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]
@@ -465,7 +465,9 @@ class WebExport(io.ComfyNode):
             lines.append(f"video: {vw} x {vh}, {manifest['video']['duration']:.2f} s, {mb:.1f} MB H.264")
         if checks is not None:
             manifest["qa"] = checks
-            lines.append(f"qa: {checks.get('state', 'details')} saved in the manifest")
+            lines.append(f"qa: {checks['state']} saved in the manifest")
+        elif details_note:
+            lines.append(details_note)
         path = os.path.join(folder, f"{stem}.json")
         delivery.write_manifest(path, manifest)
         written = list(files.values()) + [f"{stem}.json"]
