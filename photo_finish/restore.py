@@ -31,7 +31,7 @@ class PerspectiveCorrect(io.ComfyNode):
                 # last, so UI workflows saved before it keep their widget values in place, and optional, so API
                 # prompts saved before it still validate (execute treats a missing mode as manual)
                 io.Combo.Input("corners_mode", options=perspective.CORNERS_MODES, default="manual", optional=True,
-                               tooltip="manual uses the handles. auto: print finds a print's corners against a flat background, such as a flatbed scan; auto: photo inside mount finds the photo on a card mount (a cabinet card) instead of the card. Each image of a batch is found separately. When nothing is found clearly, the handles are used and the report says so."),
+                               tooltip="manual uses the handles. auto: print finds a print's corners against a flat background, such as a flatbed scan; auto: photo inside mount finds the photo on a card mount (a cabinet card) instead of the card. Each image of a batch is found separately. When nothing is found clearly, the handles are used and the report says so. For flatbed scans, set aspect_ratio to auto (average edge lengths): a scan has no perspective to recover."),
                 io.Mask.Input("mask", optional=True,
                               tooltip="A mask drawn on the image (for example with the mask editor on Load Image), such as Color Only's repair_mask. It comes out of the mask output straightened with the image, so it still lines up."),
                 io.Mask.Input("mask_2", optional=True,
@@ -89,20 +89,21 @@ class PerspectiveCorrect(io.ComfyNode):
                     raise ValueError(f"Perspective Correct: in auto corners mode, photo {i + 1} of the batch comes out "
                                      f"{w}x{h} and photo 1 {fw}x{fh}, and one batch holds one size. Load them one at "
                                      "a time, for example with Load Photo From Folder, or use manual corners.")
-                out = comfy.utils.common_upscale(out.movedim(-1, 0)[None], fw, fh, "bicubic", "disabled")[0].movedim(0, -1)
+                out = comfy.utils.common_upscale(out.movedim(-1, 0)[None], fw, fh, "bicubic", "disabled")[0].movedim(0, -1).clamp(0, 1)
                 mine = {name: comfy.utils.common_upscale(m[None, None], fw, fh, "bilinear", "disabled")[0, 0].clamp(0, 1)
                         for name, m in mine.items()}
                 line += f", resized to {fw}x{fh} to match the batch's first image"
             outs.append(out.to(comfy.model_management.intermediate_device(), image.dtype))
             for name in warped:   # an empty mask stays empty: zero at the output size
-                warped[name].append(mine.get(name, torch.zeros(out.shape[:2], device=out.device)))
+                warped[name].append(mine[name] if name in mine else torch.zeros(out.shape[:2], device=out.device))
             lines.append(line)
         rep_text = _report(cls, lines)
         extra = {"corner_pin_source": [ui.PreviewImage(image[:1, ..., :3], cls=cls).values[0]]}
         if auto:   # a separate key, so the editor can draw what was found without it becoming the saved corners
             extra["corner_pin_detected"] = [{"mode": corners_mode, "corners": found[0]}]
-        empty = torch.zeros(len(outs), *outs[0].shape[:2], device=outs[0].device)
-        mask_outs = [torch.stack(warped[name]).to(empty) if name in warped else empty.clone() for name in ("mask", "mask_2")]
+        inter = outs[0].device
+        mask_outs = [torch.stack(warped[name]).to(inter, torch.float32) if name in warped
+                     else torch.zeros(len(outs), *outs[0].shape[:2], device=inter) for name in ("mask", "mask_2")]
         return io.NodeOutput(torch.stack(outs), rep_text, *mask_outs, ui=_ui(rep_text, extra))
 
 
@@ -411,7 +412,8 @@ class ColorOnly(io.ComfyNode):
         # widget's default (3) from the frontend, so padded originals there now fade: the seam was the bug.
         device = comfy.model_management.get_torch_device()
         mode = {cls.COLORS[1]: "none", cls.COLORS[2]: "print tone"}.get(color, "colorized")
-        first = lambda m: None if m is None else m[0].to(device, torch.float32)  # a MASK is [B, H, W]
+        # a MASK is [B, H, W]; some nodes drop the batch
+        first = lambda m: None if m is None else (m if m.dim() == 2 else m[0]).to(device, torch.float32)
         out, mask, info = transfer.color_only(original[0, ..., :3].to(device, torch.float32),
                                               colorized[0, ..., :3].to(device, torch.float32), detail_size, original_detail,
                                               damage_sensitivity if remove_damage else 0.0, color=mode,
@@ -429,10 +431,11 @@ class ColorOnly(io.ComfyNode):
                 lines.append(f"{n} face{'s' if n > 1 else ''} mostly lost to damage, taken whole from the colorized image: check {'them' if n > 1 else 'it'} by eye")
             what = "damage" if info["repair"] is None else "damage and repair_mask" if remove_damage else "repair_mask"
             lines.append(f"{what} taken from the colorized image: {100 * info['damaged']:.1f}% of the photo")
-            if info["protected"] is not None:
+        if info["protected"] is not None:
+            if info["damaged"] is not None or info["edge"]:   # the edge fade is something to protect from too
                 lines.append(f"protect_mask kept the scan's detail on {100 * info['protected']:.1f}% of the photo")
-        elif info["protected"] is not None:
-            lines.append("protect_mask had nothing to protect from: turn on remove_damage or connect repair_mask")
+            else:
+                lines.append("protect_mask had nothing to protect from: turn on remove_damage or connect repair_mask")
         if info["match"] < 0.2:
             lines.append("the colorized image barely lines up with the original: check that original is the same crop "
                          "that went into the colorizer")
@@ -440,7 +443,7 @@ class ColorOnly(io.ComfyNode):
                      + (f", shift {info['shift_px'][0]:+d},{info['shift_px'][1]:+d} px" if any(info["shift_px"]) else ""))
         if info["padding"]:
             lines.append("padded band filled from the colorized image")
-        if info["edge"]:
+        if info["edge"] and info["edge"]["active"]:   # not when protect_mask cancelled the whole fade
             e = info["edge"]
             lines.append(f"the scan's texture fades out over {e['px']} px from the padded {', '.join(e['sides'])} "
                          f"side{'s' if len(e['sides']) > 1 else ''}")

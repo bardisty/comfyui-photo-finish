@@ -128,7 +128,7 @@ LOST_FACE = 0.5     # a face with more of its box damaged than this is taken who
 
 
 def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=None, faces=None):
-    """([H, W] in 0..1, faces taken whole): where the original's fine detail is damage that the colorized/repaired
+    """([H, W] in 0..1, the faces taken whole): where the original's fine detail is damage that the colorized/repaired
     image removed.
 
     Eyes need twice the evidence: a catchlight or a lash looks like a speck, and eyes carry identity. A face that is
@@ -158,15 +158,19 @@ def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=
     mask = _box(torch.maximum(m_low, m_full)[None], max(1, round(s)))[0].clamp(0, 1)
     if repair is not None:
         mask = torch.maximum(mask, repair)
-    if protect is not None:
-        mask = mask * (1 - protect)
-    lost = 0
+    # Faces are judged in order, each on the mask with the earlier lost faces' ellipses in it, so a face taken whole
+    # can tip a damaged neighbor over too (as in 0.3.1). Protected pixels count as intact when judging; protection
+    # itself is applied once, at the end.
+    lost = []
     for f in faces:
         x0, y0, x1, y1 = (int(v) for v in f["box"])
-        if (mask[max(0, y0):y1, max(0, x0):x1] > 0.5).float().mean() > LOST_FACE:
+        box = mask[max(0, y0):y1, max(0, x0):x1]
+        if protect is not None:
+            box = box * (1 - protect[max(0, y0):y1, max(0, x0):x1])
+        if (box > 0.5).float().mean() > LOST_FACE:
             _soft_ellipse(mask, (x0 + x1) / 2, (y0 + y1) / 2, 0.62 * (x1 - x0), 0.62 * (y1 - y0))
-            lost += 1
-    if protect is not None and lost:
+            lost.append(f)
+    if protect is not None:
         mask = mask * (1 - protect)
     return mask, lost
 
@@ -362,7 +366,7 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     user, notes = _user_masks({"repair_mask": repair_mask, "protect_mask": protect_mask}, H, W, (Y0, Y1, X0, X1),
                               max(1, r_px // 2))
     repair, protect = user.get("repair_mask"), user.get("protect_mask")
-    mask, lost, faces = None, 0, ()
+    mask, lost, faces = None, [], ()
     if remove_damage > 0:
         from . import faceid
         faces = faceid.detect(orig)
@@ -375,11 +379,13 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     pull, edge = mask, None
     if pad and edge_transition > 0:
         width = max(1, round(edge_transition / 100 * min(Hh, Ww)))
-        ramp, kept = edge_ramp((Hh, Ww), pad["sides"], width, faces, L.device)
+        # a face already taken whole from the colorized image has no scan detail left to keep at the edge
+        ramp, kept = edge_ramp((Hh, Ww), pad["sides"], width, [f for f in faces if not any(f is g for g in lost)], L.device)
         if protect is not None:
             ramp = ramp * (1 - protect)
         pull = ramp if pull is None else torch.maximum(pull, ramp)
-        edge = {"px": width, "sides": list(pad["sides"]), "faces_kept": kept}
+        # active: whether any fade is left once protect_mask has had its say (a mask over every padded side cancels it)
+        edge = {"px": width, "sides": list(pad["sides"]), "faces_kept": kept, "active": float(ramp.max()) > 1e-3}
     if pull is not None:
         L = L + pull * (L_col - L)
 
@@ -413,7 +419,7 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
         tone = describe_print_tone(curve, counts)
     out = oklab_to_srgb(torch.cat([L[..., None], ab], -1))
     share = lambda m: None if m is None else float((m > 0.5).float().mean())
-    return out, mask, {"damaged": share(mask), "faces_taken_whole": lost, "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
+    return out, mask, {"damaged": share(mask), "faces_taken_whole": len(lost), "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
                  "fit": fit, "match": scored[fit], "padding": bool(pad),
                  "repair": share(repair), "protected": share(protect), "mask_notes": notes, "print_tone": tone,
                  "edge": edge}

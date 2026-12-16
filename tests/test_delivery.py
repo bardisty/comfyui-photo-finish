@@ -27,3 +27,9 @@ def test_the_manifest_keeps_its_fields_and_adds_the_creation_time(tmp_path):
     written = delivery.write_manifest(str(path), data)
     assert json.loads(path.read_text(encoding="utf-8")) == written
     assert {k: v for k, v in written.items() if k != "created"} == data and "created" in written
+
+
+def test_only_qa_gates_fields_are_kept():
+    record = {"state": "approved", "lowest": 0.91, "held_because": []}
+    text = json.dumps(dict(record, notes="private", path="/somewhere"))
+    assert delivery.parse_details(text) == (record, None)

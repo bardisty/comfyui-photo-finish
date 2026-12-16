@@ -37,6 +37,37 @@ function seedWidget(src) {
 // walked first, so the sampler that made the image comes before a prompt writer wired to `text`: a prompt node is
 // only one hop from `text`, while the sampler sits behind a VAE Decode, and the nearest seed overall would be the
 // prompt's. Each entry says whether it was reached from the image, for the Auto choice.
+// Whether the gate's original changes by itself from run to run: a widget upstream of it with a control after
+// generate that isn't fixed, such as Load Photo From Folder's index in a batch. Only then is a loaded image tied to the
+// photo it replaces, so the batch's next photo can't pass with it; elsewhere it loads unbound, as before 0.4.0.
+function originalMoves(node) {
+  const graph = node.graph;
+  const start = (node.inputs ?? []).findIndex((x) => x.name === "original");
+  if (!graph || start < 0) return false;
+  const seen = new Set([node.id]);
+  let frontier = [[node, start]];
+  while (frontier.length) {
+    const next = [];
+    for (const [n, only] of frontier) {
+      for (const i of (n.inputs ?? []).keys()) {
+        if (only != null && i !== only) continue;
+        const link = n.getInputLink?.(i);
+        const src = link && graph.getNodeById(link.origin_id);
+        if (!src || seen.has(src.id)) continue;
+        seen.add(src.id);
+        const moves = (src.widgets ?? []).some((w) => {
+          const control = w.linkedWidgets?.find((l) => l.name === "control_after_generate");
+          return control && control.value !== "fixed";
+        });
+        if (moves) return true;
+        next.push([src, null]);
+      }
+    }
+    frontier = next;
+  }
+  return false;
+}
+
 function seededUpstream(node) {
   // a node still being built has no graph yet, and asking it for links then throws
   const graph = node.graph;
@@ -148,6 +179,9 @@ function createPanel(node, inputName) {
   const isVideo = (node.comfyClass ?? node.constructor?.comfyClass) === VIDEO_NODE;
   let approved = "";
   let override = "";                                  // input-folder path of an image loaded with "Load image…"
+  let overrideFor = "";                               // the original it was loaded for, so the next photo can't use it
+  let lastOriginalKey = "";                           // the original of the last result shown: clear keeps it
+  let picking = null;                                 // what Load image… was opened for: the run shown then, its original
   let info = null;
   let state = "idle";
   let split = 0.5;
@@ -393,7 +427,7 @@ function createPanel(node, inputName) {
     for (const line of (info?.report ?? []).slice(1).filter((l) => !/^face \d+:/.test(l))) {
       const d = document.createElement("div");
       d.textContent = line;
-      if (/held|not found|doesn't have|likely changed|check the|could be judged|same shape/.test(line)) d.style.color = "#f0c828";
+      if (/held|not found|doesn't have|likely changed|check the|could be judged|same shape|set aside/.test(line)) d.style.color = "#f0c828";
       summary.append(d);
     }
     text.style.display = info?.text ? "block" : "none";
@@ -406,7 +440,7 @@ function createPanel(node, inputName) {
     retryBtn.style.opacity = info ? "1" : "0.45";
     retryBtn.style.cursor = info ? "pointer" : "default";
     ovLine.style.display = override ? "block" : "none";
-    ovName.textContent = override ? `Loaded image: ${override.split("/").pop()}` : "";
+    ovName.textContent = override ? `Loaded image: ${override.split(/[/\\]/).pop()}` : "";
     refreshSeedPick();
     draw();
   }
@@ -427,6 +461,7 @@ function createPanel(node, inputName) {
     if (!targets.length) { note.textContent = "No seeded node upstream: change the seed or prompt yourself and run."; return; }
     if (stale) refreshSeedPick(true);
     override = "";                                    // a new take replaces any loaded image
+    overrideFor = "";
     for (const { widget } of targets) {
       const v = Math.floor(Math.random() * 2 ** 48);
       widget.value = v;
@@ -441,11 +476,33 @@ function createPanel(node, inputName) {
     try { await queueReplay(promptId, node.id, new Set(targets.map((c) => c.widget))); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
   });
 
-  loadBtn.addEventListener("click", (e) => { e.stopPropagation(); picker.click(); });
+  loadBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    // In a batch, where original moves on by itself, a loaded image is tied to the photo the panel shows, so the gate
+    // needs to have shown one. Elsewhere the replay runs the graph as it is now (another scan, moved corners), so a
+    // key from the last result could be the wrong photo: the image goes unbound, as before 0.4.0.
+    const moves = node.inputs?.some((i) => i.name === "original" && i.link != null) && originalMoves(node);
+    if (moves && !lastOriginalKey) {
+      note.textContent = "Run the workflow first: in a batch, a loaded image is tied to the photo it replaces.";
+      return;
+    }
+    picking = { prompt: promptId, key: moves ? lastOriginalKey : "" };
+    picker.click();
+  });
   picker.addEventListener("change", async () => {
     const file = picker.files?.[0];
+    const pick = picking;
+    picking = null;
     picker.value = "";
-    if (!file) return;
+    if (!file || !pick) return;
+    // In a batch the image is tied to the photo shown when you clicked: if the next photo arrived while you picked or
+    // uploaded, this file was for the last one. Outside a batch it isn't tied to a photo, so it's used as in 0.3.1.
+    const moved = (name) => {
+      if (!pick.key || promptId === pick.prompt) return false;
+      note.textContent = `A new photo came in while you picked, so ${name} wasn't used. Load it again for this photo.`;
+      return true;
+    };
+    if (moved(file.name)) return;
     note.textContent = `Uploading ${file.name}…`;
     try {
       const body = new FormData();
@@ -455,12 +512,14 @@ function createPanel(node, inputName) {
       const resp = await api.fetchApi("/upload/image", { method: "POST", body });
       if (resp.status !== 200) throw new Error(`upload failed (${resp.status})`);
       const f = await resp.json();
+      if (moved(f.name)) return;
       override = f.subfolder ? `${f.subfolder}/${f.name}` : f.name;
+      overrideFor = pick.key;
       state = "running";
       note.textContent = `Using ${f.name}; running the rest of the workflow.`;
       render();
       app.graph.setDirtyCanvas(true, true);
-      await queueReplay(promptId, node.id);
+      await queueReplay(pick.key ? pick.prompt : promptId, node.id);
     } catch (err) {
       note.textContent = `Couldn't load the image: ${err.message ?? err}`;
     }
@@ -468,6 +527,7 @@ function createPanel(node, inputName) {
   ovClear.addEventListener("click", (e) => {
     e.stopPropagation();
     override = "";
+    overrideFor = "";
     // the last result belongs to the loaded image, so approving it would only stop at the gate again
     info = null;
     imgs = { result: null, original: null };
@@ -522,6 +582,9 @@ function createPanel(node, inputName) {
     info = q;
     state = q.state;
     note.textContent = "";
+    lastOriginalKey = q.original_key ?? "";        // a run without original forgets the last photo
+    // the gate set the loaded image aside: it was for another photo, so it mustn't come back with the next run
+    if (q.override_set_aside && q.override_set_aside === override) { override = ""; overrideFor = ""; }
     if (changed && isVideo) {
       player.src = viewUrl(q.video) ?? "";
       player.style.display = q.video ? "" : "none";
@@ -558,12 +621,16 @@ function createPanel(node, inputName) {
   };
 
   const widget = node.addDOMWidget(inputName, "PHOTOFINISH_QA", root, {
-    getValue: () => (override ? JSON.stringify({ approved, override }) : approved),
+    getValue: () => (override ? JSON.stringify(overrideFor ? { approved, override, for: overrideFor } : { approved, override }) : approved),
     setValue: (v) => {
       approved = typeof v === "string" ? v : "";
       override = "";
+      overrideFor = "";
       if (approved.startsWith("{")) {
-        try { const o = JSON.parse(approved); approved = o.approved ?? ""; override = o.override ?? ""; } catch { approved = ""; }
+        try {
+          const o = JSON.parse(approved);
+          approved = o.approved ?? ""; override = o.override ?? ""; overrideFor = o.for ?? "";
+        } catch { approved = ""; }
       }
       render();
     },

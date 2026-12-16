@@ -225,6 +225,7 @@ function createEditor(node, inputName) {
   let pts = FULL.map((q) => [...q]);
   let img = null;
   let url = null;
+  let imgUrl = null; // the source img was loaded from: until it matches url, the new source is still loading
   let drag = -1;
   let hover = -1;
   let sel = 0; // the handle the arrow keys move
@@ -242,7 +243,8 @@ function createEditor(node, inputName) {
   const autoState = () => {
     const mode = node.widgets?.find((w) => w.name === "corners_mode")?.value;
     if (typeof mode !== "string" || mode === "manual") return null;
-    if (detected?.mode !== mode || detectedUrl !== url) return { state: "waiting", mode };
+    // the found quad belongs to this source's picture: not drawn over the previous one while the new one loads
+    if (detected?.mode !== mode || detectedUrl !== url || imgUrl !== url) return { state: "waiting", mode };
     return detected.corners ? { state: "found", mode, corners: detected.corners } : { state: "fallback", mode };
   };
 
@@ -371,8 +373,13 @@ function createEditor(node, inputName) {
     if (D) {
       outline(D, DETECTED, []);
       ctx.font = "11px sans-serif";
+      const at = [Math.max(4, D[0][0] + 4), Math.max(12, D[0][1] - 5)];
+      ctx.strokeStyle = "rgba(0,0,0,0.8)"; // dark under the orange, like the outline, so it reads on a white lid
+      ctx.lineWidth = 3;
+      ctx.lineJoin = "round";
+      ctx.strokeText("detected", ...at);
       ctx.fillStyle = DETECTED;
-      ctx.fillText("detected", Math.max(4, D[0][0] + 4), Math.max(12, D[0][1] - 5));
+      ctx.fillText("detected", ...at);
     }
     P.forEach(([x, y], i) => {
       ctx.beginPath();
@@ -552,7 +559,8 @@ function createEditor(node, inputName) {
   }
   async function syncPreview() {
     const store = outputStore();
-    if (!store || !img || drag >= 0 || inFlight || !onScreen()) return;
+    // while a new source loads, img is still the old picture: a preview now would show it under the new source
+    if (!store || !img || imgUrl !== url || drag >= 0 || inFlight || !onScreen()) return;
     const aspectW = node.widgets?.find((w) => w.name === "aspect_ratio");
     const marginW = node.widgets?.find((w) => w.name === "margin");
     const margin = Number(marginW?.value) || 0;
@@ -609,11 +617,11 @@ function createEditor(node, inputName) {
     if (u !== url) {
       url = u;
       missing = false; // a new source (or none) clears the last load failure
-      if (!u) { img = null; clearPreview(); draw(); return; }
+      if (!u) { img = null; imgUrl = null; clearPreview(); draw(); return; }
       const next = new Image();
       next.crossOrigin = "anonymous";
-      next.onload = () => { if (url === u) { img = next; draw(); } };
-      next.onerror = () => { if (url === u) { img = null; missing = true; clearPreview(); draw(); } };
+      next.onload = () => { if (url === u) { img = next; imgUrl = u; draw(); } };
+      next.onerror = () => { if (url === u) { img = null; imgUrl = null; missing = true; clearPreview(); draw(); } };
       next.src = u;
       return;
     }

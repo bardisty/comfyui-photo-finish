@@ -9,6 +9,8 @@ import numpy as np
 import torch
 from PIL import Image
 
+from .qa import DETAIL_KEYS
+
 
 def qa_key(image, text=None):
     """A short fingerprint of what is being approved. Coarse on purpose (32x32, 4 bits per channel),
@@ -121,7 +123,7 @@ def parse_details(text):
     except json.JSONDecodeError:
         value = None
     if isinstance(value, dict) and value.get("state") in ("approved", "auto", "override", "held"):
-        return value, None
+        return {k: value[k] for k in DETAIL_KEYS if k in value}, None   # QA Gate's fields only, nothing else that came along
     return None, (f"details left out of the manifest: {text.strip()[:40]!r} isn't QA Gate's qa output "
                   "(a bypassed QA Gate passes its text there)")
 

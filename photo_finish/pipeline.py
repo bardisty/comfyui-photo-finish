@@ -74,7 +74,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 io.Combo.Input("only", options=delivery.BATCH_ONLY, default="every photo", optional=True,
                                tooltip="every photo: load each photo. not finished: skip photos already saved as _2_after or _2_review, to resume a batch. held for review: load only photos saved as _2_review and not yet as _2_after, with the held take. index still counts every photo in the folder, so a skipped photo's run does nothing."),
                 io.String.Input("output_folder", default="photo_finish", optional=True,
-                                tooltip="Where only looks for saved results: Output Names' folder, inside ComfyUI's output folder. Connect photo_name to Output Names so the names match."),
+                                tooltip="Where only looks for saved results: Output Names' folder, inside ComfyUI's output folder. Connect photo_name to Output Names so the names match, and the image too: a file name with no letters or digits, such as 写真.jpg, is named from the image."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="photo_name", tooltip="The file name without its extension, for Output Names."),
                      io.String.Output(display_name="notes", tooltip="The text file with the same name, or empty."),
@@ -137,7 +137,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
             return key
         if only == "not finished":
             # saved results stay out: QA Gate's Approve & continue and New seed & run replay this index after it saved
-            # _2_review or _2_after, and the cached load lets the photo through. Another index misses the cache anyway.
+            # _2_review or _2_after, and the cached load lets the photo through. Another index misses the cache under ComfyUI's
+            # default caching; --cache-lru, or --cache-ram with a low inactive threshold, keeps earlier indexes (docs/nodes.md).
             return f"{key}|{only}|{output_folder}"
         try:   # a new held take or an approval re-runs it, so the cache never serves an older take or a finished photo
             where, photo_dir, saved = cls._saved(path, names, index, output_folder)
@@ -168,7 +169,9 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 lines[:0] = [f"{head}, {skip}, skipped",
                              (f"saved: {where}/{found[-1]}" if found else f"nothing saved in {where}/")
                              + {"held for review": "; set only to held for review to approve it",
-                                "already finished": "; set only to every photo to run it again"}.get(skip, "")]
+                                # a finished photo needs no review, so the hint is only for a batch's resume
+                                "already finished": "; set only to every photo to run it again" if only == "not finished" else ""
+                                }.get(skip, "")]
                 rep_text = _report(cls, lines)
                 return io.NodeOutput(*[ExecutionBlocker(None)] * 5, ui=_ui(rep_text))
             if only == "held for review":
@@ -229,14 +232,25 @@ class QAGate(io.ComfyNode):
 
     @staticmethod
     def _parse(approval):
-        """The widget holds the approved fingerprint, or JSON {"approved", "override"} once an image is loaded."""
+        """The widget holds the approved fingerprint, or JSON {"approved", "override", "for"} once an image is loaded;
+        "for" is the fingerprint of the original it was loaded for (absent in workflows saved before 0.4.0)."""
         if isinstance(approval, str) and approval.startswith("{"):
             try:
                 v = json.loads(approval)
-                return str(v.get("approved", "")), str(v.get("override", ""))
+                return str(v.get("approved") or ""), str(v.get("override") or ""), str(v.get("for") or "")
             except json.JSONDecodeError:
                 pass
-        return approval or "", ""
+        return approval or "", "", ""
+
+    @classmethod
+    def _live(cls, approval, original):
+        """(approved, override, set_aside): a loaded image applies only to the photo it was loaded for, so a batch's
+        next photo (example 12) can't pass with the previous photo's image under its own name."""
+        approved, override, bound = cls._parse(approval)
+        key = None if original is None else delivery.qa_key(original)
+        if override and not qa.override_applies(bound, key):
+            return approved, "", override
+        return approved, override, ""
 
     @staticmethod
     def _load(name):
@@ -251,13 +265,13 @@ class QAGate(io.ComfyNode):
         return torch.from_numpy(np.asarray(im, dtype=np.float32) / 255)[None]
 
     @classmethod
-    def check_lazy_status(cls, approval, image=None, **kwargs):
-        _, override = cls._parse(approval)
+    def check_lazy_status(cls, approval, image=None, original=None, **kwargs):
+        _, override, _ = cls._live(approval, original)
         return [] if override or image is not None else ["image"]
 
     @classmethod
     def fingerprint_inputs(cls, approval, **kwargs):
-        approved, override = cls._parse(approval)
+        approved, override, _ = cls._parse(approval)
         if override:                                      # re-run when the loaded file changes on disk
             import folder_paths
             path = folder_paths.get_annotated_filepath(override)
@@ -269,7 +283,7 @@ class QAGate(io.ComfyNode):
                 ok_above=qa.OK_ABOVE, check_above=qa.CHECK_ABOVE) -> io.NodeOutput:
         from comfy_execution.graph_utils import ExecutionBlocker
 
-        approval, override = cls._parse(approval)
+        approval, override, set_aside = cls._live(approval, original)
         take = ExecutionBlocker(None) if override else image
         if override:
             image = cls._load(override)
@@ -279,7 +293,9 @@ class QAGate(io.ComfyNode):
         key = delivery.qa_key(image, text)
         res_ref, (pw, ph) = _preview_ref(image, cls)
         info = {"key": key, "result": res_ref, "original": None, "faces": [], "lowest": None, "text": text or "",
-                "override": override, "ok_above": ok_above, "check_above": check_above}
+                "override": override, "ok_above": ok_above, "check_above": check_above,
+                # js/qa_gate.js binds a loaded image to this original, and clears one the gate set aside
+                "original_key": None if original is None else delivery.qa_key(original), "override_set_aside": set_aside}
         faces, small, lowest, lines = None, 0, 1.0, []
         if original is not None:
             info["original"] = _preview_ref(original, cls, size=(pw, ph))[0]
@@ -296,6 +312,9 @@ class QAGate(io.ComfyNode):
         details = json.dumps(qa.details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override,
                                         (image.shape[2], image.shape[1])), ensure_ascii=False)
         info["state"], info["lowest"] = d["state"], d["lowest"]
+        if set_aside:
+            name = os.path.basename(set_aside.replace("\\", "/"))
+            lines.insert(0, f"set aside the loaded image {name}: it was loaded for another photo")
         lines = d["head"] + lines
         info["report"] = lines   # shown in the panel (js/qa_gate.js), so no progress text under it
         if d["approved"]:

@@ -140,22 +140,22 @@ Chain these five nodes in order, placing Smart Grain last after any resizing. Ea
 
 | Node | What it does |
 | --- | --- |
-| [Perspective Correct](docs/nodes.md#perspective-correct) | Interactive 4-corner straightening and mount cropping that estimates the original print ratio. |
+| [Perspective Correct](docs/nodes.md#perspective-correct) | Interactive 4-corner straightening and mount cropping that estimates the original print ratio, or finds a print's corners automatically on a flatbed scan or card mount. Straightens drawn masks along with the photo. |
 | [Describe Scene Colors](docs/nodes.md#describe-scene-colors) | Describes the scene's natural colors for restoration models that take plain text. |
 | [Fibo Edit Prompt](docs/nodes.md#fibo-edit-prompt) | Writes a structured JSON (VGL) caption and edit instruction for Fibo 2 via a local vision model or Claude. |
 | [Fibo Fast Sampling](docs/nodes.md#fibo-fast-sampling) | Speeds up 50-step Fibo 2 sampling (~2.6× on `balanced`) via flow forecasting, CFG reuse, and optional sparse attention. |
-| [Color Only](docs/nodes.md#color-only) | Keeps original faces, hair, and intact detail from the scan under an AI restoration's color and shading. |
+| [Color Only](docs/nodes.md#color-only) | Keeps original faces, hair, and intact detail from the scan under an AI restoration's color and shading. Hand-drawn repair and protect masks, a print-tone mode that keeps a sepia print's tint, and a texture fade into outpainted margins. |
 | [Face Identity Check](docs/nodes.md#face-identity-check) | Compares grayscale FaceNet embeddings between scan and result, flagging changed, missing, or added faces. |
 
 ### Pipeline
 
 | Node | What it does |
 | --- | --- |
-| [Load Photo From Folder](docs/nodes.md#load-photo-from-folder) | Loads one photo per run in alphabetical order, plus any matching `.txt` notes. |
+| [Load Photo From Folder](docs/nodes.md#load-photo-from-folder) | Loads one photo per run in alphabetical order, plus any matching `.txt` notes. Can skip photos already finished, to resume a batch, or load only the ones QA Gate held, with their saved take. |
 | [Output Names](docs/nodes.md#output-names) | Builds matching filename prefixes so each photo's finals, intermediates, web exports, and review shots stay in one folder. |
-| [QA Gate](docs/nodes.md#qa-gate) | Pauses for interactive before/after and face-score review, with seed rerolls and batch auto-approval. |
+| [QA Gate](docs/nodes.md#qa-gate) | Pauses for interactive before/after and face-score review, with seed rerolls and batch auto-approval. Its `qa` output records how each photo was approved. |
 | [QA Video Gate](docs/nodes.md#qa-video-gate) | Pauses to review video clips with audio before running a slower upscale pass. |
-| [Web Export](docs/nodes.md#web-export) | Writes before/after stills at matching dimensions, a JSON manifest, and optionally a fast-start H.264 video and poster. |
+| [Web Export](docs/nodes.md#web-export) | Writes before/after stills at matching dimensions, a JSON manifest (versioned, with QA Gate's approval record), and optionally a fast-start H.264 video and poster. |
 | [Run If](docs/nodes.md#run-if) | Toggles an optional branch so skipped upstream and downstream nodes don't run. |
 
 ## Photo credits
