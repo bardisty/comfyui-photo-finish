@@ -163,7 +163,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 found = saved["after"] or saved["review"]
                 lines[:0] = [f"{head}, {skip}, skipped",
                              (f"saved: {where}/{found[-1]}" if found else f"nothing saved in {where}/")
-                             + ("; set only to held for review to approve it" if skip == "held for review" else "")]
+                             + {"held for review": "; set only to held for review to approve it",
+                                "already finished": "; set only to every photo to run it again"}.get(skip, "")]
                 rep_text = _report(cls, lines)
                 return io.NodeOutput(*[ExecutionBlocker(None)] * 5, ui=_ui(rep_text))
             if only == "held for review":
