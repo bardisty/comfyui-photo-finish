@@ -190,7 +190,7 @@ Face scores show green, yellow, and red at the same `0.80` and `0.65` thresholds
 <details>
 <summary>Node screenshot</summary>
 
-<img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, with its inputs and outputs, the empty review panel, and the auto_approve_faces and min_face settings">
+<img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, with its inputs and outputs including qa, the empty review panel, the New seed on picker, and the auto_approve_faces, min_face, ok_above and check_above settings">
 
 </details>
 
