@@ -119,7 +119,9 @@ Color Only detects damage across roughly a third of the scan and pulls Fibo's re
 
 ### 07 Restore a shoebox of photos
 
-[07_restore_a_shoebox_of_photos.json](../examples/07_restore_a_shoebox_of_photos.json) runs [example 06](#06-restore-a-damaged-family-photo)'s pipeline across a whole folder of flat scans. [Load Photo From Folder](nodes.md#load-photo-from-folder) steps through one image per run and feeds any matching `.txt` sidecar file into `known_facts`. Set ComfyUI's queue batch count to the number of photos and press Run once.
+[07_restore_a_shoebox_of_photos.json](../examples/07_restore_a_shoebox_of_photos.json) runs [example 06](#06-restore-a-damaged-family-photo)'s pipeline across a whole folder of scans. [Load Photo From Folder](nodes.md#load-photo-from-folder) steps through one image per run and feeds any matching `.txt` sidecar file into `known_facts`. Set ComfyUI's queue batch count to the number of photos and press Run once.
+
+[Perspective Correct](nodes.md#perspective-correct) comes right after the loader, with `corners_mode` on `auto: print`. On a flatbed scan of a loose print, it finds the print's corners and crops it off the scanner lid. A scan that's already cropped to the photo, like the four in the sample folder, has no background to find, so it passes through unchanged and the report says the corners fell back to the full frame. For cabinet cards, set it to `auto: photo inside mount`.
 
 ![Four scans from the shoebox folder above their results: three auto-approved at 0.96+ and the Wallin family held for review at 0.53](images/shoebox.jpg)
 
@@ -171,7 +173,7 @@ At the end, [Web Export](nodes.md#web-export) writes matched before/after stills
 
 ### 12 Approve held photos from a batch
 
-[12_approve_held_photos_from_a_batch.json](../examples/12_approve_held_photos_from_a_batch.json) is the review pass for [example 07](#07-restore-a-shoebox-of-photos). [Load Photo From Folder](nodes.md#load-photo-from-folder) runs with `only` set to `held for review`: it loads each photo QA Gate held back, along with its newest `_2_review` take, and skips the rest. The take goes straight into [QA Gate](nodes.md#qa-gate), so no models load and nothing is sampled again.
+[12_approve_held_photos_from_a_batch.json](../examples/12_approve_held_photos_from_a_batch.json) is the review pass for [example 07](#07-restore-a-shoebox-of-photos). [Load Photo From Folder](nodes.md#load-photo-from-folder) runs with `only` set to `held for review`: it loads each photo QA Gate held back, along with its newest `_2_review` take, and skips the rest. The take goes straight into [QA Gate](nodes.md#qa-gate), so no models load and nothing is sampled again. The scan goes through the same [Perspective Correct](nodes.md#perspective-correct) as in example 07, so it lines up with the take: if you changed `corners_mode` there, change it here too.
 
 ![The flaked Wallin family scan beside its held take, approved in the review pass](../examples/12_approve_held_photos_from_a_batch.jpg)
 
