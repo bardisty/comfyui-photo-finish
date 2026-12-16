@@ -345,7 +345,11 @@ def _refine(img, quad, bg, reach):
             continue
         c, d = _line(keep)
         n = torch.stack([d[1], -d[0]]) if float(torch.stack([d[1], -d[0]]) @ out) > 0 else torch.stack([-d[1], d[0]])
-        inset = min(reach / 2, max(0.0, -float(((pos - c) @ n).quantile(0.05))))
+        # A real bend spans neighboring samples. Suppress isolated texture peaks
+        # without losing bends that the straight-line fit rejected as outliers.
+        offsets = (pos - c) @ n
+        smooth = offsets.unfold(0, 5, 1).median(dim=1).values
+        inset = min(reach / 2, max(0.0, -float(smooth.quantile(0.05))))
         lines.append((c - inset * n, d))
     coarse = [_line(torch.tensor([quad[k], quad[(k + 1) % 4]], dtype=torch.float64)) for k in range(4)]
     return _corners([fine or rough for fine, rough in zip(lines, coarse)]) or quad

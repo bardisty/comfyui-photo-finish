@@ -3,7 +3,7 @@ import math
 
 import pytest
 import torch
-from hypothesis import assume, given, settings, strategies as st
+from hypothesis import assume, example, given, settings, strategies as st
 
 from images import SEED, texture
 from photo_finish import perspective as P
@@ -240,7 +240,19 @@ def test_find_print_recovers_the_corners(W, H, quad, bg):
     assert corner_error(found["corners"], quad, W, H) < 1.0
 
 
+def test_find_print_keeps_a_bowed_edge_inside_the_crop():
+    x = torch.arange(800) + 0.5
+    y = torch.arange(600)[:, None] + 0.5
+    top = 80 + 2 * torch.exp(-((x - 400) / 50) ** 2)
+    print_mask = (x >= 100) & (x < 700) & (y >= top) & (y < 520)
+    found = P.find_print(print_mask.float()[..., None].expand(-1, -1, 3))
+    assert found["corners"] is not None, found["reason"]
+    for _, cy in found["corners"][:2]:
+        assert abs(cy * 600 - 82) < 0.5
+
+
 @given(st.floats(-0.25, 0.25), st.floats(0.0, 0.08), st.floats(0.5, 0.95), SEED)
+@example(angle=0.109375, keystone=0.0, lightness=0.6875, seed=1000000)  # texture mimics the top edge
 @settings(max_examples=12)
 def test_find_print_recovers_a_rotated_keystoned_print(angle, keystone, lightness, seed):
     W, H = 1000, 800
