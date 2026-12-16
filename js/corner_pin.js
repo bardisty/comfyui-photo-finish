@@ -657,8 +657,9 @@ app.registerExtension({
   },
   nodeCreated(node) {
     if (node.constructor?.comfyClass !== NODE) return;
-    // tall enough for the editor and the straightened preview under it, so the preview arriving doesn't squash the editor
+    // tall enough for the four output rows, the editor and the straightened preview under it, so the preview arriving
+    // doesn't squash the editor
     const [w, h] = node.size;
-    node.setSize([Math.max(w, 380), Math.max(h, 760)]);
+    node.setSize([Math.max(w, 380), Math.max(h, 800)]);
   },
 });
