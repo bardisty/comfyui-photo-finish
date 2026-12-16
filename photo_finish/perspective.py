@@ -169,3 +169,222 @@ def warp(img, corners, aspect="auto (recover from perspective)", margin=0.0):
     out = F.grid_sample(img.permute(2, 0, 1)[None], grid[None], mode="bicubic", padding_mode="border",
                         align_corners=False)[0].permute(1, 2, 0).clamp(0, 1)
     return out, {"size": (out_w, out_h), "ratio": ratio, "method": method}
+
+
+# Automatic corners: find the print against a flat background (a flatbed lid, a table), or the photo inside its card
+# mount. Classical and deliberately cautious: anything it isn't sure of falls back to the saved corners.
+
+CORNERS_MODES = ["manual", "auto: print", "auto: photo inside mount"]
+ANALYSIS = 512      # long side the region is found at; _refine() then moves each side onto the full-res edge
+MIN_FIT = 0.96      # least overlap (IoU) of the region and its quad: prints score 0.98+, blobs and clutter less
+MIN_AREA = 0.05     # of the frame (or card); smaller regions are dust, text or a stain
+
+
+def _dilate(m):
+    # 3x3, separable on bool tensors: max_pool2d is far slower on the CPU, and _grow runs this hundreds of times
+    m = m | F.pad(m[1:], (0, 0, 0, 1)) | F.pad(m[:-1], (0, 0, 1, 0))
+    return m | F.pad(m[:, 1:], (0, 1)) | F.pad(m[:, :-1], (1, 0))
+
+
+def _erode(m):
+    return ~_dilate(~m)
+
+
+def _grow(seed, allowed):
+    """seed spread through 8-connected allowed pixels, to convergence."""
+    while True:
+        prev = seed
+        for _ in range(16):
+            seed = _dilate(seed) & allowed
+        if torch.equal(prev, seed):
+            return seed
+
+
+def _segment(small, inset, mount):
+    """(mask, bg, reason or None): the region of small [h, w, 3] unlike its border ring's color, holes filled.
+
+    The ring starts `inset` (of the short side) in. A card mount ages unevenly and has gilt lines, so it may vary more.
+    """
+    h, w, _ = small.shape
+    i0, d = round(inset * min(h, w)), max(2, round(0.02 * min(h, w)))
+    box = torch.zeros(h, w, dtype=torch.bool)
+    box[i0:h - i0, i0:w - i0] = True
+    ring = box.clone()
+    ring[i0 + d:h - i0 - d, i0 + d:w - i0 - d] = False
+    bg = small[ring].median(0).values
+    dist = (small - bg).norm(dim=-1)
+    # the median ring pixel's distance is the background's own variation (grain, lid texture, uneven light)
+    noise = float(dist[ring].median())
+    thr = max(0.08, 4 * noise)
+    if noise > (0.06 if mount else 0.04) or float((dist[ring] <= thr).float().mean()) < (0.6 if mount else 0.85):
+        return None, bg, "no flat background around the edges"
+    fg = (dist > thr) & box
+    fg = _dilate(_erode(fg)) & fg  # opening: a 1 px gilt line or hair doesn't wall off the background
+    # whatever background can't reach the ring is inside the print (a white sky on a white lid), so it counts too
+    outside = _grow(ring & ~fg, box & ~fg)
+    # keep one piece, the thickest: grow it from the pixel deepest inside (the last left by repeated erosion)
+    core = region = box & ~outside
+    while (inner := _erode(core)).any():
+        core = inner
+    start = torch.zeros(h * w, dtype=torch.bool)
+    start[core.flatten().nonzero()[:1]] = True
+    region = _grow(start.view(h, w), region)
+    if float(region.float().mean()) < MIN_AREA * float(box.float().mean()):
+        return None, bg, "no print edge found against the background"
+    if region[i0].any() or region[h - i0 - 1].any() or region[:, i0].any() or region[:, w - i0 - 1].any():
+        return None, bg, "the print runs off the edge of the frame"
+    return region, bg, None
+
+
+def _line(pts):
+    """Total least squares line through pts [n, 2]: (centroid, unit direction)."""
+    c = pts.mean(0)
+    _, _, v = torch.linalg.svd(pts - c, full_matrices=False)
+    return c, v[0]
+
+
+def _corners(lines):
+    """Where consecutive (point, direction) side lines meet: a convex quad, or None."""
+    q = []
+    for (c1, u1), (c2, u2) in zip(lines[-1:] + lines[:-1], lines):
+        den = float(u1[0] * u2[1] - u1[1] * u2[0])
+        if abs(den) < 1e-9:
+            return None
+        t = float((c2[0] - c1[0]) * u2[1] - (c2[1] - c1[1]) * u2[0]) / den
+        q.append([float(c1[0] + t * u1[0]), float(c1[1] + t * u1[1])])
+    return q if is_convex(q) else None
+
+
+def _fit_quad(region):
+    """A quad (pixels, TL TR BR BL) fitted to the region's outline, and its overlap (IoU) with the region."""
+    ys, xs = (region & ~_erode(region)).nonzero(as_tuple=True)
+    pts = torch.stack([xs, ys], 1).double() + 0.5
+    # first guess: the outline's farthest pair (a diagonal) and the points farthest on each side of it
+    few = pts[::max(1, len(pts) // 1500)]
+    i, j = divmod(int(torch.cdist(few, few).argmax()), len(few))
+    a, b = few[i], few[j]
+    side = (b[0] - a[0]) * (few[:, 1] - a[1]) - (b[1] - a[1]) * (few[:, 0] - a[0])
+    q = order_corners([a.tolist(), b.tolist(), few[side.argmax()].tolist(), few[side.argmin()].tolist()])
+    if not is_convex(q):
+        return None, 0.0
+    # then a line through the outline along the middle of each side, refitted without outliers (a torn corner, a tab)
+    for _ in range(3):
+        lines = []
+        for k in range(4):
+            a, b = torch.tensor(q[k], dtype=torch.float64), torch.tensor(q[(k + 1) % 4], dtype=torch.float64)
+            n = float((b - a).norm())
+            u = (b - a) / n
+            t = (pts - a) @ u / n
+            off = (pts - a) @ torch.stack([u[1], -u[0]])
+            near = pts[(t > 0.1) & (t < 0.9) & (off.abs() < max(2.0, 0.03 * n))]
+            if len(near) < 8:
+                return None, 0.0
+            c, d = _line(near)
+            r = ((near - c) @ torch.stack([d[1], -d[0]])).abs()
+            lines.append(_line(near[r <= max(1.0, 2 * float(r.median()))]))
+        q = _corners(lines)
+        if q is None:
+            return None, 0.0
+    yy, xx = (torch.stack(torch.meshgrid(*[torch.arange(n) for n in region.shape], indexing="ij")).double() + 0.5)
+    inside = torch.ones_like(region)
+    for k in range(4):
+        (ax, ay), (bx, by) = q[k], q[(k + 1) % 4]
+        inside &= (bx - ax) * (yy - ay) - (by - ay) * (xx - ax) >= 0
+    return q, float((inside & region).sum()) / max(1.0, float((inside | region).sum()))
+
+
+def _refine(img, quad, bg, reach):
+    """Move each side of quad (pixels of img [H, W, 3]) onto the strongest step away from bg within reach pixels:
+    found at ANALYSIS px, the sides are off by a pixel there, several at full size. Each side then moves in as far as
+    the edge bends inward along 95% of it, so a wavy or bowed print leaves no sliver of background along the crop.
+    """
+    H, W, _ = img.shape
+    s = torch.arange(reach, -reach - 1e-9, -0.25, dtype=torch.float64)        # outside to inside
+    t = torch.linspace(0.03, 0.97, 96, dtype=torch.float64)
+    lines = []
+    for k in range(4):
+        a, b = torch.tensor(quad[k], dtype=torch.float64), torch.tensor(quad[(k + 1) % 4], dtype=torch.float64)
+        u = (b - a) / (b - a).norm()
+        out = torch.stack([u[1], -u[0]])
+        base = a + t[:, None] * (b - a)                                        # [T, 2]
+        along = torch.tensor([-2.0, -1.0, 0.0, 1.0, 2.0], dtype=torch.float64)  # average a little along the side
+        p = base[:, None, None] + s[None, :, None, None] * out + along[None, None, :, None] * u  # [T, S, 5, 2]
+        grid = torch.stack([p[..., 0] / W * 2 - 1, p[..., 1] / H * 2 - 1], -1).reshape(1, len(t), -1, 2)
+        rgb = F.grid_sample(img.permute(2, 0, 1)[None], grid.to(img), mode="bilinear", padding_mode="border",
+                            align_corners=False)[0].permute(1, 2, 0).reshape(len(t), len(s), 5, -1).cpu()
+        prof = (rgb - bg).norm(dim=-1).mean(-1).double()                       # [T, S], on the CPU like the rest
+        step = prof[:, 4:] - prof[:, :-4]                                      # rise over one pixel, going inward
+        best = step.argmax(1)
+        ok = step.gather(1, best[:, None])[:, 0] > 0.04
+        pos = (base + s[best + 2][:, None] * out)[ok]
+        if len(pos) >= 12:   # refit without samples off the line (dust on the lid, a torn edge)
+            c, d = _line(pos)
+            r = ((pos - c) @ torch.stack([d[1], -d[0]])).abs()
+            keep = pos[r <= max(0.75, 3 * float(r.median()))]
+        if len(pos) < 12 or len(keep) < 12:
+            lines.append(None)
+            continue
+        c, d = _line(keep)
+        n = torch.stack([d[1], -d[0]]) if float(torch.stack([d[1], -d[0]]) @ out) > 0 else torch.stack([-d[1], d[0]])
+        inset = min(reach / 2, max(0.0, -float(((pos - c) @ n).quantile(0.05))))
+        lines.append((c - inset * n, d))
+    coarse = [_line(torch.tensor([quad[k], quad[(k + 1) % 4]], dtype=torch.float64)) for k in range(4)]
+    return _corners([fine or rough for fine, rough in zip(lines, coarse)]) or quad
+
+
+def _find(small, inset=0.0, mount=False):
+    """(quad in pixels of small, fit, bg, reason): reason is None when the quad can be trusted."""
+    region, bg, why = _segment(small, inset, mount)
+    if why:
+        return None, 0.0, bg, why
+    q, fit = _fit_quad(region)
+    if q is None or fit < MIN_FIT:
+        return None, fit, bg, f"the outline isn't a clean four-sided shape (fit {fit:.2f})"
+    return q, fit, bg, None
+
+
+def find_print(img, inside_mount=False):
+    """Corners of the print in img [H, W, 3]: {"corners": normalized TL TR BR BL or None, "confidence", "reason"}.
+
+    The background is the color of the frame's border ring; the print is the largest region that differs from it,
+    fitted with a quad. With inside_mount, the same search runs again inside the card (the whole frame if no card
+    stands out) with the mount as the background. corners is None when nothing could be trusted.
+    """
+    img = img[..., :3].float()
+    H, W, _ = img.shape
+    s = min(1.0, ANALYSIS / max(H, W))
+    small = F.interpolate(img.permute(2, 0, 1)[None], size=(max(8, round(H * s)), max(8, round(W * s))),
+                          mode="area")[0].permute(1, 2, 0).cpu()
+    h, w, _ = small.shape
+    reach = 1.5 * max(H / h, W / w) + 2
+    q, fit, bg, why = _find(small)
+    card = None
+    if q is not None:
+        card = _refine(img, [[x * W / w, y * H / h] for x, y in q], bg, reach)
+        card = [[x / W, y / H] for x, y in card]
+    if not inside_mount:
+        if card is None:
+            return {"corners": None, "confidence": fit, "reason": why}
+        return {"corners": _rounded(card), "confidence": fit, "reason": "print found"}
+
+    rect, _ = warp(small, card or FULL, "auto (average edge lengths)")
+    q, inner_fit, bg, inner_why = _find(rect, 0.02, mount=card is not None)
+    if q is None:
+        if card is None:
+            return {"corners": None, "confidence": inner_fit, "reason": f"no card or photo found: {inner_why}"}
+        return {"corners": _rounded(card), "confidence": fit,
+                "reason": f"card found, but no photo inside it ({inner_why}), used the card's corners"}
+    rh, rw, _ = rect.shape
+    Hm = homography(FULL, card or FULL)
+    q = [Hm @ torch.tensor([x / rw, y / rh, 1.0], dtype=torch.float64) for x, y in q]
+    q = [[float(p[0] / p[2]) * W, float(p[1] / p[2]) * H] for p in q]
+    if not is_convex(q):
+        return {"corners": None, "confidence": 0.0, "reason": "no card or photo found: the outline folds over"}
+    photo = _refine(img, q, bg, reach)
+    return {"corners": _rounded([[x / W, y / H] for x, y in photo]), "confidence": inner_fit,
+            "reason": "photo found inside the mount" + ("" if card else " (the frame is the card)")}
+
+
+def _rounded(corners):
+    # as the editor stores corners, so its preview of the detected quad has exactly the server's size
+    return [[round(x, 5), round(y, 5)] for x, y in order_corners(corners)]

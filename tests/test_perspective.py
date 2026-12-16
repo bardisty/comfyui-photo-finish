@@ -3,8 +3,9 @@ import math
 
 import pytest
 import torch
-from hypothesis import assume, given, strategies as st
+from hypothesis import assume, given, settings, strategies as st
 
+from images import SEED, texture
 from photo_finish import perspective as P
 
 FIXED = {k: v for k, v in P.ASPECTS.items() if isinstance(v, float)}
@@ -136,3 +137,133 @@ def test_a_handle_inside_the_others_is_refused(size, case, s, t):
 def test_refused_corners_reach_warp_as_a_clear_error():
     with pytest.raises(ValueError, match="handles"):
         P.warp(torch.rand(30, 40, 3), P.parse_corners("[[0,0],[0,0],[1,1],[0,1]]"))
+
+
+# automatic corners
+
+def scene(W, H, quad, bg, print_lo=0.25, print_hi=0.75, seed=0, card=None, inner=None, ss=4):
+    """A W x H scan: a textured print with pixel corners `quad` (TL TR BR BL) on a flat `bg`, edges anti-aliased.
+
+    With card (a flat color), the quad is a card mount instead, and the print fills `inner`, given in the card's
+    own 0..1 coordinates, so it follows the card's perspective.
+    """
+    def coverage(q):
+        ys, xs = torch.meshgrid((torch.arange(H * ss) + 0.5) / ss, (torch.arange(W * ss) + 0.5) / ss, indexing="ij")
+        inside = torch.ones(H * ss, W * ss, dtype=torch.bool)
+        for k in range(4):
+            (ax, ay), (bx, by) = q[k], q[(k + 1) % 4]
+            inside &= (bx - ax) * (ys - ay) - (by - ay) * (xs - ax) >= 0
+        return torch.nn.functional.avg_pool2d(inside[None, None].float(), ss)[0, 0, ..., None]
+
+    def mix(img, q, fill):
+        c = coverage(q)
+        return img * (1 - c) + fill * c
+
+    out = torch.tensor(bg).expand(H, W, 3)
+    photo = texture(H, W, seed, print_lo, print_hi)
+    if card is None:
+        return mix(out, quad, photo)
+    out = mix(out, quad, torch.tensor(card))
+    Hm = P.homography(P.FULL, quad)
+    q = [Hm @ torch.tensor([u, v, 1.0], dtype=torch.float64) for u, v in inner]
+    return mix(out, [[float(p[0] / p[2]), float(p[1] / p[2])] for p in q], photo), [[float(p[0] / p[2]), float(p[1] / p[2])] for p in q]
+
+
+def corner_error(found, quad, W, H):
+    return max(math.hypot(fx * W - qx, fy * H - qy) for (fx, fy), (qx, qy) in zip(found, quad))
+
+
+SCANS = [   # (W, H, corners in pixels, background)
+    (1200, 900, [[150, 120], [1010, 95], [1050, 800], [170, 830]], [0.93, 0.93, 0.92]),        # skewed on a white lid
+    (1200, 900, [[300, 80], [1000, 160], [900, 820], [200, 740]], [0.05, 0.05, 0.06]),          # rotated 8 deg on black
+    (900, 1200, [[120, 200], [780, 150], [700, 1050], [180, 1100]], [0.45, 0.55, 0.65]),        # keystoned on blue
+    (1600, 1000, [[400, 300], [1300, 260], [1290, 800], [420, 820]], [0.6, 0.6, 0.6]),          # small, gray table
+    (640, 480, [[40, 40], [600, 40], [600, 440], [40, 440]], [0.9, 0.88, 0.85]),                # square on, below ANALYSIS
+]
+
+
+@pytest.mark.parametrize("W, H, quad, bg", SCANS)
+def test_find_print_recovers_the_corners(W, H, quad, bg):
+    found = P.find_print(scene(W, H, quad, bg, seed=W + H))
+    assert found["corners"] is not None, found["reason"]
+    assert found["confidence"] >= P.MIN_FIT
+    assert corner_error(found["corners"], quad, W, H) < 1.0
+
+
+@given(st.floats(-0.25, 0.25), st.floats(0.0, 0.08), st.floats(0.5, 0.95), SEED)
+@settings(max_examples=12)
+def test_find_print_recovers_a_rotated_keystoned_print(angle, keystone, lightness, seed):
+    W, H = 1000, 800
+    c, s = math.cos(angle), math.sin(angle)
+    half = [[-300 * (1 - keystone), -220], [300 * (1 - keystone), -220], [300, 220], [-300, 220]]
+    quad = [[500 + x * c - y * s, 400 + x * s + y * c] for x, y in half]
+    found = P.find_print(scene(W, H, quad, [lightness] * 3, seed=seed,
+                               print_lo=0.0 if lightness > 0.7 else 0.6, print_hi=0.4 if lightness > 0.7 else 1.0))
+    assert found["corners"] is not None, found["reason"]
+    assert corner_error(found["corners"], quad, W, H) < 1.0
+
+
+def test_photo_inside_mount_finds_the_photo_and_print_mode_the_card():
+    W, H = 1000, 1300
+    card = [[140, 90], [880, 120], [860, 1220], [110, 1190]]
+    img, photo = scene(W, H, card, [0.45, 0.5, 0.55], 0.55, 0.95, card=[0.55, 0.47, 0.33],
+                       inner=[[0.07, 0.06], [0.93, 0.06], [0.93, 0.8], [0.07, 0.8]])
+    found = P.find_print(img, inside_mount=True)
+    assert found["corners"] is not None, found["reason"]
+    assert corner_error(found["corners"], photo, W, H) < 1.0
+    assert corner_error(P.find_print(img)["corners"], card, W, H) < 1.0
+
+
+def test_photo_inside_mount_without_a_photo_uses_the_card():
+    W, H = 1000, 1300
+    card = [[140, 90], [880, 120], [860, 1220], [110, 1190]]
+    img = scene(W, H, card, [0.45, 0.5, 0.55], 0.55, 0.57)   # a card with no photo on it to speak of
+    found = P.find_print(img, inside_mount=True)
+    assert corner_error(found["corners"], card, W, H) < 1.0
+    assert "card's corners" in found["reason"]
+
+
+def no_print(img):
+    found = P.find_print(img)
+    assert found["corners"] is None and found["confidence"] < P.MIN_FIT and found["reason"]
+    mount = P.find_print(img, inside_mount=True)
+    assert mount["corners"] is None and mount["reason"]
+    return found["reason"]
+
+
+def test_a_white_print_on_a_white_lid_falls_back():
+    quad = [[150, 120], [1010, 95], [1050, 800], [170, 830]]
+    img = scene(1200, 900, quad, [0.93, 0.93, 0.92], 0.9, 0.97) + 0.01 * torch.randn(900, 1200, 3, generator=torch.Generator().manual_seed(1))
+    no_print(img.clamp(0, 1))
+
+
+@pytest.mark.parametrize("img", [torch.full((600, 800, 3), 0.5), torch.zeros(600, 800, 3), torch.ones(64, 48, 3),
+                                 torch.rand(600, 800, 3, generator=torch.Generator().manual_seed(0))],
+                         ids=["flat", "black", "tiny white", "noise"])
+def test_an_empty_or_noisy_image_falls_back(img):
+    no_print(img)
+
+
+def test_a_photo_cropped_to_its_edges_falls_back():
+    assert no_print(texture(900, 700, 3)) == "no flat background around the edges"
+
+
+def test_a_print_running_off_the_frame_falls_back():
+    img = scene(1000, 800, [[300, -20], [700, -20], [700, 600], [300, 600]], [0.9, 0.9, 0.9], seed=5)
+    assert "edge of the frame" in no_print(img)
+
+
+def test_found_corners_are_stored_like_the_editor_stores_them():
+    found = P.find_print(scene(*SCANS[0]))["corners"]
+    assert found == P.parse_corners(json.dumps(found))
+    assert all(v == round(v, 5) for p in found for v in p)
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU, where ComfyUI runs Perspective Correct")
+@pytest.mark.parametrize("inside_mount", [False, True])
+def test_find_print_runs_on_the_gpu(inside_mount):
+    W, H, quad, bg = SCANS[0]
+    img = scene(W, H, quad, bg)
+    on_cpu, on_gpu = P.find_print(img, inside_mount), P.find_print(img.cuda(), inside_mount)
+    assert on_gpu["reason"] == on_cpu["reason"]
+    assert corner_error(on_gpu["corners"], [[x * W, y * H] for x, y in on_cpu["corners"]], W, H) < 0.05
