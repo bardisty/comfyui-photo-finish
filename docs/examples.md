@@ -121,7 +121,7 @@ Color Only detects damage across roughly a third of the scan and pulls Fibo's re
 
 Instead of stopping on every photo, [QA Gate](nodes.md#qa-gate) auto-approves any result where every face is judged and scores `0.80` or higher (with none missing, added, or too small to judge) and saves the finished image and web files. Photos below that threshold, as well as photos with no detectable faces, are held back and routed through [Run If](nodes.md#run-if) into a separate review file while the batch keeps moving. In the sample folder, three portraits pass automatically at `0.96` or better, while the flaked Wallin family scan is set aside for review with one face at `0.53`. Approve held photos afterwards with [example 12](#12-approve-held-photos-from-a-batch), which doesn't sample them again.
 
-The loader's `only` is set to `not finished`, so a stopped or extended batch resumes where it left off: set `index` to 0 and queue the whole count again, and photos already saved or held finish at once without running anything.
+The loader's `only` is set to `not finished`, so a stopped or extended batch resumes where it left off: set `index` to 0 and queue the whole count again, and photos already saved or held are skipped without sampling them again.
 
 ### 09 Restore a damaged photo without colorizing it
 
