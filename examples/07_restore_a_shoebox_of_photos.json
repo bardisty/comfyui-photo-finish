@@ -1,8 +1,8 @@
 {
  "id": "17df49e2-2837-42fb-9456-891ef4a87eb3",
  "revision": 0,
- "last_node_id": 35,
- "last_link_id": 54,
+ "last_node_id": 36,
+ "last_link_id": 57,
  "nodes": [
   {
    "id": 1,
@@ -3028,6 +3028,24 @@
      "pos": null,
      "slot_index": null,
      "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "details",
+     "locked": null,
+     "name": "details",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      55
+     ]
     }
    ],
    "properties": {
@@ -3330,7 +3348,7 @@
     325
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -3556,7 +3574,7 @@
     325
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -3750,7 +3768,7 @@
     800
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -3988,7 +4006,7 @@
     400
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -4068,7 +4086,7 @@
     100
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -4149,7 +4167,7 @@
     400
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -4226,10 +4244,10 @@
    ],
    "size": [
     425,
-    375
+    400
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -4410,6 +4428,20 @@
      "shape": 7,
      "type": "STRING",
      "link": 53
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "color_only",
+     "locked": null,
+     "name": "color_only",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "link": 57
     }
    ],
    "outputs": [
@@ -4523,7 +4555,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      49
+      49,
+      56
      ]
     }
    ],
@@ -4626,6 +4659,102 @@
     }
    ],
    "title": "Fibo or Color Only",
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "widgets_values_named": {
+    "switch": true
+   }
+  },
+  {
+   "id": 36,
+   "type": "ComfySwitchNode",
+   "pos": [
+    2900,
+    1830
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "on_false",
+     "locked": null,
+     "name": "on_false",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "on_true",
+     "locked": null,
+     "name": "on_true",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": 55
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "switch",
+     "locked": null,
+     "name": "switch",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 56
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "output",
+     "locked": null,
+     "name": "output",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      57
+     ]
+    }
+   ],
+   "title": "Color Only's details, when used",
    "properties": {
     "Node name for S&R": "ComfySwitchNode",
     "cnr_id": "comfy-core"
@@ -5070,6 +5199,30 @@
    35,
    0,
    "IMAGE"
+  ],
+  [
+   55,
+   22,
+   3,
+   36,
+   1,
+   "STRING"
+  ],
+  [
+   56,
+   33,
+   0,
+   36,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   57,
+   36,
+   0,
+   31,
+   11,
+   "STRING"
   ]
  ],
  "floatingLinks": null,

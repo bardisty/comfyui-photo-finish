@@ -161,7 +161,7 @@ Keep the full 1907 Wallin family scan. [Fibo Edit Prompt](nodes.md#fibo-edit-pro
 
 ![The father's face in the flaked scan, red damage mask, Fibo 2 repair and final blend](images/family_damage.jpg)
 
-Most of the seated young woman's face had flaked away. Color Only used Fibo's entire reconstruction there and noted it in the report. QA Gate flagged her similarity score of `0.34`. Click the score to inspect her face before approving.
+Most of the seated young woman's face had flaked away. Color Only used Fibo's entire reconstruction there and noted it in the report and in the web manifest's `color_only` record. QA Gate flagged her similarity score of `0.34`. Click the score to inspect her face before approving.
 
 **For your own portrait**, use **Known facts** to count and place the people. Describe objects, who holds them and how. A date such as “circa 1907” helps the model interpret clothing, hairstyles and objects. Include hair, eye and clothing colors only if you know them. Save names for the web caption.
 

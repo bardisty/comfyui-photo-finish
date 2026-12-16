@@ -220,6 +220,8 @@ Connect the full-resolution scan to `original` and the restoration to `colorized
 
 In [example 02](examples.md#02-restore-and-colorize-a-cabinet-card), automatic alignment finds the restoration's frame in the scan. It handles downscaling, stretching and center crops. Guided filtering in OKLab upsamples the color while keeping it inside edges.
 
+The `details` output records what the result took from the restoration, such as a face taken whole, as JSON. Connect it to [Web Export](#web-export)'s `color_only` input to save it in the manifest.
+
 <details>
 <summary>Repair a missed scratch or protect original detail</summary>
 
@@ -383,7 +385,7 @@ Connect the cropped scan to `before`, the finished photo to `after` and [Output 
 | File | Contents |
 | --- | --- |
 | `<name>_before.<ext>`, `<name>_after.<ext>` | Stills with identical pixel dimensions in AVIF, WebP, or JPEG. |
-| `<name>.json` | Manifest listing the exported files, caption, and dimensions, with `schema` (its format version, now `1`) and, when `details` is connected, QA Gate's `qa` record. |
+| `<name>.json` | Manifest listing the exported files, caption, and dimensions, with `schema` (its format version, now `1`). It adds QA Gate's `qa` record when `details` is connected and Color Only's `color_only` record when `color_only` is connected. |
 | `<name>_video.mp4` | Fast-start H.264 video (written when `video` is connected). |
 | `<name>_poster.<ext>` | First video frame (written when `video` is connected). |
 
@@ -397,10 +399,23 @@ Connect the cropped scan to `before`, the finished photo to `after` and [Output 
 
 Connect QA Gate's `qa` output to `details` to include the approval record. Web Export accepts a JSON object with `state` set to `approved`, `auto`, `override` or `held` and keeps only QA Gate's top-level fields. It omits invalid input, such as text passed through a bypassed gate, and explains why in the report.
 
+Connect [Color Only](#color-only)'s `details` output to `color_only` to record how much of the photo came from the restoration. A reader can then tell a face rebuilt by the restoration from one kept from the scan. Web Export keeps only these fields. It leaves out input that isn't Color Only's record and explains why in the report.
+
+| Field | Meaning |
+| --- | --- |
+| `color` | `colorized`, `none` (neutral black and white) or `print tone`, from Color Only's `color` input. |
+| `damaged` | Share of the photo, from `0` to `1`, where the restoration's detail replaced the scan's: found damage and `repair_mask`, minus `protect_mask`. `null` when `remove_damage` is off and `repair_mask` isn't connected. |
+| `faces_taken_whole` | How many faces were mostly lost to damage and taken whole from the restoration. `null` when `remove_damage` is off, because no face was checked. |
+| `repair`, `protected` | Share of the photo that `repair_mask` and `protect_mask` cover, or `null` when not connected. |
+| `padding` | `true` when the original had padded margins, which the restoration filled. |
+| `fit`, `match` | How the restoration's frame was found in the scan (`stretch`, `cover crop` or `center crop`), and how well it lines up. Below `0.2` it barely does. |
+
+When a switch picks Color Only or the restoration's own result, as in examples 06, 07, 09 and 11, pass `details` through a second switch on the same boolean. The manifest then describes Color Only only when its result is the one exported.
+
 <details>
 <summary>Example manifest for a portrait approved by hand after one low face score</summary>
 
-The face list is shortened to two entries. `held_because` is empty because the photo has now been approved.
+The face list is shortened to two entries. `held_because` is empty because the photo has now been approved. The face that scored low is the one Color Only took whole from Fibo, since flaking had destroyed most of it.
 
 ```json
 {
@@ -426,6 +441,16 @@ The face list is shortened to two entries. `held_because` is empty because the p
     "min_face": 96,
     "held_because": [],
     "override": null
+  },
+  "color_only": {
+    "color": "colorized",
+    "damaged": 0.318,
+    "faces_taken_whole": 1,
+    "repair": null,
+    "protected": null,
+    "padding": false,
+    "fit": "stretch",
+    "match": 0.861
   },
   "created": "2026-12-15T16:40:00+00:00"
 }

@@ -1,8 +1,8 @@
 {
  "id": "63948da8-1a06-490b-9394-14a539bfa67e",
  "revision": 0,
- "last_node_id": 35,
- "last_link_id": 52,
+ "last_node_id": 36,
+ "last_link_id": 55,
  "nodes": [
   {
    "id": 1,
@@ -2909,6 +2909,24 @@
      "links": [
       36
      ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "details",
+     "locked": null,
+     "name": "details",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      53
+     ]
     }
    ],
    "title": "Change: Color Only (damage_sensitivity)",
@@ -2934,14 +2952,14 @@
    "type": "MaskPreview",
    "pos": [
     3375,
-    1480
+    1655
    ],
    "size": [
     350,
     400
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3375,7 +3393,7 @@
     800
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3608,7 +3626,7 @@
     400
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3685,10 +3703,10 @@
    ],
    "size": [
     425,
-    375
+    400
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3874,6 +3892,20 @@
      "shape": 7,
      "type": "STRING",
      "link": 52
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "color_only",
+     "locked": null,
+     "name": "color_only",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "link": 55
     }
    ],
    "outputs": [
@@ -3944,7 +3976,7 @@
     475
    ],
    "flags": {},
-   "order": 32,
+   "order": 33,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4061,7 +4093,8 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      46
+      46,
+      54
      ]
     }
    ],
@@ -4164,6 +4197,102 @@
     }
    ],
    "title": "Fibo or Color Only",
+   "widgets_values": [
+    true
+   ],
+   "widgets_values_named": {
+    "switch": true
+   }
+  },
+  {
+   "id": 36,
+   "type": "ComfySwitchNode",
+   "pos": [
+    3375,
+    1480
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 28,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "on_false",
+     "locked": null,
+     "name": "on_false",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "on_true",
+     "locked": null,
+     "name": "on_true",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": 53
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "switch",
+     "locked": null,
+     "name": "switch",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 54
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "output",
+     "locked": null,
+     "name": "output",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      55
+     ]
+    }
+   ],
+   "title": "Color Only's details, when used",
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     true
    ],
@@ -4556,6 +4685,30 @@
    31,
    10,
    "STRING"
+  ],
+  [
+   53,
+   22,
+   3,
+   36,
+   1,
+   "STRING"
+  ],
+  [
+   54,
+   34,
+   0,
+   36,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   55,
+   36,
+   0,
+   31,
+   11,
+   "STRING"
   ]
  ],
  "floatingLinks": null,
@@ -4627,7 +4780,7 @@
     2850,
     1200,
     925,
-    750
+    925
    ],
    "color": "#8A8",
    "flags": {}

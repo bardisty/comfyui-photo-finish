@@ -33,3 +33,29 @@ def test_only_qa_gates_fields_are_kept():
     record = {"state": "approved", "lowest": 0.91, "held_because": []}
     text = json.dumps(dict(record, notes="private", path="/somewhere"))
     assert delivery.parse_details(text) == (record, None)
+
+
+COLOR_ONLY = {"color": "colorized", "damaged": 0.072, "faces_taken_whole": 1, "repair": None, "protected": 0.013,
+              "padding": False, "fit": "stretch", "match": 0.874}
+
+
+def test_color_only_details_parse_to_its_record_or_nothing():
+    assert delivery.parse_color_only(None) == delivery.parse_color_only("") == (None, None)
+    # a future Color Only may add keys; only today's go into the manifest
+    assert delivery.parse_color_only(json.dumps(dict(COLOR_ONLY, path="/somewhere"))) == (COLOR_ONLY, None)
+
+
+@pytest.mark.parametrize("text", [
+    "damage taken from the colorized image: 7.2% of the photo",                   # Color Only's report
+    json.dumps({k: v for k, v in COLOR_ONLY.items() if k != "match"}),            # not all of Color Only's keys
+    "[1, 2]", "null", "{not json"])
+def test_anything_else_on_color_only_is_left_out_with_a_report_line(text):
+    record, note = delivery.parse_color_only(text)
+    assert record is None and note.startswith("color_only left out of the manifest: ")
+
+
+def test_a_record_on_the_other_input_says_where_it_goes():
+    record, note = delivery.parse_details(json.dumps(COLOR_ONLY))
+    assert record is None and note.endswith("connect it to color_only")
+    record, note = delivery.parse_color_only(json.dumps({"state": "approved", "lowest": 0.91}))
+    assert record is None and note.endswith("connect it to details")
