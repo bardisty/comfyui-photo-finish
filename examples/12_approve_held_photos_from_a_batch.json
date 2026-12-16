@@ -1,8 +1,8 @@
 {
  "id": "89cd0d3c-7517-5bed-863b-254b47ee7d8e",
  "revision": 0,
- "last_node_id": 6,
- "last_link_id": 10,
+ "last_node_id": 7,
+ "last_link_id": 11,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 12",
    "properties": {},
    "widgets_values": [
-    "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Press **Run**. A photo that wasn’t held is skipped at once, and the loader says why. Press **Run** again until **QA Gate** shows a held take.\n3. Click a face score to compare it with the scan. **Approve & continue** saves `_2_after` and the web files. **Load image…** passes on another take instead, such as an older `_2_review`.\n4. Press **Run** for the next photo. The run after the last file stops with a message.\n\nThe held take goes straight into **QA Gate**, so no models load. Each photo’s newest `_2_review` is the one shown. Once a photo has `_2_after`, it’s skipped.\n\n### Use your own batch\nSet `folder` to the batch’s input folder, and **output_folder** and **Output Names**’ folder to its output folder. Set `index` to 0 to start again.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
+    "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Press **Run**. A photo that wasn’t held is skipped at once, and the loader says why. Press **Run** again until **QA Gate** shows a held take.\n3. Click a face score to compare it with the scan. **Approve & continue** saves `_2_after` and the web files. **Load image…** passes on another take instead, such as an older `_2_review`.\n4. Press **Run** for the next photo. The run after the last file stops with a message.\n\nThe held take goes straight into **QA Gate**, so no models load. Each photo’s newest `_2_review` is the one shown. Once a photo has `_2_after`, it’s skipped.\n\n### Use your own batch\nSet `folder` to the batch’s input folder, and **output_folder** and **Output Names**’ folder to its output folder. Set **Perspective Correct**’s `corners_mode` to the one Example 07 used, so each scan is cropped the same way as its held take. Set `index` to 0 to start again.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
    ],
    "widgets_values_named": {
-    "text": "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Press **Run**. A photo that wasn’t held is skipped at once, and the loader says why. Press **Run** again until **QA Gate** shows a held take.\n3. Click a face score to compare it with the scan. **Approve & continue** saves `_2_after` and the web files. **Load image…** passes on another take instead, such as an older `_2_review`.\n4. Press **Run** for the next photo. The run after the last file stops with a message.\n\nThe held take goes straight into **QA Gate**, so no models load. Each photo’s newest `_2_review` is the one shown. Once a photo has `_2_after`, it’s skipped.\n\n### Use your own batch\nSet `folder` to the batch’s input folder, and **output_folder** and **Output Names**’ folder to its output folder. Set `index` to 0 to start again.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
+    "text": "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Press **Run**. A photo that wasn’t held is skipped at once, and the loader says why. Press **Run** again until **QA Gate** shows a held take.\n3. Click a face score to compare it with the scan. **Approve & continue** saves `_2_after` and the web files. **Load image…** passes on another take instead, such as an older `_2_review`.\n4. Press **Run** for the next photo. The run after the last file stops with a message.\n\nThe held take goes straight into **QA Gate**, so no models load. Each photo’s newest `_2_review` is the one shown. Once a photo has `_2_after`, it’s skipped.\n\n### Use your own batch\nSet `folder` to the batch’s input folder, and **output_folder** and **Output Names**’ folder to its output folder. Set **Perspective Correct**’s `corners_mode` to the one Example 07 used, so each scan is cropped the same way as its held take. Set `index` to 0 to start again.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -134,8 +134,7 @@
      "slot_index": null,
      "links": [
       1,
-      4,
-      7
+      11
      ]
     },
     {
@@ -229,6 +228,163 @@
    "color": "#223544",
    "bgcolor": "#2c4557",
    "title": "Change: Load Photo From Folder (folder, output_folder)"
+  },
+  {
+   "id": 7,
+   "type": "PhotoFinishPerspectiveCorrect",
+   "pos": [
+    825,
+    705
+   ],
+   "size": [
+    400,
+    775
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 11
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "corners",
+     "locked": null,
+     "name": "corners",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "PHOTOFINISH_CORNER_PIN",
+     "widget": {
+      "name": "corners"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "aspect_ratio",
+     "locked": null,
+     "name": "aspect_ratio",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "aspect_ratio"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "margin",
+     "locked": null,
+     "name": "margin",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "margin"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "corners_mode",
+     "locked": null,
+     "name": "corners_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "corners_mode"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      4,
+      7
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishPerspectiveCorrect",
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "",
+    "auto (average edge lengths)",
+    0,
+    "auto: print"
+   ],
+   "widgets_values_named": {
+    "corners": "",
+    "aspect_ratio": "auto (average edge lengths)",
+    "margin": 0,
+    "corners_mode": "auto: print"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557",
+   "title": "Change: Perspective Correct (same corners_mode as Example 07)"
   },
   {
    "id": 3,
@@ -1075,7 +1231,7 @@
   ],
   [
    4,
-   2,
+   7,
    0,
    4,
    1,
@@ -1099,7 +1255,7 @@
   ],
   [
    7,
-   2,
+   7,
    0,
    6,
    0,
@@ -1128,6 +1284,14 @@
    6,
    10,
    "STRING"
+  ],
+  [
+   11,
+   2,
+   0,
+   7,
+   0,
+   "IMAGE"
   ]
  ],
  "floatingLinks": null,
@@ -1151,7 +1315,7 @@
     775,
     0,
     1025,
-    1050
+    1575
    ],
    "color": "#3f789e",
    "flags": {}
@@ -1209,6 +1373,10 @@
     {
      "nodeLocatorId": "3",
      "widgetName": "folder"
+    },
+    {
+     "nodeLocatorId": "7",
+     "widgetName": "corners_mode"
     }
    ]
   }
