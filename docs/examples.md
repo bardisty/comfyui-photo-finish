@@ -149,7 +149,7 @@ Colorizing first and converting to gray afterward changes the tones. A mid-gray 
 
 ![The 1917 portrait padded on all four sides, the extended result, and a close-up of her cap at the top edge before and after](images/extend.jpg)
 
-**Use Color Only** is turned off here. Color Only would bring back the scan's dust, grain, and paper texture, which stop at the original edge and leave a visible seam. Three settings guide the extension in **Fibo Edit Prompt**:
+**Use Color Only** is on, so her face and the costume keep the scan's own detail. The scan's grain and paper texture would stop at the original edge and leave a visible seam against the clean new margins, so Color Only fades that texture out over its `edge_transition` (3% of the short side) as it nears each padded side. If a face sits right at the edge, it keeps the scan's detail up to the edge. If a seam still shows, raise `edge_transition`. Three settings guide the extension in **Fibo Edit Prompt**:
 
 - `subject_detail` is set to `portrait` so the writer describes the costume even though the figure is small in the frame.
 - `known_facts` identifies the painted sky and sea, places the horizon at knee height, and gives the costume's red, white, and blue palette.

@@ -127,7 +127,7 @@ DAMAGE_FULL = 0.06  # at full size: dust and specks too small to survive the dow
 LOST_FACE = 0.5     # a face with more of its box damaged than this is taken whole from the colorized image
 
 
-def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=None):
+def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=None, faces=None):
     """([H, W] in 0..1, faces taken whole): where the original's fine detail is damage that the colorized/repaired
     image removed.
 
@@ -140,7 +140,7 @@ def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=
     Hh, Ww = L_full.shape
     h, w = L_c.shape
     s = Hh / h
-    faces = faceid.detect(orig)
+    faces = faceid.detect(orig) if faces is None else faces
     eyes = torch.zeros(Hh, Ww, device=L_full.device)
     for f in faces:
         (lx, ly), (rx, ry) = f["eyes"]
@@ -255,8 +255,36 @@ def describe_print_tone(curve, counts):
     return {"kind": kind, "parts": [(r, *best[r]) for r in [main] + others]}
 
 
+def edge_ramp(shape, sides, width, faces=(), device=None):
+    """How much to fade the original's detail near padded sides: [H, W], 1 at the padding's edge easing to 0 at
+    `width` px inside, 0 beyond and along unpadded sides; and how many faces near those sides were left out.
+
+    A generated margin is clean while the scan has grain and paper texture right up to its edge, and that change
+    of texture is the seam. A face inside the fade keeps the scan's detail: identity lives there, and a seam across
+    a face cut by the edge is the lesser harm.
+    """
+    H, W = shape
+    y = torch.arange(H, device=device, dtype=torch.float32)[:, None].expand(H, W)
+    x = torch.arange(W, device=device, dtype=torch.float32)[None, :].expand(H, W)
+    dist = torch.full((H, W), float("inf"), device=device)
+    for side, d in sides.items():   # distance inside the original, from where the padding ends
+        dist = torch.minimum(dist, {"top": y - d, "bottom": H - 1 - d - y, "left": x - d, "right": W - 1 - d - x}[side])
+    t = (dist / width).clamp(0, 1)
+    ramp = 1 - t * t * (3 - 2 * t)
+    kept = 0
+    for f in faces:
+        x0, y0, x1, y1 = f["box"]
+        near = ramp[max(0, int(y0)):int(y1) + 1, max(0, int(x0)):int(x1) + 1]
+        if near.numel() and float(near.max()) > 0:
+            face = torch.zeros(H, W, device=device)
+            _soft_ellipse(face, (x0 + x1) / 2, (y0 + y1) / 2, 0.62 * (x1 - x0), 0.62 * (y1 - y0))
+            ramp = ramp * (1 - face)
+            kept += 1
+    return ramp, kept
+
+
 def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove_damage=0.0, color="colorized",
-               repair_mask=None, protect_mask=None, keep_color=None):
+               repair_mask=None, protect_mask=None, keep_color=None, edge_transition=0.0):
     """original [H, W, 3] full res, colorized [h, w, 3] aligned with it up to scale + center crop.
 
     Lightness is split by scale. Broad light and shade (exposure, the sky's tone, stains) come
@@ -266,7 +294,9 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     ([H, W] drawn on the original) take the colorized detail there, or keep the original's, whatever remove_damage
     found; repair_mask works with remove_damage off too. color="none" (or the older keep_color=False) gives a neutral
     black-and-white result with the same lightness, and color="print tone" tints it like the original print: the
-    original's a/b by lightness, fitted where its detail was kept, applied by the result's lightness. Returns
+    original's a/b by lightness, fitted where its detail was kept, applied by the result's lightness. Near padded
+    sides the original's detail fades out over edge_transition percent of the short side, so an outpainted margin
+    meets the scan without a seam in its texture. Returns
     (image at the matched region of `original`, damage mask or None, info).
     """
     if keep_color is not None:
@@ -332,16 +362,28 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     user, notes = _user_masks({"repair_mask": repair_mask, "protect_mask": protect_mask}, H, W, (Y0, Y1, X0, X1),
                               max(1, r_px // 2))
     repair, protect = user.get("repair_mask"), user.get("protect_mask")
-    mask, lost = None, 0
+    mask, lost, faces = None, 0, ()
     if remove_damage > 0:
-        mask, lost = damage_mask(orig, L_full, L_low, lab_c[..., 0], remove_damage, repair, protect)
+        from . import faceid
+        faces = faceid.detect(orig)
+        mask, lost = damage_mask(orig, L_full, L_low, lab_c[..., 0], remove_damage, repair, protect, faces)
     elif repair is not None:  # manual repair only: exactly what was drawn, no face detection
         mask = repair if protect is None else repair * (1 - protect)
-    if mask is not None:
-        L = L + mask * (L_col - L)
+    # Near padded sides the colorized detail takes over too. The fade is separate from the damage mask (and
+    # from the damage output); where both apply, the stronger one wins.
+    pad = detect_padding(orig)
+    pull, edge = mask, None
+    if pad and edge_transition > 0:
+        width = max(1, round(edge_transition / 100 * min(Hh, Ww)))
+        ramp, kept = edge_ramp((Hh, Ww), pad["sides"], width, faces, L.device)
+        if protect is not None:
+            ramp = ramp * (1 - protect)
+        pull = ramp if pull is None else torch.maximum(pull, ramp)
+        edge = {"px": width, "sides": list(pad["sides"]), "faces_kept": kept}
+    if pull is not None:
+        L = L + pull * (L_col - L)
 
     # padded bands have no original content, so the colorized result fills them
-    pad = detect_padding(orig)
     m = None
     if pad:
         Hh, Ww = L.shape
@@ -373,4 +415,5 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     share = lambda m: None if m is None else float((m > 0.5).float().mean())
     return out, mask, {"damaged": share(mask), "faces_taken_whole": lost, "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
                  "fit": fit, "match": scored[fit], "padding": bool(pad),
-                 "repair": share(repair), "protected": share(protect), "mask_notes": notes, "print_tone": tone}
+                 "repair": share(repair), "protected": share(protect), "mask_notes": notes, "print_tone": tone,
+                 "edge": edge}

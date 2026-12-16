@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Photo Finish / Example 11",
    "widgets_values": [
-    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Save [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup**. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. Leave **Use Color Only** off for continuous texture across the new edges.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
+    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Save [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup**. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Save [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup**. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. Leave **Use Color Only** off for continuous texture across the new edges.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
+    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Save [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup**. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -2910,14 +2910,16 @@
     1,
     true,
     1.5,
-    "from the colorized image"
+    "from the colorized image",
+    3
    ],
    "widgets_values_named": {
     "detail_size": 1,
     "original_detail": 1,
     "remove_damage": true,
     "damage_sensitivity": 1.5,
-    "color": "from the colorized image"
+    "color": "from the colorized image",
+    "edge_transition": 3
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -3709,10 +3711,10 @@
    "outputs": [],
    "title": "Review before saving",
    "widgets_values": [
-    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If the face drifted, enable **Use Color Only** and check for seams where the scan texture ends.\n\nPress **Approve & continue** to save the approved result."
+    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If a seam shows where the scan's texture ends, raise `edge_transition`, an advanced input on **Color Only**.\n\nPress **Approve & continue** to save the approved result."
    ],
    "widgets_values_named": {
-    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If the face drifted, enable **Use Color Only** and check for seams where the scan texture ends.\n\nPress **Approve & continue** to save the approved result."
+    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If a seam shows where the scan's texture ends, raise `edge_transition`, an advanced input on **Color Only**.\n\nPress **Approve & continue** to save the approved result."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -4389,10 +4391,10 @@
    ],
    "title": "Change: use Color Only (keep the scan's detail)",
    "widgets_values": [
-    false
+    true
    ],
    "widgets_values_named": {
-    "value": false
+    "value": true
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -4487,10 +4489,10 @@
    ],
    "title": "Fibo or Color Only",
    "widgets_values": [
-    false
+    true
    ],
    "widgets_values_named": {
-    "switch": false
+    "switch": true
    }
   },
   {
@@ -5142,7 +5144,7 @@
   },
   {
    "id": 6,
-   "title": "5. Optional: the scan's detail (Color Only, off)",
+   "title": "5. The scan's detail (Color Only)",
    "bounding": [
     2850,
     1200,
