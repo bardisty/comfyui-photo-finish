@@ -2,7 +2,7 @@
  "id": "17df49e2-2837-42fb-9456-891ef4a87eb3",
  "revision": 0,
  "last_node_id": 34,
- "last_link_id": 52,
+ "last_link_id": 53,
  "nodes": [
   {
    "id": 1,
@@ -3782,6 +3782,24 @@
      "links": [
       43
      ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "qa",
+     "locked": null,
+     "name": "qa",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      53
+     ]
     }
    ],
    "title": "Change: QA Gate (auto-approve at 0.80)",
@@ -4222,6 +4240,20 @@
       "name": "video_crf"
      },
      "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "details",
+     "locked": null,
+     "name": "details",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "link": 53
     }
    ],
    "outputs": [
@@ -4866,6 +4898,14 @@
    13,
    1,
    "CLIP"
+  ],
+  [
+   53,
+   27,
+   5,
+   31,
+   10,
+   "STRING"
   ]
  ],
  "floatingLinks": null,

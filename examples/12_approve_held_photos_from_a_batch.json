@@ -2,7 +2,7 @@
  "id": "89cd0d3c-7517-5bed-863b-254b47ee7d8e",
  "revision": 0,
  "last_node_id": 6,
- "last_link_id": 9,
+ "last_link_id": 10,
  "nodes": [
   {
    "id": 1,
@@ -675,6 +675,24 @@
      "pos": null,
      "slot_index": null,
      "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "qa",
+     "locked": null,
+     "name": "qa",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      10
+     ]
     }
    ],
    "title": "QA Gate: approve the held take",
@@ -952,6 +970,20 @@
       "name": "video_crf"
      },
      "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "details",
+     "locked": null,
+     "name": "details",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "link": 10
     }
    ],
    "outputs": [
@@ -1087,6 +1119,14 @@
    7,
    6,
    3,
+   "STRING"
+  ],
+  [
+   10,
+   4,
+   5,
+   6,
+   10,
    "STRING"
   ]
  ],

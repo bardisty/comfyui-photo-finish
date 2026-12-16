@@ -2,7 +2,7 @@
  "id": "5155749c-c819-42b8-8e21-2e39b6e76824",
  "revision": 0,
  "last_node_id": 46,
- "last_link_id": 71,
+ "last_link_id": 72,
  "nodes": [
   {
    "id": 1,
@@ -900,6 +900,40 @@
      "pos": null,
      "slot_index": null,
      "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "held",
+     "locked": null,
+     "name": "held",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "qa",
+     "locked": null,
+     "name": "qa",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      72
+     ]
     }
    ],
    "title": "QA Gate: approve the photo",
@@ -5387,6 +5421,20 @@
       "name": "video_crf"
      },
      "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "details",
+     "locked": null,
+     "name": "details",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "link": 72
     }
    ],
    "outputs": [
@@ -6022,6 +6070,14 @@
    46,
    0,
    "MODEL"
+  ],
+  [
+   72,
+   10,
+   5,
+   44,
+   10,
+   "STRING"
   ]
  ],
  "floatingLinks": null,

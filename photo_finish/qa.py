@@ -62,12 +62,35 @@ def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0
     head = [{"override": f"using the loaded image {os.path.basename(override)}",
              "approved": "approved", "auto": f"auto-approved: every face scores {auto_approve_faces:.2f} or more",
              "waiting": "waiting for approval: everything after this node is on hold"}[state]]
+    why = []
     if auto_approve_faces > 0 and state == "waiting":
         if faces is None:
-            head.append("held for you: auto_approve_faces needs original connected to score faces")
+            why = ["auto_approve_faces needs original connected to score faces"]
         else:
             why = (["a face is missing or added"] if unmatched else []) \
                 + ([f"a face scores under {auto_approve_faces:.2f}"] if lowest is not None and lowest < auto_approve_faces else []) \
-                + ([f"{small} face{'s are' if small > 1 else ' is'} too small to judge, so check by eye (or lower min_face)"] if small else [])
-            head.append("held for you: " + ("; ".join(why) if why else "no face could be judged"))
-    return {"state": state, "approved": state != "waiting", "lowest": lowest, "head": head}
+                + ([f"{small} face{'s are' if small > 1 else ' is'} too small to judge, so check by eye (or lower min_face)"] if small else []) \
+                or ["no face could be judged"]
+        head.append("held for you: " + "; ".join(why))
+    return {"state": state, "approved": state != "waiting", "lowest": lowest, "head": head, "why": why}
+
+
+def details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override="", size=None):
+    """How the gate decided, as JSON-ready data for QA Gate's qa output and Web Export's manifest.
+
+    d is gate()'s result, the rest what QAGate.execute passed it; faces is None when original isn't connected, and size
+    the result's (width, height) for the face boxes. Scores are rounded to 3 decimals; an override keeps only its file
+    name, so no path or image data gets into a published manifest.
+    """
+    r = lambda v: None if v is None else round(float(v), 3)
+    out = {"state": "held" if d["state"] == "waiting" else d["state"],   # approved, auto, override or held
+           "auto_approve_faces": r(auto_approve_faces), "ok_above": r(ok_above), "check_above": r(check_above),
+           "lowest": r(d["lowest"]), "faces": None, "faces_too_small": None, "min_face": int(min_face),
+           "held_because": list(d["why"]), "override": os.path.basename(override.replace("\\", "/")) or None}
+    if faces is not None:
+        w, h = size or (1, 1)
+        out["faces"] = [{"score": r(f["similarity"]),
+                         "verdict": f["note"] if f["similarity"] is None else verdict(f["similarity"], ok_above, check_above)[0],
+                         "box": [r(v / s) for v, s in zip(f["box"], (w, h, w, h))]} for f in faces]
+        out["faces_too_small"] = int(small)
+    return out

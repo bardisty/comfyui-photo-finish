@@ -221,7 +221,8 @@ class QAGate(io.ComfyNode):
             outputs=[io.Image.Output(display_name="image"), io.String.Output(display_name="text"),
                      io.Image.Output(display_name="take", tooltip="The incoming image whether approved or not, e.g. to save every take. Skipped while an image is loaded."),
                      io.Boolean.Output(display_name="generated", tooltip="True when the image came from upstream, false when it was loaded. Feed it to Run If to skip upstream-only extras, like a prompt preview, when an image is loaded."),
-                     io.Boolean.Output(display_name="held", tooltip="True while the gate holds the image back. In a batch, feed it to Run If with take to save held results for review.")],
+                     io.Boolean.Output(display_name="held", tooltip="True while the gate holds the image back. In a batch, feed it to Run If with take to save held results for review."),
+                     io.String.Output(display_name="qa", tooltip="How the image was approved, as JSON: approved, auto, override or held, each face's score, and why it was held. Connect it to Web Export's details to keep it in the manifest.")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,   # re-send the panel's data on cached runs, or it stays empty
         )
@@ -291,12 +292,15 @@ class QAGate(io.ComfyNode):
             lines, lowest = qa.face_summary(faces, small, min_face, ok_above, check_above)
             lines += _shape_note(original, image)
         d = qa.gate(key, approval, override, auto_approve_faces, faces, small, lowest)
+        # sent while held too, like take, so a batch can keep it beside the held result
+        details = json.dumps(qa.details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override,
+                                        (image.shape[2], image.shape[1])), ensure_ascii=False)
         info["state"], info["lowest"] = d["state"], d["lowest"]
         lines = d["head"] + lines
         info["report"] = lines   # shown in the panel (js/qa_gate.js), so no progress text under it
         if d["approved"]:
-            return io.NodeOutput(image, text or "", take, not override, False, ui={"qa": [info]})
-        return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), take, not override, True, ui={"qa": [info]})
+            return io.NodeOutput(image, text or "", take, not override, False, details, ui={"qa": [info]})
+        return io.NodeOutput(ExecutionBlocker(None), ExecutionBlocker(None), take, not override, True, details, ui={"qa": [info]})
 
 
 class QAVideoGate(io.ComfyNode):
@@ -393,6 +397,9 @@ class WebExport(io.ComfyNode):
                              tooltip="Long side of the web video in pixels; larger clips are scaled down. 1920 gives 1080 x 1920 for 9:16, which phones and laptops show sharp. 0 keeps the clip's size."),
                 io.Int.Input("video_crf", default=24, min=12, max=35, advanced=True,
                              tooltip="H.264 quality: lower is better and bigger. 24 is about 5 MB for 8 s at 1080p and looks the same as the original; 20 doubles the size."),
+                # optional, so API prompts saved before it still validate
+                io.String.Input("details", optional=True, force_input=True,
+                                tooltip="QA Gate's qa output: how the photo was approved and its face scores, saved in the manifest under qa."),
             ],
             outputs=[io.String.Output(display_name="manifest", tooltip="The path of <name>.json, which lists the files."),
                      io.String.Output(display_name="report", tooltip="Where the files went, their sizes and how many.")],
@@ -402,9 +409,10 @@ class WebExport(io.ComfyNode):
 
     @classmethod
     def execute(cls, before, after, prefix, video=None, caption="", long_side=2048, image_format="avif",
-                quality=80, video_long_side=1920, video_crf=24) -> io.NodeOutput:
+                quality=80, video_long_side=1920, video_crf=24, details=None) -> io.NodeOutput:
         import folder_paths
 
+        checks, details_note = delivery.parse_details(details)
         folder, stem = delivery.resolve(folder_paths.get_output_directory(), prefix)
         os.makedirs(folder, exist_ok=True)
         ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]
@@ -416,7 +424,7 @@ class WebExport(io.ComfyNode):
             files[name] = f"{stem}_{name}.{ext}"
             delivery.save_still(delivery.to_pil(img).resize((w, h), Image.LANCZOS), os.path.join(folder, files[name]),
                                 image_format, quality)
-        manifest = {"id": stem, "caption": caption.strip(), "width": w, "height": h,
+        manifest = {"schema": delivery.MANIFEST_SCHEMA, "id": stem, "caption": caption.strip(), "width": w, "height": h,
                     "before": files["before"], "after": files["after"], "video": None}
         rel = os.path.relpath(folder, folder_paths.get_output_directory()).replace(os.sep, "/")
         lines = ["output/" + ("" if rel == "." else rel + "/"),
@@ -455,6 +463,11 @@ class WebExport(io.ComfyNode):
                                  "duration": round(count / fps, 3), "fps": fps, "audio": sound is not None}
             mb = os.path.getsize(vpath) / 1e6
             lines.append(f"video: {vw} x {vh}, {manifest['video']['duration']:.2f} s, {mb:.1f} MB H.264")
+        if checks is not None:
+            manifest["qa"] = checks
+            lines.append(f"qa: {checks['state']} saved in the manifest")
+        elif details_note:
+            lines.append(details_note)
         path = os.path.join(folder, f"{stem}.json")
         delivery.write_manifest(path, manifest)
         written = list(files.values()) + [f"{stem}.json"]

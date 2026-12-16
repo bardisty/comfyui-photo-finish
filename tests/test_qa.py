@@ -112,3 +112,57 @@ def test_auto_approval_is_exactly_every_face_judged_and_passing(faces, small, th
     assert d["approved"] == expect
     if not expect:
         assert d["head"][1].startswith("held for you: ")
+
+
+# --- details: the qa output Web Export keeps in its manifest ---
+
+def details(faces, small=0, auto=0.8, approval="", override="", size=(1000, 500)):
+    d = run(faces, small=small, auto=auto, approval=approval, override=override)
+    return qa.details(d, faces, small, 96, auto, qa.OK_ABOVE, qa.CHECK_ABOVE, override, size)
+
+
+def test_details_of_an_auto_approval_round_the_scores_and_place_the_faces():
+    f = face(0.876543)
+    f["box"] = (100, 50, 300, 250)
+    out = details([f, face(0.91)])
+    assert out == {"state": "auto", "auto_approve_faces": 0.8, "ok_above": 0.8, "check_above": 0.65, "lowest": 0.877,
+                   "faces": [{"score": 0.877, "verdict": "same person", "box": [0.1, 0.1, 0.3, 0.5]},
+                             {"score": 0.91, "verdict": "same person", "box": [0.0, 0.0, 0.01, 0.02]}],
+                   "faces_too_small": 0, "min_face": 96, "held_because": [], "override": None}
+
+
+def test_details_of_a_held_photo_say_why_with_missing_and_added_faces():
+    out = details([face(0.7), face(note=qa.MISSING), face(note=qa.ADDED)], small=1)
+    assert out["state"] == "held" and out["lowest"] == 0.0
+    assert [(f["score"], f["verdict"]) for f in out["faces"]] == [(0.7, "check"), (None, qa.MISSING), (None, qa.ADDED)]
+    assert out["faces_too_small"] == 1
+    assert out["held_because"] == ["a face is missing or added", "a face scores under 0.80",
+                                   "1 face is too small to judge, so check by eye (or lower min_face)"]
+
+
+def test_details_of_a_hand_approval_keep_the_scores_that_failed_auto_approval():
+    out = details([face(0.4)], approval="key")
+    assert out["state"] == "approved" and out["held_because"] == [] and out["faces"][0]["verdict"] == "likely changed"
+
+
+def test_details_of_a_loaded_image_keep_only_its_file_name():
+    for override in ("sub/take_3.png", "sub\\take_3.png"):
+        out = details([face(0.9)], override=override)
+        assert out["state"] == "override" and out["override"] == "take_3.png"
+
+
+def test_details_without_original_have_no_faces():
+    out = details(None)
+    assert out["faces"] is None and out["faces_too_small"] is None and out["lowest"] is None
+    assert out["held_because"] == ["auto_approve_faces needs original connected to score faces"]
+    assert details(None, auto=0.0)["held_because"] == []   # a gate that always asks gives no reason
+
+
+@given(st.lists(FACE, max_size=6), st.integers(0, 2), st.floats(0.0, 1.0, allow_nan=False))
+def test_details_are_plain_json_with_three_decimal_scores(faces, small, threshold):
+    import json
+    out = details(faces, small=small, auto=threshold)
+    assert json.loads(json.dumps(out)) == out
+    for f in out["faces"]:
+        assert f["score"] is None or f["score"] == round(f["score"], 3)
+    assert out["state"] in ("auto", "held") and (out["state"] == "held") == bool(out["held_because"] or threshold == 0)

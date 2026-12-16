@@ -107,6 +107,25 @@ def batch_skip(only, saved):
     return None
 
 
+MANIFEST_SCHEMA = 1   # Web Export's <name>.json: add keys freely, but bump this when one changes meaning or goes away
+
+
+def parse_details(text):
+    """Web Export's details input: (QA Gate's qa record or None, a report line or None). Anything else is left out
+    rather than refused: a bypassed QA Gate passes its text input on in place of qa (ComfyUI routes a bypassed node's
+    outputs to inputs of the same type), and bypassing it means skip QA, not stop the export."""
+    if text is None or not text.strip():
+        return None, None
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError:
+        value = None
+    if isinstance(value, dict) and value.get("state") in ("approved", "auto", "override", "held"):
+        return value, None
+    return None, (f"details left out of the manifest: {text.strip()[:40]!r} isn't QA Gate's qa output "
+                  "(a bypassed QA Gate passes its text there)")
+
+
 def write_manifest(path, data):
     data = dict(data, created=datetime.now(timezone.utc).isoformat(timespec="seconds"))
     with open(path, "w", encoding="utf-8") as f:

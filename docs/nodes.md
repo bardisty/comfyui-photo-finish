@@ -167,6 +167,8 @@ The workflow saves your **New seed on** choice, which controls which upstream se
 
 For unattended batches, set `auto_approve_faces` to a minimum face score (`0` always asks; example 07 uses `0.80`; requires `original` connected). The gate approves automatically when at least one face is judged, every face scores at least that threshold, and none is missing, added, or too small to judge. Photos that don't pass (including photos with no detectable faces) come out with `held` set so [Run If](#run-if) can save them for review. Shown in [example 05](examples.md#05-approve-animate-and-publish-a-restored-photo) and [example 07](examples.md#07-restore-a-shoebox-of-photos).
 
+The `qa` output describes how the image passed as JSON: `state` (`approved` by you, `auto`, `override` for a loaded image, or `held`), the thresholds, each face's `score` (3 decimals, `null` for a face missing or added), `verdict` and `box` (fractions of the image's width and height), `lowest`, and `held_because`. It's sent while the gate holds too, so a batch can keep it with the held take. Connect it to Web Export's `details` to keep it in the manifest. No image data or paths: a loaded image is named by its file name only.
+
 Face scores show green, yellow, and red at the same `0.80` and `0.65` thresholds as [Face Identity Check](#face-identity-check). If you changed them there, set `ok_above` and `check_above` in QA Gate's advanced settings to match. They change only the colors, not `auto_approve_faces`.
 
 <details>
@@ -187,9 +189,42 @@ Writes web-ready files with consistent names on every run, using the last path s
 | File | Contents |
 | --- | --- |
 | `<name>_before.<ext>`, `<name>_after.<ext>` | Stills with identical pixel dimensions in AVIF, WebP, or JPEG. |
-| `<name>.json` | Manifest listing the exported files, caption, and dimensions. |
+| `<name>.json` | Manifest listing the exported files, caption, and dimensions, with `schema` (its format version, now `1`) and, when `details` is connected, QA Gate's `qa` record. |
 | `<name>_video.mp4` | Fast-start H.264 video (written when `video` is connected). |
 | `<name>_poster.<ext>` | First video frame (written when `video` is connected). |
+
+Connect QA Gate's `qa` output to `details` to record how the photo was approved. Anything else connected there, such as the text a bypassed QA Gate passes on in place of `qa`, is left out with a note in the report, so `qa` in a manifest is always QA Gate's record. For example, the manifest of a photo held back for one low face and then approved by hand, with its faces cut to two:
+
+```json
+{
+  "schema": 1,
+  "id": "wallin-family-1907",
+  "caption": "",
+  "width": 1480,
+  "height": 2048,
+  "before": "wallin-family-1907_before.webp",
+  "after": "wallin-family-1907_after.webp",
+  "video": null,
+  "qa": {
+    "state": "approved",
+    "auto_approve_faces": 0.8,
+    "ok_above": 0.8,
+    "check_above": 0.65,
+    "lowest": 0.531,
+    "faces": [
+      {"score": 0.962, "verdict": "same person", "box": [0.196, 0.304, 0.28, 0.384]},
+      {"score": 0.531, "verdict": "likely changed", "box": [0.45, 0.385, 0.536, 0.467]}
+    ],
+    "faces_too_small": 0,
+    "min_face": 96,
+    "held_because": [],
+    "override": null
+  },
+  "created": "2026-12-15T16:40:00+00:00"
+}
+```
+
+`held_because` lists why an auto-approving gate held the photo. It's empty once the photo is approved, and when `auto_approve_faces` is `0`, because then the gate always asks.
 
 ### Run If
 
