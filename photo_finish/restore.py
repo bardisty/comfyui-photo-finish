@@ -359,28 +359,43 @@ class ColorOnly(io.ComfyNode):
                 # prompts saved before it still validate (execute treats a missing color as color)
                 io.Combo.Input("color", options=cls.COLORS, default=cls.COLORS[0], optional=True,
                                tooltip="none (black and white): the result is neutral gray, for a black-and-white repair (Fibo Edit Prompt's output set to black and white). Light and shade still come from the colorized image and fine detail from the original."),
+                io.Mask.Input("repair_mask", optional=True,
+                              tooltip="Draw on the original scan (for example with the mask editor on Load Image). The colorized image's detail is used here, as if it were damage the detector found. Works with remove_damage off, for purely manual repairs."),
+                io.Mask.Input("protect_mask", optional=True,
+                              tooltip="Draw on the original scan. The scan's detail is kept here, whatever remove_damage or repair_mask would take, and a face you protect isn't taken whole from the colorized image."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report"),
-                     io.Mask.Output(display_name="damage", tooltip="Where the result took the colorized image's detail (empty when remove_damage is off).")],
+                     io.Mask.Output(display_name="damage", tooltip="Where the result took the colorized image's detail: found damage and repair_mask, minus protect_mask (empty when remove_damage is off and repair_mask isn't connected).")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
     @classmethod
     def execute(cls, original, colorized, detail_size, original_detail=1.0, remove_damage=False,
-                damage_sensitivity=1.0, color=None) -> io.NodeOutput:
+                damage_sensitivity=1.0, color=None, repair_mask=None, protect_mask=None) -> io.NodeOutput:
         device = comfy.model_management.get_torch_device()
         keep_color = color != cls.COLORS[1]
+        first = lambda m: None if m is None else m[0].to(device, torch.float32)  # a MASK is [B, H, W]
         out, mask, info = transfer.color_only(original[0, ..., :3].to(device, torch.float32),
                                               colorized[0, ..., :3].to(device, torch.float32), detail_size, original_detail,
-                                              damage_sensitivity if remove_damage else 0.0, keep_color=keep_color)
+                                              damage_sensitivity if remove_damage else 0.0, keep_color=keep_color,
+                                              repair_mask=first(repair_mask), protect_mask=first(protect_mask))
         x, y, w, h = info["region"]
         lines = []
+        for name, note in info["mask_notes"].items():
+            lines.append(f"{name} is empty, so it was ignored" if note == "empty" else
+                         f"{name} is {note}, not the original's size ({original.shape[2]}x{original.shape[1]}): stretched to fit, "
+                         "so check the damage output lines up")
         if info["damaged"] is not None:
             if info["faces_taken_whole"]:
                 n = info["faces_taken_whole"]
                 lines.append(f"{n} face{'s' if n > 1 else ''} mostly lost to damage, taken whole from the colorized image: check {'them' if n > 1 else 'it'} by eye")
-            lines.append(f"damage taken from the colorized image: {100 * info['damaged']:.1f}% of the photo")
+            what = "damage" if info["repair"] is None else "damage and repair_mask" if remove_damage else "repair_mask"
+            lines.append(f"{what} taken from the colorized image: {100 * info['damaged']:.1f}% of the photo")
+            if info["protected"] is not None:
+                lines.append(f"protect_mask kept the scan's detail on {100 * info['protected']:.1f}% of the photo")
+        elif info["protected"] is not None:
+            lines.append("protect_mask had nothing to protect from: turn on remove_damage or connect repair_mask")
         if info["match"] < 0.2:
             lines.append("the colorized image barely lines up with the original: check that original is the same crop "
                          "that went into the colorizer")

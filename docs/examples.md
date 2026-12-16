@@ -117,6 +117,9 @@ Save people's names for the web caption.
 
 Color Only detects damage across roughly a third of the scan and pulls Fibo's repair only in those regions. The young woman seated in front lost most of her face to flaking, so Color Only takes her entire face from Fibo and notes that in its report. QA Gate flags her similarity score at `0.34` so you know to inspect her face closely before approving.
 
+> [!TIP]
+> If Color Only gets a region wrong, correct just that region. Open the mask editor on the scan's Load Image node, paint over the region, and connect the node's `MASK` output to Color Only's `protect_mask` to keep the scan's detail there (a face you'd rather keep than take whole), or to `repair_mask` to take Fibo's repair where the detector missed a stain or tear. For both masks, load the scan a second time. This works while Perspective Correct's corners stay on the image's corners, as they are here; see [Color Only](nodes.md#color-only) if you straighten the scan.
+
 ### 07 Restore a shoebox of photos
 
 [07_restore_a_shoebox_of_photos.json](../examples/07_restore_a_shoebox_of_photos.json) runs [example 06](#06-restore-a-damaged-family-photo)'s pipeline across a whole folder of scans. [Load Photo From Folder](nodes.md#load-photo-from-folder) steps through one image per run and feeds any matching `.txt` sidecar file into `known_facts`. Set ComfyUI's queue batch count to the number of photos and press Run once.
