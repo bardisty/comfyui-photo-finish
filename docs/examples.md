@@ -1,183 +1,291 @@
 # Examples
 
-[Back to README](../README.md)&emsp;[Node reference](nodes.md)
+[Photo Finish](../README.md)&emsp;[Installation](../README.md#installation)&emsp;[Running the examples](#running-the-examples)&emsp;[Node reference](nodes.md)
 
-[No diffusion or vision models](#no-diffusion-or-vision-models) (01, 03, 04, 08, 10)&emsp;[AI restoration and outpainting](#ai-restoration-and-outpainting) (02, 06, 07, 09, 11)&emsp;[Review, animate, and publish](#review-animate-and-publish) (05, 12)
+## Workflow gallery
+
+Pick a photo to open its walkthrough. For a first run, try [the wedding print](#01-finish-a-faded-print). It needs no models or API key.
+
+| Finish a photo | Restore with Fibo 2 | Compare, batch and publish |
+| :---: | :---: | :---: |
+| [<img src="../examples/01_finish_a_faded_print.jpg" height="138" alt=""><br>**01 Faded print**](#01-finish-a-faded-print) | [<img src="../examples/02_restore_and_colorize_a_cabinet_card.jpg" height="138" alt=""><br>**02 Cabinet card**](#02-restore-and-colorize-a-cabinet-card) | [<img src="../examples/08_keep_the_original_faces_in_any_restoration.jpg" height="138" alt=""><br>**08 Original faces**](#08-keep-the-original-faces-in-any-restoration) |
+| [<img src="../examples/10_restore_the_color_of_a_faded_color_photo.jpg" height="138" alt=""><br>**10 Faded slide**](#10-restore-the-color-of-a-faded-color-photo) | [<img src="../examples/06_restore_a_damaged_family_photo.jpg" height="138" alt=""><br>**06 Damaged portrait**](#06-restore-a-damaged-family-photo) | [<img src="../examples/05_approve_animate_and_publish.jpg" height="138" alt=""><br>**05 Photo to video**](#05-approve-animate-and-publish-a-restored-photo) |
+| [<img src="../examples/03_finish_a_generated_image.jpg" height="138" alt=""><br>**03 Generated image**](#03-finish-a-generated-image) | [<img src="../examples/09_restore_a_damaged_photo_without_colorizing_it.jpg" height="138" alt=""><br>**09 Black and white**](#09-restore-a-damaged-photo-without-colorizing-it) | [<img src="../examples/07_restore_a_shoebox_of_photos.jpg" height="138" alt=""><br>**07 Shoebox batch**](#07-restore-a-shoebox-of-photos) |
+| [<img src="../examples/04_straighten_a_phone_photo_of_a_framed_print.jpg" height="138" alt=""><br>**04 Framed print**](#04-straighten-a-phone-photo-of-a-framed-print) | [<img src="../examples/11_extend_a_tightly_cropped_photo.jpg" height="138" alt=""><br>**11 Outpainting**](#11-extend-a-tightly-cropped-photo) | [<img src="../examples/12_approve_held_photos_from_a_batch.jpg" height="138" alt=""><br>**12 Held photos**](#12-approve-held-photos-from-a-batch) |
 
 ## Running the examples
 
-1. Download the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) and extract it, or grab individual files from [examples/media/](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media).
-2. Copy the **contents** of `examples/media/` into `ComfyUI/input/`. Keep the `shoebox` folder intact so its photos and matching `.txt` notes land in `ComfyUI/input/shoebox/`.
-3. Open a workflow under `photo-finish` (or `comfyui-photo-finish` for manual clones) in ComfyUI's template browser, or drag any `.json` file from [examples/](../examples) onto the canvas.
+1. **Get the samples.** Open the sample links in a walkthrough, or extract the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) for the full set. Copy the contents of [examples/media/](../examples/media/) into `ComfyUI/input/`. Keep `shoebox/` intact so the four scans and their matching `.txt` files land in `ComfyUI/input/shoebox/`.
+2. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
+3. **Check the Start here group.** It lists any models you need and explains the node colors. Click an empty area of the canvas and open **Favorited inputs** in Properties for the main settings and editable web captions.
 
-Each workflow includes setup instructions, model links where needed, and a node color legend on the canvas. With no node selected, open **Favorited inputs** in the properties panel to find the main controls and editable web captions.
+The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
 
-> [!NOTE]
-> The before-and-after compare slider at the end of most workflows needs **Nodes 2.0** (`Settings > Comfy > Nodes 2.0 > Modern Node Design`). On the classic canvas it renders a placeholder, while the Save Image node next to it still shows the result.
->
-> The Fibo workflows default to local Qwen3.5 9B with no API key required. [Example 11](#11-extend-a-tightly-cropped-photo) shows a result from that setup. Most other Fibo results on this page used Claude. To try Claude, set `provider` to `claude` in **Fibo Edit Prompt** (see [API key setup](nodes.md#fibo-edit-prompt)).
+> [!TIP]
+> For the before-and-after slider, enable **Settings → Comfy → Nodes 2.0 → Modern Node Design**. The classic canvas shows a placeholder for the slider. You can still see the result in the adjacent **Save Image** node.
 
 ## No diffusion or vision models
 
+Examples 01, 03, 04 and 10 run without model downloads. Example 08 uses a pair of existing images and downloads small [face models](nodes.md#face-model-downloads) on first use.
+
 ### 01 Finish a faded print
 
-[01_finish_a_faded_print.json](../examples/01_finish_a_faded_print.json) runs with no models. It takes a yellowed 1920s wedding portrait with washed-out shadows, neutralizes the cast, brings back deep blacks, and targets medium-format film grain.
+[Workflow JSON](../examples/01_finish_a_faded_print.json)&emsp;[Sample photo](../examples/media/wedding_party_1920s.jpg)&emsp;[Gallery](#workflow-gallery)
 
-![Before and after wipe of a yellowed 1920s wedding portrait and the finished result](images/example_print.webp)
+**20 s** on RTX 5080 &emsp; No models
 
-Every Smart node prints what it measured and changed on the node. Here, [Smart Color Balance](nodes.md#smart-color-balance) removes the yellow cast and [Smart Tone](nodes.md#smart-tone) pulls the washed-out shadows down to black. [Smart Saturation](nodes.md#smart-saturation) and [Smart Grain](nodes.md#smart-grain) see that the photo is nearly monochrome and already grainier than the target, so both stay out of the way.
+Run with the defaults. Compare the suits and shoes in this yellowed 1920s wedding portrait, then check that you can still see the folds in the white dresses.
+
+<p align="center">
+  <img src="images/example_print.webp" width="440" alt="A wedding print before and after removing the yellow cast and restoring deep shadows">
+</p>
+
+Read the reports on the four Smart nodes. [Smart Color Balance](nodes.md#smart-color-balance) removes the yellow cast and [Smart Tone](nodes.md#smart-tone) brings the shadows down to black. [Smart Saturation](nodes.md#smart-saturation) leaves the nearly monochrome print alone. [Smart Grain](nodes.md#smart-grain) finds more texture than its medium-format target, so it adds none.
+
+**For your own print**, replace the scan in **Load Image**. Match the film format and ISO in Smart Grain, then check shadow detail before increasing contrast.
 
 ### 03 Finish a generated image
 
-[03_finish_a_generated_image.json](../examples/03_finish_a_generated_image.json) gives a clean AI render (Z-Image Turbo) deeper shadows, glowing highlights, and film texture.
+[Workflow JSON](../examples/03_finish_a_generated_image.json)&emsp;[Sample photo](../examples/media/generated_cafe_at_dusk.jpg)&emsp;[Gallery](#workflow-gallery)
 
-![Before and after wipe of a generated woman at a cafe at dusk](images/example_generated.webp)
+**A few seconds** on RTX 5080 &emsp; No models
 
-[Smart Grain](nodes.md#smart-grain) supplies 35mm ISO 400 grain where the render is too smooth, [Smart Tone](nodes.md#smart-tone) deepens the milky shadows, and [Smart Halation](nodes.md#smart-halation) uses `glow_color` set to `red-orange` for a faint film glow around the bright lights. Smart Color Balance is left out because a clean render has no unwanted cast, and neutralizing a dusk scene would cool down its warm lighting.
+Look at the headlights and string lights in this Z-Image Turbo render. [Smart Halation](nodes.md#smart-halation) adds a faint film glow with `glow_color` set to `red-orange`. [Smart Tone](nodes.md#smart-tone) deepens the milky shadows.
 
-![100% crop of the face comparing the raw render with Photo Finish](images/generated_crop.jpg)
+![A generated café scene at dusk before and after finishing](images/example_generated.webp)
+
+At 100% you can see where [Smart Grain](nodes.md#smart-grain) adds 35mm ISO 400 texture to smooth skin and shadows.
+
+![Full-size crop of the face comparing the raw render with Photo Finish](images/generated_crop.jpg)
+
+**For your own render**, adjust the grain at full size. Leave Smart Color Balance out when the lighting is intentional. Neutralizing this scene would cool the warm light of dusk.
 
 ### 04 Straighten a phone photo of a framed print
 
-[04_straighten_a_phone_photo_of_a_framed_print.json](../examples/04_straighten_a_phone_photo_of_a_framed_print.json) flattens a print photographed behind glass at an angle. Drag the four corner handles in [Perspective Correct](nodes.md#perspective-correct) onto the visible edges of the print.
+[Workflow JSON](../examples/04_straighten_a_phone_photo_of_a_framed_print.json)&emsp;[Sample photo](../examples/media/framed_pilot_portrait.jpg)&emsp;[Gallery](#workflow-gallery)
 
-![Perspective Correct editor straightening an angled phone photo of a framed print](images/corner_pin.webp)
+**A few seconds** on RTX 5080 &emsp; No models
 
-![Angled phone photo of a framed pilot portrait beside the straightened and finished print](images/example_framed.jpg)
+Place the four handles in [Perspective Correct](nodes.md#perspective-correct) on the corners of the picture, just inside the frame's shadow.
 
-With `aspect_ratio` on auto, Perspective Correct estimates the print proportions from the perspective geometry and snaps to a standard `3.5x5` ratio. Smart Color Balance removes the warm tint from the glass and room light, and Smart Tone clears most of the glare haze.
+<p align="center">
+  <img src="images/corner_pin.webp" width="720" alt="Dragging four corner handles around the visible print behind glass">
+</p>
 
-The corners stay manual here: `corners_mode`'s auto modes need a flat background around the print, and the wooden frame and wall aren't one.
+With `aspect_ratio` on `auto (recover from perspective)`, the node estimates the print's proportions and snaps to `3.5x5`. Smart Color Balance removes the warm tint from the glass and room light. Smart Tone clears most of the glare haze.
 
-### 08 Keep the original faces in any restoration
+![The angled phone photo beside the straightened and finished pilot portrait](images/example_framed.jpg)
 
-[08_keep_the_original_faces_in_any_restoration.json](../examples/08_keep_the_original_faces_in_any_restoration.json) needs no diffusion or vision models, though [Face Identity Check](nodes.md#face-identity-check) and [Color Only](nodes.md#color-only) (`remove_damage` enabled) download FaceNet (~110 MB) and YuNet on first run. Pair an original scan with a restored or colorized output from any tool. The sample uses the Fibo 2 result from [example 02](#02-restore-and-colorize-a-cabinet-card).
-
-![Close-up of the boy's face from the 1903 cabinet card: original scan, Fibo 2 restoration at 0.94, and Color Only result at 0.98](images/any_restoration.jpg)
-
-Color Only keeps the restoration's color, broad light and shade, and cleaned-up dust or scratches while pulling faces, hair, and fine texture back from the full-resolution scan. Face Identity Check scores both images side by side. Here, Fibo 2 scores `0.94` to `0.97` across the three faces, yet it smoothed the skin and redrew the eyes and brows. Color Only brings the original features back and raises the scores to `0.97` to `0.98`. Lower `detail_size` if too much paper texture returns in plain backgrounds.
-
-Color Only recovers fine detail, while broader face shape and proportions still come from the base restoration. If a face still scores low after Color Only, rerun the base restoration.
-
-To try this on your own photos, crop the scan in **Perspective Correct** to match your restoration's framing (or click **Reset** if you restored the full scan). Beyond that, Color Only handles scaling, stretching, and center crops automatically and warns in its report if the two images don't line up.
+**For your own framed photo**, keep `corners_mode` on `manual`. Automatic detection needs a flat background around the print. A wooden frame against a wall breaks up that background.
 
 ### 10 Restore the color of a faded color photo
 
-[10_restore_the_color_of_a_faded_color_photo.json](../examples/10_restore_the_color_of_a_faded_color_photo.json) recovers a 1974 color slide whose dyes faded unevenly into red and magenta, leaving milky blacks and dull whites.
+[Workflow JSON](../examples/10_restore_the_color_of_a_faded_color_photo.json)&emsp;[Sample photo](../examples/media/albuquerque_pennies_1974.jpg)&emsp;[Gallery](#workflow-gallery)
 
-![The 1974 slide of a child laying pennies on a railroad track: the faded scan, the default white balance mode, and the faded color print mode](images/faded_color.jpg)
+**A few seconds** on RTX 5080 &emsp; No models
 
-Standard `white balance` applies one correction across all tones, so on an unevenly faded photo it leaves yellow in the platform and lavender in the sky. [Smart Color Balance](nodes.md#smart-color-balance) in `faded color print` mode aligns each channel's black and white endpoints before white-balancing, removing casts that shift between shadows and highlights. [Smart Tone](nodes.md#smart-tone) and [Smart Saturation](nodes.md#smart-saturation) then restore contrast and color.
+The dyes in this 1974 slide faded unevenly, leaving red and magenta casts, milky blacks and dull whites. Compare the platform and sky across all three versions.
 
-Use `faded color print` for prints and slides that have turned red, magenta, or yellow. Keep `white balance` for scenes whose colors are meant to be strong, like a sunset, because faded mode treats channel imbalances as dye fade.
+![The 1974 slide of a child laying pennies on a railroad track with the original scan, white balance and faded color print mode](images/faded_color.jpg)
+
+Standard `white balance` applies one correction across all tones. Here it leaves yellow in the platform and lavender in the sky. [Smart Color Balance](nodes.md#smart-color-balance) in `faded color print` mode aligns each channel's black and white endpoints before white balancing. [Smart Tone](nodes.md#smart-tone) and [Smart Saturation](nodes.md#smart-saturation) restore contrast and color.
+
+**For your own slide**, use `faded color print` for dyes that have turned red, magenta or yellow. Choose `white balance` for a lighting cast. Strong intentional colors, such as a sunset, can look like dye fade to the first mode.
+
+### 08 Keep the original faces in any restoration
+
+[Workflow JSON](../examples/08_keep_the_original_faces_in_any_restoration.json)&emsp;[Scan](../examples/media/mother_and_children_1903.jpg) and [restoration](../examples/media/mother_and_children_1903_restored.jpg)&emsp;[Gallery](#workflow-gallery)
+
+**8 s** on RTX 5080 &emsp; [Face models](nodes.md#face-model-downloads) only
+
+Use the scan and the Fibo 2 result from [example 02](#02-restore-and-colorize-a-cabinet-card). Both files are included. Run with `remove_damage` enabled and compare the two [Face Identity Check](nodes.md#face-identity-check) outputs at full size.
+
+![The boy's face in the scan, Fibo 2 restoration at 0.94 and Color Only result at 0.98](images/any_restoration.jpg)
+
+Fibo 2 scored `0.94` to `0.97` across the three faces, yet smoothed the skin and redrew the eyes and brows. [Color Only](nodes.md#color-only) restores the scan's fine detail in the faces, hair and paper while keeping the restoration's color, broad shading and repairs to dust and scratches. Scores rise to `0.97` to `0.98`. White in the damage mask shows where repairs replaced scan detail.
+
+**For your own restoration**, pair a full-resolution scan with the result from any tool.
+
+- Crop the scan in **Perspective Correct** to match the restoration, or click **Reset** for a full scan. Color Only handles scaling, stretching and center crops automatically. Check its report for alignment warnings.
+- Lower `detail_size` if plain backgrounds pick up too much paper texture.
+- If a face still scores low, rerun the base restoration. It supplies the broader face shape and proportions.
 
 ## AI restoration and outpainting
 
-These five workflows use Fibo 2 Dev, its text encoder, and `flux2-vae` from [Comfy-Org/Fibo-2.0](https://huggingface.co/Comfy-Org/Fibo-2.0), plus Qwen3.5 9B from [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image) (or Claude via the Anthropic API). ComfyUI's missing-models dialog and the workflow notes link straight to each file.
+Use ComfyUI's missing-models dialog or the links in each workflow's notes to get [Fibo 2 Dev, its text encoder and `flux2-vae`](https://huggingface.co/Comfy-Org/Fibo-2.0). [Face detection and scoring](nodes.md#face-model-downloads) download YuNet and FaceNet (about 110 MB for FaceNet) on first use.
+
+| Prompt writer | Setup |
+| --- | --- |
+| Local, the default | Download [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image). No API key is needed. [Example 11](#11-extend-a-tightly-cropped-photo) shows this setup. |
+| Claude, used for most other Fibo results here | [Set up an API key](nodes.md#claude-api-key-setup) and set `provider` to `claude`. The node sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges. |
 
 ### 02 Restore and colorize a cabinet card
 
-In [02_restore_and_colorize_a_cabinet_card.json](../examples/02_restore_and_colorize_a_cabinet_card.json), [Perspective Correct](nodes.md#perspective-correct) crops a 1903 cabinet card off its mount, [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) writes a structured prompt, and Fibo 2 (accelerated by [Fibo Fast Sampling](nodes.md#fibo-fast-sampling)) restores and colorizes the portrait at up to 3.3 MP. The Smart nodes finish the image, and [Face Identity Check](nodes.md#face-identity-check) scores each face against the scan.
+[Workflow JSON](../examples/02_restore_and_colorize_a_cabinet_card.json)&emsp;[Sample photo](../examples/media/mother_and_children_1903.jpg)&emsp;[Gallery](#workflow-gallery)
 
-![Before and after wipe of a faded 1903 cabinet card of a mother and two children](images/example_card.webp)
+**3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
-<details>
-<summary>Workflow graph</summary>
+Use the preset crop just inside the mount and check **Known facts** before running. [Perspective Correct](nodes.md#perspective-correct) crops the 1903 cabinet card. [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) writes the structured prompt, and [Fibo Fast Sampling](nodes.md#fibo-fast-sampling) accelerates the 50-step restoration at up to 3.3 MP.
 
-![Cabinet card restoration workflow in ComfyUI](images/workflow_restore.png)
+<p align="center">
+  <img src="images/example_card.webp" width="440" alt="A faded 1903 cabinet card of a mother and her two children before and after colorization">
+</p>
 
-</details>
+Fibo 2 redraws faces along with the rest of the photo. **Use Color Only** is on by default. Compare the eyes and eyebrows below. [Color Only](nodes.md#color-only) keeps the scan's features and takes color, shading and dust or scratch repairs from Fibo.
 
-On its own, Fibo 2 redraws the entire photo, faces included. **Use Color Only** is enabled by default so [Color Only](nodes.md#color-only) keeps exact facial features from the scan while taking color, shading, and dust/scratch repairs from Fibo. Turn **Use Color Only** off if you'd rather finish Fibo's redraw directly. Either way, the workflow saves Fibo's raw output alongside the finished image.
+![Two faces from the cabinet card across the original scan, Fibo 2 output and Color Only output](images/color_only.jpg)
 
-The example's corners were placed by hand. For your own cabinet cards, set Perspective Correct's `corners_mode` to `auto: photo inside mount`: it finds the card on the scanner lid, then the photo on the card, and on this scan lands within about 20 pixels of the saved corners, under half a percent of the scan's width or height.
+Turn **Use Color Only** off to finish Fibo's redraw directly. Either way, the Smart nodes finish the photo and [Face Identity Check](nodes.md#face-identity-check) scores each face against the scan. Look in `ComfyUI/output/photo_finish_examples/mother-and-children-1903/` for the cropped scan, raw Fibo output and finished image.
 
-![Comparison of two faces from the cabinet card across the scan, Fibo 2 output, and Color Only output](images/color_only.jpg)
+<p align="center">
+  <img src="images/face_check.jpg" width="560" alt="Finished cabinet card with Face Identity Check boxes and similarity scores">
+</p>
 
-<img src="images/face_check.jpg" width="480" alt="Finished cabinet card with Face Identity Check boxes and similarity scores">
+**For your own cabinet card**, try `corners_mode` set to `auto: photo inside mount`. It finds the card on the scanner lid, then the photo on the card. On this scan it lands within about 20 pixels of the hand-placed corners, under half a percent of the scan's width or height.
+
+![Full cabinet card workflow from Load Image through restoration, finishing and face scoring](images/workflow_restore.png)
 
 ### 06 Restore a damaged family photo
 
-[06_restore_a_damaged_family_photo.json](../examples/06_restore_a_damaged_family_photo.json) produced the hero image in the [README](../README.md). It takes a badly flaked 1907 family portrait through the complete scan-to-web restoration pipeline: [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) writes the edit prompt (here with Claude), Fibo 2 Dev repairs and colorizes the print, [Color Only](nodes.md#color-only) keeps original faces and fine texture everywhere the paper is intact, and [QA Gate](nodes.md#qa-gate) holds the final image and web files until you approve.
+[Workflow JSON](../examples/06_restore_a_damaged_family_photo.json)&emsp;[Sample photo](../examples/media/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
 
-Use **Known facts** to clarify details that the prompt writer might misread:
+**3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
-- Count the people and describe where they are.
-- Identify objects and say who holds them and how.
-- Include hair, eye, or clothing colors only when you know them.
-- Give the year or an approximate date, such as "circa 1907", when known. It helps the model interpret clothing, hairstyles, and objects from that period.
+Keep the full 1907 Wallin family scan. [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) used Claude for this result. Fibo 2 Dev repaired and colorized the print. [QA Gate](nodes.md#qa-gate) waits for **Approve & continue** before saving the finished photo and web files.
 
-For example:
+<p align="center">
+  <img src="images/hero.webp" width="560" alt="The Wallin family portrait before and after repairing the flaked paper and colorizing the scan">
+</p>
+
+[Color Only](nodes.md#color-only) detected damage across roughly a third of the scan. On the father's face, the red mask marks where it used Fibo's repairs. The intact areas keep the scan's fine texture.
+
+![The father's face in the flaked scan, red damage mask, Fibo 2 repair and final blend](images/family_damage.jpg)
+
+Most of the seated young woman's face had flaked away. Color Only used Fibo's entire reconstruction there and noted it in the report. QA Gate flagged her similarity score of `0.34`. Click the score to inspect her face before approving.
+
+**For your own portrait**, use **Known facts** to count and place the people. Describe objects, who holds them and how. A date such as “circa 1907” helps the model interpret clothing, hairstyles and objects. Include hair, eye and clothing colors only if you know them. Save names for the web caption.
 
 > Two children are eating popsicles. The child on the left holds a popsicle near their mouth. The child on the right holds one down by their side.
 
-Save people's names for the web caption.
+<details>
+<summary>Correct a missed tear or protect a face with a mask</summary>
 
-![Four-panel comparison of the father's face: flaked scan, red damage mask, Fibo 2 repair, and final blend](images/family_damage.jpg)
+1. Open the mask editor on the scan's **Load Image** node and paint the area.
+2. Connect `MASK` to Color Only's `protect_mask` to keep the scan's detail or `repair_mask` to take Fibo's repair where the detector missed a stain or tear. Load the scan a second time to draw both masks.
+3. If you move the corners in Perspective Correct, route the masks through its `mask` and `mask_2` inputs and matching outputs so they stay aligned.
 
-Color Only detects damage across roughly a third of the scan and pulls Fibo's repair only in those regions. The young woman seated in front lost most of her face to flaking, so Color Only takes her entire face from Fibo and notes that in its report. QA Gate flags her similarity score at `0.34` so you know to inspect her face closely before approving.
-
-> [!TIP]
-> If Color Only gets a region wrong, correct just that region. Open the mask editor on the scan's Load Image node, paint over the region, and connect the node's `MASK` output to Color Only's `protect_mask` to keep the scan's detail there (a face you'd rather keep than take whole), or to `repair_mask` to take Fibo's repair where the detector missed a stain or tear. For both masks, load the scan a second time. If you move Perspective Correct's corners, connect the masks through its `mask` and `mask_2` inputs and take them from its matching outputs, so they're straightened with the scan.
+</details>
 
 ### 07 Restore a shoebox of photos
 
-[07_restore_a_shoebox_of_photos.json](../examples/07_restore_a_shoebox_of_photos.json) runs [example 06](#06-restore-a-damaged-family-photo)'s pipeline across a whole folder of scans. [Load Photo From Folder](nodes.md#load-photo-from-folder) steps through one image per run and feeds any matching `.txt` sidecar file into `known_facts`. Set ComfyUI's queue batch count to the number of photos and press Run once.
+[Workflow JSON](../examples/07_restore_a_shoebox_of_photos.json)&emsp;[Shoebox folder](../examples/media/shoebox/)&emsp;[Gallery](#workflow-gallery)
 
-[Perspective Correct](nodes.md#perspective-correct) comes right after the loader, with `corners_mode` on `auto: print`. On a flatbed scan of a loose print, it finds the print's corners and crops it off the scanner lid. A scan that's already cropped to the photo, like the four in the sample folder, has no background to find, so it passes through unchanged and the report says the corners fell back to the full frame. A print's own plain border, such as a white margin scanned edge to edge, counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`.
+**3 min per photo** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
-![Four scans from the shoebox folder above their results: three auto-approved at 0.96+ and the Wallin family held for review at 0.53](images/shoebox.jpg)
+1. Copy the sample folder and its notes to `ComfyUI/input/shoebox/`. Set the queue batch count to `4` and press **Run** once.
+2. [Load Photo From Folder](nodes.md#load-photo-from-folder) runs the [family photo workflow](#06-restore-a-damaged-family-photo) once per scan. Each matching `.txt` file supplies `known_facts`.
+3. [QA Gate](nodes.md#qa-gate) saves the finished photo and web files if it can judge every face and all score at least `0.80`. A missing, added, tiny or low-scoring face holds the photo for review. So does a photo with no detectable faces. [Run If](nodes.md#run-if) saves a separate review copy and the batch continues.
 
-Instead of stopping on every photo, [QA Gate](nodes.md#qa-gate) auto-approves any result where every face is judged and scores `0.80` or higher (with none missing, added, or too small to judge) and saves the finished image and web files. Photos below that threshold, as well as photos with no detectable faces, are held back and routed through [Run If](nodes.md#run-if) into a separate review file while the batch keeps moving. In the sample folder, three portraits pass automatically at `0.96` or better, while the flaked Wallin family scan is set aside for review with one face at `0.53`. Approve held photos afterwards with [example 12](#12-approve-held-photos-from-a-batch), which doesn't sample them again.
+![Four scans above their results. Three passed at 0.96 or higher and the Wallin family was held for one face at 0.53.](images/shoebox.jpg)
 
-The loader's `only` is set to `not finished`, so a stopped or extended batch resumes where it left off: set `index` to 0 and queue the whole count again, and photos already saved or held are skipped without sampling them again.
+In this run, three portraits passed at `0.96` or better. One face in the Wallin family scored `0.53`. Open [example 12](#12-approve-held-photos-from-a-batch) to review the saved take without sampling again.
+
+**For your own folder**, queue one run per photo. This workflow sets the loader's `only` filter to `not finished`. To resume a stopped batch or add new photos, reset `index` to `0` and queue the full count. The loader skips finished and held photos. See [cache settings](nodes.md#load-photo-from-folder) if a finished photo runs again.
+
+| What you scanned | [Perspective Correct](nodes.md#perspective-correct) after the loader |
+| --- | --- |
+| Loose print on a flatbed | Keep `auto: print` to crop away the scanner lid. |
+| Already cropped photos, like the four samples | With no background to detect, the node reports that it used the full frame. |
+| Print with a plain margin you want to keep | Use `manual`. Automatic detection can treat a white border as background even on an edge-to-edge scan. |
+| Mounted cabinet card | Choose `auto: photo inside mount`. |
 
 ### 09 Restore a damaged photo without colorizing it
 
-[09_restore_a_damaged_photo_without_colorizing_it.json](../examples/09_restore_a_damaged_photo_without_colorizing_it.json) repairs the same flaked 1907 family portrait as [example 06](#06-restore-a-damaged-family-photo) while keeping it black and white.
+[Workflow JSON](../examples/09_restore_a_damaged_photo_without_colorizing_it.json)&emsp;[Sample photo](../examples/media/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
 
-- Set `output` to `black and white` in [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) so the caption describes garments and surfaces in grayscale tones and asks Fibo to preserve each tone's brightness.
-- Set `color` to `none (black and white)` in [Color Only](nodes.md#color-only) so the final output stays neutral gray with intact scan detail preserved. To keep a sepia or toned print's tint instead, choose `print tone (from the original)`. This example already leaves out Smart Color Balance and Smart Saturation, which would undo it.
+**3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
-![The father's face from the 1907 portrait: the flaked scan, Fibo 2's black-and-white repair, and the final result](images/black_and_white.jpg)
+Compare this repair with the color version in [example 06](#06-restore-a-damaged-family-photo). Repairing directly in grayscale preserves the scan's tonal balance. If a colorizer paints a mid-gray dress dark purple, converting the result back to gray can leave the dress nearly black.
 
-Colorizing first and converting to gray afterward changes the tones. A mid-gray dress painted dark purple turns nearly black when desaturated. Restoring in black and white preserves the scan's tonal balance. To apply this in example 02 or 06, set the same two inputs, keep colors out of `known_facts`, and replace `monochrome, sepia` with `color tint, sepia` in the negative prompt.
+![The father's face in the flaked scan, Fibo 2 black-and-white repair and finished blend](images/black_and_white.jpg)
+
+| Node | Setting | Effect |
+| --- | --- | --- |
+| [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) | `output` → `black and white` | Describes garments and surfaces in grayscale and asks Fibo to preserve their brightness. |
+| [Color Only](nodes.md#color-only) | `color` → `none (black and white)` | Keeps repaired areas and intact scan detail in neutral gray. |
+| Color Only for sepia prints | `color` → `print tone (from the original)` | Preserves the print's tint. This workflow leaves out Smart Color Balance and Smart Saturation, which would change it. |
+
+**For your own print**, use the same pair of settings in example 02 or 06. Leave colors out of `known_facts` and replace `monochrome, sepia` with `color tint, sepia` in the negative prompt.
 
 ### 11 Extend a tightly cropped photo
 
-[11_extend_a_tightly_cropped_photo.json](../examples/11_extend_a_tightly_cropped_photo.json) restores a tightly framed 1917 studio portrait and outpaints all four sides. It adds **Pad Image for Outpainting** to [example 06](#06-restore-a-damaged-family-photo)'s pipeline, which surrounds the scan with a flat gray band. [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) detects the band, describes the photo without it, and tells Fibo to extend the scene into the margins.
+[Workflow JSON](../examples/11_extend_a_tightly_cropped_photo.json)&emsp;[Sample photo](../examples/media/francelia_billington_1917.jpg)&emsp;[Gallery](#workflow-gallery)
 
-![The 1917 portrait padded on all four sides, the extended result, and a close-up of her cap at the top edge before and after](images/extend.jpg)
+**3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
-**Use Color Only** is on, so her face and the costume keep the scan's own detail. The scan's grain and paper texture would stop at the original edge and leave a visible seam against the clean new margins, so Color Only fades that texture out over its `edge_transition` (3% of the short side) as it nears each padded side. If a face sits right at the edge, it keeps the scan's detail up to the edge. If a seam still shows, raise `edge_transition`. Three settings guide the extension in **Fibo Edit Prompt**:
+This 1917 studio portrait uses [example 06](#06-restore-a-damaged-family-photo) with **Pad Image for Outpainting**. It adds gray padding of 256 px above, 168 px on each side and 128 px below. [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) detects the padding, describes the photo inside it and tells Fibo how to continue the scene.
 
-- `subject_detail` is set to `portrait` so the writer describes the costume even though the figure is small in the frame.
-- `known_facts` identifies the painted sky and sea, places the horizon at knee height, and gives the costume's red, white, and blue palette.
-- `instruction` specifies what to continue past each edge: sky above the cap, clouds and sea at both sides, and the post and water below the shoes.
+![The 1917 portrait padded on all four sides, the extended result and a close-up of the sky above the cap](images/extend.jpg)
 
-Simple backgrounds like sky, sea, or plain studio backdrops extend most reliably. Below seated subjects, Fibo may have to invent legs and furniture. Inspect every new edge by eye because QA Gate checks only faces.
+| Fibo Edit Prompt input | How it guides this extension |
+| --- | --- |
+| `subject_detail` | `portrait` keeps the costume in the description even though the figure is small. |
+| `known_facts` | Identifies the painted sky and sea, places the horizon at knee height and gives the red, white and blue palette. |
+| `instruction` | Extends the sky above the cap, clouds and sea at the sides, and the post and water below the shoes. |
+
+**Use Color Only** keeps the original face and costume detail. It fades the scan's grain and paper texture near each padded edge over `edge_transition`, set to 3% of the short side. Faces at an edge keep their detail. Raise `edge_transition` if a seam shows.
+
+**For your own photo**, start with sky, sea or a plain studio backdrop. Below seated subjects, Fibo may invent legs or furniture. Inspect every new edge by eye because QA Gate scores only faces.
 
 ## Review, animate, and publish
 
 ### 05 Approve, animate and publish a restored photo
 
-[05_approve_animate_and_publish.json](../examples/05_approve_animate_and_publish.json) animates the restored 1903 portrait from example 02 using nodes from my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) pack (v0.7.0 or later, which adds the **Fast Sampling** node this workflow uses on both video passes). The restored portrait is already included in `examples/media/`, so you don't need Fibo 2 for this workflow; links to the MiniMax H3 models are inside the workflow notes.
+[Workflow JSON](../examples/05_approve_animate_and_publish.json)&emsp;[Scan](../examples/media/mother_and_children_1903.jpg) and [restoration](../examples/media/mother_and_children_1903_restored.jpg)&emsp;[Gallery](#workflow-gallery)
 
-![Animated clip of the restored 1903 portrait of a mother and her two children](images/example_animate.webp)
+**9 min** on RTX 5080 &emsp; [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.7.0+, H3 models and face scoring
 
-Because video rendering and upscaling take time, the workflow pauses twice for review:
+Both the scan and the restored portrait from [example 02](#02-restore-and-colorize-a-cabinet-card) are included, so you can skip Fibo 2. The workflow notes link to the H3 models. MiniMax H3 Pro 0.7.0 introduced the **Fast Sampling** node used on both video passes.
 
-1. **[QA Gate](nodes.md#qa-gate) (photo review).** Click any face score to inspect that face up close with the before-and-after divider, then click **Full photo** to return to the group and **Approve & continue** to start the 5-second, 768p first pass.
-2. **[QA Video Gate](nodes.md#qa-video-gate) (video review).** Watch the 768p clip with audio. From there, approve it to run the hi-res pass, click **New seed & run** for another take, or toggle the hi-res branch off with [Run If](nodes.md#run-if).
+<p align="center">
+  <img src="images/example_animate.webp" width="480" alt="Five-second animation of the restored 1903 portrait of a mother and her two children">
+</p>
 
-![Selecting the mother's score of 0.97 in QA Gate, comparing her face before and after restoration, and returning to the family portrait](images/qa_gate.webp)
+1. **Review the photo in [QA Gate](nodes.md#qa-gate).** Click a face score to compare that face with the scan. Click **Full photo** to return to the group. **Approve & continue** starts a five-second, 768p video pass.
+2. **Review motion and audio in [QA Video Gate](nodes.md#qa-video-gate).** Approve the clip for the optional 1.5× pass, choose **New seed & run** for another take or switch off the higher-resolution branch with [Run If](nodes.md#run-if).
 
-At the end, [Web Export](nodes.md#web-export) writes matched before/after stills, a streamable MP4, a poster frame, and a JSON manifest that records QA Gate's face scores and how you approved the photo.
+<p align="center">
+  <img src="images/qa_gate.webp" width="620" alt="Selecting the mother's score of 0.97, comparing her face with the scan and returning to the group">
+</p>
+
+**For your own portrait**, replace both images and edit the web caption. [Web Export](nodes.md#web-export) writes matched before-and-after stills, a streamable MP4, a poster and a JSON manifest with the face scores and approval record.
 
 ### 12 Approve held photos from a batch
 
-[12_approve_held_photos_from_a_batch.json](../examples/12_approve_held_photos_from_a_batch.json) is the review pass for [example 07](#07-restore-a-shoebox-of-photos). [Load Photo From Folder](nodes.md#load-photo-from-folder) runs with `only` set to `held for review`: it loads each photo QA Gate held back, along with its newest `_2_review` take, and skips the rest. The take goes straight into [QA Gate](nodes.md#qa-gate), so nothing is sampled again; QA Gate still loads its face models to score the faces. The scan goes through the same [Perspective Correct](nodes.md#perspective-correct) as in example 07, so it lines up with the take: if you changed `corners_mode` there, change it here too. Takes held by a version of example 07 without Perspective Correct weren't cropped, so set `corners_mode` to `manual` to approve those.
+[Workflow JSON](../examples/12_approve_held_photos_from_a_batch.json)&emsp;[Held takes from 07](#07-restore-a-shoebox-of-photos)&emsp;[Gallery](#workflow-gallery)
 
-![The flaked Wallin family scan beside its held take, approved in the review pass](../examples/12_approve_held_photos_from_a_batch.jpg)
+**Seconds per photo** on RTX 5080 &emsp; [Face models](nodes.md#face-model-downloads) only
 
-Press Run once per photo. A photo that wasn't held is skipped at once, with the reason in the loader's report. On a held photo, click the face scores to compare each face with the scan, then **Approve & continue** to save `_2_after` and the web files, or **Load image…** to pass on another take. A loaded image counts for that photo only: on the next photo, QA Gate sets it aside and checks the held take. Approving or loading saves the photo at once. To choose again, first delete the photo's `_2_after` file. Then click **Load image…** with the take you want while the panel still shows that photo, which runs that photo again; or, to go back to the held take, click **clear** beside the loaded image, set `index` back to the photo and run it. Running the photo again without one of these passes the same choice, because QA Gate remembers it. Once a photo has `_2_after`, both this pass and example 07 skip it.
+Run [example 07](#07-restore-a-shoebox-of-photos) first. Look for a `_2_review` take under `ComfyUI/output/photo_finish_examples/shoebox/`. [Load Photo From Folder](nodes.md#load-photo-from-folder) uses `held for review` to pair each held scan with its newest take. [QA Gate](nodes.md#qa-gate) scores the faces again without running the sampler.
+
+<p align="center">
+  <img src="../examples/12_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
+</p>
+
+1. Press **Run** once per photo. The loader skips unheld photos and reports why. Keep going until QA Gate shows a held take.
+2. Click the face scores to compare the result with the scan.
+3. Choose **Approve & continue** to save `_2_after` and the web files, or **Load image…** to use another take. Both choices save immediately. A loaded image applies to this photo only. On the next scan the gate checks that photo's held take.
+
+**For your own batch**, match [Perspective Correct](nodes.md#perspective-correct)'s `corners_mode` to example 07 so the scan lines up with its take. For takes saved before example 07 included Perspective Correct, use `manual` with full-frame corners.
+
+<details>
+<summary>Change a choice after saving</summary>
+
+Both workflows skip photos with a `_2_after` file. To choose again, first remove that photo's `_2_after` file from the output folder. QA Gate remembers your last choice, so simply rerunning the photo repeats it.
+
+- **Choose a different take.** While the panel still shows that photo, click **Load image…** and select the take. This runs the photo again.
+- **Return to the held take.** Click **clear** beside the loaded image, set `index` back to that photo and run it.
+
+</details>
+
+[Back to the gallery](#workflow-gallery)&emsp;[Node reference](nodes.md)&emsp;[Photo credits](../README.md#photo-credits)

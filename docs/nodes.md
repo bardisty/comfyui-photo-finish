@@ -1,92 +1,183 @@
 # Node reference
 
-[Back to README](../README.md)&emsp;[Examples guide](examples.md)
+[Photo Finish](../README.md)&emsp;[Workflow gallery](examples.md#workflow-gallery)&emsp;[Sampling benchmarks](#fibo-fast-sampling)&emsp;[Face model downloads](#face-model-downloads)
 
-[Finishing](#finishing) (5)&emsp;[Restoration](#restoration) (6)&emsp;[Pipeline](#pipeline) (6)
+## Node index
 
-Every node includes hover tooltips for its inputs and outputs inside ComfyUI.
+| [Finishing](#finishing) | [Restoration](#restoration) | [Pipeline](#pipeline) |
+| --- | --- | --- |
+| [Smart Color Balance](#smart-color-balance) | [Perspective Correct](#perspective-correct) | [Load Photo From Folder](#load-photo-from-folder) |
+| [Smart Tone](#smart-tone) | [Describe Scene Colors](#describe-scene-colors) | [Output Names](#output-names) |
+| [Smart Saturation](#smart-saturation) | [Fibo Edit Prompt](#fibo-edit-prompt) | [QA Gate](#qa-gate) |
+| [Smart Halation](#smart-halation) | [Fibo Fast Sampling](#fibo-fast-sampling) | [QA Video Gate](#qa-video-gate) |
+| [Smart Grain](#smart-grain) | [Color Only](#color-only) | [Web Export](#web-export) |
+|  | [Face Identity Check](#face-identity-check) | [Run If](#run-if) |
+
+Search this page for a node or input name. In ComfyUI, hover over an input or output for its tooltip. Defaults below apply to freshly added nodes. The [example workflows](examples.md) include their own presets.
 
 ## Finishing
 
-Chain these five nodes in the order below, placing **Smart Grain** last after any resizing. Each node measures the incoming image, nudges it toward a target, and prints what it changed on the node.
+Use the nodes you need in this order. Each measures the incoming image, adjusts it toward a target and reports what changed. Resize before **Smart Grain** so the texture matches the final print size.
 
 ![The five finishing nodes chained after Load Image, each showing its settings and the report from a run on a photo of a woman at a cafe](images/node_finishing.webp)
 
 ### Smart Color Balance
 
-Neutralizes color casts by reading the tint of the most neutral pixels and applying white-balance gains in linear light. When even the most neutral pixels carry real color (such as grass and sky), it lowers confidence and reduces the correction.
+Remove a lighting cast or compensate for aging dyes. The node reads the most neutral pixels and applies white-balance gains in linear light. If even those pixels carry real color, as in grass and sky, it reduces the correction.
 
-For a faded color print or slide, set `mode` to `faded color print`. That moves each color channel's black and white endpoints toward the three channels' average before white balancing, which removes casts that differ between shadows and highlights. See [example 10](examples.md#10-restore-the-color-of-a-faded-color-photo).
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `mode` | `white balance` | Use `faded color print` for casts that differ between shadows and highlights. |
+| `strength` | `0.7` | Set to `0` to leave the cast or `1` to neutralize it fully. |
+| `max_gain` | `1.25` | Limit the gain on any one channel if the correction shifts colors too far. |
+
+In [example 10](examples.md#10-restore-the-color-of-a-faded-color-photo), `faded color print` moves each channel's black and white endpoints toward the three-channel average before white balancing. Keep the default for naturally strong colors such as sunsets.
 
 ### Smart Tone
 
-Moves black and white points (the 0.5th and 99.5th percentiles of OKLab lightness) toward target levels with a smooth roll-off at both ends instead of hard clipping. Hue and chroma stay intact.
+Set black and white points with a smooth roll-off that preserves hue and chroma. The node measures the 0.5th and 99.5th percentiles of OKLab lightness. Watch the dark suits and white dresses in [example 01](examples.md#01-finish-a-faded-print).
+
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `black_point` | `0.06` | Lower for deeper blacks. Zero is pure black. |
+| `white_point` | `0.95` | Raise for brighter whites. One is pure white. |
+| `strength` | `0.6` | Control how far both points move toward their targets. |
+| `max_stretch` | `1.4` | Limit contrast gain to avoid amplifying noise in low-contrast photos. |
 
 ### Smart Saturation
 
-Pulls overall colorfulness (90th-percentile OKLab chroma) toward a target so muted and oversaturated photos end up consistent. Cuts hit the most vivid colors hardest, boosts lift muted colors while protecting skin tones, and near-monochrome photos stay untouched. Connect an optional `reference` image to match the colorfulness of another finished photo across an album.
+Match the colorfulness of an album using the 90th percentile of OKLab chroma. Boosts favor muted colors and protect skin. Cuts affect vivid colors most. Nearly monochrome photos stay untouched.
+
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `target` | `0.12` | Try `0.08` for muted colors or `0.16` for vivid ones. |
+| `reference` | Unconnected | Connect a finished photo to use its colorfulness in place of `target`. |
+| `strength` | `0.85` | Set to `1` to apply the full adjustment within the gain limits. |
+
+<details>
+<summary>Gain limits, skin tones and monochrome detection</summary>
+
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `max_boost` | `1.25` | Cap the gain on muted photos. |
+| `max_cut` | `0.5` | Set the lowest allowed gain. The default allows up to a 50% cut. |
+| `vibrance` | `0.5` | Reduce to `0` for uniform changes across colors. |
+| `skin_protect` | `0.6` | Raise to hold back skin tones during boosts. |
+| `mono_threshold` | `0.035` | Leave photos below this colorfulness unchanged. |
+
+</details>
 
 ### Smart Halation
 
-With `glow_color` set to `source color` (the default), cyan highlights cast cyan light, warm highlights cast warm light, and white highlights stay neutral. Colors mix where glows overlap. Choose `red-orange` to simulate traditional film halation. Only light spilling past highlight edges is added. Photos without bright highlights get no glow. Because the spread is measured as a percentage of the short side, the glow looks the same at any resolution.
+Spread light beyond the edges of bright highlights. With `source color`, cyan lights cast cyan, warm lights cast warm and whites stay neutral. Overlapping glows mix. Photos without bright highlights get no glow.
+
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `glow_color` | `source color` | Choose `red-orange` for the film effect in [example 03](examples.md#03-finish-a-generated-image). |
+| `strength` | `0.35` | Control glow intensity. Zero turns it off. |
+| `radius` | `0.8` | Set the spread as a percentage of the short side so it scales with resolution. |
+| `threshold` | `0.97` | Raise the luminance percentile to isolate the brightest lights. |
+| `floor` | `0.45` | Set the minimum linear brightness for a glow source. |
 
 ### Smart Grain
 
-Adds midtone-weighted film grain sized in millimeters for the chosen film format (`35mm`, `medium format (6x7)`, or `large format (4x5)`) and ISO (`100` to `1600`), so a preview and a high-res final match at print scale. It measures the fine noise already present in the flattest parts of the image and adds only the missing amount. Place it last, after any resizing.
+Add grain mainly in the midtones. The node measures fine noise in the flattest areas and adds only what's missing. It sizes the grain in millimeters so a preview and a high-resolution final match at print scale.
+
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `film_format` | `35mm` | Choose `medium format (6x7)` or `large format (4x5)` for finer grain relative to the frame. |
+| `iso` | `200` | Higher speeds from `100` to `1600` give larger, stronger grain. |
+| `amount` | `1.0` | Multiply the strength for the chosen ISO. Zero turns grain off. |
+| `color_amount` | `0.08` | Control color grain relative to monochrome grain. |
+| `seed` | `0`, fixed | Change the pattern or keep it fixed across reruns and approvals. |
+| `account_for_existing` | On | Turn off to add the selected amount regardless of existing noise. |
+
+[Back to the node index](#node-index)
 
 ## Restoration
 
 ### Perspective Correct
 
-Flattens a print shot at an angle or crops a scan off its card mount using an interactive four-handle corner editor on the node. Connect it directly to `Load Image` to preview the photo and drag handles before running. With `aspect_ratio` on auto, it estimates the original print proportions from the perspective geometry and snaps to standard print ratios (`1:1`, `5:4`, `4:3`, `7:5`, `3.5x5`, `3:2`) when within 2.5%. Shown in [example 04](examples.md#04-straighten-a-phone-photo-of-a-framed-print).
+Connect **Load Image** directly to preview the print and drag the four handles before running. With another input node, run once to see the photo. **Reset** returns the handles to the full frame.
 
-`corners_mode` can find the corners for you, on each run and for each image of a batch:
+<p align="center">
+  <img src="images/corner_pin.webp" width="720" alt="Setting the four corners inside a frame and previewing the straightened print">
+</p>
 
-- `manual` (the default) uses the handles.
-- `auto: print` finds a print lying on a flat background, such as a flatbed scanner lid or a plain table. It reads the background color from the frame's border, outlines the region that differs from it, and fits the four sides to the print's edges at full resolution. Each side sits just inside the edge, so a slightly wavy edge doesn't leave a line of background along the crop. A print's own plain border counts as background when it's the color of the frame's edge, so a print scanned edge to edge with a white margin loses the margin; use `manual` to keep it. For flatbed scans, set `aspect_ratio` to `auto (average edge lengths)`, as example 07 does: a scan has no perspective, so recovering one turns a slight error in the found corners into a stretched print.
-- `auto: photo inside mount` finds the card the same way, then searches again inside it, with the mount as the background, for the photo pasted on it. On a scan that's already cropped to the card, the whole frame counts as the card. If it finds the card but no clear photo on it, it uses the card's corners.
+| `corners_mode` | When to use it | How to set up the crop |
+| --- | --- | --- |
+| `manual` (default) | [Framed phone photos](examples.md#04-straighten-a-phone-photo-of-a-framed-print) or prints whose borders you want to keep | Put the handles on the corners you want. A wall and frame rarely give a flat background. |
+| `auto: print` | A loose print on a scanner lid or plain table | Keep a flat background visible all around. A plain margin matching the frame edge counts as background and can be cropped away. |
+| `auto: photo inside mount` | [Cabinet cards](examples.md#02-restore-and-colorize-a-cabinet-card) | Finds the card first, then the photo against its mount. On an already cropped card, the full frame counts as the card. If the photo is unclear, the crop uses the card corners. |
 
-When it isn't sure, it uses the handles (the full frame if you never moved them), and the report says why, for example `auto: no flat background around the edges, used the saved corners`. That's on purpose: a wrong guess could crop into the photo. Expect a fallback for a scan already cropped to the photo's edges, a white print on a white lid, and a print running off the edge of the scan. Phone shots of a print on a wall or in a frame, such as example 04, stay manual: the frame and the room aren't a flat background.
+**For a phone shot**, leave `aspect_ratio` on `auto (recover from perspective)`. It estimates the original proportions and snaps to `1:1`, `5:4`, `4:3`, `7:5`, `3.5x5` or `3:2` within 2.5%. A fixed ratio follows the orientation of the corners.
 
-In an auto mode the editor draws the found corners in orange, marked *detected*, after a run. They're never written into the handles, so the next photo of a batch can't inherit them and the saved workflow doesn't change from run to run. The handles stay editable as the fallback, and the straightened preview under the editor appears once a run has shown which corners it used. Images in one batch share one output size: a photo that comes out a few pixels off is resized to the first one's size, and the report says so, but a batch of differently shaped prints stops with an error rather than stretch them. Load those one at a time, as [Load Photo From Folder](#load-photo-from-folder) does.
+**For flatbed scans**, use `auto (average edge lengths)` as in [example 07](examples.md#07-restore-a-shoebox-of-photos). Trying to infer perspective from a flat scan can turn small corner errors into visible stretching. Increase `margin` from `0` to retain an extra fraction of each side.
 
-Masks drawn on the photo, such as [Color Only](#color-only)'s `repair_mask` and `protect_mask` painted with the mask editor on Load Image, stop lining up once the photo is straightened. Connect them to the optional `mask` and `mask_2` inputs and take them from the `mask` and `mask_2` outputs instead: each comes out warped exactly like the image, with the same corners (found or fallback in an auto mode), the same output size and margin, and the same resize in a batch. One mask applies to every image of a batch; a batch of masks pairs with the batch of images. A mask drawn at another size is stretched to the image first, and the report says so. An output whose input isn't connected, or is empty (Load Image's placeholder when nothing is painted), is an empty mask the size of the image output.
+<details>
+<summary>Detected corners, fallback behavior and batch sizes</summary>
+
+On every run, the node reads the background color at the frame border for each image, outlines the region that differs and fits the four sides at full resolution. It crops just inside the edges so small waves in the paper don't leave strips of background.
+
+After the run, orange handles marked *detected* show the crop above the straightened preview. Detection leaves your saved handles editable and unchanged. The next photo gets its own detection.
+
+If detection is uncertain, the node falls back to your handles or the full frame if you never moved them. The report explains why, for example `auto: no flat background around the edges, used the saved corners`. Expect this for an already cropped scan, a white print on a white lid or a print that runs off the edge.
+
+Images in one batch share the first output's size. The node resizes small discrepancies and reports them. Very different shapes stop the batch to avoid stretching. Use [Load Photo From Folder](#load-photo-from-folder) to handle those prints one at a time.
+
+</details>
+
+<details>
+<summary>Keep drawn masks aligned through a crop</summary>
+
+Route masks painted on Load Image through `mask` and `mask_2`. Connect the matching outputs to [Color Only](#color-only)'s `repair_mask` and `protect_mask`. Each mask gets the same detected or fallback corners, margin, output size and batch resize as its image.
+
+One mask applies to the whole batch. A batch of masks pairs with the images in order. A different-sized mask stretches to fit first and the report notes it. Missing or empty inputs, including Load Image's unpainted placeholder, produce empty masks at the output size.
+
+</details>
 
 ### Describe Scene Colors
 
-Asks a local vision model for the natural colors of the setting (such as blue sky, green lawn, or clear water) while leaving out people. A filter strips mentions of people, animals, clothing, painted surfaces, and vehicles, and a yes/no pass verifies sky, clouds, water, and snow before keeping them. It also spots flat padded borders from `Pad Image` and appends an outpainting instruction.
+For a model that accepts plain text, connect the cropped photo and a local vision model from **Load CLIP**. Append `scene_prompt` to your main prompt. For Fibo 2, [Fibo Edit Prompt](#fibo-edit-prompt) handles these checks internally.
 
-Append `scene_prompt` to your main prompt when using restoration models that take plain text. For Fibo 2, use [Fibo Edit Prompt](#fibo-edit-prompt), which runs the same checks internally.
+The node keeps setting colors such as blue sky, green lawn and clear water. It filters out people, animals, clothing, painted surfaces and vehicles.
+
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `verify` | On | Confirm sky, clouds, water and snow with a yes/no check before keeping them. |
+| `detect_borders` | On | Detect flat **Pad Image** margins and add an outpainting instruction. |
+| `megapixels` | `0.5` | Set the size of the image sent to the local vision model. |
+| `max_phrases` | `6` | Limit the color descriptions, largest areas first. |
 
 ### Fibo Edit Prompt
 
-Writes a structured JSON (VGL) caption describing the finished photo and a short edit instruction for Fibo 2.
+Write a structured JSON (VGL) caption describing the finished photo and a short edit instruction for Fibo 2. Connect the photo as it will reach Fibo. The local default uses a vision model from **Load CLIP** and keeps the image on your machine.
 
-| Input | What it does |
-| --- | --- |
-| `provider` | Selects a local vision model loaded through **Load CLIP** or Claude via the Anthropic API. |
-| `known_facts` | Overrides the model's guesses about people, objects, colors, or era. See [example 06](examples.md#06-restore-a-damaged-family-photo) for tips. |
-| `instruction` | Tells Fibo what to change, such as what to continue beyond each edge of a padded scan. |
-| `subject_detail` | Defaults to `auto`. Describes people closely in portraits and more generally in groups or distant scenes, where overly detailed descriptions can cause Fibo to invent extra people. |
-| `verify` | Checks whether sky, clouds, water, or snow are actually present before adding them to the caption. |
-| `detect_borders` | Detects flat padding around the photo and adds instructions to extend the scene into it. |
-| `claude_megapixels` | Controls how much detail Claude sees (default `2 MP`, max ~`3.58 MP`). Larger images can improve the prompt but use more input tokens. |
-| `output` | Setting `black and white` switches the caption to grayscale tones and asks Fibo to repair without colorizing. Only built-in instructions switch automatically; custom instructions stay as written. See [example 09](examples.md#09-restore-a-damaged-photo-without-colorizing-it). |
+<p align="center">
+  <img src="images/node_fibo_edit_prompt.webp" width="468" alt="Fibo Edit Prompt node with image and clip inputs, the known_facts and instruction boxes, and its advanced settings shown">
+</p>
 
-When `provider` is set to `claude`, the node sends a resized copy of your photo to the Anthropic API and may incur API charges (the default local vision model stays on your machine). It checks for an Anthropic API key in this order and uses the first one found:
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `provider` | `local (Qwen via clip)` | Choose `claude` to use the Anthropic API. See the setup below. |
+| `known_facts` | Empty | Override guesses about people, objects, colors or era. See [example 06](examples.md#06-restore-a-damaged-family-photo). |
+| `instruction` | Built-in | Explain what should change, such as how to continue each edge in [example 11](examples.md#11-extend-a-tightly-cropped-photo). |
+| `subject_detail` | `auto` | Describe portraits closely and groups or distant people more generally. Too much detail can make Fibo invent extra people. |
+| `verify` | On | Check for sky, clouds, water and snow unless `known_facts` already mentions them. |
+| `detect_borders` | On | Detect flat padding and ask Fibo to extend the scene into it. |
+| `megapixels` | `0.6 MP` | Raise for more detail in local prompts at the cost of time and VRAM. |
+| `claude_megapixels` | `2 MP` | Raise to about `3.58 MP` for more detail at the cost of more input tokens. |
+| `output` | `color` | Choose `black and white` for grayscale descriptions and repairs. Built-in instructions switch automatically. Custom instructions stay as written. See [example 09](examples.md#09-restore-a-damaged-photo-without-colorizing-it). |
+
+#### Claude API key setup
+
+Setting `provider` to `claude` sends the prompt and a resized copy of the photo to the Anthropic API and may incur charges. The node uses the first available credential in this order.
 
 1. `ComfyUI/user/anthropic_api_key.txt`
 2. `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in ComfyUI's environment (restart ComfyUI after setting an environment variable so it picks up the change)
 3. An `ant auth login` profile
 
 API keys are never saved into workflows or image metadata.
-
-<details>
-<summary>Node screenshot</summary>
-
-<img src="images/node_fibo_edit_prompt.webp" width="468" alt="Fibo Edit Prompt node with image and clip inputs, the known_facts and instruction boxes, and its advanced settings shown">
-
-</details>
 
 ### Fibo Fast Sampling
 
@@ -99,31 +190,77 @@ Place **Fibo Fast Sampling** between **Load Diffusion Model** and **KSampler**. 
 | `fast` | 3.5× | Try variations quickly when sparse attention is available. |
 | `off` | 1.0× | Pass the model through unchanged for a baseline comparison. |
 
-During the smooth middle steps, the sampler forecasts flow velocity across noise levels and reuses the CFG guidance difference on alternating passes, then skips the negative pass during low-noise refinement. After the first 20% of steps, `fast` enables sparse attention while keeping the text's gist tokens dense to preserve colors.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/fibo_fast_benchmarks_dark.png">
   <source media="(prefers-color-scheme: light)" srcset="images/fibo_fast_benchmarks_light.png">
   <img width="960" alt="Fibo 2 on RTX 5080. Strict clears 45 dB on both photos at 1.98x and 1.97x speed. Balanced reaches 2.68x at 49.38 dB and 2.74x at 44.79 dB. Fast reaches 3.47x and 3.63x below 45 dB. Skipping 61 of 100 CFG passes saves work across all CUDA stages." src="images/fibo_fast_benchmarks_dark.png">
 </picture>
 
+<details>
+<summary>How the sampler reduces model passes</summary>
+
+During the smooth middle steps, the sampler forecasts flow velocity across noise levels and reuses the CFG guidance difference on alternating passes, then skips the negative pass during low-noise refinement. After the first 20% of steps, `fast` enables sparse attention while keeping the text's gist tokens dense to preserve colors.
+
+</details>
+
 ### Color Only
 
-Takes color and broad light and shade from a colorized or restored image and restores fine detail (facial features, hair, and texture) from the full-resolution scan.
+Connect the full-resolution scan to `original` and the restoration to `colorized`. Color Only takes color and broad shading from the restoration, then brings back facial features, hair and texture from the scan. Compare the eyes in [example 08](examples.md#08-keep-the-original-faces-in-any-restoration).
 
-- **Alignment.** Finds the restoration's frame in the scan automatically, even if it was downscaled, stretched, or center-cropped. Color is upsampled with guided filtering in OKLab so it doesn't bleed across edges.
-- **Damage removal.** With `remove_damage` enabled, repaired regions where dust, scratches, cracks, or flaking were fixed come from the restoration instead of the scan. Inspect the `damage` mask output to verify what changed. Stricter thresholds around eyes protect catchlights; when most of a face is missing, the whole face comes from the repair.
-- **Repair and protect masks.** Draw masks on the image connected to `original`, for example with the mask editor on Load Image, and connect them to `repair_mask` and `protect_mask`. `repair_mask` takes the restoration's detail where the detector missed damage, and also works with `remove_damage` off for purely manual repairs. `protect_mask` keeps the scan's detail where the detector flagged texture that should stay, such as lace or a faint face, and overrides both the detector and `repair_mask`. Protected areas count as intact when Color Only decides whether a face is mostly lost, so protecting a face stops it from being taken whole. Masks follow the same alignment as the scan and are feathered so their edges don't show. The `damage` output shows the combined mask that was used.
-  A mask drawn on Load Image lines up only while the scan reaches `original` unchanged. If Perspective Correct straightens it, connect the mask through Perspective Correct's `mask` / `mask_2` too, and take it from the matching output. If Pad Image extends the scan, draw on Pad Image's output instead (save it and load the saved image). A mask whose size differs from `original` is stretched to fit, and the report says so.
-- **Black-and-white repair.** Set `color` to `none (black and white)` to keep repairs and intact detail in neutral gray.
-- **Outpainted margins.** When `original` is padded for outpainting (for example by Pad Image), the padded bands come from the restoration, and the scan's grain and paper texture fade out over `edge_transition` (an advanced input, percent of the short side, default 3) as they near each padded side. The new margins join the scan without a seam in its texture. Unpadded sides are untouched. With `remove_damage` on, a face near a padded side keeps the scan's detail up to the edge, and the report says so. To keep other detail that runs to the edge, such as a hand or lettering, draw over it in `protect_mask`. The `damage` output doesn't include the fade. Workflows saved in the UI before 0.4.0 load with the default 3; set it to 0 to keep their previous look. See [example 11](examples.md#11-extend-a-tightly-cropped-photo).
-- **Keep the print's tone.** Set `color` to `print tone (from the original)` to keep a sepia or toned print's own tint in a black-and-white repair. Color Only measures the scan's tint at each lightness on intact paper, ignoring damage, `repair_mask`, and padded bands, then applies it by the result's lightness, so repairs and outpainted margins match their surroundings. The report gives the tint where it's strongest, for example `print tone: warm, a +0.005 b +0.036 in the midtones`, and calls it `split` when another range is tinted clearly differently, such as brown shadows under greenish whites. One curve covers the whole print, so a region toned differently from the rest, such as a yellowed inset, takes the print's main tint. A gray scan stays gray. Don't follow it with Smart Color Balance, which would remove the tint as a color cast, or Smart Saturation, which would push it toward its target colorfulness.
+![The boy's original face, Fibo 2 redraw and Color Only result with the scan's detail](images/any_restoration.jpg)
 
-See [example 02](examples.md#02-restore-and-colorize-a-cabinet-card) and [example 08](examples.md#08-keep-the-original-faces-in-any-restoration).
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `detail_size` | `1.0` | Detail finer than this percentage of the short side comes from the scan. Lower it if too much paper texture returns. |
+| `original_detail` | `1.0` | Blend from all original fine detail at `1` to all restored detail at `0`. |
+| `remove_damage` | Off | Use repaired detail for dust, scratches, cracks and flaking. Inspect the `damage` mask to see what changed. |
+| `damage_sensitivity` | `1.0` | Raise to detect fainter damage when `remove_damage` is on. Try `1.5` on a badly flaked print. |
+| `color` | `from the colorized image` | For [black-and-white repairs](examples.md#09-restore-a-damaged-photo-without-colorizing-it), choose `none (black and white)` for neutral gray or `print tone (from the original)` for a tinted print. |
+| `edge_transition` | `3.0` | Fade scan texture over this percentage of the short side near padded edges. Use `0` to disable the fade. |
+
+In [example 02](examples.md#02-restore-and-colorize-a-cabinet-card), automatic alignment finds the restoration's frame in the scan. It handles downscaling, stretching and center crops. Guided filtering in OKLab upsamples the color while keeping it inside edges.
+
+<details>
+<summary>Repair a missed scratch or protect original detail</summary>
+
+The detector requires stronger evidence near eyes to protect catchlights. When most of a face is missing, it takes the whole face from the restoration. Paint masks on the image connected to `original` to refine the result.
+
+| Mask | Where to paint |
+| --- | --- |
+| `repair_mask` | Missed damage where you want the restoration's detail. This also works with `remove_damage` off. |
+| `protect_mask` | Texture to keep, such as lace or a faint face. Protection overrides the detector and `repair_mask`. Protected areas count as intact, which prevents a protected face from being replaced wholesale. |
+
+Masks follow the scan's alignment and their edges are feathered. The `damage` output shows the combined mask.
+
+- On an unchanged scan, use the **Load Image** mask editor.
+- If [Perspective Correct](#perspective-correct) straightens the scan, pass the masks through its matching `mask` and `mask_2` inputs and outputs.
+- If **Pad Image** extends the scan, save and reload the padded image and draw on that. A different-sized mask stretches to fit `original` and the report notes it.
+
+</details>
+
+<details>
+<summary>Preserve sepia, split tones and the tint of repaired areas</summary>
+
+With `print tone (from the original)`, the node measures the tint of intact paper at each lightness. It skips damage, `repair_mask` and padded bands. Applying the tint by the result's lightness keeps repairs and new margins consistent with their surroundings.
+
+The report describes the strongest tint, for example `print tone: warm, a +0.005 b +0.036 in the midtones`. A `split` report means another range has a distinct tint, such as brown shadows and greenish whites. One curve covers the entire print, so a yellowed inset takes the main tint. A gray scan stays gray.
+
+Leave out Smart Color Balance and Smart Saturation afterward. The first would neutralize the tint and the second would shift its strength.
+
+</details>
+
+<details>
+<summary>Blend texture at outpainted edges</summary>
+
+Padded bands come from the restoration. Near each padded side, `edge_transition` fades the grain and paper texture to avoid a seam. Unpadded sides stay untouched. The `damage` output excludes this fade.
+
+With `remove_damage` on, a face near a padded side keeps the scan's detail up to the edge, and the report notes it. Protect other details like lettering or a hand with `protect_mask`. Workflows saved in the UI before 0.4.0 load with the default of `3`. Set it to `0` for the earlier look. See [example 11](examples.md#11-extend-a-tightly-cropped-photo).
+
+</details>
 
 ### Face Identity Check
 
-Compares matching faces in the original and restored photos using grayscale FaceNet embeddings so colorization alone doesn't count as a change. Returns `annotated`, `lowest_similarity`, and `report`, and flags missing or newly added faces (`lowest_similarity` returns `0` when a face is missing or added, and `1` when there is nothing to judge).
+Connect the cropped scan to `original` and the finished photo to `result`. The node compares grayscale FaceNet embeddings so colorization alone doesn't count as a change. It returns `annotated`, `lowest_similarity` and `report`.
 
 | Box color | Default similarity | Meaning |
 | --- | --- | --- |
@@ -131,76 +268,117 @@ Compares matching faces in the original and restored photos using grayscale Face
 | Yellow | 0.65 to below 0.80 | Check the face against the scan. |
 | Red | Below 0.65 | The face likely changed. |
 
-Harmless differences like JPEG compression score `0.82` to `1.0`. Adjust `ok_above` and `check_above` to change the thresholds.
+Adjust `ok_above` and `check_above` to move the thresholds. The default `min_face` is 96 pixels in the original. Harmless changes such as JPEG compression scored `0.82` to `1.0` in testing.
 
-Face Identity Check and QA Gate use FaceNet (`InceptionResnetV1`) from [facenet-pytorch](https://github.com/timesler/facenet-pytorch) (MIT code). On the first face comparison, the weights (~110 MB) download automatically from the facenet-pytorch release, pass a SHA-256 checksum check, and cache to `models/facenet/` inside your ComfyUI models folder. Face detection uses kornia's lightweight YuNet detector, which downloads from GitHub on first use (also triggered by Fibo Edit Prompt with `subject_detail: auto` and Color Only with `remove_damage` enabled).
+**Read the report alongside the score.** A missing or newly added face sets `lowest_similarity` to `0`. With nothing to judge it returns `1`. [QA Gate](#qa-gate) still holds unscored photos in an automatic batch.
+
+#### Face model downloads
+
+- **Detection** uses Kornia's YuNet detector. It downloads from GitHub on first use, including Fibo Edit Prompt with `subject_detail` on `auto` and Color Only with `remove_damage` enabled.
+- **Comparison** in Face Identity Check and QA Gate uses FaceNet (`InceptionResnetV1`) from [facenet-pytorch](https://github.com/timesler/facenet-pytorch) (MIT code). On first comparison the node downloads the weights (about 110 MB) from the facenet-pytorch release, verifies the SHA-256 checksum and caches them in `models/facenet/` under ComfyUI.
 
 > [!WARNING]
 > The FaceNet weights were trained on the VGGFace2 dataset, which is licensed for non-commercial research only. Check whether those terms fit your use case before using face scoring commercially.
+
+[Back to the node index](#node-index)
 
 ## Pipeline
 
 ### Load Photo From Folder
 
-Loads one photo per run from a folder in alphabetical order and increments `index` automatically after each run. Queue as many runs as you have photos to process a full directory. When a `.txt` file sits next to a photo with the same base name, its contents come out on `notes` so you can wire them into `known_facts`.
+Load one photo per run, in alphabetical order. The loader increments `index` after each run. Queue one run per file. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
 
-`only` filters the folder against what [Output Names](#output-names) has already saved in `output_folder` (set it to Output Names' `folder`, and connect `photo_name` and the image to Output Names so the names match: a file name with no letters or digits, such as `写真.jpg`, is named from the image):
+To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image supplies the name.
 
-| `only` | Loads |
+| `only` | Which photos run |
 | --- | --- |
-| `every photo` | Every photo, as before. |
-| `not finished` | Photos with no `<photo>_2_after` or `<photo>_2_review` yet, so a stopped batch resumes without sampling held photos again. |
-| `held for review` | Photos with a `<photo>_2_review` and no `<photo>_2_after`. The newest held take comes out on `held_take` for QA Gate's `image`, so nothing is sampled again ([example 12](examples.md#12-approve-held-photos-from-a-batch)). |
+| `every photo` (default) | All photos, including previously saved results. |
+| `not finished` | Photos with neither `<photo>_2_after` nor `<photo>_2_review`. Reset `index` to `0` and queue the full count to resume [example 07](examples.md#07-restore-a-shoebox-of-photos). |
+| `held for review` | Photos with `<photo>_2_review` and no `<photo>_2_after`. Connect `held_take` to QA Gate's `image` to review the newest take without sampling again, as in [example 12](examples.md#12-approve-held-photos-from-a-batch). |
 
-`index` always counts every photo in the folder, so a run on a photo the filter excludes does nothing and the node's report says why (`photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`). Queued runs never skip or repeat a photo as others finish. Two files whose names differ only in case or punctuation (`Family.jpg` and `family.png`) share one results folder; the report warns about it. QA Gate's **Approve & continue** and **New seed & run** replay the photo the panel shows, and `not finished` lets it through while ComfyUI still has that run cached: until another photo runs or ComfyUI restarts. After that the photo counts as saved, so approve it with `held for review`, or switch to `every photo` to retake it. If ComfyUI keeps the loader's earlier results (`--cache-lru`, or `--cache-ram` with a low inactive threshold), a batch resumed in the same session can run finished photos again: restart ComfyUI before resuming.
-
-### Output Names
-
-Generates consistent `filename_prefix` paths for save nodes so every output for a photo lands in `<folder>/<photo>/`. Final stages save at the top level, intermediate passes go into `work/`, web exports go into `web/`, and held batch results use the `<photo>_2_review` prefix.
+The index counts every photo, including skipped files, so the count stays stable as other photos finish. The report explains skips, for example `photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`. Names that differ only in case or punctuation can share a results folder. The report warns about collisions such as `Family.jpg` and `family.png`.
 
 <details>
-<summary>Node screenshot</summary>
+<summary>Why a finished photo can run again</summary>
 
-<img src="images/node_output_names.webp" width="428" alt="Output Names node with its ten filename outputs, photo_name and folder fields, and the folder it reported">
+**Approve & continue** and **New seed & run** replay the photo shown in QA Gate. In `not finished` mode the loader allows that replay while ComfyUI has the run cached, normally until another photo runs or ComfyUI restarts.
+
+Afterward, use `held for review` to approve a held take or `every photo` to retake a saved one. If `--cache-lru` or `--cache-ram` with a low inactive threshold keeps earlier loader results, restarting ComfyUI before resuming prevents a same-session batch from rerunning finished photos.
 
 </details>
 
+### Output Names
+
+Connect the outputs to save nodes' `filename_prefix` inputs. Each photo gets its own `<folder>/<photo>/` directory under ComfyUI's output folder. The default `folder` is `photo_finish`.
+
+<p align="center">
+  <img src="images/node_output_names.webp" width="428" alt="Output Names node with its ten filename outputs, photo_name and folder fields, and the folder it reported">
+</p>
+
+| Output | Where it goes |
+| --- | --- |
+| `before`, `after` | The cropped scan and finished photo at the top level. |
+| `video_frame`, `video`, `video_upscaled` | The starting frame, draft and final clip at the top level. |
+| `review` | A held take with the `<photo>_2_review` prefix. |
+| `fibo`, `hires` | Intermediate passes under `work/`. |
+| `web` | The `web/<photo>` prefix for [Web Export](#web-export). |
+| `photo_id` | The name alone, for example to use in a caption. |
+
 ### QA Gate
 
-Pauses execution until you review and approve the incoming image. The panel shows an interactive before-and-after slider (when `original` is connected), per-face similarity scores, and optional text. Click any face score to compare that face up close without boxes, click **Full photo** to return to the group, or double-click the preview to open the restored image in a new tab (up to 2560 px on the long side).
+Pause to review an image and optional text. Connect `original` for a before-and-after slider and face scores. Click a score to inspect the face without boxes, then **Full photo** to return. Double-click the preview to open the restored image in a new tab at up to 2560 pixels on the long side.
 
-| Control | What it does |
+<p align="center">
+  <img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, with its inputs and outputs including qa, the empty review panel, the New seed on picker, and the auto_approve_faces, min_face, ok_above and check_above settings">
+</p>
+
+| Control | What happens |
 | --- | --- |
-| **Approve & continue** | Re-runs the workflow with upstream nodes cached so only downstream nodes run. Approval belongs to the exact image and text you reviewed, so a changed image or text pauses the gate again. |
-| **New seed & run** | Changes the seed selected in **New seed on** and reruns the workflow. |
-| **Load image...** | Replaces the current image with one from disk without rerunning upstream nodes. In a batch, where `original` changes by itself from run to run (Load Photo From Folder), the loaded image belongs to the photo it was loaded for: on the next photo the gate sets it aside, says so, and checks the incoming image. Run the workflow once before loading there, so the gate knows which photo the image replaces. Elsewhere a loaded image isn't tied to a photo, as before 0.4.0, and stays until you clear it. So does one loaded in a workflow saved before 0.4.0: clear it and load it again before running a batch. |
+| **Approve & continue** | Replays the workflow with upstream work cached so downstream nodes run. Changing the reviewed image or text requires fresh approval. |
+| **New seed & run** | Changes the seed selected under **New seed on** and runs again. |
+| **Load image…** | Uses an image from disk without rerunning upstream image generation. In a batch, run once first so the gate knows which photo the replacement belongs to. |
 
-The workflow saves your **New seed on** choice, which controls which upstream seed changes when you click **New seed & run**:
+The workflow saves your **New seed on** selection. **Auto** picks the nearest upstream seed on the image branch, usually the sampler. Pick a specific node to change only its seed, such as the prompt writer's. **Everything upstream** changes all available upstream seeds for a new prompt and image. It appears when more than one seed is available.
 
-- **Auto** picks the nearest upstream seed on the image branch, usually the sampler.
-- **A specific node name** changes only that node's seed (for example, the prompt writer).
-- **Everything upstream** changes all available upstream seeds for both a new prompt and a new image (shown when more than one seed is available).
+#### Automatic batch review
 
-For unattended batches, set `auto_approve_faces` to a minimum face score (`0` always asks; example 07 uses `0.80`; requires `original` connected). The gate approves automatically when at least one face is judged, every face scores at least that threshold, and none is missing, added, or too small to judge. Photos that don't pass (including photos with no detectable faces) come out with `held` set so [Run If](#run-if) can save them for review. Shown in [example 05](examples.md#05-approve-animate-and-publish-a-restored-photo) and [example 07](examples.md#07-restore-a-shoebox-of-photos).
+Connect `original` and set `auto_approve_faces` to a minimum score. The default `0` always asks. [Example 07](examples.md#07-restore-a-shoebox-of-photos) uses `0.80`.
 
-The `qa` output describes how the image passed as JSON: `state` (`approved` by you, `auto`, `override` for a loaded image, or `held`), the thresholds, each face's `score` (3 decimals, `null` for a face missing or added), `verdict` and `box` (fractions of the image's width and height), `lowest` (the lowest score, `0` when a face is missing or added, or `null` when no face was judged), and `held_because`. It's sent while the gate holds too, so a batch can keep it with the held take. Connect it to Web Export's `details` to keep it in the manifest. No image data or paths: a loaded image is named by its file name only.
-
-Face scores show green, yellow, and red at the same `0.80` and `0.65` thresholds as [Face Identity Check](#face-identity-check). If you changed them there, set `ok_above` and `check_above` in QA Gate's advanced settings to match. They change only the colors, not `auto_approve_faces`.
+- The gate approves when at least one face can be judged, all faces meet the threshold and none is missing, added or too small.
+- Otherwise `held` is true, including when no faces are detected. Connect it to [Run If](#run-if)'s `condition` and route `take` through `value` to save a review copy.
+- `ok_above` and `check_above` set the green, yellow and red boundaries at `0.80` and `0.65` by default. Match them to [Face Identity Check](#face-identity-check) if you change its settings. These colors are independent of automatic approval.
 
 <details>
-<summary>Node screenshot</summary>
+<summary>How long a loaded replacement stays active</summary>
 
-<img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, with its inputs and outputs including qa, the empty review panel, the New seed on picker, and the auto_approve_faces, min_face, ok_above and check_above settings">
+When `original` changes each run with Load Photo From Folder, a replacement applies to that photo only. On the next photo the gate sets it aside, tells you and checks the incoming take. Outside a batch the replacement stays active until cleared.
+
+A loaded image saved in a workflow before 0.4.0 also stays active. Clear it and load it again before running a batch. See [example 12](examples.md#12-approve-held-photos-from-a-batch).
+
+</details>
+
+<details>
+<summary>Fields in the qa JSON output</summary>
+
+The gate emits `qa` even when a photo is held. You can save it with the held take or connect it to [Web Export](#web-export)'s `details` to include it in the manifest. The record excludes image data and paths. A loaded image appears by filename only.
+
+| Field | Meaning |
+| --- | --- |
+| `state` | `approved` by hand, `auto` by threshold, `override` for a loaded image or `held` for review. |
+| `auto_approve_faces`, `ok_above`, `check_above`, `min_face` | Approval, display and size thresholds for this run. |
+| `faces` | Each face's `score` to three decimals, `verdict` and `box` as fractions of width and height. A missing or added face has a `null` score. |
+| `lowest` | Lowest score, `0` for a missing or added face, or `null` when none was judged. |
+| `held_because` | Reasons for holding a photo. Empty after approval or when `auto_approve_faces` is `0`. |
 
 </details>
 
 ### QA Video Gate
 
-Pauses execution for video clips with audio playback, using the same approval and reseed flow as [QA Gate](#qa-gate) so you can review a draft pass before running a slower upscale.
+Connect the draft clip to `video` to review motion with audio. Use the same approval and reseed controls as [QA Gate](#qa-gate) before starting a slower upscale. [Example 05](examples.md#05-approve-animate-and-publish-a-restored-photo) shows both review stages.
 
 ### Web Export
 
-Writes web-ready files with consistent names on every run, using the last path segment of `prefix` as `<name>`.
+Connect the cropped scan to `before`, the finished photo to `after` and [Output Names](#output-names)' `web` output to `prefix`. The last path segment of `prefix` becomes `<name>`. The `manifest` output gives the path to the JSON file.
 
 | File | Contents |
 | --- | --- |
@@ -209,7 +387,20 @@ Writes web-ready files with consistent names on every run, using the last path s
 | `<name>_video.mp4` | Fast-start H.264 video (written when `video` is connected). |
 | `<name>_poster.<ext>` | First video frame (written when `video` is connected). |
 
-Connect QA Gate's `qa` output to `details` to record how the photo was approved. Web Export takes a JSON object whose `state` is one of QA Gate's (`approved`, `auto`, `override`, `held`) and keeps only QA Gate's top-level fields from it. Anything else connected there, such as the text a bypassed QA Gate passes on in place of `qa`, is left out with a note in the report. For example, the manifest of a photo held back for one low face and then approved by hand, with its faces cut to two:
+| Input | Default | What to adjust |
+| --- | --- | --- |
+| `long_side` | `2048` | Set the stills' long side in pixels, capped at the finished image's size. |
+| `image_format` | `avif` | Choose `avif`, `webp` or `jpeg` for stills and the poster. |
+| `quality` | `80` | Raise for higher still image quality. |
+| `video_long_side` | `1920` | Downsize larger clips to this long side. Zero keeps the original size. |
+| `video_crf` | `24` | Lower for higher video quality and larger files. |
+
+Connect QA Gate's `qa` output to `details` to include the approval record. Web Export accepts a JSON object with `state` set to `approved`, `auto`, `override` or `held` and keeps only QA Gate's top-level fields. It omits invalid input, such as text passed through a bypassed gate, and explains why in the report.
+
+<details>
+<summary>Example manifest for a portrait approved by hand after one low face score</summary>
+
+The face list is shortened to two entries. `held_because` is empty because the photo has now been approved.
 
 ```json
 {
@@ -240,8 +431,10 @@ Connect QA Gate's `qa` output to `details` to record how the photo was approved.
 }
 ```
 
-`held_because` lists why an auto-approving gate held the photo. It's empty once the photo is approved, and when `auto_approve_faces` is `0`, because then the gate always asks.
+</details>
 
 ### Run If
 
-Passes `value` through only when `condition` is enabled. When off, nothing upstream of `value` runs and downstream nodes (including save nodes) are skipped cleanly. Use it to toggle optional branches like a hi-res video pass or conditionally save held batch shots.
+Connect the optional branch to `value`. With `condition` on, the value passes through unchanged. Turn it off to skip work needed only for this input and the downstream nodes, including file writers. Use it to toggle a high-resolution video pass or save only the photos held for review.
+
+[Back to the node index](#node-index)&emsp;[Workflow gallery](examples.md#workflow-gallery)&emsp;[Photo Finish](../README.md)
