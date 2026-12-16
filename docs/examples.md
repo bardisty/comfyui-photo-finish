@@ -173,7 +173,7 @@ At the end, [Web Export](nodes.md#web-export) writes matched before/after stills
 
 ### 12 Approve held photos from a batch
 
-[12_approve_held_photos_from_a_batch.json](../examples/12_approve_held_photos_from_a_batch.json) is the review pass for [example 07](#07-restore-a-shoebox-of-photos). [Load Photo From Folder](nodes.md#load-photo-from-folder) runs with `only` set to `held for review`: it loads each photo QA Gate held back, along with its newest `_2_review` take, and skips the rest. The take goes straight into [QA Gate](nodes.md#qa-gate), so no models load and nothing is sampled again. The scan goes through the same [Perspective Correct](nodes.md#perspective-correct) as in example 07, so it lines up with the take: if you changed `corners_mode` there, change it here too.
+[12_approve_held_photos_from_a_batch.json](../examples/12_approve_held_photos_from_a_batch.json) is the review pass for [example 07](#07-restore-a-shoebox-of-photos). [Load Photo From Folder](nodes.md#load-photo-from-folder) runs with `only` set to `held for review`: it loads each photo QA Gate held back, along with its newest `_2_review` take, and skips the rest. The take goes straight into [QA Gate](nodes.md#qa-gate), so no models load and nothing is sampled again. The scan goes through the same [Perspective Correct](nodes.md#perspective-correct) as in example 07, so it lines up with the take: if you changed `corners_mode` there, change it here too. Takes held by a version of example 07 without Perspective Correct weren't cropped, so set `corners_mode` to `manual` to approve those.
 
 ![The flaked Wallin family scan beside its held take, approved in the review pass](../examples/12_approve_held_photos_from_a_batch.jpg)
 
