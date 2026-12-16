@@ -334,7 +334,7 @@ class FiboEditPrompt(io.ComfyNode):
 
 
 class ColorOnly(io.ComfyNode):
-    COLORS = ["from the colorized image", "none (black and white)"]
+    COLORS = ["from the colorized image", "none (black and white)", "print tone (from the original)"]
 
     @classmethod
     def define_schema(cls):
@@ -358,7 +358,7 @@ class ColorOnly(io.ComfyNode):
                 # last, so UI workflows saved before it keep their widget values in place, and optional, so API
                 # prompts saved before it still validate (execute treats a missing color as color)
                 io.Combo.Input("color", options=cls.COLORS, default=cls.COLORS[0], optional=True,
-                               tooltip="none (black and white): the result is neutral gray, for a black-and-white repair (Fibo Edit Prompt's output set to black and white). Light and shade still come from the colorized image and fine detail from the original."),
+                               tooltip="none (black and white): the result is neutral gray, for a black-and-white repair (Fibo Edit Prompt's output set to black and white). Light and shade still come from the colorized image and fine detail from the original. print tone (from the original): the same, tinted like the original print (sepia stays sepia), repairs included. Leave Smart Color Balance and Smart Saturation out after it: they would remove or change the tint."),
                 io.Mask.Input("repair_mask", optional=True,
                               tooltip="Draw on the original scan (for example with the mask editor on Load Image). The colorized image's detail is used here, as if it were damage the detector found. Works with remove_damage off, for purely manual repairs."),
                 io.Mask.Input("protect_mask", optional=True,
@@ -374,11 +374,11 @@ class ColorOnly(io.ComfyNode):
     def execute(cls, original, colorized, detail_size, original_detail=1.0, remove_damage=False,
                 damage_sensitivity=1.0, color=None, repair_mask=None, protect_mask=None) -> io.NodeOutput:
         device = comfy.model_management.get_torch_device()
-        keep_color = color != cls.COLORS[1]
+        mode = {cls.COLORS[1]: "none", cls.COLORS[2]: "print tone"}.get(color, "colorized")
         first = lambda m: None if m is None else m[0].to(device, torch.float32)  # a MASK is [B, H, W]
         out, mask, info = transfer.color_only(original[0, ..., :3].to(device, torch.float32),
                                               colorized[0, ..., :3].to(device, torch.float32), detail_size, original_detail,
-                                              damage_sensitivity if remove_damage else 0.0, keep_color=keep_color,
+                                              damage_sensitivity if remove_damage else 0.0, color=mode,
                                               repair_mask=first(repair_mask), protect_mask=first(protect_mask))
         x, y, w, h = info["region"]
         lines = []
@@ -403,8 +403,13 @@ class ColorOnly(io.ComfyNode):
                      + (f", shift {info['shift_px'][0]:+d},{info['shift_px'][1]:+d} px" if any(info["shift_px"]) else ""))
         if info["padding"]:
             lines.append("padded band filled from the colorized image")
-        if not keep_color:
+        if mode == "none":
             lines.append("color: none (black and white)")
+        elif mode == "print tone":
+            t = info["print_tone"]
+            lines.append({"unmeasured": "print tone: nothing left to measure outside damage, repairs and padding, so the result is neutral",
+                          "neutral": "print tone: neutral, the original has no tint"}.get(t["kind"]) or
+                         f"print tone: {t['kind']}, " + ", ".join(f"a {a:+.3f} b {b:+.3f} in the {r}" for r, a, b in t["parts"]))
         if original.shape[0] > 1 or colorized.shape[0] > 1:
             lines.append("batch: only the first image was used")
         if mask is None:

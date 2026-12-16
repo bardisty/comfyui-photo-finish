@@ -137,7 +137,7 @@ The loader's `only` is set to `not finished`, so a stopped or extended batch res
 [09_restore_a_damaged_photo_without_colorizing_it.json](../examples/09_restore_a_damaged_photo_without_colorizing_it.json) repairs the same flaked 1907 family portrait as [example 06](#06-restore-a-damaged-family-photo) while keeping it black and white.
 
 - Set `output` to `black and white` in [Fibo Edit Prompt](nodes.md#fibo-edit-prompt) so the caption describes garments and surfaces in grayscale tones and asks Fibo to preserve each tone's brightness.
-- Set `color` to `none (black and white)` in [Color Only](nodes.md#color-only) so the final output stays neutral gray with intact scan detail preserved.
+- Set `color` to `none (black and white)` in [Color Only](nodes.md#color-only) so the final output stays neutral gray with intact scan detail preserved. To keep a sepia or toned print's tint instead, choose `print tone (from the original)`. This example already leaves out Smart Color Balance and Smart Saturation, which would undo it.
 
 ![The father's face from the 1907 portrait: the flaked scan, Fibo 2's black-and-white repair, and the final result](images/black_and_white.jpg)
 

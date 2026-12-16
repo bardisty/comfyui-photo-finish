@@ -252,3 +252,109 @@ def test_a_protected_face_is_not_taken_whole():
         _, mask, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=repair,
                                      protect_mask=rect(h, w, 28, 28, 100, 100))
         assert info["faces_taken_whole"] == 0 and (mask[32:96, 32:96] == 0).all()
+
+
+def sepia(img, a0, a1, b0, b1):
+    """img with a lightness-dependent tint added: a = a0 + a1 (L - 0.5), b likewise."""
+    lab = C.srgb_to_oklab(img)
+    d = lab[..., :1] - 0.5
+    return C.oklab_to_srgb(torch.cat([lab[..., :1], lab[..., 1:2] + a0 + a1 * d, lab[..., 2:] + b0 + b1 * d], -1))
+
+
+TONE = st.tuples(st.floats(-0.02, 0.02), st.floats(-0.03, 0.03), st.floats(-0.03, 0.03), st.floats(-0.04, 0.04))
+
+
+@given(st.integers(64, 128), st.integers(64, 128), SEED, TONE, st.booleans())
+def test_print_tone_recovers_the_prints_tint_by_lightness(h, w, seed, curve, cast):
+    gray = bw_photo(h, w, seed)
+    original = sepia(gray, *curve)
+    # a black-and-white repair, neutral or with a cast of its own that mustn't matter
+    colorized = tint(gray, 0.03, -0.02) if cast else gray
+    out, _, info = T.color_only(original, colorized, color="print tone")
+    lab = C.srgb_to_oklab(out)
+    a0, a1, b0, b1 = curve
+    d = lab[..., 0] - 0.5
+    # the fit is per lightness bin: where the photo has lightness to fit on, the tint matches the curve
+    ok = (lab[..., 0] - 0.5).abs() < 0.15
+    assert ok.float().mean() > 0.3
+    assert (lab[..., 1] - (a0 + a1 * d))[ok].abs().max() < 0.005
+    assert (lab[..., 2] - (b0 + b1 * d))[ok].abs().max() < 0.005
+    assert same_lightness(lab[..., 0], C.srgb_to_oklab(T.color_only(original, colorized, color="none")[0])[..., 0]).all()
+
+
+@given(st.integers(64, 128), st.integers(64, 128), SEED, st.floats(0.0, 0.01))
+def test_print_tone_keeps_a_neutral_print_neutral(h, w, seed, noise):
+    gray = bw_photo(h, w, seed)
+    g = torch.Generator().manual_seed(seed % 1000)
+    lab = C.srgb_to_oklab(gray)
+    lab = torch.cat([lab[..., :1], lab[..., 1:] + noise * (2 * torch.rand(h, w, 2, generator=g) - 1)], -1)
+    original = C.oklab_to_srgb(lab)                  # gray, with chroma noise like a JPEG scan
+    out, _, info = T.color_only(original, gray, color="print tone")
+    assert C.srgb_to_oklab(out)[..., 1:].abs().max() < 2e-3
+    assert info["print_tone"]["kind"] == "neutral"
+
+
+@given(SEED, TONE)
+def test_print_tone_ignores_a_stain_under_repair(seed, curve):
+    h, w = 96, 96
+    gray = bw_photo(h, w, seed)
+    original = sepia(gray, *curve)
+    original[:, :60] = tint(original[:, :60], 0.04, 0.06)       # a stain over most of the print
+    repair = rect(h, w, 0, 0, h, 60)
+    out, _, _ = T.color_only(original, gray, color="print tone", repair_mask=repair)
+    lab = C.srgb_to_oklab(out)
+    a0, a1, b0, b1 = curve
+    d = lab[..., 0] - 0.5
+    ok = (d.abs() < 0.15)
+    assert (lab[..., 1] - (a0 + a1 * d))[ok].abs().max() < 0.006
+    assert (lab[..., 2] - (b0 + b1 * d))[ok].abs().max() < 0.006
+
+
+def test_keep_color_false_is_still_black_and_white():
+    original = bw_photo(64, 64, 3)
+    colorized = tint(original, 0.02, 0.02)
+    a, _, _ = T.color_only(original, colorized, keep_color=False)
+    b, _, _ = T.color_only(original, colorized, color="none")
+    c, _, _ = T.color_only(original, colorized, 0.5, 1.0, 0.0, False)      # keep_color's old place
+    assert torch.equal(a, b) and torch.equal(a, c)
+    with pytest.raises(ValueError):
+        T.color_only(original, colorized, color="sepia")
+
+
+def test_print_tone_with_nothing_left_to_measure_is_neutral_and_says_so():
+    original = sepia(bw_photo(64, 64, 5), 0.01, 0.0, 0.03, 0.0)
+    out, _, info = T.color_only(original, bw_photo(64, 64, 5), color="print tone", repair_mask=torch.ones(64, 64))
+    assert info["print_tone"]["kind"] == "unmeasured"
+    assert C.srgb_to_oklab(out)[..., 1:].abs().max() < 2e-3
+
+
+def test_a_split_tone_reports_both_tints():
+    curve = torch.zeros(T.TONE_BINS, 2)
+    curve[:8] = torch.tensor([0.035, 0.025])        # red-brown shadows
+    curve[16:] = torch.tensor([-0.01, 0.01])        # greenish whites
+    d = T.describe_print_tone(curve, [100] * T.TONE_BINS)
+    assert d["kind"] == "split" and [p[0] for p in d["parts"]] == ["shadows", "highlights"]
+    curve[16:] = torch.tensor([0.01, 0.03])         # warm throughout
+    assert T.describe_print_tone(curve, [100] * T.TONE_BINS)["kind"] == "warm"
+
+
+@given(SEED, TONE, st.sampled_from(["top", "left"]))
+def test_print_tone_tints_a_padded_band_by_its_lightness(seed, curve, side):
+    h, w = 96, 112
+    gray = bw_photo(h, w, seed)
+    original = sepia(gray, *curve)
+    band = 12
+    fill = torch.tensor([0.5, 0.5, 0.5])
+    view = (slice(0, band), slice(None)) if side == "top" else (slice(None), slice(0, band))
+    original[view] = fill                                        # Pad Image's flat gray
+    colorized = gray.clone()
+    colorized[view] = tint(gray, 0.05, 0.05)[view]               # the outpainted margin, in color
+    out, _, info = T.color_only(original, colorized, color="print tone")
+    assert info["padding"]
+    lab = C.srgb_to_oklab(out)
+    a0, a1, b0, b1 = curve
+    d = lab[..., 0] - 0.5
+    inner = (slice(0, band - 3), slice(None)) if side == "top" else (slice(None), slice(0, band - 3))
+    ok = d[inner].abs() < 0.15
+    assert (lab[..., 1][inner] - (a0 + a1 * d[inner]))[ok].abs().max() < 0.006
+    assert (lab[..., 2][inner] - (b0 + b1 * d[inner]))[ok].abs().max() < 0.006
