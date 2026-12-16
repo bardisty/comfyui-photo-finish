@@ -9,6 +9,12 @@ const LOUPE = 130; // loupe diameter, CSS px
 const ZOOM = 4;
 const CORNER_NAMES = ["top left", "top right", "bottom right", "bottom left"];
 const HINT = "Drag the handles onto the print's corners";
+const DETECTED = "#ffb74d"; // the quad an auto corners_mode found on the last run
+const AUTO_HINTS = {
+  waiting: "Auto corners: found when the workflow runs. The handles are the fallback",
+  found: "Orange: the corners found on the last run. The handles are only the fallback",
+  fallback: "Nothing found on the last run, so these handles were used",
+};
 
 // ComfyUI's own error red is too dark to read on its dark node, so pick by the theme's text color
 function errorColor() {
@@ -228,6 +234,17 @@ function createEditor(node, inputName) {
   let keyMode = false; // focus came from the keyboard: show the key help instead of the drag hint
   let pointerAt = 0;
   let layout = { x: 0, y: 0, w: 1, h: 1 };
+  // the last auto run's result ({mode, corners}, corners null when it fell back) and the source it ran on. It's
+  // drawn, never written to the widget: the saved corners stay the fallback, and a batch's next photo can't inherit it
+  let detected = null;
+  let detectedUrl = null;
+  // in an auto mode, what the server uses for this source: the found corners, the handles, or unknown until a run
+  const autoState = () => {
+    const mode = node.widgets?.find((w) => w.name === "corners_mode")?.value;
+    if (typeof mode !== "string" || mode === "manual") return null;
+    if (detected?.mode !== mode || detectedUrl !== url) return { state: "waiting", mode };
+    return detected.corners ? { state: "found", mode, corners: detected.corners } : { state: "fallback", mode };
+  };
 
   const root = document.createElement("div");
   root.style.cssText = "display:flex;flex-direction:column;gap:4px;width:100%;height:100%;min-height:260px;";
@@ -301,27 +318,32 @@ function createEditor(node, inputName) {
     layout.y = (ch - layout.h) / 2;
     ctx.drawImage(img, layout.x, layout.y, layout.w, layout.h);
 
-    const P = pts.map(([x, y]) => [layout.x + x * layout.w, layout.y + y * layout.h]);
+    const toCanvas = ([x, y]) => [layout.x + x * layout.w, layout.y + y * layout.h];
+    const P = pts.map(toCanvas);
     const valid = isConvex(orderCorners(pts).map(([x, y]) => [x * img.naturalWidth, y * img.naturalHeight]));
     // the outline, shade and grid follow the corners in TL TR BR BL order, as the server reads them, so handles that
     // were dragged past each other (or saved that way) don't draw a bowtie; the handles stay where they are
     const Q = valid ? orderCorners(P) : P;
+    const auto = autoState();
+    const D = auto?.corners?.map(toCanvas); // the found quad: shade and grid follow what the run used
+    const S = D ?? Q;
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, cw, ch);
-    ctx.moveTo(...Q[0]);
-    for (let i = 3; i >= 0; i--) ctx.lineTo(...Q[i]);
+    ctx.moveTo(...S[0]);
+    for (let i = 3; i >= 0; i--) ctx.lineTo(...S[i]);
     ctx.closePath();
     ctx.fillStyle = "rgba(0,0,0,0.45)";
     ctx.fill("evenodd");
     ctx.restore();
 
     // red, and no grid (the mapping folds over itself), when the server would refuse these corners
-    hint.textContent = valid ? (focused && keyMode ? `Arrow keys move the ${CORNER_NAMES[sel]} corner (Shift: faster); 1 to 4 pick a corner` : HINT)
-                             : "These corners can't outline a print: put each handle on its own corner";
+    hint.textContent = !valid ? "These corners can't outline a print: put each handle on its own corner"
+      : focused && keyMode ? `Arrow keys move the ${CORNER_NAMES[sel]} corner (Shift: faster); 1 to 4 pick a corner`
+      : auto ? AUTO_HINTS[auto.state] : HINT;
     hint.style.color = valid ? "" : errorColor();
     hint.title = hint.textContent; // the full text, when the line is cut short
-    const H = valid ? homography(Q) : null;
+    const H = D ? homography(D) : valid ? homography(Q) : null;
     if (H) {
       ctx.strokeStyle = "rgba(255,255,255,0.35)";
       ctx.lineWidth = 1;
@@ -330,15 +352,27 @@ function createEditor(node, inputName) {
         ctx.beginPath(); ctx.moveTo(...H(0, t)); ctx.lineTo(...H(1, t)); ctx.stroke();
       }
     }
-    // a dark line under the light one, so the outline shows on any photo
-    for (const [color, width] of [["rgba(0,0,0,0.7)", 3], [valid ? "#4fc3f7" : "#ef5350", 1.5]]) {
-      ctx.beginPath();
-      ctx.moveTo(...Q[0]);
-      for (let i = 1; i < 4; i++) ctx.lineTo(...Q[i]);
-      ctx.closePath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
+    // a dark line under the light one, so the outline shows on any photo; the handles' outline is dashed while a
+    // found quad is in use, since they're only the fallback then
+    const outline = (quad, color, dash) => {
+      for (const [c, width] of [["rgba(0,0,0,0.7)", 3], [color, 1.5]]) {
+        ctx.beginPath();
+        ctx.moveTo(...quad[0]);
+        for (let i = 1; i < 4; i++) ctx.lineTo(...quad[i]);
+        ctx.closePath();
+        ctx.setLineDash(dash);
+        ctx.strokeStyle = c;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    };
+    outline(Q, valid ? "#4fc3f7" : "#ef5350", D ? [4, 4] : []);
+    if (D) {
+      outline(D, DETECTED, []);
+      ctx.font = "11px sans-serif";
+      ctx.fillStyle = DETECTED;
+      ctx.fillText("detected", Math.max(4, D[0][0] + 4), Math.max(12, D[0][1] - 5));
     }
     P.forEach(([x, y], i) => {
       ctx.beginPath();
@@ -522,7 +556,13 @@ function createEditor(node, inputName) {
     const aspectW = node.widgets?.find((w) => w.name === "aspect_ratio");
     const marginW = node.widgets?.find((w) => w.name === "margin");
     const margin = Number(marginW?.value) || 0;
-    const corners = JSON.parse(serialize(pts)); // the exact values that the server will get
+    // in an auto mode, nothing until a run says which corners it used: a preview of the handles could be the wrong crop
+    const auto = autoState();
+    if (auto?.state === "waiting") {
+      if (previewSig !== "auto") { clearPreview(); previewSig = "auto"; }
+      return;
+    }
+    const corners = JSON.parse(serialize(auto?.corners ?? pts)); // the exact values that the server will get
     const sig = `${url}|${JSON.stringify(corners)}|${aspectW?.value}|${margin}`;
     if (sig === previewSig) {
       const cur = store.getNodeOutputs?.(node)?.images?.[0];
@@ -562,6 +602,7 @@ function createEditor(node, inputName) {
   }
 
   // follow the source image as it changes (new file picked, new run)
+  let lastAuto = null;
   const timer = setInterval(() => {
     if (!box.isConnected && !node.graph) { clearInterval(timer); return; }
     const u = sourceUrl(node);
@@ -576,6 +617,10 @@ function createEditor(node, inputName) {
       next.src = u;
       return;
     }
+    const found = app.nodeOutputs?.[String(node.id)]?.corner_pin_detected?.[0] ?? null;
+    if (found !== detected) { detected = found; detectedUrl = url; }
+    const auto = JSON.stringify(autoState()); // a new run's result, or corners_mode changed
+    if (auto !== lastAuto) { lastAuto = auto; draw(); }
     const text = !img ? "" : [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n");
     if (report.textContent !== text) { report.textContent = text; report.title = text; }
     syncPreview().catch((err) => console.warn("[PhotoFinish] corner pin preview:", err));

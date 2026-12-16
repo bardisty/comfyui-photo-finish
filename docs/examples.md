@@ -47,6 +47,8 @@ Every Smart node prints what it measured and changed on the node. Here, [Smart C
 
 With `aspect_ratio` on auto, Perspective Correct estimates the print proportions from the perspective geometry and snaps to a standard `3.5x5` ratio. Smart Color Balance removes the warm tint from the glass and room light, and Smart Tone clears most of the glare haze.
 
+The corners stay manual here: `corners_mode`'s auto modes need a flat background around the print, and the wooden frame and wall aren't one.
+
 ### 08 Keep the original faces in any restoration
 
 [08_keep_the_original_faces_in_any_restoration.json](../examples/08_keep_the_original_faces_in_any_restoration.json) needs no diffusion or vision models, though [Face Identity Check](nodes.md#face-identity-check) and [Color Only](nodes.md#color-only) (`remove_damage` enabled) download FaceNet (~110 MB) and YuNet on first run. Pair an original scan with a restored or colorized output from any tool. The sample uses the Fibo 2 result from [example 02](#02-restore-and-colorize-a-cabinet-card).
@@ -87,6 +89,8 @@ In [02_restore_and_colorize_a_cabinet_card.json](../examples/02_restore_and_colo
 </details>
 
 On its own, Fibo 2 redraws the entire photo, faces included. **Use Color Only** is enabled by default so [Color Only](nodes.md#color-only) keeps exact facial features from the scan while taking color, shading, and dust/scratch repairs from Fibo. Turn **Use Color Only** off if you'd rather finish Fibo's redraw directly. Either way, the workflow saves Fibo's raw output alongside the finished image.
+
+The example's corners were placed by hand. For your own cabinet cards, set Perspective Correct's `corners_mode` to `auto: photo inside mount`: it finds the card on the scanner lid, then the photo on the card, and on this scan lands within a few pixels of the saved corners.
 
 ![Comparison of two faces from the cabinet card across the scan, Fibo 2 output, and Color Only output](images/color_only.jpg)
 

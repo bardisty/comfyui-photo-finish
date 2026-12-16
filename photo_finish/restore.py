@@ -17,7 +17,7 @@ class PerspectiveCorrect(io.ComfyNode):
             node_id="PhotoFinishPerspectiveCorrect",
             display_name="Perspective Correct",
             search_aliases=["perspective", "corner pin", "keystone", "warp", "deskew", "rectify", "scan", "crop print", "photo finish"],
-            description="Straightens a photo shot at an angle. Drag the four handles onto the print's corners; the output is the print, flat and square-on, at full resolution. Auto aspect recovers the print's real proportions from the perspective and snaps to a standard print size when it's close. Connect it directly to a Load Image node so the editor can show the photo before you run.",
+            description="Straightens a photo shot at an angle. Drag the four handles onto the print's corners; the output is the print, flat and square-on, at full resolution. Auto aspect recovers the print's real proportions from the perspective and snaps to a standard print size when it's close. Connect it directly to a Load Image node so the editor can show the photo before you run. For scans, corners_mode can find the print's corners by itself, against a flat background or inside a card mount.",
             category=CATEGORY + "/restoration",
             inputs=[
                 io.Image.Input("image", tooltip="The photo to straighten. Connect Load Image directly to see it in the editor before you run; any other node shows it after one run."),
@@ -28,6 +28,10 @@ class PerspectiveCorrect(io.ComfyNode):
                                tooltip="auto (recover from perspective) solves for the print's true shape. A fixed size forces that ratio; orientation follows the corners."),
                 io.Float.Input("margin", default=0.0, min=0.0, max=0.2, step=0.005, advanced=True,
                                tooltip="Extra border to keep outside the corners, as a fraction of each side. Useful when the next node crops precisely."),
+                # last, so UI workflows saved before it keep their widget values in place, and optional, so API
+                # prompts saved before it still validate (execute treats a missing mode as manual)
+                io.Combo.Input("corners_mode", options=perspective.CORNERS_MODES, default="manual", optional=True,
+                               tooltip="manual uses the handles. auto: print finds a print's corners against a flat background, such as a flatbed scan; auto: photo inside mount finds the photo on a card mount (a cabinet card) instead of the card. Each image of a batch is found separately. When nothing is found clearly, the handles are used and the report says so."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
@@ -35,19 +39,36 @@ class PerspectiveCorrect(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, image, corners, aspect_ratio, margin=0.0) -> io.NodeOutput:
-        pts = perspective.parse_corners(corners)
+    def execute(cls, image, corners, aspect_ratio, margin=0.0, corners_mode="manual") -> io.NodeOutput:
+        saved = perspective.parse_corners(corners)
+        auto = corners_mode != "manual"
         device = comfy.model_management.get_torch_device()
-        outs, lines = [], []
+        outs, lines, found = [], [], []
         for i, img in enumerate(image):
-            out, info = perspective.warp(img.to(device, torch.float32), pts, aspect_ratio, margin)
-            outs.append(out.to(comfy.model_management.intermediate_device(), image.dtype))
+            img, pts, prefix = img.to(device, torch.float32), saved, _batch_prefix(i, len(image))
+            if auto:
+                f = perspective.find_print(img, inside_mount=corners_mode == "auto: photo inside mount")
+                found.append(f["corners"])
+                if f["corners"]:
+                    pts = f["corners"]
+                    lines.append(f"{prefix}auto: {f['reason']} (confidence {f['confidence']:.2f})")
+                else:
+                    used = "the full frame" if saved == perspective.FULL else "the saved corners"
+                    lines.append(f"{prefix}auto: {f['reason']}, used {used}")
+            out, info = perspective.warp(img, pts, aspect_ratio, margin)
             w, h = info["size"]
-            lines.append(f"{_batch_prefix(i, len(image))}{w}x{h}, aspect {max(info['ratio'], 1 / info['ratio']):.3f} "
-                         f"({info['method']})")
+            line = f"{prefix}{w}x{h}, aspect {max(info['ratio'], 1 / info['ratio']):.3f} ({info['method']})"
+            if outs and out.shape != outs[0].shape:   # one batch, one size: each photo's own corners give its own
+                fh, fw = outs[0].shape[:2]
+                out = comfy.utils.common_upscale(out.movedim(-1, 0)[None], fw, fh, "bicubic", "disabled")[0].movedim(0, -1)
+                line += f", resized to {fw}x{fh} to match the batch's first image"
+            outs.append(out.to(comfy.model_management.intermediate_device(), image.dtype))
+            lines.append(line)
         rep_text = _report(cls, lines)
-        source = ui.PreviewImage(image[:1, ..., :3], cls=cls).values[0]
-        return io.NodeOutput(torch.stack(outs), rep_text, ui=_ui(rep_text, {"corner_pin_source": [source]}))
+        extra = {"corner_pin_source": [ui.PreviewImage(image[:1, ..., :3], cls=cls).values[0]]}
+        if auto:   # a separate key, so the editor can draw what was found without it becoming the saved corners
+            extra["corner_pin_detected"] = [{"mode": corners_mode, "corners": found[0]}]
+        return io.NodeOutput(torch.stack(outs), rep_text, ui=_ui(rep_text, extra))
 
 
 class DescribeSceneColors(io.ComfyNode):

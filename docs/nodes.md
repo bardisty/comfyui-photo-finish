@@ -40,6 +40,16 @@ Adds midtone-weighted film grain sized in millimeters for the chosen film format
 
 Flattens a print shot at an angle or crops a scan off its card mount using an interactive four-handle corner editor on the node. Connect it directly to `Load Image` to preview the photo and drag handles before running. With `aspect_ratio` on auto, it estimates the original print proportions from the perspective geometry and snaps to standard print ratios (`1:1`, `5:4`, `4:3`, `7:5`, `3.5x5`, `3:2`) when within 2.5%. Shown in [example 04](examples.md#04-straighten-a-phone-photo-of-a-framed-print).
 
+`corners_mode` can find the corners for you, on each run and for each image of a batch:
+
+- `manual` (the default) uses the handles.
+- `auto: print` finds a print lying on a flat background, such as a flatbed scanner lid or a plain table. It reads the background color from the frame's border, outlines the region that differs from it, and fits the four sides to the print's edges at full resolution. Each side sits just inside the edge, so a slightly wavy edge doesn't leave a line of background along the crop.
+- `auto: photo inside mount` finds the card the same way, then searches again inside it, with the mount as the background, for the photo pasted on it. On a scan that's already cropped to the card, the whole frame counts as the card. If it finds the card but no clear photo on it, it uses the card's corners.
+
+When it isn't sure, it uses the handles (the full frame if you never moved them), and the report says why, for example `auto: no flat background around the edges, used the saved corners`. That's on purpose: a wrong guess could crop into the photo. Expect a fallback for a scan already cropped to the photo's edges, a white print on a white lid, and a print running off the edge of the scan. Phone shots of a print on a wall or in a frame, such as example 04, stay manual: the frame and the room aren't a flat background.
+
+In an auto mode the editor draws the found corners in orange, marked *detected*, after a run. They're never written into the handles, so the next photo of a batch can't inherit them and the saved workflow doesn't change from run to run. The handles stay editable as the fallback, and the straightened preview under the editor appears once a run has shown which corners it used. Images in one batch share one output size, so a photo whose corners give a different size is resized to the first one's, and the report says so.
+
 ### Describe Scene Colors
 
 Asks a local vision model for the natural colors of the setting (such as blue sky, green lawn, or clear water) while leaving out people. A filter strips mentions of people, animals, clothing, painted surfaces, and vehicles, and a yes/no pass verifies sky, clouds, water, and snow before keeping them. It also spots flat padded borders from `Pad Image` and appends an outpainting instruction.
