@@ -66,80 +66,114 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 
 ## Examples
 
-See the [examples guide](docs/examples.md) for all 12 walkthroughs and before-and-after results. In each template, **Start here** links to sample files and any required models. Times are approximate, measured on an RTX 5080.
+Select a thumbnail or title to open its walkthrough, or **JSON** to get the workflow. Save the [sample photos](examples/media/) in `ComfyUI/input/`. The [examples guide](docs/examples.md#running-the-examples) and each workflow's **Start here** group link to the files you need.
+
+Examples **01, 03, 04 and 10** need no model downloads. To bring back the original facial details in a restoration from any tool, try [example 08](docs/examples.md#08-keep-the-original-faces-in-any-restoration).
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#01-finish-a-faded-print"><img src="docs/images/gallery/01.jpg" alt="Wedding portrait before and after correcting the yellow cast"><br><strong>01. Fix a faded print</strong></a><br>
+      <a href="examples/01_finish_a_faded_print.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#02-restore-and-colorize-a-cabinet-card"><img src="docs/images/gallery/02.jpg" alt="Sepia cabinet card and colorized portrait"><br><strong>02. Colorize a portrait</strong></a><br>
+      <a href="examples/02_restore_and_colorize_a_cabinet_card.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#03-finish-a-generated-image"><img src="docs/images/gallery/03.jpg" alt="Café portrait before and after adding 35mm grain"><br><strong>03. Finish an AI image</strong></a><br>
+      <a href="examples/03_finish_a_generated_image.json">JSON</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#04-straighten-a-phone-photo-of-a-framed-print"><img src="docs/images/gallery/04.jpg" alt="Angled phone photo and straightened pilot portrait"><br><strong>04. Straighten a framed print</strong></a><br>
+      <a href="examples/04_straighten_a_phone_photo_of_a_framed_print.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#05-approve-animate-and-publish-a-restored-photo"><img src="docs/images/gallery/05.jpg" alt="Restored family portrait and a frame from the animation"><br><strong>05. Animate a restored photo</strong></a><br>
+      <a href="examples/05_approve_animate_and_publish.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#06-restore-a-damaged-family-photo"><img src="docs/images/gallery/06.jpg" alt="Flaked portrait and repaired face in color"><br><strong>06. Repair a family photo</strong></a><br>
+      <a href="examples/06_restore_a_damaged_family_photo.json">JSON</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#07-restore-a-shoebox-of-photos"><img src="docs/images/gallery/07.jpg" alt="Two scans and their batch restorations"><br><strong>07. Restore a shoebox of photos</strong></a><br>
+      <a href="examples/07_restore_a_shoebox_of_photos.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#08-keep-the-original-faces-in-any-restoration"><img src="docs/images/gallery/08.jpg" alt="AI restoration beside the result with original facial detail"><br><strong>08. Preserve original faces</strong></a><br>
+      <a href="examples/08_keep_the_original_faces_in_any_restoration.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#09-restore-a-damaged-photo-without-colorizing-it"><img src="docs/images/gallery/09.jpg" alt="Flaking repaired while preserving grayscale tones"><br><strong>09. Repair in black and white</strong></a><br>
+      <a href="examples/09_restore_a_damaged_photo_without_colorizing_it.json">JSON</a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#10-restore-the-color-of-a-faded-color-photo"><img src="docs/images/gallery/10.jpg" alt="Faded slide and corrected colors"><br><strong>10. Recover faded colors</strong></a><br>
+      <a href="examples/10_restore_the_color_of_a_faded_color_photo.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#11-extend-a-tightly-cropped-photo"><img src="docs/images/gallery/11.jpg" alt="Padded portrait and extended backdrop"><br><strong>11. Extend a cropped photo</strong></a><br>
+      <a href="examples/11_extend_a_tightly_cropped_photo.json">JSON</a>
+    </td>
+    <td align="center" width="33%">
+      <a href="docs/examples.md#12-approve-held-photos-from-a-batch"><img src="docs/images/gallery/12.jpg" alt="Family scan and restoration held for review"><br><strong>12. Review a photo batch</strong></a><br>
+      <a href="examples/12_approve_held_photos_from_a_batch.json">JSON</a>
+    </td>
+  </tr>
+</table>
 
 <details>
-<summary>Get all the sample photos at once</summary>
+<summary>Compare model requirements and processing times</summary>
+
+Times are approximate, measured on an RTX 5080.
+
+| Example | Models and prerequisites | Time |
+| --- | --- | ---: |
+| [01. Fix a faded print](docs/examples.md#01-finish-a-faded-print) | None | ~20 s |
+| [02. Colorize a portrait](docs/examples.md#02-restore-and-colorize-a-cabinet-card) | Fibo 2, prompt writer and face models | ~3 min |
+| [03. Finish an AI image](docs/examples.md#03-finish-a-generated-image) | None | Seconds |
+| [04. Straighten a framed print](docs/examples.md#04-straighten-a-phone-photo-of-a-framed-print) | None | Seconds |
+| [05. Animate a restored photo](docs/examples.md#05-approve-animate-and-publish-a-restored-photo) | Face models and MiniMax H3 Pro with H3 models | ~9 min |
+| [06. Repair a family photo](docs/examples.md#06-restore-a-damaged-family-photo) | Fibo 2, prompt writer and face models | ~3 min |
+| [07. Restore a shoebox of photos](docs/examples.md#07-restore-a-shoebox-of-photos) | Fibo 2, prompt writer and face models | ~3 min/photo |
+| [08. Preserve original faces](docs/examples.md#08-keep-the-original-faces-in-any-restoration) | Face models, original scan and restoration | ~8 s |
+| [09. Repair in black and white](docs/examples.md#09-restore-a-damaged-photo-without-colorizing-it) | Fibo 2, prompt writer and face models | ~3 min |
+| [10. Recover faded colors](docs/examples.md#10-restore-the-color-of-a-faded-color-photo) | None | Seconds |
+| [11. Extend a cropped photo](docs/examples.md#11-extend-a-tightly-cropped-photo) | Fibo 2, prompt writer and face models | ~3 min |
+| [12. Review a photo batch](docs/examples.md#12-approve-held-photos-from-a-batch) | Face models and held photos from 07 | Seconds/photo |
+
+Fibo 2 workflows run locally by default, with no API key. ComfyUI's missing-models dialog links to [Fibo 2 Dev, its text encoder and VAE](https://huggingface.co/Comfy-Org/Fibo-2.0) and [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image), which writes the edit prompt.
+
+Example 05 also needs [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) v0.7.0 or later and the H3 models linked in the workflow.
+
+To use Claude for prompts, [set up an API key](docs/nodes.md#fibo-edit-prompt) and set `provider` to `claude` in **Fibo Edit Prompt**. This sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges.
+
+</details>
+
+<details>
+<summary>Download all sample photos</summary>
 
 Registry installs omit the photos. Download and extract the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip), or use your existing clone. Copy the **contents** of [examples/media/](examples/media/) into `ComfyUI/input/`. Keep the `shoebox/` folder intact so each photo stays with its matching text file.
 
 </details>
 
-### No model downloads
-
-| Walkthrough | What to try | Time | Workflow |
-| --- | --- | --- | --- |
-| [01 Faded print](docs/examples.md#01-finish-a-faded-print) | Remove yellowing and bring back shadow depth in a 1920s wedding portrait. | ~20 s | [JSON](examples/01_finish_a_faded_print.json) |
-| [03 Generated image](docs/examples.md#03-finish-a-generated-image) | Add 35mm grain and a faint glow around café lights. | Seconds | [JSON](examples/03_finish_a_generated_image.json) |
-| [04 Framed print](docs/examples.md#04-straighten-a-phone-photo-of-a-framed-print) | Straighten a phone photo and reduce the tint and haze from glass. | Seconds | [JSON](examples/04_straighten_a_phone_photo_of_a_framed_print.json) |
-| [10 Faded color slide](docs/examples.md#10-restore-the-color-of-a-faded-color-photo) | Correct uneven dye fade with the `faded color print` mode. | Seconds | [JSON](examples/10_restore_the_color_of_a_faded_color_photo.json) |
-
-<p align="center">
-  <a href="docs/examples.md#01-finish-a-faded-print"><img src="docs/images/example_print.webp" width="28%" alt="A yellowed wedding portrait before and after correcting the cast and shadows"></a>
-  <a href="docs/examples.md#04-straighten-a-phone-photo-of-a-framed-print"><img src="docs/images/corner_pin.webp" width="54%" alt="Four corner handles straighten an angled phone photo of a framed pilot portrait"></a><br>
-  <em>Finishing the wedding print (01) and fitting the corners to the print inside the frame (04).</em>
-</p>
-
-<p align="center">
-  <a href="docs/examples.md#10-restore-the-color-of-a-faded-color-photo"><img src="docs/images/faded_color.jpg" width="760" alt="A faded 1974 slide, the yellow tint left by white balance, and the corrected colors in faded color print mode"></a><br>
-  <em>Compare the platform and sky in example 10. The dyes faded unevenly, so white balance alone leaves a yellow cast on the platform.</em>
-</p>
-
-### AI restoration and outpainting
-
-These workflows run locally by default, with no API key. ComfyUI's missing-models dialog links to [Fibo 2 Dev, its text encoder and VAE](https://huggingface.co/Comfy-Org/Fibo-2.0) and [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image), which writes the edit prompt. [Face models](#face-model-downloads) download on first use.
-
-| Walkthrough | What to try | Time | Workflow |
-| --- | --- | --- | --- |
-| [02 Cabinet card](docs/examples.md#02-restore-and-colorize-a-cabinet-card) | Crop the mount, colorize the portrait and compare each face with the scan. | ~3 min | [JSON](examples/02_restore_and_colorize_a_cabinet_card.json) |
-| [06 Damaged family photo](docs/examples.md#06-restore-a-damaged-family-photo) | Repair flaking and inspect a reconstructed face before saving. | ~3 min | [JSON](examples/06_restore_a_damaged_family_photo.json) |
-| [07 Shoebox of photos](docs/examples.md#07-restore-a-shoebox-of-photos) | Process a folder and hold uncertain results for review in example 12. | ~3 min/photo | [JSON](examples/07_restore_a_shoebox_of_photos.json) |
-| [09 Black-and-white repair](docs/examples.md#09-restore-a-damaged-photo-without-colorizing-it) | Repair the same family photo while keeping its grayscale tones. | ~3 min | [JSON](examples/09_restore_a_damaged_photo_without_colorizing_it.json) |
-| [11 Tightly cropped portrait](docs/examples.md#11-extend-a-tightly-cropped-photo) | Extend all four sides and blend the scan's texture into the new margins. | ~3 min | [JSON](examples/11_extend_a_tightly_cropped_photo.json) |
-
-<p align="center">
-  <a href="docs/examples.md#11-extend-a-tightly-cropped-photo"><img src="docs/images/extend.jpg" width="820" alt="A 1917 portrait with gray padding, the extended portrait, and a close-up of the new sky above the cap"></a><br>
-  <em>Example 11 extends the painted backdrop on all four sides. The close-up shows where the new sky meets the cap.</em>
-</p>
-
-> [!NOTE]
-> To use Claude for prompts, [set up an API key](docs/nodes.md#fibo-edit-prompt) and set `provider` to `claude` in **Fibo Edit Prompt**. This sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges.
-
-### Review, animate, and publish
-
-These workflows use existing restorations and [face scoring](#face-model-downloads). You can skip the Fibo 2 download.
-
-| Walkthrough | What to try | Time | Workflow |
-| --- | --- | --- | --- |
-| [08 Original faces](docs/examples.md#08-keep-the-original-faces-in-any-restoration) | Pair a scan with a restoration from any tool. Recover fine detail and compare face scores. | ~8 s | [JSON](examples/08_keep_the_original_faces_in_any_restoration.json) |
-| [12 Held photos](docs/examples.md#12-approve-held-photos-from-a-batch) | Review saved results from example 07 and export approved photos without sampling again. | Seconds/photo | [JSON](examples/12_approve_held_photos_from_a_batch.json) |
-| [05 Photo to video](docs/examples.md#05-approve-animate-and-publish-a-restored-photo) | Approve the sample portrait, review a 768p clip, then upscale and export it for the web. | ~9 min | [JSON](examples/05_approve_animate_and_publish.json) |
-
-Example 05 also needs [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) v0.7.0 or later and the H3 models linked in the workflow.
-
-<p align="center">
-  <a href="docs/examples.md#05-approve-animate-and-publish-a-restored-photo"><img src="docs/images/qa_gate.webp" width="440" alt="QA Gate zooms in on the mother's face, compares the scan and restoration, then returns to the group portrait"></a><br>
-  <em>Click a face score to compare the details. Select <strong>Full photo</strong> to return to the group.</em>
-</p>
-
-### Face model downloads
+<details>
+<summary id="face-model-downloads">Face model downloads</summary>
 
 **Face detection** downloads YuNet from GitHub on first use. This includes **Color Only** with `remove_damage` enabled and **Fibo Edit Prompt** with `subject_detail` set to `auto`.
 
 **Face scoring** in **Face Identity Check** and **QA Gate** also downloads FaceNet (~110 MB), verifies its SHA-256 checksum and caches it in `models/facenet/`. See [weight details](docs/nodes.md#face-identity-check).
 
-> [!WARNING]
-> The FaceNet weights were trained on the VGGFace2 dataset, which is licensed for non-commercial research only. Check whether those terms fit your use case before using face scoring commercially.
+**License warning.** The FaceNet weights were trained on the VGGFace2 dataset, which is licensed for non-commercial research only. Check whether those terms fit your use case before using face scoring commercially.
+
+</details>
 
 ## Nodes
 
