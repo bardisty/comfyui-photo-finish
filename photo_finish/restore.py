@@ -443,7 +443,7 @@ class ColorOnly(io.ComfyNode):
                      + (f", shift {info['shift_px'][0]:+d},{info['shift_px'][1]:+d} px" if any(info["shift_px"]) else ""))
         if info["padding"]:
             lines.append("padded band filled from the colorized image")
-        if info["edge"]:
+        if info["edge"] and info["edge"]["active"]:   # not when protect_mask cancelled the whole fade
             e = info["edge"]
             lines.append(f"the scan's texture fades out over {e['px']} px from the padded {', '.join(e['sides'])} "
                          f"side{'s' if len(e['sides']) > 1 else ''}")

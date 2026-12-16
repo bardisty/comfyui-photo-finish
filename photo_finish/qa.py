@@ -53,8 +53,9 @@ def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0
 
     key is the image's fingerprint and approval the one saved when it was approved; override is a loaded image's
     file name. faces, small and lowest come from faceid.compare and face_summary, with faces None when original isn't
-    connected. Returns {state, approved, lowest, head}: state is override, approved, auto or waiting; lowest is None when
-    no face was judged; head is the report's first line, plus why an auto-approving gate held the image.
+    connected. Returns {state, approved, lowest, head, why}: state is override, approved, auto or waiting; lowest is None
+    when no face was judged; head is the report's first line, plus why an auto-approving gate held the image; why lists
+    those reasons on their own, for QA Gate's qa output.
     """
     if faces is None:
         lowest, unmatched, small = None, False, 0

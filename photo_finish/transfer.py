@@ -384,7 +384,8 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
         if protect is not None:
             ramp = ramp * (1 - protect)
         pull = ramp if pull is None else torch.maximum(pull, ramp)
-        edge = {"px": width, "sides": list(pad["sides"]), "faces_kept": kept}
+        # active: whether any fade is left once protect_mask has had its say (a mask over every padded side cancels it)
+        edge = {"px": width, "sides": list(pad["sides"]), "faces_kept": kept, "active": float(ramp.max()) > 1e-3}
     if pull is not None:
         L = L + pull * (L_col - L)
 

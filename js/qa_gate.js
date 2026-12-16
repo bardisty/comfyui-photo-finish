@@ -495,10 +495,14 @@ function createPanel(node, inputName) {
     picking = null;
     picker.value = "";
     if (!file || !pick) return;
-    const moved = (name) => { // the next photo of a batch arrived while you picked: this file was for the last
+    // In a batch the image is tied to the photo shown when you clicked: if the next photo arrived while you picked or
+    // uploaded, this file was for the last one. Outside a batch it isn't tied to a photo, so it's used as in 0.3.1.
+    const moved = (name) => {
+      if (!pick.key || promptId === pick.prompt) return false;
       note.textContent = `A new photo came in while you picked, so ${name} wasn't used. Load it again for this photo.`;
+      return true;
     };
-    if (promptId !== pick.prompt) { moved(file.name); return; }
+    if (moved(file.name)) return;
     note.textContent = `Uploading ${file.name}…`;
     try {
       const body = new FormData();
@@ -508,14 +512,14 @@ function createPanel(node, inputName) {
       const resp = await api.fetchApi("/upload/image", { method: "POST", body });
       if (resp.status !== 200) throw new Error(`upload failed (${resp.status})`);
       const f = await resp.json();
-      if (promptId !== pick.prompt) { moved(f.name); return; }   // or while it uploaded
+      if (moved(f.name)) return;
       override = f.subfolder ? `${f.subfolder}/${f.name}` : f.name;
       overrideFor = pick.key;
       state = "running";
       note.textContent = `Using ${f.name}; running the rest of the workflow.`;
       render();
       app.graph.setDirtyCanvas(true, true);
-      await queueReplay(pick.prompt, node.id);
+      await queueReplay(pick.key ? pick.prompt : promptId, node.id);
     } catch (err) {
       note.textContent = `Couldn't load the image: ${err.message ?? err}`;
     }

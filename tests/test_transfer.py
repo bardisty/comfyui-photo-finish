@@ -499,3 +499,12 @@ def test_a_face_taken_whole_can_tip_its_damaged_neighbor_over_as_before():
         _, _, info = T.color_only(original, colorized, remove_damage=1.0,
                                   repair_mask=torch.maximum(near_half_of_b, rect(h, w, 40, 20, 80, 60)))
         assert info["faces_taken_whole"] == 2                    # a's ellipse reaches into b, so b goes too
+
+
+def test_a_protect_mask_over_every_padded_side_cancels_the_fade_and_says_so():
+    h, w, band = 128, 128, 16
+    original, colorized = padded(h, w, 3, ("top",), band)
+    _, _, info = T.color_only(original, colorized, edge_transition=15.0)
+    assert info["edge"]["active"]
+    _, _, info = T.color_only(original, colorized, edge_transition=15.0, protect_mask=torch.ones(h, w))
+    assert info["edge"] is not None and not info["edge"]["active"]
