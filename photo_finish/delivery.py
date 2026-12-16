@@ -1,6 +1,8 @@
 import hashlib
 import json
 import os
+import re
+import unicodedata
 from datetime import datetime, timezone
 
 import numpy as np
@@ -62,6 +64,47 @@ def resolve(output_dir, prefix):
     if not inside:
         raise refused
     return folder, parts[-1]
+
+
+def photo_slug(name):
+    """Output Names' photo name: lowercased, accents dropped (é -> e), anything else a dash. Empty when nothing is left."""
+    folded = unicodedata.normalize("NFKD", (name or "").strip().lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", folded).strip("-")[:60]
+
+
+def output_subfolder(folder, label):
+    """Output Names' folder as 'a/b', inside the output folder. label names the input in the error, e.g. 'Output Names: folder'."""
+    raw = (folder or "").strip().replace("\\", "/")
+    if raw.startswith("/") or os.path.isabs(raw) or ":" in raw or ".." in [p.strip() for p in raw.split("/")]:
+        raise ValueError(f"{label} is a folder inside ComfyUI's output folder, such as photo_finish/family. "
+                         f"Full paths, drive letters, colons and .. aren't allowed; got {folder!r}")
+    return "/".join(p for p in raw.split("/") if p.strip() not in ("", ".")) or "photo_finish"
+
+
+# The one place that knows how a batch's results are named: Output Names' <folder>/<photo>/<photo>_2_after and _2_review,
+# plus the save node's counter (SaveImage's _00001_). Load Photo From Folder reads them to skip or pick up photos.
+BATCH_ONLY = ["every photo", "not finished", "held for review"]
+_SAVED = re.compile(r"_2_(after|review)(?:_(\d+))?_?\.(?:png|jpe?g|webp|avif|tiff?|bmp)", re.IGNORECASE)
+
+
+def saved_results(photo_dir, pid):
+    """{"after": [...], "review": [...]}: the photo's saved file names in photo_dir, oldest first by save counter."""
+    found = {"after": [], "review": []}
+    names = os.listdir(photo_dir) if os.path.isdir(photo_dir) else []
+    for n in names:
+        m = _SAVED.fullmatch(n[len(pid):]) if n.lower().startswith(pid + "_2_") else None
+        if m:
+            found[m[1].lower()].append((int(m[2] or 0), os.path.getmtime(os.path.join(photo_dir, n)), n))
+    return {k: [n for *_, n in sorted(v)] for k, v in found.items()}
+
+
+def batch_skip(only, saved):
+    """Why the batch filter `only` passes over a photo with these saved results, or None to load it."""
+    if only == "not finished":   # a held photo counts too, so a re-run doesn't sample it again
+        return "already finished" if saved["after"] else "held for review" if saved["review"] else None
+    if only == "held for review":
+        return "already finished" if saved["after"] else None if saved["review"] else "not held for review"
+    return None
 
 
 def write_manifest(path, data):

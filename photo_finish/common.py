@@ -1,10 +1,10 @@
 import hashlib
-import re
-import unicodedata
 
 import torch
 
 import comfy.model_management
+
+from .delivery import photo_slug
 
 CATEGORY = "image/photo finish"
 
@@ -45,8 +45,7 @@ def _shape_note(original, result):
 
 
 def photo_id(name, image=None):
-    folded = unicodedata.normalize("NFKD", (name or "").strip().lower()).encode("ascii", "ignore").decode()  # é -> e
-    slug = re.sub(r"[^a-z0-9]+", "-", folded).strip("-")[:60]
+    slug = photo_slug(name)
     if slug:
         return slug
     if image is None:
