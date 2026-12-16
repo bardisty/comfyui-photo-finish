@@ -52,10 +52,10 @@
    "title": "Finishing order",
    "properties": {},
    "widgets_values": [
-    "| Node | What to check |\n| --- | --- |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Halation** | Add a faint red-orange glow around bright edges. |\n| **Smart Grain** | 35mm ISO 400. Account for existing texture after resizing. |\n\nLeaving **Smart Color Balance** out preserves the warm dusk light."
+    "| Node | What to check |\n| --- | --- |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Halation** | Use `red-orange` for a faint film glow around bright edges. |\n| **Smart Grain** | 35mm ISO 400. Account for existing texture after resizing. |\n\nLeaving **Smart Color Balance** out preserves the warm dusk light."
    ],
    "widgets_values_named": {
-    "text": "| Node | What to check |\n| --- | --- |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Halation** | Add a faint red-orange glow around bright edges. |\n| **Smart Grain** | 35mm ISO 400. Account for existing texture after resizing. |\n\nLeaving **Smart Color Balance** out preserves the warm dusk light."
+    "text": "| Node | What to check |\n| --- | --- |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Halation** | Use `red-orange` for a faint film glow around bright edges. |\n| **Smart Grain** | 35mm ISO 400. Account for existing texture after resizing. |\n\nLeaving **Smart Color Balance** out preserves the warm dusk light."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -642,6 +642,23 @@
       "name": "floor"
      },
      "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "glow_color",
+     "locked": null,
+     "name": "glow_color",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "glow_color"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -689,13 +706,15 @@
     0.35,
     0.8,
     0.97,
-    0.45
+    0.45,
+    "red-orange"
    ],
    "widgets_values_named": {
     "strength": 0.35,
     "radius": 0.8,
     "threshold": 0.97,
-    "floor": 0.45
+    "floor": 0.45,
+    "glow_color": "red-orange"
    }
   },
   {

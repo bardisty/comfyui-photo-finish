@@ -64,3 +64,19 @@ def test_a_dim_photo_gets_no_glow(h, w, seed, strength):
     img = texture(h, w, seed, hi=0.6)          # linear light stays under the 0.45 floor
     out, info = E.halation(img, strength)
     assert info["coverage"] == 0 and torch.allclose(out, img, atol=1e-5)
+
+
+def test_halation_follows_each_highlight():
+    img = torch.zeros(100, 100, 3)
+    img[48:52, 18:22] = torch.tensor([0., 1., 1.])
+    img[48:52, 48:52] = torch.tensor([1., 0.9, 0.])
+    img[48:52, 78:82] = 1.
+    out, _ = E.halation(img)
+    cyan, warm, white = out[52, [20, 50, 80]]
+    assert cyan[0] == 0 and cyan[1] == cyan[2] > 0
+    assert warm[0] > warm[1] > warm[2] == 0
+    assert white[0] == white[1] == white[2] > 0
+
+    film, _ = E.halation(img, tint=(1., 0.28, 0.06))
+    red, green, blue = film[52, 20]
+    assert red > green > blue > 0

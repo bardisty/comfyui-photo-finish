@@ -28,7 +28,7 @@ Pulls overall colorfulness (90th-percentile OKLab chroma) toward a target so mut
 
 ### Smart Halation
 
-Adds the red-orange glow that film produces around bright highlights. Only glow spilling past a highlight edge is added, so large blown-out skies stay white instead of turning orange, and photos without bright highlights get no glow. Because the spread is measured as a percentage of the short side, the glow looks the same at any resolution.
+With `glow_color` set to `source color` (the default), cyan highlights cast cyan light, warm highlights cast warm light, and white highlights stay neutral. Colors mix where glows overlap. Choose `red-orange` to simulate traditional film halation. Only light spilling past highlight edges is added. Photos without bright highlights get no glow. Because the spread is measured as a percentage of the short side, the glow looks the same at any resolution.
 
 ### Smart Grain
 

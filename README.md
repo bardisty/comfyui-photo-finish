@@ -133,7 +133,7 @@ Chain these five nodes in order, placing Smart Grain last after any resizing. Ea
 | [Smart Color Balance](docs/nodes.md#smart-color-balance) | Neutralizes color casts in linear light, with a `faded color print` mode for uneven dye fade. |
 | [Smart Tone](docs/nodes.md#smart-tone) | Pulls black and white points toward target OKLab lightness with smooth roll-off. |
 | [Smart Saturation](docs/nodes.md#smart-saturation) | Pulls overall colorfulness toward a target (or a `reference` photo) while protecting skin tones. |
-| [Smart Halation](docs/nodes.md#smart-halation) | Adds film's red-orange glow past bright highlight edges, scaled to look the same at any resolution. |
+| [Smart Halation](docs/nodes.md#smart-halation) | Spreads each highlight's color past its edges, with an optional red-orange film tint. |
 | [Smart Grain](docs/nodes.md#smart-grain) | Adds only the grain the image is missing, sized for a film format and ISO. |
 
 ### Restoration
