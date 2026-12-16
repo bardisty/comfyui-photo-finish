@@ -44,8 +44,8 @@ def wide_blur(x, sigma):
     return gaussian_blur(x, sigma)
 
 
-def halation(img, strength=0.35, radius=0.8, threshold=0.97, floor=0.45, tint=(1.0, 0.28, 0.06)):
-    """Red-orange glow that spills from bright highlights into the darker areas around them.
+def halation(img, strength=0.35, radius=0.8, threshold=0.97, floor=0.45, tint=None):
+    """Highlights cast their own color into nearby shadows unless given a fixed linear RGB tint.
 
     Sources are the brightest pixels, those above the `threshold` luminance percentile and above an
     absolute `floor` (linear), so a dim photo gets no glow. Only the part of the blurred glow
@@ -57,12 +57,21 @@ def halation(img, strength=0.35, radius=0.8, threshold=0.97, floor=0.45, tint=(1
     Y = lin @ luma
     thr = max(floor, q(srgb_to_linear(stats_sample(img)) @ luma, threshold))
     knee = max(0.05, (1 - thr) * 0.5)
-    src = ((Y - thr) / knee).clamp(0, 1) ** 2 * Y
+    weight = ((Y - thr) / knee).clamp(0, 1) ** 2
+    src = weight * Y
     sigma = radius / 100 * min(img.shape[:2])
-    glow = wide_blur(src[None], sigma)[0]
-    spill = (glow - src).clamp(min=0)
-    t = torch.tensor(tint, device=img.device, dtype=img.dtype)
-    out = linear_to_srgb((lin + strength * spill[..., None] * t).clamp(0, 1))
+    if tint is None:
+        # Blur only emitting pixels. One luminance gate keeps the hue intact at edges.
+        rgb = lin * weight[..., None]
+        blurred = wide_blur(rgb.movedim(-1, 0), sigma).movedim(0, -1)
+        glow = blurred @ luma
+        spill = (glow - src).clamp(min=0)
+        light = blurred * (spill / glow.clamp_min(1e-8))[..., None]
+    else:
+        glow = wide_blur(src[None], sigma)[0]
+        spill = (glow - src).clamp(min=0)
+        light = spill[..., None] * lin.new_tensor(tint)
+    out = linear_to_srgb((lin + strength * light).clamp(0, 1))
     coverage = float((src > 0).float().mean())
     return out, {"threshold": thr, "coverage": coverage, "radius_px": sigma,
                  "peak_glow": float(spill.max()) * strength}

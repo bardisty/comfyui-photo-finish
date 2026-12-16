@@ -33,7 +33,7 @@ Every Smart node prints what it measured and changed on the node. Here, [Smart C
 
 ![Before and after wipe of a generated woman at a cafe at dusk](images/example_generated.webp)
 
-[Smart Grain](nodes.md#smart-grain) supplies 35mm ISO 400 grain where the render is too smooth, [Smart Tone](nodes.md#smart-tone) deepens the milky shadows, and [Smart Halation](nodes.md#smart-halation) puts a faint red-orange glow around the bright lights. Smart Color Balance is left out because a clean render has no unwanted cast, and neutralizing a dusk scene would cool down its warm lighting.
+[Smart Grain](nodes.md#smart-grain) supplies 35mm ISO 400 grain where the render is too smooth, [Smart Tone](nodes.md#smart-tone) deepens the milky shadows, and [Smart Halation](nodes.md#smart-halation) uses `glow_color` set to `red-orange` for a faint film glow around the bright lights. Smart Color Balance is left out because a clean render has no unwanted cast, and neutralizing a dusk scene would cool down its warm lighting.
 
 ![100% crop of the face comparing the raw render with Photo Finish](images/generated_crop.jpg)
 

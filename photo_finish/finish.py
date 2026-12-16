@@ -147,8 +147,8 @@ class SmartHalation(io.ComfyNode):
         return io.Schema(
             node_id="PhotoFinishSmartHalation",
             display_name="Smart Halation",
-            search_aliases=["halation", "film glow", "red glow", "highlight glow", "photo finish"],
-            description="Film halation: a red-orange glow that spills from bright highlights into the darker areas around them. Light sources are the image's own brightest pixels, the radius is a share of the frame, and only glow past a highlight's edge is added, so a large blown-out sky doesn't turn orange. A photo with no bright highlights gets no glow.",
+            search_aliases=["halation", "film glow", "bloom", "red glow", "highlight glow", "photo finish"],
+            description="Bright highlights cast their own color into nearby darker areas. Choose red-orange to simulate film halation. The radius scales with the frame size. Dim photos get no glow.",
             category=CATEGORY + "/finishing",
             inputs=[
                 io.Image.Input("image", tooltip="The image to correct. A batch is corrected one image at a time."),
@@ -160,6 +160,8 @@ class SmartHalation(io.ComfyNode):
                                tooltip="Luminance percentile above which pixels emit glow. Higher = only the very brightest highlights."),
                 io.Float.Input("floor", default=0.45, min=0.1, max=0.95, step=0.05, advanced=True,
                                tooltip="Absolute minimum brightness (linear) for a glow source, so dim photos don't glow."),
+                io.Combo.Input("glow_color", options=["source color", "red-orange"], default="source color", optional=True,
+                               tooltip="Source color matches each highlight. Red-orange simulates traditional film halation."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report")],
             hidden=[io.Hidden.unique_id],
@@ -167,8 +169,9 @@ class SmartHalation(io.ComfyNode):
         )
 
     @classmethod
-    def execute(cls, image, strength, radius, threshold, floor) -> io.NodeOutput:
-        out, infos = _run(image, lambda im: effects.halation(im, strength, radius, threshold, floor))
+    def execute(cls, image, strength, radius, threshold, floor, glow_color="source color") -> io.NodeOutput:
+        tint = (1.0, 0.28, 0.06) if glow_color == "red-orange" else None
+        out, infos = _run(image, lambda im: effects.halation(im, strength, radius, threshold, floor, tint))
         lines = [f"{_batch_prefix(i, len(infos))}"
                  + ("no visible glow: no highlights bright enough to spill" if r["peak_glow"] < 0.01 else
                     f"glow sources: the brightest {r['coverage'] * 100:.1f}% of the frame (luminance above {r['threshold']:.2f}), ")
