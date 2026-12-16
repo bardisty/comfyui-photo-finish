@@ -154,8 +154,20 @@ def geometry(corners, W, H, aspect="auto (recover from perspective)", margin=0.0
     return quad, out_w, out_h, ratio, method
 
 
-def warp(img, corners, aspect="auto (recover from perspective)", margin=0.0):
-    """img [H, W, C] float -> rectified [h, w, C] and info. Corners are normalized TL TR BR BL."""
+def fit_mask(mask, H, W):
+    """A mask [h, w] at the image's size H x W: stretched to it when drawn at another size, clamped to 0..1."""
+    mask = mask.to(torch.float32).clamp(0, 1)
+    if tuple(mask.shape) != (H, W):
+        mask = F.interpolate(mask[None, None], size=(H, W), mode="bilinear", align_corners=False,
+                             antialias=True)[0, 0].clamp(0, 1)
+    return mask
+
+
+def warp(img, corners, aspect="auto (recover from perspective)", margin=0.0, masks=()):
+    """img [H, W, C] float -> rectified [h, w, C] and info. Corners are normalized TL TR BR BL.
+
+    masks ([h, w] each, stretched to the image's size first) go through the very same grid as info["masks"].
+    """
     H, W, C = img.shape
     quad, out_w, out_h, ratio, method = geometry(corners, W, H, aspect, margin)
 
@@ -168,7 +180,14 @@ def warp(img, corners, aspect="auto (recover from perspective)", margin=0.0):
     grid = torch.stack([xy[..., 0] / W * 2 - 1, xy[..., 1] / H * 2 - 1], -1).to(img.dtype)
     out = F.grid_sample(img.permute(2, 0, 1)[None], grid[None], mode="bicubic", padding_mode="border",
                         align_corners=False)[0].permute(1, 2, 0).clamp(0, 1)
-    return out, {"size": (out_w, out_h), "ratio": ratio, "method": method}
+    info = {"size": (out_w, out_h), "ratio": ratio, "method": method}
+    if masks:
+        # bilinear: bicubic rings at a hard mask edge. Border padding, like the image: where the margin reaches past
+        # the scan, the image repeats its edge pixels, so a mask drawn up to the edge covers that band too.
+        m = torch.stack([fit_mask(k.to(img.device), H, W) for k in masks])[None]
+        info["masks"] = list(F.grid_sample(m, grid[None].to(m.dtype), mode="bilinear", padding_mode="border",
+                                           align_corners=False)[0].clamp(0, 1))
+    return out, info
 
 
 # Automatic corners: find the print against a flat background (a flatbed lid, a table), or the photo inside its card

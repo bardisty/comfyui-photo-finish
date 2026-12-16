@@ -108,6 +108,56 @@ def test_full_frame_warp_is_the_identity(h, w, seed):
     assert torch.allclose(out, img, atol=1e-5)
 
 
+# masks go through the image's own grid
+
+@st.composite
+def small_print(draw):
+    pts = draw(print_corners())[0]
+    W, H = draw(st.integers(24, 96)), draw(st.integers(24, 96))
+    assume(min(turns([[x * W, y * H] for x, y in P.order_corners(pts)])) > 0.1)
+    return P.order_corners(pts), W, H
+
+
+@given(small_print(), st.sampled_from(list(P.ASPECTS)), st.sampled_from([0.0, 0.05, 0.2]), SEED)
+def test_a_mask_lands_on_the_same_pixels_as_the_image(case, aspect, margin, seed):
+    corners, W, H = case
+    img = texture(H, W, seed, grain=0.0)
+    plain, _ = P.warp(img, corners, aspect, margin)
+    out, info = P.warp(img, corners, aspect, margin, [img[..., 1], img[..., 0]])
+    assert torch.equal(out, plain)   # a mask changes nothing about the image
+    for m, ch in zip(info["masks"], (1, 0)):
+        assert m.shape == out.shape[:2]
+        # the image is sampled bicubic and the mask bilinear: on smooth content they differ only slightly
+        assert float((m - out[..., ch]).abs().mean()) < 0.01
+
+
+@given(st.integers(8, 40), st.integers(8, 40), SEED)
+def test_full_frame_corners_leave_a_mask_unchanged(h, w, seed):
+    mask = (torch.rand(h, w, generator=torch.Generator().manual_seed(seed)) > 0.5).float()
+    _, info = P.warp(torch.rand(h, w, 3), P.FULL, "auto (average edge lengths)", masks=[mask])
+    assert torch.allclose(info["masks"][0], mask, atol=1e-5)
+
+
+def test_a_smaller_mask_is_stretched_to_the_image_first():
+    mask = torch.zeros(20, 30)
+    mask[:, :15] = 1   # the left half, drawn at half size
+    _, info = P.warp(torch.rand(40, 60, 3), P.FULL, "auto (average edge lengths)", masks=[mask])
+    out = info["masks"][0]
+    assert out.shape == (40, 60)
+    assert bool((out[:, :28] > 0.99).all()) and bool((out[:, 32:] < 0.01).all())
+    assert torch.equal(out, P.warp(torch.rand(40, 60, 3), P.FULL, "auto (average edge lengths)",
+                                   masks=[P.fit_mask(mask, 40, 60)])[1]["masks"][0])
+
+
+def test_a_mask_stays_within_zero_and_one():
+    mask = torch.zeros(50, 50)
+    mask[10:40, 10:40] = 1
+    corners = P.order_corners([[0.1, 0.05], [0.9, 0.15], [0.95, 0.9], [0.05, 0.95]])
+    _, info = P.warp(torch.rand(50, 50, 3), corners, margin=0.2, masks=[mask * 1.5 - 0.2])
+    m = info["masks"][0]
+    assert float(m.min()) >= 0 and float(m.max()) <= 1 and float(m.max()) == 1
+
+
 # corners the editor lets you drag into but no print looks like
 
 @given(SIZES, UNIT, UNIT, st.permutations(range(4)))
