@@ -1,0 +1,1177 @@
+{
+ "id": "89cd0d3c-7517-5bed-863b-254b47ee7d8e",
+ "revision": 0,
+ "last_node_id": 6,
+ "last_link_id": 9,
+ "nodes": [
+  {
+   "id": 1,
+   "type": "MarkdownNote",
+   "pos": [
+    50,
+    105
+   ],
+   "size": [
+    575,
+    825
+   ],
+   "flags": {},
+   "order": 0,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [],
+   "outputs": [],
+   "title": "Photo Finish / Example 12",
+   "properties": {},
+   "widgets_values": [
+    "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Press **Run**. A photo that wasn’t held is skipped at once, and the loader says why. Press **Run** again until **QA Gate** shows a held take.\n3. Click a face score to compare it with the scan. **Approve & continue** saves `_2_after` and the web files. **Load image…** passes on another take instead, such as an older `_2_review`.\n4. Press **Run** for the next photo. The run after the last file stops with a message.\n\nThe held take goes straight into **QA Gate**, so no models load. Each photo’s newest `_2_review` is the one shown. Once a photo has `_2_after`, it’s skipped.\n\n### Use your own batch\nSet `folder` to the batch’s input folder, and **output_folder** and **Output Names**’ folder to its output folder. Set `index` to 0 to start again.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
+   ],
+   "widgets_values_named": {
+    "text": "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Press **Run**. A photo that wasn’t held is skipped at once, and the loader says why. Press **Run** again until **QA Gate** shows a held take.\n3. Click a face score to compare it with the scan. **Approve & continue** saves `_2_after` and the web files. **Load image…** passes on another take instead, such as an older `_2_review`.\n4. Press **Run** for the next photo. The run after the last file stops with a message.\n\nThe held take goes straight into **QA Gate**, so no models load. Each photo’s newest `_2_review` is the one shown. Once a photo has `_2_after`, it’s skipped.\n\n### Use your own batch\nSet `folder` to the batch’s input folder, and **output_folder** and **Output Names**’ folder to its output folder. Set `index` to 0 to start again.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
+   },
+   "color": "#302219",
+   "bgcolor": "#3c3023"
+  },
+  {
+   "id": 2,
+   "type": "PhotoFinishLoadPhotoFromFolder",
+   "pos": [
+    825,
+    105
+   ],
+   "size": [
+    400,
+    525
+   ],
+   "flags": {},
+   "order": 1,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "folder",
+     "locked": null,
+     "name": "folder",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "folder"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "index",
+     "locked": null,
+     "name": "index",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "index"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "only",
+     "locked": null,
+     "name": "only",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "only"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "output_folder",
+     "locked": null,
+     "name": "output_folder",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "output_folder"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      1,
+      4,
+      7
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_name",
+     "locked": null,
+     "name": "photo_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      2
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "notes",
+     "locked": null,
+     "name": "notes",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "held_take",
+     "locked": null,
+     "name": "held_take",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      3
+     ]
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishLoadPhotoFromFolder",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "shoebox",
+    0,
+    "increment",
+    "held for review",
+    "photo_finish_examples/shoebox"
+   ],
+   "widgets_values_named": {
+    "folder": "shoebox",
+    "index": 0,
+    "control_after_generate": "increment",
+    "only": "held for review",
+    "output_folder": "photo_finish_examples/shoebox"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557",
+   "title": "Change: Load Photo From Folder (folder, output_folder)"
+  },
+  {
+   "id": 3,
+   "type": "PhotoFinishOutputNames",
+   "pos": [
+    1350,
+    105
+   ],
+   "size": [
+    350,
+    375
+   ],
+   "flags": {},
+   "order": 2,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 1
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_name",
+     "locked": null,
+     "name": "photo_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "photo_name"
+     },
+     "link": 2
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "folder",
+     "locked": null,
+     "name": "folder",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "folder"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "before",
+     "locked": null,
+     "name": "before",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "after",
+     "locked": null,
+     "name": "after",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      6
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_frame",
+     "locked": null,
+     "name": "video_frame",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video",
+     "locked": null,
+     "name": "video",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "fibo",
+     "locked": null,
+     "name": "fibo",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "hires",
+     "locked": null,
+     "name": "hires",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_id",
+     "locked": null,
+     "name": "photo_id",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "web",
+     "locked": null,
+     "name": "web",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      9
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_upscaled",
+     "locked": null,
+     "name": "video_upscaled",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "review",
+     "locked": null,
+     "name": "review",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishOutputNames",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "",
+    "photo_finish_examples/shoebox"
+   ],
+   "widgets_values_named": {
+    "photo_name": "",
+    "folder": "photo_finish_examples/shoebox"
+   },
+   "title": "Change: Output Names (the batch's folder)",
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
+   "id": 4,
+   "type": "PhotoFinishQAGate",
+   "pos": [
+    1950,
+    105
+   ],
+   "size": [
+    575,
+    825
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 3
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "original",
+     "locked": null,
+     "name": "original",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 4
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "text",
+     "locked": null,
+     "name": "text",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "approval",
+     "locked": null,
+     "name": "approval",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "PHOTOFINISH_QA",
+     "widget": {
+      "name": "approval"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "auto_approve_faces",
+     "locked": null,
+     "name": "auto_approve_faces",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "auto_approve_faces"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "min_face",
+     "locked": null,
+     "name": "min_face",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "min_face"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      5,
+      8
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "text",
+     "locked": null,
+     "name": "text",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "take",
+     "locked": null,
+     "name": "take",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "generated",
+     "locked": null,
+     "name": "generated",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "held",
+     "locked": null,
+     "name": "held",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "title": "QA Gate: approve the held take",
+   "properties": {
+    "Node name for S&R": "PhotoFinishQAGate",
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "",
+    0,
+    96
+   ],
+   "widgets_values_named": {
+    "approval": "",
+    "auto_approve_faces": 0,
+    "min_face": 96
+   }
+  },
+  {
+   "id": 5,
+   "type": "SaveImage",
+   "pos": [
+    2725,
+    105
+   ],
+   "size": [
+    425,
+    400
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 5
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 6
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "title": "Save: after (approved)",
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "ComfyUI"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "ComfyUI"
+   },
+   "color": "#52282b",
+   "bgcolor": "#71373b"
+  },
+  {
+   "id": 6,
+   "type": "PhotoFinishWebExport",
+   "pos": [
+    2725,
+    605
+   ],
+   "size": [
+    425,
+    375
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "before",
+     "locked": null,
+     "name": "before",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 7
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "after",
+     "locked": null,
+     "name": "after",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 8
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video",
+     "locked": null,
+     "name": "video",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "VIDEO",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "prefix",
+     "locked": null,
+     "name": "prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "prefix"
+     },
+     "link": 9
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "caption",
+     "locked": null,
+     "name": "caption",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "caption"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "long_side",
+     "locked": null,
+     "name": "long_side",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "long_side"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_format",
+     "locked": null,
+     "name": "image_format",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "image_format"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "quality",
+     "locked": null,
+     "name": "quality",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "quality"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_long_side",
+     "locked": null,
+     "name": "video_long_side",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "video_long_side"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_crf",
+     "locked": null,
+     "name": "video_crf",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "INT",
+     "widget": {
+      "name": "video_crf"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "manifest",
+     "locked": null,
+     "name": "manifest",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishWebExport",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "photo_finish/web/photo",
+    "",
+    2048,
+    "webp",
+    85,
+    1920,
+    24
+   ],
+   "widgets_values_named": {
+    "prefix": "photo_finish/web/photo",
+    "caption": "",
+    "long_side": 2048,
+    "image_format": "webp",
+    "quality": 85,
+    "video_long_side": 1920,
+    "video_crf": 24
+   },
+   "title": "Save: Web Export",
+   "color": "#52282b",
+   "bgcolor": "#71373b"
+  }
+ ],
+ "links": [
+  [
+   1,
+   2,
+   0,
+   3,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   2,
+   1,
+   3,
+   1,
+   "STRING"
+  ],
+  [
+   3,
+   2,
+   4,
+   4,
+   0,
+   "IMAGE"
+  ],
+  [
+   4,
+   2,
+   0,
+   4,
+   1,
+   "IMAGE"
+  ],
+  [
+   5,
+   4,
+   0,
+   5,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   3,
+   1,
+   5,
+   1,
+   "STRING"
+  ],
+  [
+   7,
+   2,
+   0,
+   6,
+   0,
+   "IMAGE"
+  ],
+  [
+   8,
+   4,
+   0,
+   6,
+   1,
+   "IMAGE"
+  ],
+  [
+   9,
+   3,
+   7,
+   6,
+   3,
+   "STRING"
+  ]
+ ],
+ "floatingLinks": null,
+ "groups": [
+  {
+   "id": 1,
+   "title": "Start here",
+   "bounding": [
+    0,
+    0,
+    675,
+    1050
+   ],
+   "color": "#b58b2a",
+   "flags": {}
+  },
+  {
+   "id": 2,
+   "title": "1. The next held photo",
+   "bounding": [
+    775,
+    0,
+    1025,
+    1050
+   ],
+   "color": "#3f789e",
+   "flags": {}
+  },
+  {
+   "id": 3,
+   "title": "2. Approve",
+   "bounding": [
+    1900,
+    0,
+    675,
+    1050
+   ],
+   "color": "#b06634",
+   "flags": {}
+  },
+  {
+   "id": 4,
+   "title": "3. Save",
+   "bounding": [
+    2675,
+    0,
+    525,
+    1050
+   ],
+   "color": "#b06634",
+   "flags": {}
+  }
+ ],
+ "definitions": null,
+ "config": {},
+ "extra": {
+  "ds": {
+   "scale": 0.85,
+   "offset": [
+    94,
+    129
+   ]
+  },
+  "reroutes": null,
+  "favoritedWidgets": {
+   "favorites": [
+    {
+     "nodeLocatorId": "2",
+     "widgetName": "folder"
+    },
+    {
+     "nodeLocatorId": "2",
+     "widgetName": "index"
+    },
+    {
+     "nodeLocatorId": "2",
+     "widgetName": "output_folder"
+    },
+    {
+     "nodeLocatorId": "3",
+     "widgetName": "folder"
+    }
+   ]
+  }
+ },
+ "version": 0.4
+}

@@ -128,6 +128,16 @@ Face Identity Check and QA Gate use FaceNet (`InceptionResnetV1`) from [facenet-
 
 Loads one photo per run from a folder in alphabetical order and increments `index` automatically after each run. Queue as many runs as you have photos to process a full directory. When a `.txt` file sits next to a photo with the same base name, its contents come out on `notes` so you can wire them into `known_facts`.
 
+`only` filters the folder against what [Output Names](#output-names) has already saved in `output_folder` (set it to Output Names' `folder`, and connect `photo_name` to Output Names so the names match):
+
+| `only` | Loads |
+| --- | --- |
+| `every photo` | Every photo, as before. |
+| `not finished` | Photos with no `<photo>_2_after` or `<photo>_2_review` yet, so a stopped batch resumes without sampling held photos again. |
+| `held for review` | Photos with a `<photo>_2_review` and no `<photo>_2_after`. The newest held take comes out on `held_take` for QA Gate's `image`, so nothing is sampled again ([example 12](examples.md#12-approve-held-photos-from-a-batch)). |
+
+`index` always counts every photo in the folder, so a run on a photo the filter excludes does nothing and the node's report says why (`photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`). Queued runs never skip or repeat a photo as others finish. Two files whose names differ only in case or punctuation (`Family.jpg` and `family.png`) share one results folder; the report warns about it. QA Gate's **New seed & run** and **Approve & continue** run the same photo again, which `not finished` skips once it's saved or held, so switch to `every photo` to retake a photo.
+
 ### Output Names
 
 Generates consistent `filename_prefix` paths for save nodes so every output for a photo lands in `<folder>/<photo>/`. Final stages save at the top level, intermediate passes go into `work/`, web exports go into `web/`, and held batch results use the `<photo>_2_review` prefix.

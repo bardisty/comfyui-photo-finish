@@ -2,7 +2,7 @@
 
 [Back to README](../README.md)&emsp;[Node reference](nodes.md)
 
-[No diffusion or vision models](#no-diffusion-or-vision-models) (01, 03, 04, 08, 10)&emsp;[AI restoration and outpainting](#ai-restoration-and-outpainting) (02, 06, 07, 09, 11)&emsp;[Review, animate, and publish](#review-animate-and-publish) (05)
+[No diffusion or vision models](#no-diffusion-or-vision-models) (01, 03, 04, 08, 10)&emsp;[AI restoration and outpainting](#ai-restoration-and-outpainting) (02, 06, 07, 09, 11)&emsp;[Review, animate, and publish](#review-animate-and-publish) (05, 12)
 
 ## Running the examples
 
@@ -119,7 +119,9 @@ Color Only detects damage across roughly a third of the scan and pulls Fibo's re
 
 ![Four scans from the shoebox folder above their results: three auto-approved at 0.96+ and the Wallin family held for review at 0.53](images/shoebox.jpg)
 
-Instead of stopping on every photo, [QA Gate](nodes.md#qa-gate) auto-approves any result where every face is judged and scores `0.80` or higher (with none missing, added, or too small to judge) and saves the finished image and web files. Photos below that threshold, as well as photos with no detectable faces, are held back and routed through [Run If](nodes.md#run-if) into a separate review file while the batch keeps moving. In the sample folder, three portraits pass automatically at `0.96` or better, while the flaked Wallin family scan is set aside for review with one face at `0.53`.
+Instead of stopping on every photo, [QA Gate](nodes.md#qa-gate) auto-approves any result where every face is judged and scores `0.80` or higher (with none missing, added, or too small to judge) and saves the finished image and web files. Photos below that threshold, as well as photos with no detectable faces, are held back and routed through [Run If](nodes.md#run-if) into a separate review file while the batch keeps moving. In the sample folder, three portraits pass automatically at `0.96` or better, while the flaked Wallin family scan is set aside for review with one face at `0.53`. Approve held photos afterwards with [example 12](#12-approve-held-photos-from-a-batch), which doesn't sample them again.
+
+The loader's `only` is set to `not finished`, so a stopped or extended batch resumes where it left off: set `index` to 0 and queue the whole count again, and photos already saved or held finish at once without running anything.
 
 ### 09 Restore a damaged photo without colorizing it
 
@@ -162,3 +164,11 @@ Because video rendering and upscaling take time, the workflow pauses twice for r
 ![Selecting the mother's score of 0.97 in QA Gate, comparing her face before and after restoration, and returning to the family portrait](images/qa_gate.webp)
 
 At the end, [Web Export](nodes.md#web-export) writes matched before/after stills, a streamable MP4, a poster frame, and a JSON manifest.
+
+### 12 Approve held photos from a batch
+
+[12_approve_held_photos_from_a_batch.json](../examples/12_approve_held_photos_from_a_batch.json) is the review pass for [example 07](#07-restore-a-shoebox-of-photos). [Load Photo From Folder](nodes.md#load-photo-from-folder) runs with `only` set to `held for review`: it loads each photo QA Gate held back, along with its newest `_2_review` take, and skips the rest. The take goes straight into [QA Gate](nodes.md#qa-gate), so no models load and nothing is sampled again.
+
+![The flaked Wallin family scan beside its held take, approved in the review pass](../examples/12_approve_held_photos_from_a_batch.jpg)
+
+Press Run once per photo. A photo that wasn't held is skipped at once, with the reason in the loader's report. On a held photo, click the face scores to compare each face with the scan, then **Approve & continue** to save `_2_after` and the web files, or **Load image…** to pass on another take. Once a photo has `_2_after`, both this pass and example 07 skip it.

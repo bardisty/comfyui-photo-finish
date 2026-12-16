@@ -102,6 +102,8 @@ Requires [Fibo 2 Dev](https://huggingface.co/Comfy-Org/Fibo-2.0) and local [Qwen
 
 [05 Approve, animate and publish a restored photo](docs/examples.md#05-approve-animate-and-publish-a-restored-photo) ([JSON](examples/05_approve_animate_and_publish.json), ~9 min) walks through two interactive QA gates, a 768p-to-hi-res video pass, and web gallery export. It uses my [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) pack (v0.7.0+) and H3 models; the restored portrait is included in `examples/media/`, so Fibo 2 isn't needed.
 
+[12 Approve held photos from a batch](docs/examples.md#12-approve-held-photos-from-a-batch) ([JSON](examples/12_approve_held_photos_from_a_batch.json), seconds per photo) is the review pass for example 07: it loads each photo QA Gate held back with its saved take, so you approve it and write the final and web files without sampling again.
+
 <p align="center">
   <img src="docs/images/qa_gate.webp" width="500" alt="Selecting a face score in QA Gate, comparing before and after restoration, and returning to the group portrait">
 </p>
@@ -113,7 +115,7 @@ Requires [Fibo 2 Dev](https://huggingface.co/Comfy-Org/Fibo-2.0) and local [Qwen
 | :---: | :---: | :---: |
 | [![1974 faded slide before and after faded color print mode](docs/images/faded_color.jpg)](docs/examples.md#10-restore-the-color-of-a-faded-color-photo) | [![Four shoebox scans above their auto-approved and held results](docs/images/shoebox.jpg)](docs/examples.md#07-restore-a-shoebox-of-photos) | [![1917 studio portrait padded and extended on all four sides](docs/images/extend.jpg)](docs/examples.md#11-extend-a-tightly-cropped-photo) |
 
-> **[Browse all 11 before-and-after walkthroughs in the Examples guide →](docs/examples.md)**
+> **[Browse all 12 before-and-after walkthroughs in the Examples guide →](docs/examples.md)**
 > Includes faded prints, 1974 color slides, damage-mask blends, black-and-white repair, 4-side outpainting, shoebox batching, and animation.
 
 ## Nodes

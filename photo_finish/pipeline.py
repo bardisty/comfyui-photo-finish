@@ -48,11 +48,7 @@ class OutputNames(io.ComfyNode):
     @classmethod
     def execute(cls, photo_name, folder, image=None) -> io.NodeOutput:
         pid = photo_id(photo_name, image)
-        raw = folder.strip().replace("\\", "/")
-        if raw.startswith("/") or os.path.isabs(raw) or ":" in raw or ".." in [p.strip() for p in raw.split("/")]:
-            raise ValueError(f"Output Names: folder is a folder inside ComfyUI's output folder, such as photo_finish/family. "
-                             f"Full paths, drive letters, colons and .. aren't allowed; got {folder!r}")
-        root = "/".join(p for p in raw.split("/") if p.strip() not in ("", ".")) or "photo_finish"
+        root = delivery.output_subfolder(folder, "Output Names: folder")
         names = [f"{root}/{pid}/{pid}_{s}" for _, s in cls.STAGES] + [f"{root}/{pid}/work/{pid}_{s}" for _, s in cls.WORK]
         return io.NodeOutput(*names, pid, f"{root}/{pid}/web/{pid}", f"{root}/{pid}/{pid}_5_video_upscaled",
                              f"{root}/{pid}/{pid}_2_review", ui=_ui(_report(cls, [f"{root}/{pid}/"])))
@@ -66,18 +62,24 @@ class LoadPhotoFromFolder(io.ComfyNode):
         return io.Schema(
             node_id="PhotoFinishLoadPhotoFromFolder",
             display_name="Load Photo From Folder",
-            search_aliases=["batch", "folder", "shoebox", "load images", "next image", "photo finish"],
-            description="Loads one photo per run from a folder, in name order, so a queue of runs works through the folder one photo at a time. index goes up by one after each run. A text file next to a photo with the same name (photo.txt for photo.jpg) comes out as notes, e.g. for Fibo Edit Prompt's known facts.",
+            search_aliases=["batch", "folder", "shoebox", "load images", "next image", "review queue", "resume", "photo finish"],
+            description="Loads one photo per run from a folder, in name order, so a queue of runs works through the folder one photo at a time. index goes up by one after each run. A text file next to a photo with the same name (photo.txt for photo.jpg) comes out as notes, e.g. for Fibo Edit Prompt's known facts. only can skip photos the batch has already saved, or pick up the ones QA Gate held for review.",
             category=CATEGORY + "/pipeline",
             inputs=[
                 io.String.Input("folder", default="shoebox",
                                 tooltip="A folder inside ComfyUI's input folder (e.g. shoebox for ComfyUI/input/shoebox), or a full path. Blank: the input folder itself."),
                 io.Int.Input("index", default=0, min=0, max=100000, control_after_generate=io.ControlAfterGenerate.increment,
                              tooltip="Which photo, counting from 0 in name order. Leave it on increment and queue one run per photo."),
+                # optional, so API prompts saved before them still validate
+                io.Combo.Input("only", options=delivery.BATCH_ONLY, default="every photo", optional=True,
+                               tooltip="every photo: load each photo. not finished: skip photos already saved as _2_after or _2_review, to resume a batch. held for review: load only photos saved as _2_review and not yet as _2_after, with the held take. index still counts every photo in the folder, so a skipped photo's run does nothing."),
+                io.String.Input("output_folder", default="photo_finish", optional=True,
+                                tooltip="Where only looks for saved results: Output Names' folder, inside ComfyUI's output folder. Connect photo_name to Output Names so the names match."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="photo_name", tooltip="The file name without its extension, for Output Names."),
                      io.String.Output(display_name="notes", tooltip="The text file with the same name, or empty."),
-                     io.String.Output(display_name="report")],
+                     io.String.Output(display_name="report"),
+                     io.Image.Output(display_name="held_take", tooltip="With only on held for review: the newest result QA Gate held back (_2_review), for QA Gate's image, so nothing is sampled again. Otherwise nothing runs from it.")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,
         )
@@ -95,8 +97,33 @@ class LoadPhotoFromFolder(io.ComfyNode):
             raise FileNotFoundError(f"Load Photo From Folder: no photos in {path}")
         return path, names
 
+    @staticmethod
+    def _read(f):
+        import numpy as np
+        from PIL import ImageOps
+
+        im = ImageOps.exif_transpose(Image.open(f))
+        if im.mode.startswith("I"):                          # 16-bit scans
+            a = np.asarray(im, dtype=np.float32) / 65535
+            a = np.repeat(a[..., None], 3, -1) if a.ndim == 2 else a[..., :3]
+        else:
+            a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
+        return torch.from_numpy(a)[None]
+
     @classmethod
-    def fingerprint_inputs(cls, folder, index):
+    def _saved(cls, path, names, index, output_folder):
+        """Where Output Names puts this photo's results, and what's saved there. A name with no letters or digits gets
+        Output Names' code from the image, so the image is read for it."""
+        import folder_paths
+
+        root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
+        stem = os.path.splitext(names[index])[0]
+        pid = delivery.photo_slug(stem) or photo_id(stem, cls._read(os.path.join(path, names[index])))
+        photo_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"), pid)
+        return f"{root}/{pid}", photo_dir, delivery.saved_results(photo_dir, pid)
+
+    @classmethod
+    def fingerprint_inputs(cls, folder, index, only="every photo", output_folder="photo_finish"):
         try:
             path, names = cls._files(folder)
         except FileNotFoundError:
@@ -105,31 +132,51 @@ class LoadPhotoFromFolder(io.ComfyNode):
             return f"{folder}|{index}|done"
         f = os.path.join(path, names[index])
         notes = os.path.splitext(f)[0] + ".txt"
-        return f"{f}|{os.path.getmtime(f)}|{os.path.getmtime(notes) if os.path.isfile(notes) else ''}"
+        key = f"{f}|{os.path.getmtime(f)}|{os.path.getmtime(notes) if os.path.isfile(notes) else ''}"
+        if only == "every photo":
+            return key
+        try:   # re-run when a result is saved, so a cached run doesn't load a finished photo or an older take
+            where, photo_dir, saved = cls._saved(path, names, index, output_folder)
+        except ValueError:
+            return f"{key}|{only}|{output_folder}"
+        return "|".join([key, only, where] + [f"{n}:{os.path.getmtime(os.path.join(photo_dir, n))}"
+                                              for n in saved["after"] + saved["review"]])
 
     @classmethod
-    def execute(cls, folder, index) -> io.NodeOutput:
-        import numpy as np
-        from PIL import ImageOps
+    def execute(cls, folder, index, only="every photo", output_folder="photo_finish") -> io.NodeOutput:
+        from comfy_execution.graph_utils import ExecutionBlocker
 
         path, names = cls._files(folder)
         if index >= len(names):
             done = "the only photo is done" if len(names) == 1 else f"all {len(names)} photos are done (they're 0 to {len(names) - 1})"
             raise ValueError(f"Load Photo From Folder: {done}, and index is {index}. Set index back to 0 to start again.")
-        f = os.path.join(path, names[index])
-        im = ImageOps.exif_transpose(Image.open(f))
-        if im.mode.startswith("I"):                          # 16-bit scans
-            a = np.asarray(im, dtype=np.float32) / 65535
-            a = np.repeat(a[..., None], 3, -1) if a.ndim == 2 else a[..., :3]
-        else:
-            a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
-        stem = os.path.splitext(names[index])[0]
+        head, stem = f"photo {index + 1} of {len(names)}: {names[index]}", os.path.splitext(names[index])[0]
+        held, lines = ExecutionBlocker(None), []
+        if only != "every photo":
+            where, photo_dir, saved = cls._saved(path, names, index, output_folder)
+            pid = where.rsplit("/", 1)[1]
+            twins = [n for n in names if n != names[index] and delivery.photo_slug(os.path.splitext(n)[0]) == pid]
+            if twins:   # Family.jpg and family.png both become family, so they share one folder of results
+                lines.append(f"{', '.join(twins)} also saves to {where}/: rename one, or whichever finishes first counts for both")
+            skip = delivery.batch_skip(only, saved)
+            if skip:
+                found = saved["after"] or saved["review"]
+                lines[:0] = [f"{head}, {skip}, skipped",
+                             (f"saved: {where}/{found[-1]}" if found else f"nothing saved in {where}/")
+                             + ("; set only to held for review to approve it" if skip == "held for review" else "")]
+                rep_text = _report(cls, lines)
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 5, ui=_ui(rep_text))
+            if only == "held for review":
+                held = cls._read(os.path.join(photo_dir, saved["review"][-1]))
+                n = len(saved["review"])
+                lines.insert(0, f"held take: {where}/{saved['review'][-1]}" + (f" (the newest of {n})" if n > 1 else ""))
+        image = cls._read(os.path.join(path, names[index]))
         notes_path = os.path.join(path, stem + ".txt")
         notes = open(notes_path, encoding="utf-8-sig", errors="replace").read().strip() if os.path.isfile(notes_path) else ""
-        lines = [f"photo {index + 1} of {len(names)}: {names[index]} ({im.width}x{im.height})",
-                 f"notes: {stem}.txt" if notes else "no notes file"]
+        lines = [f"{head} ({image.shape[2]}x{image.shape[1]})",
+                 f"notes: {stem}.txt" if notes else "no notes file"] + lines
         rep_text = _report(cls, lines)
-        return io.NodeOutput(torch.from_numpy(a)[None], stem, notes, rep_text, ui=_ui(rep_text))
+        return io.NodeOutput(image, stem, notes, rep_text, held, ui=_ui(rep_text))
 
 
 def _preview_ref(image, cls, long_side=2560, size=None):
