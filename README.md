@@ -1,7 +1,7 @@
 <h1 id="top" align="center"><img src="docs/images/banner.png" alt="Photo Finish" width="100%"></h1>
 
 <p align="center">
-  <strong>Photo restoration and film grading for ComfyUI</strong><br>
+  <strong>Restore old photographs without losing the faces you recognize.</strong><br>
   <a href="#installation">Install</a>&emsp;
   <a href="#examples">12 workflows</a>&emsp;
   <a href="#nodes">17 nodes</a>&emsp;
@@ -9,7 +9,12 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-Use **Photo Finish** to straighten a print photographed through glass, correct faded colors, or give a smooth AI render the texture of 35mm film. The five **Smart** nodes measure each image first, so a scan that already has enough grain gets no extra grain.
+AI restoration can repair a damaged print and bring back color, but it can also redraw a familiar face. **Photo Finish** for ComfyUI combines the restoration's color and repairs with fine detail from the original scan. Built-in identity checks compare faces with the scan and flag possible changes for review.
+
+<p align="center">
+  <a href="docs/examples.md#02-restore-and-colorize-a-cabinet-card"><img src="docs/images/color_only.jpg" width="760" alt="Close-ups of the mother and child in the original scan, Fibo 2 restoration and Color Only result"></a><br>
+  <em>Compare the eyes and eyebrows across each row. Color Only brings back the scan's fine detail while keeping Fibo's color and repairs.</em>
+</p>
 
 <p align="center">
   <a href="docs/examples.md#02-restore-and-colorize-a-cabinet-card"><img src="docs/images/example_card.webp" width="39%" alt="A 1903 cabinet card of a mother and two children before and after colorization"></a>
@@ -142,7 +147,9 @@ Select a node below for settings and examples in the [node reference](docs/nodes
 
 ### Finishing
 
-Chain the nodes you need in the order below. Each reports what it measured and changed. Put **Smart Grain** last, after resizing.
+Use the five **Smart** nodes to correct faded colors or give a smooth AI render the texture of 35mm film. Each measures the image first, so a scan that already has enough grain gets no extra grain.
+
+Chain the nodes you need in the order below. Put **Smart Grain** last, after resizing.
 
 ![Five finishing nodes connected after Load Image, with settings and measurement reports](docs/images/node_finishing.webp)
 
@@ -160,11 +167,6 @@ Chain the nodes you need in the order below. Each reports what it measured and c
 </p>
 
 ### Restoration
-
-<p align="center">
-  <a href="docs/examples.md#02-restore-and-colorize-a-cabinet-card"><img src="docs/images/color_only.jpg" width="760" alt="Close-ups of the mother and child in the original scan, Fibo 2 restoration and Color Only result"></a><br>
-  <em>Look at the eyes and eyebrows in example 02. Color Only brings back the scan's fine detail while keeping Fibo's color and repairs.</em>
-</p>
 
 | Node | What it does |
 | --- | --- |
