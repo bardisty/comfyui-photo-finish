@@ -72,6 +72,39 @@ Sample photos go in `examples/media/`, which `.comfyignore` excludes from the Co
 
 ## Pull requests and releases
 
-Write the PR title as a short summary of the change, like `fix: handle 16-bit grayscale TIFFs in Load Photo From Folder`. GitHub pulls merged PR titles straight into the release notes.
+Write the PR title as a short summary of the change, like `fix: handle 16-bit grayscale TIFFs in Load Photo From Folder`. The GitHub release folds a list of merged PR titles under its notes.
 
 Leave `version` in `pyproject.toml` alone in feature and bug-fix PRs. Releases happen in a separate PR because merging a version bump to `main` triggers the workflows that tag `vX.Y.Z`, create the GitHub release, and publish to the Comfy Registry once tests pass.
+
+### Releases
+
+A release PR, titled `release: vX.Y.Z`, bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. The GitHub release's notes are that section, with GitHub's list of merged pull requests folded under it. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only.
+
+Write the section for people updating the pack: what they'll notice and what they have to do. Work from the bodies of the pull requests merged since the last release, `git diff --stat vPREVIOUS..HEAD`, and the example workflows that changed. Check the code when a pull request body and the code disagree. Don't copy pull request titles; GitHub's list already has them.
+
+```markdown
+## X.Y.Z: A few words on the main change
+
+### Before you update
+
+- What someone updating has to do: reload an example, download a model, rewire a node, or expect a changed default.
+- When there's nothing to do, say so: "Nothing to do. Saved workflows load and run as before."
+
+### New
+
+- **Node Name** does something new. Name the input in code font, and say how to use it.
+
+### Fixed
+
+- **Node Name** no longer does the wrong thing.
+```
+
+- `### Before you update` is required, and the check fails without it. Leave out New or Fixed when there's nothing to put in it.
+- Start each bullet with the node's name in bold. Say what users see, not how the code changed.
+- One bullet per node or feature, however many pull requests touched it.
+- Leave out fixes for bugs no release had, and changes users don't see, such as tests, CI and refactors.
+- Name examples by number. List an example under "Before you update" only when reloading it changes what it does.
+- Aim for about ten bullets.
+- The words after the version go into the release title (`vX.Y.Z: ...`), which shows in the release list and in GitHub's notification email.
+- Write links as full URLs. Relative links in `CHANGELOG.md` break on the release page.
+- Inside a section, use `###` and `####` headings. The next `##` heading ends the section.
