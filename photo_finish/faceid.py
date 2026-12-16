@@ -4,9 +4,12 @@ Faces are found with YuNet (kornia, pure PyTorch) and compared with FaceNet embe
 (InceptionResnetV1 trained on VGGFace2). Both images are compared in grayscale, so
 colorization itself doesn't count as a change; only the face's structure does.
 """
+import collections
 import hashlib
 import math
 import os
+import pickle
+import struct
 
 import torch
 import torch.nn.functional as F
@@ -162,6 +165,68 @@ class InceptionResnetV1(nn.Module):
 
 
 
+_LEGACY_MAGIC = 0x1950A86A20F9469CFC6C
+_LEGACY_PROTOCOL = 1001
+_LEGACY_DTYPES = {"FloatStorage": torch.float32, "DoubleStorage": torch.float64, "HalfStorage": torch.float16,
+                  "LongStorage": torch.int64, "IntStorage": torch.int32}
+
+
+def load_legacy_state_dict(path):
+    """Reads a state dict saved in torch's pre-1.6 format without running code from the file.
+
+    The FaceNet weights use that format, and torch 2.16 no longer opens it with weights_only=True.
+    Like weights_only, the unpickler accepts only an OrderedDict of plain tensors and refuses any
+    other global, so it stays safe without relying on the checksum.
+    """
+    dtypes = {}
+
+    def rebuild_tensor(storage, offset, size, stride, *_):
+        return ("tensor", storage, offset, tuple(size), tuple(stride))
+
+    class Unpickler(pickle.Unpickler):
+        def find_class(self, module, name):
+            if (module, name) == ("collections", "OrderedDict"):
+                return collections.OrderedDict
+            if (module, name) == ("torch._utils", "_rebuild_tensor_v2"):
+                return rebuild_tensor
+            if module == "torch" and name in _LEGACY_DTYPES:
+                return _LEGACY_DTYPES[name]
+            raise pickle.UnpicklingError(f"{module}.{name} isn't allowed in a weights file")
+
+        def persistent_load(self, pid):
+            if not (isinstance(pid, tuple) and len(pid) == 6 and pid[0] == "storage" and isinstance(pid[1], torch.dtype)
+                    and isinstance(pid[2], str) and pid[5] is None):
+                raise pickle.UnpicklingError("unexpected storage record in the weights file")
+            dtypes[pid[2]] = pid[1]
+            return pid[2]
+
+    def plain(f):
+        return Unpickler(f).load()
+
+    with open(path, "rb") as f:
+        if plain(f) != _LEGACY_MAGIC or plain(f) != _LEGACY_PROTOCOL or not plain(f).get("little_endian"):
+            raise RuntimeError(f"{path} isn't a little-endian legacy torch checkpoint")
+        obj = plain(f)
+        storages = {}
+        for key in plain(f):  # each storage: element count (int64), then the raw little-endian data
+            dtype = dtypes[key]
+            (numel,) = struct.unpack("<q", f.read(8))
+            data = f.read(numel * dtype.itemsize)
+            if len(data) != numel * dtype.itemsize:
+                raise RuntimeError(f"{path} is truncated")
+            storages[key] = torch.frombuffer(bytearray(data), dtype=dtype) if numel else torch.zeros(0, dtype=dtype)
+    if not isinstance(obj, collections.OrderedDict):
+        raise RuntimeError(f"{path} doesn't hold a state dict")
+
+    state = collections.OrderedDict()
+    for name, rec in obj.items():
+        if not (isinstance(rec, tuple) and len(rec) == 5 and rec[0] == "tensor" and rec[1] in storages):
+            raise RuntimeError(f"{path}: {name} isn't a tensor")
+        _, key, offset, size, stride = rec
+        state[name] = storages[key].as_strided(size, stride, offset)
+    return state
+
+
 _cache = {}
 
 
@@ -180,7 +245,7 @@ def _embedder(device):
         if digest != WEIGHTS_SHA256:
             raise RuntimeError(f"FaceNet weights at {path} don't match the expected checksum; delete the file to re-download.")
         model = InceptionResnetV1()
-        state = torch.load(path, map_location="cpu", weights_only=True)
+        state = load_legacy_state_dict(path)
         model.load_state_dict({k: v for k, v in state.items() if not k.startswith("logits.")}, strict=True)
         _cache["facenet"] = model.eval()
     return _cache["facenet"].to(device)
