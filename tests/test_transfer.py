@@ -358,3 +358,97 @@ def test_print_tone_tints_a_padded_band_by_its_lightness(seed, curve, side):
     ok = d[inner].abs() < 0.15
     assert (lab[..., 1][inner] - (a0 + a1 * d[inner]))[ok].abs().max() < 0.006
     assert (lab[..., 2][inner] - (b0 + b1 * d[inner]))[ok].abs().max() < 0.006
+
+
+def padded(h, w, seed, sides, band=16):
+    """A grainy scan padded with flat gray on `sides`, and a clean colorized result with a generated margin."""
+    clean = bw_photo(h, w, seed)
+    grain = 0.12 * (torch.rand(h, w, 1, generator=torch.Generator().manual_seed(seed % 997)) - 0.5)
+    original = (clean + grain).clamp(0, 1).expand(h, w, 3).contiguous()
+    colorized = tint(clean, 0.02, 0.01)
+    views = {"top": (slice(0, band), slice(None)), "bottom": (slice(h - band, h), slice(None)),
+             "left": (slice(None), slice(0, band)), "right": (slice(None), slice(w - band, w))}
+    for s in sides:
+        original[views[s]] = 0.5
+    return original, colorized
+
+
+def hf_rows(img):
+    """Mean high-frequency energy of each row of OKLab L."""
+    L = L_of(img)
+    smooth = T._box(L[None], 1)[0]
+    return (L - smooth).abs().mean(1)
+
+
+@given(SEED, st.sampled_from([0.0, 1.0]))
+def test_no_padding_means_no_edge_fade(seed, remove_damage):
+    original, colorized = padded(96, 96, seed, ())
+    a, ma, ia = T.color_only(original, colorized, remove_damage=remove_damage)
+    b, mb, ib = T.color_only(original, colorized, remove_damage=remove_damage, edge_transition=3.0)
+    assert torch.equal(a, b) and ib["edge"] is None
+    assert (ma is None and mb is None) or torch.equal(ma, mb)
+
+
+@given(SEED, st.sampled_from([10.0, 20.0]))
+def test_texture_rises_smoothly_from_a_padded_edge(seed, pct):
+    h, w, band = 160, 128, 16
+    original, colorized = padded(h, w, seed, ("top",), band)
+    plain, _, _ = T.color_only(original, colorized)
+    out, _, info = T.color_only(original, colorized, edge_transition=pct)
+    width = info["edge"]["px"]
+    assert info["edge"]["sides"] == ["top"] and width == round(pct / 100 * w)
+    # the opposite, unpadded edge is untouched
+    assert torch.equal(out[band + width + 1:], plain[band + width + 1:])
+    # the scan's grain comes back gradually over the transition: weak at the edge, full beyond, rising in between.
+    # Measured above the clean colorized image's own fine detail.
+    base = hf_rows(T.color_only(original, colorized, original_detail=0.0)[0])
+    e, full = hf_rows(out) - base, hf_rows(plain) - base
+    rel = (e / full)[band + 2:band + width + 1]
+    assert rel[0] < 0.35 and rel[-1] > 0.9
+    win = torch.nn.functional.avg_pool1d(rel[None, None], 5, 1)[0, 0]      # rows are noisy; compare a running mean
+    assert (win[1:] >= win[:-1] - 0.08).all()
+
+
+@given(SEED, st.sampled_from([10.0, 20.0]))
+def test_edge_fade_and_damage_removal_combine_without_overshoot(seed, pct):
+    h, w, band = 128, 128, 16
+    original, colorized = padded(h, w, seed, ("left",), band)
+    plain, plain_mask, _ = T.color_only(original, colorized, remove_damage=1.0)
+    out, mask, info = T.color_only(original, colorized, remove_damage=1.0, edge_transition=pct)
+    assert torch.equal(mask, plain_mask)               # the damage output is still only damage
+    L_col = F.interpolate(L_of(colorized)[None, None], size=out.shape[:2], mode="bicubic", align_corners=False)[0, 0]
+    # the stronger of the two pulls wins, so lightness moves toward the colorized image and never past it
+    assert ((L_of(out) - L_col).abs() <= (L_of(plain) - L_col).abs() + 2e-3).all()
+
+
+@given(SEED, st.sets(st.sampled_from(["top", "bottom", "left", "right"]), min_size=1))
+def test_only_padded_sides_fade(seed, sides):
+    h, w, band = 128, 128, 16
+    original, colorized = padded(h, w, seed, sides, band)
+    plain, _, _ = T.color_only(original, colorized)
+    out, _, info = T.color_only(original, colorized, edge_transition=10.0)
+    assert set(info["edge"]["sides"]) == sides
+    reach = band + info["edge"]["px"] + 1
+    untouched = torch.ones(h, w, dtype=torch.bool)
+    for s in sides:
+        untouched[{"top": (slice(0, reach), slice(None)), "bottom": (slice(h - reach, h), slice(None)),
+                   "left": (slice(None), slice(0, reach)), "right": (slice(None), slice(w - reach, w))}[s]] = False
+    assert torch.equal(out[untouched], plain[untouched])
+
+
+@given(SEED, st.sampled_from([0.0, 1.0]))
+def test_protect_mask_stops_the_edge_fade(seed, remove_damage):
+    h, w, band = 128, 128, 16
+    original, colorized = padded(h, w, seed, ("top",), band)
+    protect = rect(h, w, band, 40, band + 30, 90)
+    plain, _, _ = T.color_only(original, colorized, remove_damage=remove_damage, protect_mask=protect)
+    out, _, _ = T.color_only(original, colorized, remove_damage=remove_damage, protect_mask=protect, edge_transition=15.0)
+    inside = (slice(band + 3, band + 30), slice(43, 87))   # clear of the 0.4% padding feather
+    assert torch.allclose(out[inside], plain[inside], atol=1e-6)
+    assert not torch.allclose(out[band + 3:band + 10, :30], plain[band + 3:band + 10, :30], atol=1e-3)
+
+
+def test_a_face_at_a_padded_edge_keeps_the_scan():
+    ramp, kept = T.edge_ramp((100, 100), {"top": 10}, 20, [{"box": (40.0, 12.0, 60.0, 36.0)}, {"box": (40.0, 70.0, 60.0, 90.0)}])
+    assert kept == 1                                 # the face far from the edge doesn't count
+    assert ramp[10, 5] == 1 and ramp[10, 50] == 0 and ramp[40, 5] == 0

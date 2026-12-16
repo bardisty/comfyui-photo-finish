@@ -363,6 +363,8 @@ class ColorOnly(io.ComfyNode):
                               tooltip="Draw on the original scan (for example with the mask editor on Load Image). The colorized image's detail is used here, as if it were damage the detector found. Works with remove_damage off, for purely manual repairs."),
                 io.Mask.Input("protect_mask", optional=True,
                               tooltip="Draw on the original scan. The scan's detail is kept here, whatever remove_damage or repair_mask would take, and a face you protect isn't taken whole from the colorized image."),
+                io.Float.Input("edge_transition", default=3.0, min=0.0, max=20.0, step=0.5, optional=True, advanced=True,
+                               tooltip="When the original is padded for outpainting: near the padded sides, the scan's grain and paper texture fade out over this distance (percent of the short side), so the new margins join the scan without a seam. Faces near the edge keep the scan's detail when remove_damage is on, and so does anything under protect_mask. 0 = off."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="report"),
                      io.Mask.Output(display_name="damage", tooltip="Where the result took the colorized image's detail: found damage and repair_mask, minus protect_mask (empty when remove_damage is off and repair_mask isn't connected).")],
@@ -372,14 +374,18 @@ class ColorOnly(io.ComfyNode):
 
     @classmethod
     def execute(cls, original, colorized, detail_size, original_detail=1.0, remove_damage=False,
-                damage_sensitivity=1.0, color=None, repair_mask=None, protect_mask=None) -> io.NodeOutput:
+                damage_sensitivity=1.0, color=None, repair_mask=None, protect_mask=None,
+                edge_transition=0.0) -> io.NodeOutput:
+        # edge_transition: API prompts saved before it run without the fade. UI workflows saved before it get the
+        # widget's default (3) from the frontend, so padded originals there now fade: the seam was the bug.
         device = comfy.model_management.get_torch_device()
         mode = {cls.COLORS[1]: "none", cls.COLORS[2]: "print tone"}.get(color, "colorized")
         first = lambda m: None if m is None else m[0].to(device, torch.float32)  # a MASK is [B, H, W]
         out, mask, info = transfer.color_only(original[0, ..., :3].to(device, torch.float32),
                                               colorized[0, ..., :3].to(device, torch.float32), detail_size, original_detail,
                                               damage_sensitivity if remove_damage else 0.0, color=mode,
-                                              repair_mask=first(repair_mask), protect_mask=first(protect_mask))
+                                              repair_mask=first(repair_mask), protect_mask=first(protect_mask),
+                                              edge_transition=edge_transition)
         x, y, w, h = info["region"]
         lines = []
         for name, note in info["mask_notes"].items():
@@ -403,6 +409,13 @@ class ColorOnly(io.ComfyNode):
                      + (f", shift {info['shift_px'][0]:+d},{info['shift_px'][1]:+d} px" if any(info["shift_px"]) else ""))
         if info["padding"]:
             lines.append("padded band filled from the colorized image")
+        if info["edge"]:
+            e = info["edge"]
+            lines.append(f"the scan's texture fades out over {e['px']} px from the padded {', '.join(e['sides'])} "
+                         f"side{'s' if len(e['sides']) > 1 else ''}")
+            if e["faces_kept"]:
+                n = e["faces_kept"]
+                lines.append(f"{n} face{'s' if n > 1 else ''} near a padded side kept the scan's detail up to the edge")
         if mode == "none":
             lines.append("color: none (black and white)")
         elif mode == "print tone":
