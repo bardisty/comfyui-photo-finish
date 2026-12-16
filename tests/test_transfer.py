@@ -452,3 +452,50 @@ def test_a_face_at_a_padded_edge_keeps_the_scan():
     ramp, kept = T.edge_ramp((100, 100), {"top": 10}, 20, [{"box": (40.0, 12.0, 60.0, 36.0)}, {"box": (40.0, 70.0, 60.0, 90.0)}])
     assert kept == 1                                 # the face far from the edge doesn't count
     assert ramp[10, 5] == 1 and ramp[10, 50] == 0 and ramp[40, 5] == 0
+
+
+def test_a_face_taken_whole_at_a_padded_edge_is_not_also_kept():
+    h, w, band = 128, 128, 16
+    original, colorized = padded(h, w, 3, ("top",), band)
+    face = {"box": (40.0, band + 2.0, 80.0, band + 42.0), "eyes": ((52.0, band + 16.0), (68.0, band + 16.0)), "score": 1.0}
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(faceid, "detect", lambda img, **kw: [face])
+        repair = rect(h, w, band, 36, band + 46, 84)       # the whole face drawn over: taken whole
+        _, _, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=repair, edge_transition=15.0)
+        assert info["faces_taken_whole"] == 1 and info["edge"]["faces_kept"] == 0
+        _, _, info = T.color_only(original, colorized, remove_damage=1.0, edge_transition=15.0)
+        assert info["faces_taken_whole"] == 0 and info["edge"]["faces_kept"] == 1
+
+
+def test_protection_applies_once_when_a_face_is_taken_whole():
+    h, w = 128, 128
+    original, clean = specked(h, w, 7)
+    colorized = tint(clean, 0.02, 0.02)
+    face = {"box": (48.0, 48.0, 112.0, 112.0), "eyes": ((66.0, 70.0), (94.0, 70.0)), "score": 1.0}
+    corner = rect(h, w, 0, 0, 32, 32)
+    protect = 0.4 * rect(h, w, 0, 0, 40, 40)                # partly protected, far from the face
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(faceid, "detect", lambda img, **kw: [face])
+        _, kept, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=corner, protect_mask=protect)
+        assert info["faces_taken_whole"] == 0
+        _, mask, info = T.color_only(original, colorized, remove_damage=1.0, protect_mask=protect,
+                                     repair_mask=torch.maximum(corner, rect(h, w, 48, 48, 112, 112)))
+        assert info["faces_taken_whole"] == 1
+    assert torch.allclose(mask[8:20, 8:20], kept[8:20, 8:20], atol=1e-5)   # 0.6 in both, not 0.36 once a face is lost
+
+
+def test_a_face_taken_whole_can_tip_its_damaged_neighbor_over_as_before():
+    # faces are judged in order, each on the mask with the earlier lost faces' ellipses in it (as in 0.3.1)
+    h, w = 128, 160
+    original = bw_photo(h, w, 5)
+    colorized = tint(original, 0.02, 0.02)
+    a = {"box": (20.0, 40.0, 60.0, 80.0), "eyes": ((32.0, 55.0), (48.0, 55.0)), "score": 1.0}
+    b = {"box": (62.0, 40.0, 102.0, 80.0), "eyes": ((74.0, 55.0), (90.0, 55.0)), "score": 1.0}
+    near_half_of_b = rect(h, w, 40, 84, 80, 102)               # under half of b's box, on the side away from a
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(faceid, "detect", lambda img, **kw: [a, b])
+        _, _, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=near_half_of_b)
+        assert info["faces_taken_whole"] == 0
+        _, _, info = T.color_only(original, colorized, remove_damage=1.0,
+                                  repair_mask=torch.maximum(near_half_of_b, rect(h, w, 40, 20, 80, 60)))
+        assert info["faces_taken_whole"] == 2                    # a's ellipse reaches into b, so b goes too

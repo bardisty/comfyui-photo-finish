@@ -41,6 +41,13 @@ def face_summary(faces, small, min_face, ok_above, check_above):
     return lines, lowest
 
 
+def override_applies(bound, original_key):
+    """Whether an image loaded with QA Gate's Load image… still applies: it was loaded for the original with fingerprint
+    `bound`, so a different original (the next photo of a batch) sets it aside. An unbound one (saved before 0.4.0) or a
+    gate without original keeps it, as before."""
+    return not bound or original_key is None or bound == original_key
+
+
 def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0, lowest=1.0):
     """QA Gate's decision for one image.
 
@@ -59,7 +66,8 @@ def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0
     auto = bool(auto_approve_faces > 0 and lowest is not None and lowest >= auto_approve_faces
                 and not unmatched and not small)   # a face too small to judge wasn't checked, so it can't pass
     state = "override" if override else "approved" if approval == key else "auto" if auto else "waiting"
-    head = [{"override": f"using the loaded image {os.path.basename(override)}",
+    name = os.path.basename(override.replace("\\", "/"))   # a file name, whichever separator the path used
+    head = [{"override": f"using the loaded image {name}",
              "approved": "approved", "auto": f"auto-approved: every face scores {auto_approve_faces:.2f} or more",
              "waiting": "waiting for approval: everything after this node is on hold"}[state]]
     why = []
@@ -67,12 +75,19 @@ def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0
         if faces is None:
             why = ["auto_approve_faces needs original connected to score faces"]
         else:
+            # lowest is 0 when a face is missing or added; the score reason is about the faces that have a score
+            scored = [f["similarity"] for f in faces if f["similarity"] is not None]
             why = (["a face is missing or added"] if unmatched else []) \
-                + ([f"a face scores under {auto_approve_faces:.2f}"] if lowest is not None and lowest < auto_approve_faces else []) \
+                + ([f"a face scores under {auto_approve_faces:.2f}"] if scored and min(scored) < auto_approve_faces else []) \
                 + ([f"{small} face{'s are' if small > 1 else ' is'} too small to judge, so check by eye (or lower min_face)"] if small else []) \
                 or ["no face could be judged"]
         head.append("held for you: " + "; ".join(why))
     return {"state": state, "approved": state != "waiting", "lowest": lowest, "head": head, "why": why}
+
+
+# the keys details() writes; Web Export keeps only these from its details input, so the manifest's qa is only ever QA Gate's
+DETAIL_KEYS = ("state", "auto_approve_faces", "ok_above", "check_above", "lowest", "faces", "faces_too_small", "min_face",
+               "held_because", "override")
 
 
 def details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override="", size=None):

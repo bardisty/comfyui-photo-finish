@@ -2,7 +2,7 @@
  "id": "318ec174-6434-4cc6-a440-1d05968ff675",
  "revision": 0,
  "last_node_id": 35,
- "last_link_id": 49,
+ "last_link_id": 50,
  "nodes": [
   {
    "id": 1,
@@ -3864,6 +3864,24 @@
      "pos": null,
      "slot_index": null,
      "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "qa",
+     "locked": null,
+     "name": "qa",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      50
+     ]
     }
    ],
    "title": "QA Gate: approve the restoration",
@@ -4141,6 +4159,20 @@
       "name": "video_crf"
      },
      "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "details",
+     "locked": null,
+     "name": "details",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "link": 50
     }
    ],
    "outputs": [
@@ -4836,6 +4868,14 @@
    13,
    1,
    "CLIP"
+  ],
+  [
+   50,
+   29,
+   5,
+   31,
+   10,
+   "STRING"
   ]
  ],
  "floatingLinks": null,

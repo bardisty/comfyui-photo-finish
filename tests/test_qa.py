@@ -166,3 +166,21 @@ def test_details_are_plain_json_with_three_decimal_scores(faces, small, threshol
     for f in out["faces"]:
         assert f["score"] is None or f["score"] == round(f["score"], 3)
     assert out["state"] in ("auto", "held") and (out["state"] == "held") == bool(out["held_because"] or threshold == 0)
+
+
+def test_details_write_exactly_the_keys_web_export_keeps():
+    assert tuple(details([face(0.9)])) == qa.DETAIL_KEYS
+    assert tuple(details(None)) == qa.DETAIL_KEYS
+
+
+def test_a_loaded_image_counts_only_for_the_photo_it_was_loaded_for():
+    assert qa.override_applies("abc", "abc")
+    assert not qa.override_applies("abc", "def")        # the batch's next photo: set aside
+    assert qa.override_applies("", "def")               # loaded before 0.4.0, not bound: kept as before
+    assert qa.override_applies("abc", None)             # no original connected: nothing to tell photos apart
+
+
+def test_a_missing_face_beside_passing_faces_is_held_for_that_alone():
+    d = run([face(0.99), face(0.95), face(note=qa.MISSING)])
+    assert not d["approved"] and d["lowest"] == 0.0
+    assert d["why"] == ["a face is missing or added"]
