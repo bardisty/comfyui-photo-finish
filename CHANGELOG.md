@@ -2,6 +2,22 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
+## 0.4.1: Face checks work on torch 2.16, and Smart Halation glows in each highlight's color
+
+### Before you update
+
+- **Smart Halation** now tints its glow with each highlight's own color by default. Saved workflows that don't set the new `glow_color` input, including copies of example 03 saved before 0.4.1, switch to the new look. To keep the old red-orange glow, set `glow_color` to `red-orange` or reload example 03, which now selects it.
+- Everything else loads and runs as before.
+
+### New
+
+- **Smart Halation** adds a `glow_color` input. The default, `source color`, spreads each highlight's own color into the darker areas around it, so cool lights glow cool, nearby glows blend where they overlap, and white highlights stay neutral. Choose `red-orange` for the traditional film halation. See the [Smart Halation reference](https://github.com/bardisty/comfyui-photo-finish/blob/main/docs/nodes.md#smart-halation).
+
+### Fixed
+
+- **Face Identity Check** and **QA Gate** no longer fail on torch 2.16, which can't open the FaceNet weights file the way earlier versions did. The weights are still checked against their SHA-256 digest and read without running any code from the file. See the [security notes](https://github.com/bardisty/comfyui-photo-finish/blob/main/SECURITY.md).
+- **Perspective Correct** no longer pulls an automatic crop inward on low-contrast rotated prints, where texture inside the photo could be mistaken for its edge.
+
 ## 0.4.0: Batch review, auto corner detection, and Color Only masks
 
 ### Before you update
