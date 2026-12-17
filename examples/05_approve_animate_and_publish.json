@@ -366,7 +366,8 @@
    "title": "Change: crop the scan (corners from example 02)",
    "properties": {
     "Node name for S&R": "PhotoFinishPerspectiveCorrect",
-    "cnr_id": "photo-finish"
+    "cnr_id": "photo-finish",
+    "corner_pin_set_on": "mother_and_children_1903.jpg"
    },
    "widgets_values": [
     "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",

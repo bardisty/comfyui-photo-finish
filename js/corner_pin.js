@@ -15,15 +15,20 @@ const AUTO_HINTS = {
   found: "Orange: the corners found on the last run. The handles are only the fallback",
   fallback: "Nothing found on the last run, so these handles were used",
 };
+// node property: the source file the handles were placed on, saved with the workflow
+const SET_ON = "corner_pin_set_on";
+const OTHER_PHOTO = "Corners set on another photo. Drag them or press Reset.";
 
 // ComfyUI's own error red is too dark to read on its dark node, so pick by the theme's text color
-function errorColor() {
+function darkTheme() {
   const ctx = document.createElement("canvas").getContext("2d");
   ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--fg-color").trim() || "#ffffff";
   const hex = String(ctx.fillStyle); // the canvas normalizes any CSS color to #rrggbb
   const sum = [1, 3, 5].reduce((s, i) => s + parseInt(hex.slice(i, i + 2), 16), 0);
-  return sum > 382 ? "#ff8a80" : "#c62828"; // light text means a dark theme
+  return sum > 382; // light text means a dark theme
 }
+const errorColor = () => (darkTheme() ? "#ff8a80" : "#c62828");
+const warnColor = () => (darkTheme() ? "#ffca28" : "#8a5d00");
 
 function parse(v) {
   try {
@@ -262,6 +267,23 @@ function createEditor(node, inputName) {
     if (detected?.mode !== mode || !ranOn(detected)) return { state: "waiting", mode };
     return detected.corners ? { state: "found", mode, corners: detected.corners } : { state: "fallback", mode };
   };
+  // The corners stay put when Load Image picks another photo, also from the Parameters panel, where the editor isn't
+  // shown: a re-scan with the same framing keeps them. So the editor records the file they were placed on (when a
+  // handle is dragged or clicked, moved with the keys, or reset) and says so when manual corners meet another file.
+  // A source that isn't a file, or a workflow saved without the record, gets no warning.
+  const sourceFile = () => fileWidget(sourceNode(node))?.value ?? null;
+  const markSetOn = () => {
+    node.properties ??= {};
+    const file = sourceFile();
+    if (file) node.properties[SET_ON] = file;
+    else delete node.properties[SET_ON];
+  };
+  const setOnOther = () => {
+    const mode = node.widgets?.find((w) => w.name === "corners_mode")?.value;
+    const saved = node.properties?.[SET_ON];
+    const file = sourceFile();
+    return (mode == null || mode === "manual") && !!saved && !!file && saved !== file && serialize(pts) !== serialize(FULL);
+  };
 
   const root = document.createElement("div");
   root.style.cssText = "display:flex;flex-direction:column;gap:4px;width:100%;height:100%;min-height:260px;";
@@ -354,11 +376,13 @@ function createEditor(node, inputName) {
     ctx.fill("evenodd");
     ctx.restore();
 
-    // red, and no grid (the mapping folds over itself), when the server would refuse these corners
+    // red, and no grid (the mapping folds over itself), when the server would refuse these corners; amber when they were
+    // placed on another photo
+    const other = valid && !(focused && keyMode) && setOnOther();
     hint.textContent = !valid ? "These corners can't outline a print: put each handle on its own corner"
       : focused && keyMode ? `Arrow keys move the ${CORNER_NAMES[sel]} corner (Shift: faster); 1 to 4 pick a corner`
-      : auto ? AUTO_HINTS[auto.state] : HINT;
-    hint.style.color = valid ? "" : errorColor();
+      : other ? OTHER_PHOTO : auto ? AUTO_HINTS[auto.state] : HINT;
+    hint.style.color = !valid ? errorColor() : other ? warnColor() : "";
     hint.title = hint.textContent; // the full text, when the line is cut short
     const H = D ? homography(D) : valid ? homography(Q) : null;
     if (H) {
@@ -499,6 +523,7 @@ function createEditor(node, inputName) {
     drag = -1;
     hover = nearest(local(e));
     canvas.style.cursor = hover >= 0 ? "grab" : "crosshair";
+    markSetOn();
     draw();
     commit();
   };
@@ -525,12 +550,13 @@ function createEditor(node, inputName) {
     ];
     draw();
     clearTimeout(keyCommit);
-    keyCommit = setTimeout(() => { reorder(pts[sel]); draw(); commit(); }, 250);
+    keyCommit = setTimeout(() => { reorder(pts[sel]); markSetOn(); draw(); commit(); }, 250);
   });
   reset.addEventListener("pointerdown", (e) => e.stopPropagation());
   reset.addEventListener("click", (e) => {
     e.stopPropagation();
     pts = FULL.map((q) => [...q]);
+    markSetOn();
     draw();
     commit();
   });
@@ -625,7 +651,7 @@ function createEditor(node, inputName) {
   }
 
   // follow the source image as it changes (new file picked, new run)
-  let lastAuto = null;
+  let lastState = null;
   const timer = setInterval(() => {
     if (!box.isConnected && !node.graph) { clearInterval(timer); return; }
     const u = sourceUrl(node);
@@ -642,8 +668,8 @@ function createEditor(node, inputName) {
     }
     detected = app.nodeOutputs?.[String(node.id)]?.corner_pin_detected?.[0] ?? null;
     showingRunSource = !!url && url === runSourceUrl(node);
-    const auto = JSON.stringify(autoState()); // a new run's result, or corners_mode changed
-    if (auto !== lastAuto) { lastAuto = auto; draw(); }
+    const state = JSON.stringify([autoState(), setOnOther()]); // a new run's result, corners_mode or the photo changed
+    if (state !== lastState) { lastState = state; draw(); }
     const text = !img ? "" : [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n");
     if (report.textContent !== text) { report.textContent = text; report.title = text; }
     syncPreview().catch((err) => console.warn("[PhotoFinish] corner pin preview:", err));

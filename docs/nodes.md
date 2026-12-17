@@ -100,6 +100,8 @@ Add grain mainly in the midtones. The node measures fine noise in the flattest a
 
 Connect **Load Image** directly to preview the print and drag the four handles before running. With another input node, run once to see the photo. **Reset** returns the handles to the full frame.
 
+The handles stay where they are when Load Image picks another photo, so a re-scan with the same framing keeps its corners. In `manual` mode, an amber line under the editor says when the corners were set on a different file. It goes when you drag a handle or press **Reset**.
+
 <p align="center">
   <img src="images/corner_pin.webp" width="720" alt="Setting the four corners inside a frame and previewing the straightened print">
 </p>

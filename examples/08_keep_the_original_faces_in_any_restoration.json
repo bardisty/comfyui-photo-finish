@@ -161,7 +161,8 @@
    "showAdvanced": null,
    "properties": {
     "Node name for S&R": "PhotoFinishPerspectiveCorrect",
-    "cnr_id": "photo-finish"
+    "cnr_id": "photo-finish",
+    "corner_pin_set_on": "mother_and_children_1903.jpg"
    },
    "inputs": [
     {
