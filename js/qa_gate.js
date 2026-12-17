@@ -106,11 +106,36 @@ const nodeName = (n) => n.title || n.type;
 let queueRemaining = 0;
 api.addEventListener("status", (e) => { queueRemaining = e.detail?.exec_info?.queue_remaining ?? 0; });
 
+const rootOf = (g) => g?.rootGraph ?? g;
+
 // Whether the node is in the workflow open now. Each workflow tab keeps its own graph, and its nodes and panels live on
 // in the background (onRemoved isn't called), ready for when the tab comes back.
 function inOpenWorkflow(node) {
   const g = node.graph;
-  return !!g && (g.rootGraph ?? g) === (app.rootGraph ?? app.graph);
+  return !!g && rootOf(g) === rootOf(app.rootGraph ?? app.graph);
+}
+
+// The workflow each run was queued from, as its root graph. The server's `executed` message names only a node id, and
+// examples 06, 09 and 11 all give their gate id 29, so without this a gate in a background tab would take in another
+// workflow's run. The frontend's node.onExecuted does check the workflow, but only reaches a node whose workflow is
+// open: a gate whose run finished while you were on another tab would come back showing nothing.
+const queuedFrom = new Map();
+const queuePrompt = api.queuePrompt;
+api.queuePrompt = async function () {
+  const graph = rootOf(app.rootGraph ?? app.graph);  // the workflow open as the prompt goes to the server
+  const res = await queuePrompt.apply(this, arguments);
+  if (res?.prompt_id) {
+    queuedFrom.set(res.prompt_id, graph);
+    if (queuedFrom.size > 500) queuedFrom.delete(queuedFrom.keys().next().value);
+  }
+  return res;
+};
+
+// Whether a run's result is for this gate: the run was queued from the gate's workflow. A run this page didn't queue
+// (one queued before a reload), or one whose result beat the queue's reply, goes to the workflow open now.
+function ownsRun(node, promptId) {
+  const from = queuedFrom.get(promptId);
+  return from ? from === rootOf(node.graph) : inOpenWorkflow(node);
 }
 
 // Whether the whole node is in view on the canvas, so its banner shows that the run stopped without a toast.
@@ -168,18 +193,20 @@ async function queue() {
 // photo or a new take. Put each one back to the value the reviewed run used, from the server's history, hold it
 // fixed for this one queue, then restore the moved-on values for the next ordinary Run. Widgets in `except` (the
 // seeds New seed & run just changed) keep their new values.
-async function queueReplay(promptId, gateId, except = new Set()) {
+const shownFile = (q) => (q?.video ?? q?.result)?.filename;
+async function queueReplay(promptId, gateId, shown, except = new Set()) {
   const held = [];
   try {
     let prompt = null;
     if (promptId) {
       const r = await api.fetchApi(`/history/${encodeURIComponent(promptId)}`);
       prompt = r.ok ? (await r.json())?.[promptId]?.prompt?.[2] : null;
-    } else {
-      // after a reload the panel no longer knows its run: take the latest one in which this gate ran
-      const r = await api.fetchApi("/history?max_items=32");
+    } else if (shownFile(shown)) {
+      // after a reload the panel no longer knows its run: find the one whose result it shows. Not just the latest run
+      // through a gate with this id, which can be another workflow's
+      const r = await api.fetchApi("/history?max_items=64");
       const runs = r.ok ? Object.values(await r.json()) : [];
-      prompt = runs.filter((h) => h?.outputs?.[String(gateId)]).at(-1)?.prompt?.[2] ?? null;
+      prompt = runs.filter((h) => shownFile(h?.outputs?.[String(gateId)]?.qa?.[0]) === shownFile(shown)).at(-1)?.prompt?.[2] ?? null;
     }
     for (const n of prompt ? app.graph._nodes : []) {
       const inputs = prompt[String(n.id)]?.inputs;
@@ -524,7 +551,7 @@ function createPanel(node, inputName) {
     note.textContent = "";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try { await queueReplay(promptId, node.id); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
+    try { await queueReplay(promptId, node.id, info); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
   });
   retryBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
@@ -544,7 +571,7 @@ function createPanel(node, inputName) {
     state = "running";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try { await queueReplay(promptId, node.id, new Set(targets.map((c) => c.widget))); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
+    try { await queueReplay(promptId, node.id, info, new Set(targets.map((c) => c.widget))); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
   });
 
   loadBtn.addEventListener("click", (e) => {
@@ -557,7 +584,7 @@ function createPanel(node, inputName) {
       note.textContent = "Run the workflow first: in a batch, a loaded image is tied to the photo it replaces.";
       return;
     }
-    picking = { prompt: promptId, key: moves ? lastOriginalKey : "" };
+    picking = { prompt: promptId, shown: info, key: moves ? lastOriginalKey : "" };
     picker.click();
   });
   picker.addEventListener("change", async () => {
@@ -590,7 +617,7 @@ function createPanel(node, inputName) {
       note.textContent = `Using ${f.name}; running the rest of the workflow.`;
       render();
       app.graph.setDirtyCanvas(true, true);
-      await queueReplay(pick.key ? pick.prompt : promptId, node.id);
+      await queueReplay(pick.key ? pick.prompt : promptId, node.id, pick.key ? pick.shown : info);
     } catch (err) {
       note.textContent = `Couldn't load the image: ${err.message ?? err}`;
     }
@@ -669,7 +696,7 @@ function createPanel(node, inputName) {
   }
   const onExecuted = (e) => {
     const d = e.detail;
-    if (String(d?.display_node ?? d?.node) !== String(node.id)) return;
+    if (String(d?.display_node ?? d?.node) !== String(node.id) || !ownsRun(node, d.prompt_id)) return;
     const q = d.output?.qa?.[0];
     if (!q) return;
     cleared = false;
@@ -678,14 +705,15 @@ function createPanel(node, inputName) {
     if (q.state === "waiting") announce();            // a live run only: a result restored after a reload stays quiet
   };
   api.addEventListener("executed", onExecuted);
-  // after a page reload or a workflow-tab switch the panel starts empty: pick up the last result
-  // the frontend still holds for this node
+  // after a page reload, or a tab switch on a frontend that rebuilds the nodes, the panel starts empty: pick up the last
+  // result the frontend still holds for this node. It holds the open workflow's results, so a gate in another tab waits
   const restore = setInterval(() => {
     if (!node.graph && !root.isConnected) { clearInterval(restore); return; }
     if (root.isConnected) refreshSeedPick();          // follow rewiring and renamed nodes (a no-op when nothing changed)
     paintBanner();                                    // and a new auto_approve_faces, also while the gate is off screen
-    if (toastId != null && !inOpenWorkflow(node)) dismissToast();
-    if (info || cleared) return;
+    const open = inOpenWorkflow(node);
+    if (toastId != null && !open) dismissToast();
+    if (info || cleared || !open) return;
     const q = app.nodeOutputs?.[String(node.id)]?.qa?.[0];
     if (q) apply(q);
   }, 1000);
