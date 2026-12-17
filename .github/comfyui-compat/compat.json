@@ -4,12 +4,12 @@
   "examples_dir": "examples",
   "external_nodes": ["SetNode", "GetNode"],
   "external_prefixes": ["MiniMaxH3Pro", "FilmComp"],
-  "media": [{"from": "examples/media", "to": ""}],
+  "media": [{"from": "examples/media/wedding_party_1920s.jpg", "to": ""}],
   "smoke_prompts": [
     {"file": "smoke_finish.json", "expect_text": [6, 7, 8], "timeout": 120}
   ],
   "frontend": {
-    "extensions": ["PhotoFinish.CornerPin", "PhotoFinish.QAGate", "PhotoFinish.RunInfo"],
+    "extensions": ["PhotoFinish.CornerPin", "PhotoFinish.QAGate", "PhotoFinish.RunInfo", "PhotoFinish.Samples"],
     "report_widget": {
       "prefix": "PhotoFinish",
       "widget": "preview_text",

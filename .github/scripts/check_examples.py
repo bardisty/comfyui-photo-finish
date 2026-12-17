@@ -2,7 +2,9 @@
 node (comfy-core for ComfyUI's own), so ComfyUI's missing-node dialog can offer to install or update it. Every model file a
 node loads carries a download link for the missing-models dialog, and the settings to check before a run are favorited
 (listed in the properties panel) on blue "Change:" nodes or on the red Web Export node for its caption.
-A note's text is the same in widgets_values and widgets_values_named."""
+A note's text is the same in widgets_values and widgets_values_named. Every photo a Load Image or Load Photo From Folder node
+opens with ships in examples/media/ and is listed in extra.photo_finish_samples, which js/samples.js copies into ComfyUI/input/
+when the example opens, and every photo in examples/media/ is listed somewhere."""
 
 import json
 import pathlib
@@ -21,8 +23,59 @@ ROLES = {
 }
 NODE_COLORS = {kind: colors for colors, kinds in ROLES.items() for kind in kinds}
 FRONTEND_ONLY = {"MarkdownNote", "Note"}
+SAMPLE_WIDGET = {"LoadImage": "image", "PhotoFinishLoadPhotoFromFolder": "folder"}
+
+
+def is_relative(p):
+    return isinstance(p, str) and p != "" and not p.startswith("/") and "\\" not in p and ":" not in p and ".." not in p.split("/")
+
+
+def check_samples(name, wf, nodes, problems):
+    """extra.photo_finish_samples: each entry names a node whose widget still holds its sample (the file's name, or the
+    subfolder of input/ it goes to), and its files exist under examples/media/. Returns the files listed."""
+    samples = (wf.get("extra") or {}).get("photo_finish_samples") or []
+    listed, covered = set(), set()
+    for s in samples:
+        node = nodes.get(str(s.get("nodeId")))
+        if node is None:
+            problems.append("%s: sample entry %r names no node" % (name, s))
+            continue
+        covered.add((str(node["id"]), s.get("widget")))
+        files, sub = s.get("files") or [], s.get("subfolder")
+        for f in files:
+            if is_relative(f) and f.startswith("media/") and (ROOT / "examples" / f).is_file():
+                listed.add(f)
+            else:
+                problems.append("%s: node %s's sample %r is not a file in examples/media/" % (name, node["id"], f))
+        if sub is not None:
+            folders = {f.rpartition("/")[0] for f in files}
+            if not is_relative(sub):
+                problems.append("%s: node %s's samples go to %r, not a folder inside ComfyUI/input/" % (name, node["id"], sub))
+            if len(folders) != 1:
+                problems.append("%s: node %s's samples come from %d folders, not one" % (name, node["id"], len(folders)))
+            else:
+                folder = folders.pop()
+                held = sorted("%s/%s" % (folder, f.name) for f in (ROOT / "examples" / folder).iterdir() if f.is_file())
+                if sorted(files) != held:
+                    problems.append("%s: node %s lists %s, but examples/%s/ holds %s" % (name, node["id"], sorted(files), folder, held))
+            expected = sub
+        else:
+            if len(files) != 1:
+                problems.append("%s: node %s has %d sample files; without a subfolder it takes one" % (name, node["id"], len(files)))
+            expected = files[0].rpartition("/")[2] if files else None
+        value = (node.get("widgets_values_named") or {}).get(s.get("widget"))
+        if value != expected:
+            problems.append("%s: node %s's %s is %r, but its sample entry expects %r"
+                            % (name, node["id"], s.get("widget"), value, expected))
+    for node in wf.get("nodes", []):
+        widget = SAMPLE_WIDGET.get(node["type"])
+        if widget and (str(node["id"]), widget) not in covered:
+            problems.append("%s: node %s (%s) has no sample in extra.photo_finish_samples" % (name, node["id"], node["type"]))
+    return listed
+
 
 problems = []
+used_media = set()
 examples = sorted((ROOT / "examples").glob("*.json"))
 if not examples:
     problems.append("no example workflows in examples/")
@@ -79,6 +132,12 @@ for path in examples:
         export_caption = node["type"] == "PhotoFinishWebExport" and fav.get("widgetName") == "caption"
         if not export_caption and (node.get("color"), node.get("bgcolor")) != BLUE:
             problems.append("%s: favorited input %r needs a blue settings node" % (path.name, fav))
+    used_media |= check_samples(path.name, wf, nodes, problems)
+
+for f in sorted((ROOT / "examples" / "media").rglob("*")):
+    rel = f.relative_to(ROOT / "examples").as_posix()
+    if f.is_file() and rel not in used_media:
+        problems.append("examples/%s ships with the pack, but no example lists it in extra.photo_finish_samples" % rel)
 
 print("\n".join(problems) or "%d example workflows OK" % len(examples))
 sys.exit(1 if problems else 0)

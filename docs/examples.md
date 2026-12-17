@@ -15,8 +15,8 @@ Pick a photo to open its walkthrough. For a first run, try [the wedding print](#
 
 ## Running the examples
 
-1. **Get the samples.** Open the sample links in a walkthrough, or extract the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) for the full set. Copy the contents of [examples/media/](../examples/media/) into `ComfyUI/input/`. Keep `shoebox/` intact so the four scans and their matching `.txt` files land in `ComfyUI/input/shoebox/`.
-2. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
+1. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
+2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../examples/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Example 07 copies its four scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
 3. **Check the Start here group.** It lists any models you need and explains the node colors. Click an empty area of the canvas and open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs: the main settings and editable web captions.
 
 The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
@@ -147,7 +147,7 @@ Turn **Use Color Only** off to finish Fibo's redraw directly. Either way, the Sm
 
 ### 06 Restore a damaged family photo
 
-[Workflow JSON](../examples/06_restore_a_damaged_family_photo.json)&emsp;[Sample photo](../examples/media/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../examples/06_restore_a_damaged_family_photo.json)&emsp;[Sample photo](../examples/media/shoebox/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
@@ -182,7 +182,7 @@ Most of the seated young woman's face had flaked away. Color Only used Fibo's en
 
 **3 min per photo** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
-1. Copy the sample folder and its notes to `ComfyUI/input/shoebox/`. Set the queue batch count to `4` and press **Run** once.
+1. Opening the example copies the four scans and their notes to `ComfyUI/input/photo_finish_examples/shoebox/`. Set the queue batch count to `4` and press **Run** once. For your own batch, put the scans in a folder inside `ComfyUI/input/` and set `folder` to its name.
 2. [Load Photo From Folder](nodes.md#load-photo-from-folder) runs the [family photo workflow](#06-restore-a-damaged-family-photo) once per scan. Each matching `.txt` file supplies `known_facts`.
 3. [QA Gate](nodes.md#qa-gate) saves the finished photo and web files if it can judge every face and all score at least `0.80`. A missing, added, tiny or low-scoring face holds the photo for review. So does a photo with no detectable faces. [Run If](nodes.md#run-if) saves a separate review copy and the batch continues.
 
@@ -201,7 +201,7 @@ In this run, three portraits passed at `0.96` or better. One face in the Wallin 
 
 ### 09 Restore a damaged photo without colorizing it
 
-[Workflow JSON](../examples/09_restore_a_damaged_photo_without_colorizing_it.json)&emsp;[Sample photo](../examples/media/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../examples/09_restore_a_damaged_photo_without_colorizing_it.json)&emsp;[Sample photo](../examples/media/shoebox/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 

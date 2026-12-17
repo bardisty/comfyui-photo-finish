@@ -10,7 +10,7 @@ For security issues, use [GitHub's private advisory form](https://github.com/bar
 | --- | --- |
 | `__init__.py` | ComfyUI entry point (`comfy_entrypoint` and `WEB_DIRECTORY`). |
 | `photo_finish/` | ComfyUI node definitions (`finish.py`, `restore.py`, `pipeline.py`) and the Python/PyTorch modules behind them. |
-| `js/` | Frontend scripts that ComfyUI serves directly as ES modules (`corner_pin.js`, `qa_gate.js`, `run_info.js`). |
+| `js/` | Frontend scripts that ComfyUI serves directly as ES modules (`corner_pin.js`, `qa_gate.js`, `run_info.js`, `samples.js`). |
 | `examples/` | Example workflows (`.json`), template thumbnails (`.jpg`), and sample photos in `examples/media/`. |
 | `docs/` | Detailed examples guide (`docs/examples.md`), node reference (`docs/nodes.md`), and documentation media in `docs/images/` (images are excluded from the registry package by `.comfyignore`). |
 | `tests/` | Pytest and Hypothesis tests for the standalone modules, plus a parity test that checks `js/corner_pin.js` against `photo_finish/perspective.py`. |
@@ -57,18 +57,28 @@ done
 
 ## Example workflows and media
 
-`python .github/scripts/check_examples.py` checks every workflow in `examples/*.json` for four things:
+`python .github/scripts/check_examples.py` checks every workflow in `examples/*.json` for five things:
 
 - A matching `.jpg` template thumbnail next to the `.json` file.
 - `properties.cnr_id` set on every Photo Finish (`photo-finish`) and MiniMax H3 Pro (`minimax-h3-pro`) node, so ComfyUI's missing-node dialog points to the right pack.
 - Hugging Face download links in `properties.models` for any model files a node loads, so ComfyUI's missing-models dialog can download them.
 - Favorited inputs (`extra.favoritedWidgets`) for the settings users are meant to change, on blue **Change:** nodes. Keep editable captions favorited on the red **Web Export** node.
+- A sample in `extra.photo_finish_samples` for every **Load Image** and **Load Photo From Folder** node, shipped in `examples/media/` (see below).
 
 Edit the checked-in workflow JSON directly. Preserve the graph, widget values and layout when changing presentation. Use a **Start here** group and a Markdown note with numbered steps, linked sample files and guidance for other photos. Include a legend table with an emoji and a written color name for each node color used in the workflow. Keep both copies of note text in sync.
 
 Use green for temporary previews and comparisons, red for file writers, orange for samplers, black for model loaders and brown for notes. Leave other processing nodes at the default gray. The exact color pairs are in [.github/scripts/check_examples.py](.github/scripts/check_examples.py).
 
-Sample photos go in `examples/media/`, which `.comfyignore` excludes from the Comfy Registry package so installs stay small. Only add public-domain or permissively licensed photos, and credit them under **Photo credits** in [README.md](README.md). When adding an example or node, update its entry in [README.md](README.md) along with [docs/examples.md](docs/examples.md) or [docs/nodes.md](docs/nodes.md).
+Sample photos go in `examples/media/` and ship in the registry package. List each one in the example's `extra.photo_finish_samples`, and `js/samples.js` copies it into `ComfyUI/input/` when the example opens:
+
+```json
+"photo_finish_samples": [
+ {"nodeId": 3, "widget": "image", "files": ["media/wedding_party_1920s.jpg"]},
+ {"nodeId": 2, "widget": "folder", "subfolder": "photo_finish_examples/shoebox", "files": ["media/shoebox/a.jpg", "media/shoebox/a.txt"]}
+]
+```
+
+Without `subfolder`, the one file goes into `ComfyUI/input/` and the widget holds its name. With it, the widget holds the folder, and `files` lists everything in the source folder. A sample is copied only while its widget still names it, and never over an existing file. `check_examples.py` checks the lists against `examples/media/`, and fails on a photo no example uses. Keep the photos small, since every install downloads them. Only add public-domain or permissively licensed photos, and credit them under **Photo credits** in [README.md](README.md). When adding an example or node, update its entry in [README.md](README.md) along with [docs/examples.md](docs/examples.md) or [docs/nodes.md](docs/nodes.md).
 
 ## Pull requests and releases
 

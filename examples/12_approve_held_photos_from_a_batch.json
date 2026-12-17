@@ -212,14 +212,14 @@
     "cnr_id": "photo-finish"
    },
    "widgets_values": [
-    "shoebox",
+    "photo_finish_examples/shoebox",
     0,
     "increment",
     "held for review",
     "photo_finish_examples/shoebox"
    ],
    "widgets_values_named": {
-    "folder": "shoebox",
+    "folder": "photo_finish_examples/shoebox",
     "index": 0,
     "control_after_generate": "increment",
     "only": "held for review",
@@ -1457,7 +1457,24 @@
      "widgetName": "corners_mode"
     }
    ]
-  }
+  },
+  "photo_finish_samples": [
+   {
+    "nodeId": 2,
+    "widget": "folder",
+    "subfolder": "photo_finish_examples/shoebox",
+    "files": [
+     "media/shoebox/knowles_family_portrait.jpg",
+     "media/shoebox/knowles_family_portrait.txt",
+     "media/shoebox/lu_yuye_and_classmates_1930s.jpg",
+     "media/shoebox/lu_yuye_and_classmates_1930s.txt",
+     "media/shoebox/two_women_miaoli_1940s.jpg",
+     "media/shoebox/two_women_miaoli_1940s.txt",
+     "media/shoebox/wallin_family_1907.jpg",
+     "media/shoebox/wallin_family_1907.txt"
+    ]
+   }
+  ]
  },
  "version": 0.4
 }
