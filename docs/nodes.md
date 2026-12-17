@@ -330,14 +330,16 @@ Connect the outputs to save nodes' `filename_prefix` inputs. Each photo gets its
 
 Pause to review an image and optional text. Connect `original` for a before-and-after slider and face scores. Click a score to inspect the face without boxes, then **Full photo** to return. Double-click the preview to open the restored image in a new tab at up to 2560 pixels on the long side.
 
+When a run stops at a gate that isn't fully in view, a notification names the gate. **Go to gate** brings it into view. There's no notification while more runs are queued, such as the rest of a batch.
+
 <p align="center">
-  <img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, with its inputs and outputs including qa, the empty review panel, the New seed on picker, and the auto_approve_faces, min_face, ok_above and check_above settings">
+  <img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, its image input wired from a sampler, with its inputs and outputs including qa, the empty review panel, the New seed on picker set to Auto: KSampler, and the auto_approve_faces, min_face, ok_above and check_above settings">
 </p>
 
 | Control | What happens |
 | --- | --- |
 | **Approve & continue** | Replays the workflow with upstream work cached so downstream nodes run. Changing the reviewed image or text requires fresh approval. |
-| **New seed & run** | Changes the seed selected under **New seed on** and runs again. |
+| **New seed & run** | Changes the seed selected under **New seed on** and runs again. Both are hidden when nothing upstream has a seed to change, such as a gate fed by a loaded photo. |
 | **Load image…** | Uses an image from disk without rerunning upstream image generation. In a batch, run once first so the gate knows which photo the replacement belongs to. |
 
 The workflow saves your **New seed on** selection. **Auto** picks the nearest upstream seed on the image branch, usually the sampler. Pick a specific node to change only its seed, such as the prompt writer's. **Everything upstream** changes all available upstream seeds for a new prompt and image. It appears when more than one seed is available.

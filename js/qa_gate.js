@@ -100,6 +100,46 @@ function seededUpstream(node) {
 }
 
 const nodeName = (n) => n.title || n.type;
+
+// Runs queued or running, from the server's status messages. The gate's own run counts as one, so more than one means
+// the queue carries on after it, as in a batch.
+let queueRemaining = 0;
+api.addEventListener("status", (e) => { queueRemaining = e.detail?.exec_info?.queue_remaining ?? 0; });
+
+// Whether the node is in the workflow open now. Each workflow tab keeps its own graph, and its nodes and panels live on
+// in the background (onRemoved isn't called), ready for when the tab comes back.
+function inOpenWorkflow(node) {
+  const g = node.graph;
+  return !!g && (g.rootGraph ?? g) === (app.rootGraph ?? app.graph);
+}
+
+// Whether the whole node is in view on the canvas, so its banner shows that the run stopped without a toast.
+function onScreen(node) {
+  const c = app.canvas, v = c?.ds?.visible_area, b = node.boundingRect;
+  if (!v || !b || c.graph !== node.graph) return false;
+  return b[0] >= v[0] && b[1] >= v[1] && b[0] + b[2] <= v[0] + v[2] && b[1] + b[3] <= v[1] + v[3];
+}
+
+// Bring the whole node into view: pan to it, zooming out only when it doesn't fit at the current zoom.
+function goTo(node) {
+  const c = app.canvas;
+  if (!c || c.graph !== node.graph) return;
+  const b = node.boundingRect, v = c.ds?.visible_area;
+  if (b && v && c.animateToBounds) c.animateToBounds(b, { zoom: b[2] <= v[2] * 0.9 && b[3] <= v[3] * 0.9 ? 0 : 0.9 });
+  else c.centerOnNode?.(node);
+}
+
+// What the idle banner says when auto_approve_faces is set, or null when the gate always asks (QA Video Gate has no
+// threshold, and one that comes in through a link isn't known until the run).
+function idleAutoText(node) {
+  const w = node.widgets?.find((x) => x.name === "auto_approve_faces");
+  const linked = (name) => node.inputs?.some((x) => x.name === name && x.link != null);
+  const t = Number(w?.value) || 0;
+  if (!w || t <= 0 || linked("auto_approve_faces")) return null;
+  if (!linked("original")) return "auto_approve_faces needs original connected to score faces, so every image stops here for your check.";
+  return `Run the workflow. An image passes on its own when every face scores ${t.toFixed(2)} or more; others are held here for your check.`;
+}
+
 // node property: what New seed & run changes. Unset is Auto, "all" is every seed upstream, a number is that node's id.
 const PROP = "photo_finish_new_seed_on";
 const ALL = "all";
@@ -246,7 +286,11 @@ function createPanel(node, inputName) {
     let t;
     try { t = seedTarget(node); } catch { return; } // never let the list break the panel; the next refresh retries
     const { all, auto, picked, everything, stale } = t;
-    const opts = [["", auto ? `Auto: ${nodeName(auto.node)}` : "Auto: no seeded node upstream"]];
+    // nothing upstream has a seed to change (a loaded photo, a held take): no picker and no New seed & run
+    seedRow.style.display = all.length ? "flex" : "none";
+    retryBtn.style.display = all.length ? "" : "none";
+    if (!all.length) { seedSig = ""; return; }
+    const opts = [["", `Auto: ${nodeName(auto.node)}`]];
     for (const c of all) opts.push([String(c.node.id), `${nodeName(c.node)} (#${c.node.id})`]);
     // with one seed, Everything is the same as Auto: offer it only when it means more (or is already chosen)
     if (all.length > 1 || everything) opts.push([ALL, `Everything upstream (${all.length} seed${all.length === 1 ? "" : "s"})`]);
@@ -390,13 +434,40 @@ function createPanel(node, inputName) {
     im.src = u;
   }
 
-  function render() {
+  // One toast when a run stops here, naming the gate, so one off screen in a long graph isn't missed. None when the
+  // whole gate is in view, or while more runs are queued, such as the rest of a batch that carries on past a held photo.
+  // Only for the workflow open now: it goes when you switch to another tab.
+  let toastId = null;
+  function dismissToast() {
+    if (toastId != null) app.extensionManager?.toast?.dismiss?.(toastId);
+    toastId = null;
+  }
+  function announce() {
+    dismissToast();
+    if (!inOpenWorkflow(node) || queueRemaining > 1 || onScreen(node)) return;
+    const toast = app.extensionManager?.toast;
+    const title = `"${nodeName(node)}" is waiting for you`;
+    const description = "Everything after it is on hold until you approve.";
+    if (typeof toast?.info === "function") {          // newer frontends: a toast that stays, with a button
+      toastId = toast.info(title, { description, action: { label: "Go to gate", onClick: () => { dismissToast(); goTo(node); } } });
+    } else {
+      toast?.add?.({ severity: "info", summary: title, detail: description, life: 10000 });
+    }
+  }
+
+  function paintBanner() {
     const [bg, base] = STATES[state === "idle" && override ? "idleLoaded" : state === "idle" && approved ? "idleApproved" : state];
     // the auto banner says the threshold that passed, from the report's first line ("auto-approved: every face scores 0.80 or more")
     const first = info?.report?.[0];
-    const msg = state === "auto" && first ? `${first[0].toUpperCase()}${first.slice(1)}.` : base;
+    const msg = state === "auto" && first ? `${first[0].toUpperCase()}${first.slice(1)}.`
+      : state === "idle" && !override && !approved ? idleAutoText(node) ?? base : base;
     banner.style.background = bg;
-    banner.textContent = msg;
+    if (banner.textContent !== msg) banner.textContent = msg;
+  }
+
+  function render() {
+    paintBanner();
+    if (state !== "waiting") dismissToast();
     const fs = info?.faces ?? [];
     faces.innerHTML = "";
     if (fs.length) {
@@ -600,7 +671,11 @@ function createPanel(node, inputName) {
     const d = e.detail;
     if (String(d?.display_node ?? d?.node) !== String(node.id)) return;
     const q = d.output?.qa?.[0];
-    if (q) { cleared = false; promptId = d.prompt_id ?? promptId; apply(q); }
+    if (!q) return;
+    cleared = false;
+    promptId = d.prompt_id ?? promptId;
+    apply(q);
+    if (q.state === "waiting") announce();            // a live run only: a result restored after a reload stays quiet
   };
   api.addEventListener("executed", onExecuted);
   // after a page reload or a workflow-tab switch the panel starts empty: pick up the last result
@@ -608,6 +683,8 @@ function createPanel(node, inputName) {
   const restore = setInterval(() => {
     if (!node.graph && !root.isConnected) { clearInterval(restore); return; }
     if (root.isConnected) refreshSeedPick();          // follow rewiring and renamed nodes (a no-op when nothing changed)
+    paintBanner();                                    // and a new auto_approve_faces, also while the gate is off screen
+    if (toastId != null && !inOpenWorkflow(node)) dismissToast();
     if (info || cleared) return;
     const q = app.nodeOutputs?.[String(node.id)]?.qa?.[0];
     if (q) apply(q);
@@ -617,6 +694,7 @@ function createPanel(node, inputName) {
   node.onRemoved = function () {
     api.removeEventListener("executed", onExecuted);
     clearInterval(restore);
+    dismissToast();
     return onRemoved?.apply(this, arguments);
   };
 
@@ -641,6 +719,9 @@ function createPanel(node, inputName) {
     surfaces: { canvas: "shown", vueNode: "shown", panel: "never" },
   });
   render();
+  // a node being loaded has no links or later widgets yet: look upstream and at auto_approve_faces again once the graph
+  // is built, before the panel first shows
+  queueMicrotask(() => { refreshSeedPick(); paintBanner(); });
   return widget;
 }
 
