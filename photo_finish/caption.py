@@ -160,6 +160,15 @@ INSTRUCTION_BW = ("Restore the photograph and keep it black and white: remove ev
                   "or as dark as in the original.")
 OUTPUTS = ["color", "black and white"]
 
+
+def instruction_for(instruction, bw):
+    """The instruction to send and whether the user edited it. Either built-in instruction switches to the one for the
+    chosen output, so a workflow can show the black-and-white text (example 09) and still follow a switch back to color;
+    any other text is the user's and stays as written."""
+    if instruction.strip() in (INSTRUCTION, INSTRUCTION_BW):
+        return (INSTRUCTION_BW if bw else INSTRUCTION), False
+    return instruction, True
+
 # When the photo is padded for outpainting, the caption is written about the photo without its band, so a place
 # ("in the lower left corner") points somewhere else in the padded frame, and Fibo paints the writing again there.
 _WRITING = ("The one exception is handwriting or text written on the photo, such as a signature or a dedication, often "

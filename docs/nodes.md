@@ -290,7 +290,7 @@ Adjust `ok_above` and `check_above` to move the thresholds. The default `min_fac
 
 Load one photo per run, in alphabetical order. The loader increments `index` after each run. Queue one run per file. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
 
-To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image supplies the name.
+To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Examples 07 and 12 feed both from one string node, so they can't drift apart. Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image supplies the name.
 
 | `only` | Which photos run |
 | --- | --- |

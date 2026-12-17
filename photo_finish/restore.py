@@ -296,13 +296,13 @@ class FiboEditPrompt(io.ComfyNode):
         bw = output == "black and white"
         portrait_system = caption.strip_label(portrait_instructions)
         scene_system = caption.strip_label(scene_instructions)
+        instruction, instruction_edited = caption.instruction_for(instruction, bw)
         if bw:   # the built-in prompts switch to black and white; edited ones are the user's and stay as written
             edited = [name for name, text, default in (("portrait instructions", portrait_system, caption.PORTRAIT),
-                                                       ("scene instructions", scene_system, caption.SCENE),
-                                                       ("instruction", instruction.strip(), caption.INSTRUCTION)) if text != default]
+                                                       ("scene instructions", scene_system, caption.SCENE)) if text != default]
+            edited += ["instruction"] if instruction_edited else []
             portrait_system = caption.PORTRAIT_BW if portrait_system == caption.PORTRAIT else portrait_system
             scene_system = caption.SCENE_BW if scene_system == caption.SCENE else scene_system
-            instruction = caption.INSTRUCTION_BW if instruction.strip() == caption.INSTRUCTION else instruction
             lines.append("output: black and white" + (f" (your {', '.join(edited)} used as written)" if edited else ""))
         pad = scene.detect_padding(img) if detect_borders else None
         if pad:

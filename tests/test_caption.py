@@ -101,6 +101,15 @@ def test_black_and_white_prompts_ask_for_tones_not_colors():
     assert "keep it black and white" in cap.INSTRUCTION_BW and "colorize" not in cap.INSTRUCTION_BW
 
 
+def test_built_in_instructions_follow_the_output_and_edited_ones_stay():
+    for text in (cap.INSTRUCTION, cap.INSTRUCTION_BW, "  " + cap.INSTRUCTION_BW + "\n"):
+        assert cap.instruction_for(text, bw=True) == (cap.INSTRUCTION_BW, False)
+        assert cap.instruction_for(text, bw=False) == (cap.INSTRUCTION, False)
+    mine = cap.INSTRUCTION_BW + " Keep the photographer's stamp."
+    assert cap.instruction_for(mine, bw=False) == (mine, True)
+    assert cap.instruction_for(mine, bw=True) == (mine, True)
+
+
 @given(PROSE)
 def test_black_and_white_cleanup_still_drops_damage_and_the_edit(text):
     out = cap._clean_text(text, bw=True)

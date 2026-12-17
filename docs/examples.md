@@ -17,7 +17,7 @@ Pick a photo to open its walkthrough. For a first run, try [the wedding print](#
 
 1. **Get the samples.** Open the sample links in a walkthrough, or extract the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip) for the full set. Copy the contents of [examples/media/](../examples/media/) into `ComfyUI/input/`. Keep `shoebox/` intact so the four scans and their matching `.txt` files land in `ComfyUI/input/shoebox/`.
 2. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
-3. **Check the Start here group.** It lists any models you need and explains the node colors. Click an empty area of the canvas and open **Favorited inputs** in Properties for the main settings and editable web captions.
+3. **Check the Start here group.** It lists any models you need and explains the node colors. Click an empty area of the canvas and open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs: the main settings and editable web captions.
 
 The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
 
@@ -117,7 +117,7 @@ Use ComfyUI's missing-models dialog or the links in each workflow's notes to get
 | Prompt writer | Setup |
 | --- | --- |
 | Local, the default | Download [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image). No API key is needed. [Example 11](#11-extend-a-tightly-cropped-photo) shows this setup. |
-| Claude, used for most other Fibo results here | [Set up an API key](nodes.md#claude-api-key-setup) and set `provider` to `claude`. The node sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges. |
+| Claude, used for most other Fibo results here | [Set up an API key](nodes.md#claude-api-key-setup) and set `provider` to `claude`. The node sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges. Bypass the **Vision model** loader (select it and press Ctrl+B) to skip the 7.3 GB Qwen3.5 9B download: ComfyUI checks every connected loader's file before a run, even one the prompt writer won't use. |
 
 ### 02 Restore and colorize a cabinet card
 
@@ -190,7 +190,7 @@ Most of the seated young woman's face had flaked away. Color Only used Fibo's en
 
 In this run, three portraits passed at `0.96` or better. One face in the Wallin family scored `0.53`. Open [example 12](#12-approve-held-photos-from-a-batch) to review the saved take without sampling again.
 
-**For your own folder**, queue one run per photo. This workflow sets the loader's `only` filter to `not finished`. To resume a stopped batch or add new photos, reset `index` to `0` and queue the full count. The loader skips finished and held photos. See [cache settings](nodes.md#load-photo-from-folder) if a finished photo runs again.
+**For your own folder**, queue one run per photo. This workflow sets the loader's `only` filter to `not finished`. To resume a stopped batch or add new photos, reset `index` to `0` and queue the full count. The loader skips finished and held photos. **Change: batch output folder** sets where they're saved, for both the loader's check and [Output Names](nodes.md#output-names). See [cache settings](nodes.md#load-photo-from-folder) if a finished photo runs again.
 
 | What you scanned | [Perspective Correct](nodes.md#perspective-correct) after the loader |
 | --- | --- |
@@ -276,7 +276,7 @@ Run [example 07](#07-restore-a-shoebox-of-photos) first. Look for a `_2_review` 
 2. Click the face scores to compare the result with the scan.
 3. Choose **Approve & continue** to save `_2_after` and the web files, or **Load image…** to use another take. Both choices save immediately. A loaded image applies to this photo only. On the next scan the gate checks that photo's held take.
 
-**For your own batch**, match [Perspective Correct](nodes.md#perspective-correct)'s `corners_mode` to example 07 so the scan lines up with its take. For takes saved before example 07 included Perspective Correct, use `manual` with full-frame corners.
+**For your own batch**, set **Change: batch output folder** to the folder example 07 saved to, and match [Perspective Correct](nodes.md#perspective-correct)'s `corners_mode` to example 07 so the scan lines up with its take. For takes saved before example 07 included Perspective Correct, use `manual` with full-frame corners.
 
 <details>
 <summary>Change a choice after saving</summary>

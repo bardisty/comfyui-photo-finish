@@ -60,7 +60,7 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 3. Click **Run** with the defaults. Check that the suits and shoes look darker and the white dresses still show detail. Find the result in `ComfyUI/output/photo_finish_examples/`.
 
 > [!TIP]
-> To try your own scan, change the photo in **Load Image**. Click an empty spot on the canvas, then open **Favorited inputs** in Properties to see the main controls.
+> To try your own scan, change the photo in **Load Image**. Click an empty spot on the canvas, then open the properties panel at the top right. Its **Parameters** tab lists the main controls.
 >
 > For the comparison slider, enable **Settings → Comfy → Nodes 2.0 → Modern Node Design**. On the classic canvas, use the **Save Image** preview.
 
