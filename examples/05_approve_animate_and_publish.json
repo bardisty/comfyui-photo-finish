@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 05",
    "properties": {},
    "widgets_values": [
-    "## Approve, animate and publish a restored photo\nAnimate the restored portrait from Example 02 and prepare a web gallery. The supplied restoration lets you skip Fibo entirely.\n\n### Run the example\n1. Save [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Install [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.7.0+ and check the model list below.\n3. Run the workflow. At **QA Gate**, approve the photo to render five seconds at 768p.\n4. At **QA Video Gate**, review motion and sound. Approve the take to run the optional 1.5× pass and save the files.\n\n**Two stops are expected.** Downstream work waits for your approval.\n\n### Use your own photo\nReplace both photos, match the crop and change **Output Names**, the animation idea and the **Web Export** caption. A different photo needs fresh approval.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Approve, animate and publish a restored photo\nAnimate the restored portrait from Example 02 and prepare a web gallery. The supplied restoration lets you skip Fibo entirely.\n\n### Run the example\n1. Save [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Install [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.7.0+ and check the model list below.\n3. Run the workflow. At **QA Gate**, approve the photo to render five seconds at 768p.\n4. At **QA Video Gate**, review motion and sound. Approve the take to run the optional 1.5× pass and save the files.\n\n**Two stops are expected.** Downstream work waits for your approval.\n\n### Use your own photo\nReplace both photos, match the crop and change **Output Names**, the animation idea and the **Web Export** caption. A different photo needs fresh approval.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Approve, animate and publish a restored photo\nAnimate the restored portrait from Example 02 and prepare a web gallery. The supplied restoration lets you skip Fibo entirely.\n\n### Run the example\n1. Save [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Install [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.7.0+ and check the model list below.\n3. Run the workflow. At **QA Gate**, approve the photo to render five seconds at 768p.\n4. At **QA Video Gate**, review motion and sound. Approve the take to run the optional 1.5× pass and save the files.\n\n**Two stops are expected.** Downstream work waits for your approval.\n\n### Use your own photo\nReplace both photos, match the crop and change **Output Names**, the animation idea and the **Web Export** caption. A different photo needs fresh approval.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Approve, animate and publish a restored photo\nAnimate the restored portrait from Example 02 and prepare a web gallery. The supplied restoration lets you skip Fibo entirely.\n\n### Run the example\n1. Save [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Install [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.7.0+ and check the model list below.\n3. Run the workflow. At **QA Gate**, approve the photo to render five seconds at 768p.\n4. At **QA Video Gate**, review motion and sound. Approve the take to run the optional 1.5× pass and save the files.\n\n**Two stops are expected.** Downstream work waits for your approval.\n\n### Use your own photo\nReplace both photos, match the crop and change **Output Names**, the animation idea and the **Web Export** caption. A different photo needs fresh approval.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -164,7 +164,7 @@
      "color_off": null,
      "color_on": null,
      "dir": null,
-     "label": null,
+     "label": "scan",
      "localized_name": "image",
      "locked": null,
      "name": "image",
@@ -405,7 +405,7 @@
      "color_off": null,
      "color_on": null,
      "dir": null,
-     "label": null,
+     "label": "restored",
      "localized_name": "image",
      "locked": null,
      "name": "image",
@@ -3528,7 +3528,7 @@
      "color_off": null,
      "color_on": null,
      "dir": null,
-     "label": null,
+     "label": "hi-res pass",
      "localized_name": "value",
      "locked": null,
      "name": "value",

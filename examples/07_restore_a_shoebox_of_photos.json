@@ -1,8 +1,8 @@
 {
  "id": "17df49e2-2837-42fb-9456-891ef4a87eb3",
  "revision": 0,
- "last_node_id": 36,
- "last_link_id": 57,
+ "last_node_id": 38,
+ "last_link_id": 62,
  "nodes": [
   {
    "id": 1,
@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    775
+    850
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 07",
    "properties": {},
    "widgets_values": [
-    "## Restore a shoebox of photos\nRestore a batch of flat scans, one photo per run. **QA Gate** holds low-scoring results for review.\n\n### Run the example\n1. Download the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy [examples/media/shoebox](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox) with its text files to `ComfyUI/input/shoebox/`.\n2. Check **Models and prompt setup**. Set the queue batch count to `4` for these four photos and press **Run** once.\n3. The folder index advances after each run. The next run after the last file stops with a message. **only** is `not finished`, so to resume a stopped batch, set `index` to 0 and run the count again: saved and held photos are skipped.\n\n| Result | Where to look |\n| --- | --- |\n| **All faces ≥ 0.80** | `_2_after` and the approved web files in `web/` under the photo’s own folder. |\n| **Held for review** | Check `_2_review` beside the scan. A damaged face can score low even after a good repair. The batch continues. Approve it later in **Example 12** without sampling again. |\n\nKeep **Use Color Only** on for the scan’s original detail. Turn it off to score Fibo’s redrawn faces. Expect more holds, especially on damaged scans like the Wallin portrait.\n\n### Use your own folder\n**Perspective Correct** on `auto: print` crops each print off a flatbed scan’s background and leaves a scan cropped to the photo as it is. A print’s own plain white border counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`. Each photo can have a matching text file, such as `family.jpg` and `family.txt`, with visual details and the year if known. Set `index` to 0 to start again. Keep **output_folder** the same as **Output Names**’ folder. **Approve & continue** and **New seed & run** work on the photo **QA Gate** shows. Photos held earlier count as saved with **only** on `not finished`: approve them in **Example 12**, or set **only** to `every photo` to retake one.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Lu Yuye and classmates by Peng Ruilin, two women in Miaoli by Zhang A-xiang, a J. C. Knowles family photo and the Wallin family from Example 06.*"
+    "## Restore a shoebox of photos\nRestore a batch of flat scans, one photo per run. **QA Gate** holds low-scoring results for review.\n\n### Run the example\n1. Download the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy [examples/media/shoebox](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox) with its text files to `ComfyUI/input/shoebox/`.\n2. Check **Models and prompt setup** below. Set the queue batch count to `4` for these four photos and press **Run** once.\n3. The folder index advances after each run. The next run after the last file stops with a message. **only** is `not finished`, so to resume a stopped batch, set `index` to 0 and run the count again: saved and held photos are skipped.\n\n| Result | Where to look |\n| --- | --- |\n| **All faces ≥ 0.80** | `_2_after` and the approved web files in `web/` under the photo’s own folder. |\n| **Held for review** | Check `_2_review` beside the scan. A damaged face can score low even after a good repair. The batch continues. Approve it later in **Example 12** without sampling again. |\n\nKeep **Use Color Only** on for the scan’s original detail. Turn it off to score Fibo’s redrawn faces. Expect more holds, especially on damaged scans like the Wallin portrait.\n\n### Use your own folder\n**Perspective Correct** on `auto: print` crops each print off a flatbed scan’s background and leaves a scan cropped to the photo as it is. A print’s own plain white border counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`. Each photo can have a matching text file, such as `family.jpg` and `family.txt`, with visual details and the year if known. Set `index` to 0 to start again. **Change: batch output folder** sets where the batch saves, and Example 12 reads it. **Approve & continue** and **New seed & run** work on the photo **QA Gate** shows. Photos held earlier count as saved with **only** on `not finished`: approve them in **Example 12**, or set **only** to `every photo` to retake one.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Lu Yuye and classmates by Peng Ruilin, two women in Miaoli by Zhang A-xiang, a J. C. Knowles family photo and the Wallin family from Example 06.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore a shoebox of photos\nRestore a batch of flat scans, one photo per run. **QA Gate** holds low-scoring results for review.\n\n### Run the example\n1. Download the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy [examples/media/shoebox](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox) with its text files to `ComfyUI/input/shoebox/`.\n2. Check **Models and prompt setup**. Set the queue batch count to `4` for these four photos and press **Run** once.\n3. The folder index advances after each run. The next run after the last file stops with a message. **only** is `not finished`, so to resume a stopped batch, set `index` to 0 and run the count again: saved and held photos are skipped.\n\n| Result | Where to look |\n| --- | --- |\n| **All faces ≥ 0.80** | `_2_after` and the approved web files in `web/` under the photo’s own folder. |\n| **Held for review** | Check `_2_review` beside the scan. A damaged face can score low even after a good repair. The batch continues. Approve it later in **Example 12** without sampling again. |\n\nKeep **Use Color Only** on for the scan’s original detail. Turn it off to score Fibo’s redrawn faces. Expect more holds, especially on damaged scans like the Wallin portrait.\n\n### Use your own folder\n**Perspective Correct** on `auto: print` crops each print off a flatbed scan’s background and leaves a scan cropped to the photo as it is. A print’s own plain white border counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`. Each photo can have a matching text file, such as `family.jpg` and `family.txt`, with visual details and the year if known. Set `index` to 0 to start again. Keep **output_folder** the same as **Output Names**’ folder. **Approve & continue** and **New seed & run** work on the photo **QA Gate** shows. Photos held earlier count as saved with **only** on `not finished`: approve them in **Example 12**, or set **only** to `every photo` to retake one.\n\nWith no node selected, open **Favorited inputs** in Properties.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Lu Yuye and classmates by Peng Ruilin, two women in Miaoli by Zhang A-xiang, a J. C. Knowles family photo and the Wallin family from Example 06.*"
+    "text": "## Restore a shoebox of photos\nRestore a batch of flat scans, one photo per run. **QA Gate** holds low-scoring results for review.\n\n### Run the example\n1. Download the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip). Copy [examples/media/shoebox](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox) with its text files to `ComfyUI/input/shoebox/`.\n2. Check **Models and prompt setup** below. Set the queue batch count to `4` for these four photos and press **Run** once.\n3. The folder index advances after each run. The next run after the last file stops with a message. **only** is `not finished`, so to resume a stopped batch, set `index` to 0 and run the count again: saved and held photos are skipped.\n\n| Result | Where to look |\n| --- | --- |\n| **All faces ≥ 0.80** | `_2_after` and the approved web files in `web/` under the photo’s own folder. |\n| **Held for review** | Check `_2_review` beside the scan. A damaged face can score low even after a good repair. The batch continues. Approve it later in **Example 12** without sampling again. |\n\nKeep **Use Color Only** on for the scan’s original detail. Turn it off to score Fibo’s redrawn faces. Expect more holds, especially on damaged scans like the Wallin portrait.\n\n### Use your own folder\n**Perspective Correct** on `auto: print` crops each print off a flatbed scan’s background and leaves a scan cropped to the photo as it is. A print’s own plain white border counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`. Each photo can have a matching text file, such as `family.jpg` and `family.txt`, with visual details and the year if known. Set `index` to 0 to start again. **Change: batch output folder** sets where the batch saves, and Example 12 reads it. **Approve & continue** and **New seed & run** work on the photo **QA Gate** shows. Photos held earlier count as saved with **only** on `not finished`: approve them in **Example 12**, or set **only** to `every photo` to retake one.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Lu Yuye and classmates by Peng Ruilin, two women in Miaoli by Zhang A-xiang, a J. C. Knowles family photo and the Wallin family from Example 06.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -36,12 +36,12 @@
    "id": 2,
    "type": "MarkdownNote",
    "pos": [
-    5400,
-    105
+    50,
+    1025
    ],
    "size": [
     575,
-    275
+    300
    ],
    "flags": {},
    "order": 1,
@@ -52,10 +52,10 @@
    "title": "Models and prompt setup",
    "properties": {},
    "widgets_values": [
-    "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges.\n\n**First run**  FaceNet downloads about 110 MB for face checks."
+    "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`, about 25 GB in all.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges. Then select **Vision model** and press Ctrl+B to bypass it, so you can skip the 7.3 GB Qwen3.5 9B download.\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n**Run time**  About 3 min per photo on an RTX 5080."
    ],
    "widgets_values_named": {
-    "text": "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges.\n\n**First run**  FaceNet downloads about 110 MB for face checks."
+    "text": "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`, about 25 GB in all.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges. Then select **Vision model** and press Ctrl+B to bypass it, so you can skip the 7.3 GB Qwen3.5 9B download.\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n**Run time**  About 3 min per photo on an RTX 5080."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -142,7 +142,7 @@
      "widget": {
       "name": "output_folder"
      },
-     "link": null
+     "link": 61
     }
    ],
    "outputs": [
@@ -601,7 +601,7 @@
      "widget": {
       "name": "folder"
      },
-     "link": null
+     "link": 62
     }
    ],
    "outputs": [
@@ -1839,7 +1839,7 @@
    "id": 15,
    "type": "UNETLoader",
    "pos": [
-    6100,
+    5400,
     105
    ],
    "size": [
@@ -1933,7 +1933,7 @@
    "id": 32,
    "type": "PhotoFinishFiboFastSampling",
    "pos": [
-    6575,
+    5875,
     105
    ],
    "size": [
@@ -2030,7 +2030,7 @@
    "id": 16,
    "type": "CLIPLoader",
    "pos": [
-    6100,
+    5400,
     305
    ],
    "size": [
@@ -2143,7 +2143,7 @@
    "id": 17,
    "type": "VAELoader",
    "pos": [
-    6100,
+    5400,
     530
    ],
    "size": [
@@ -2218,7 +2218,7 @@
    "id": 18,
    "type": "TextEncodeFibo2",
    "pos": [
-    6575,
+    5875,
     380
    ],
    "size": [
@@ -2486,7 +2486,7 @@
    "id": 19,
    "type": "KSampler",
    "pos": [
-    7100,
+    6400,
     255
    ],
    "size": [
@@ -2711,7 +2711,7 @@
    "id": 20,
    "type": "VAEDecode",
    "pos": [
-    7575,
+    6875,
     655
    ],
    "size": [
@@ -2785,7 +2785,7 @@
    "id": 21,
    "type": "SaveImage",
    "pos": [
-    7950,
+    7250,
     655
    ],
    "size": [
@@ -3010,7 +3010,7 @@
      "pos": null,
      "slot_index": null,
      "links": [
-      41
+      58
      ]
     },
     {
@@ -3815,7 +3815,7 @@
      "shape": 7,
      "type": "STRING",
      "pos": null,
-     "link": 41
+     "link": 60
     },
     {
      "color_off": null,
@@ -3976,7 +3976,7 @@
      ]
     }
    ],
-   "title": "Change: QA Gate (auto-approve at 0.80)",
+   "title": "Change: QA Gate (auto_approve_faces)",
    "properties": {
     "Node name for S&R": "PhotoFinishQAGate",
     "cnr_id": "photo-finish"
@@ -4525,7 +4525,7 @@
      "color_off": null,
      "color_on": null,
      "dir": null,
-     "label": null,
+     "label": "use Color Only",
      "localized_name": "value",
      "locked": null,
      "name": "value",
@@ -4556,7 +4556,8 @@
      "slot_index": null,
      "links": [
       49,
-      56
+      56,
+      59
      ]
     }
    ],
@@ -4765,6 +4766,171 @@
    "widgets_values_named": {
     "switch": true
    }
+  },
+  {
+   "id": 37,
+   "type": "ComfySwitchNode",
+   "pos": [
+    2900,
+    2005
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 33,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "on_false",
+     "locked": null,
+     "name": "on_false",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "on_true",
+     "locked": null,
+     "name": "on_true",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": 58
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "switch",
+     "locked": null,
+     "name": "switch",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 59
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "output",
+     "locked": null,
+     "name": "output",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      60
+     ]
+    }
+   ],
+   "title": "Color Only's report, when used",
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "widgets_values_named": {
+    "switch": true
+   }
+  },
+  {
+   "id": 38,
+   "type": "PrimitiveString",
+   "pos": [
+    825,
+    555
+   ],
+   "size": [
+    400,
+    75
+   ],
+   "flags": {},
+   "order": 34,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": "output folder",
+     "localized_name": "value",
+     "locked": null,
+     "name": "value",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "STRING",
+     "locked": null,
+     "name": "STRING",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "slot_index": null,
+     "links": [
+      61,
+      62
+     ]
+    }
+   ],
+   "title": "Change: batch output folder",
+   "properties": {
+    "Node name for S&R": "PrimitiveString",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "photo_finish_examples/shoebox"
+   ],
+   "widgets_values_named": {
+    "value": "photo_finish_examples/shoebox"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
   }
  ],
  "links": [
@@ -5025,14 +5191,6 @@
    "IMAGE"
   ],
   [
-   41,
-   22,
-   1,
-   27,
-   2,
-   "STRING"
-  ],
-  [
    42,
    27,
    0,
@@ -5223,6 +5381,46 @@
    31,
    11,
    "STRING"
+  ],
+  [
+   58,
+   22,
+   1,
+   37,
+   1,
+   "STRING"
+  ],
+  [
+   59,
+   33,
+   0,
+   37,
+   2,
+   "BOOLEAN"
+  ],
+  [
+   60,
+   37,
+   0,
+   27,
+   2,
+   "STRING"
+  ],
+  [
+   61,
+   38,
+   0,
+   3,
+   3,
+   "STRING"
+  ],
+  [
+   62,
+   38,
+   0,
+   6,
+   2,
+   "STRING"
   ]
  ],
  "floatingLinks": null,
@@ -5234,7 +5432,7 @@
     0,
     0,
     675,
-    925
+    1375
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -5281,7 +5479,7 @@
    "bounding": [
     5350,
     0,
-    3000,
+    2300,
     1100
    ],
    "color": "#8A8",
@@ -5360,6 +5558,10 @@
     {
      "nodeLocatorId": "3",
      "widgetName": "only"
+    },
+    {
+     "nodeLocatorId": "38",
+     "widgetName": "value"
     },
     {
      "nodeLocatorId": "35",
