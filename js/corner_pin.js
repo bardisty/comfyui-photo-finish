@@ -193,16 +193,29 @@ function outputStore() {
   return el?.__vue_app__?.config?.globalProperties?.$pinia?._s?.get("nodeOutput") ?? null;
 }
 
-function sourceUrl(node) {
+function sourceNode(node) {
   const slot = node.inputs?.findIndex((i) => i.name === "image") ?? -1;
-  const src = slot >= 0 ? node.getInputNode?.(slot) : null;
+  return slot >= 0 ? node.getInputNode?.(slot) : null;
+}
+
+// the file a source such as Load Image loads; each auto run reports the one it used, read from its prompt
+const fileWidget = (src) => src?.widgets?.find((x) => x.name === "image" && typeof x.value === "string" && x.value);
+
+// the copy of its image that the last run sent back, for a source the editor can't show by itself
+function runSourceUrl(node) {
+  const own = app.nodeOutputs?.[String(node.id)]?.corner_pin_source?.[0];
+  return own ? api.apiURL(`/view?filename=${encodeURIComponent(own.filename)}&type=${own.type ?? "temp"}&subfolder=${encodeURIComponent(own.subfolder ?? "")}`) : null;
+}
+
+function sourceUrl(node) {
+  const src = sourceNode(node);
   if (!src) return null;
   if (src.imgs?.[0]?.src) return src.imgs[0].src;
   const out = app.nodeOutputs?.[String(src.id)]?.images?.[0];
   if (out) {
     return api.apiURL(`/view?filename=${encodeURIComponent(out.filename)}&type=${out.type}&subfolder=${encodeURIComponent(out.subfolder ?? "")}`);
   }
-  const w = src.widgets?.find((x) => x.name === "image" && typeof x.value === "string" && x.value);
+  const w = fileWidget(src);
   if (w) {
     let name = w.value.replace(/\s*\[(input|output|temp)\]$/, "");
     const type = (w.value.match(/\[(input|output|temp)\]$/) ?? [, "input"])[1];
@@ -214,11 +227,7 @@ function sourceUrl(node) {
     }
     return api.apiURL(`/view?filename=${encodeURIComponent(name)}&type=${type}&subfolder=${encodeURIComponent(subfolder)}`);
   }
-  const own = app.nodeOutputs?.[String(node.id)]?.corner_pin_source?.[0];
-  if (own) {
-    return api.apiURL(`/view?filename=${encodeURIComponent(own.filename)}&type=${own.type ?? "temp"}&subfolder=${encodeURIComponent(own.subfolder ?? "")}`);
-  }
-  return null;
+  return runSourceUrl(node);
 }
 
 function createEditor(node, inputName) {
@@ -235,16 +244,22 @@ function createEditor(node, inputName) {
   let keyMode = false; // focus came from the keyboard: show the key help instead of the drag hint
   let pointerAt = 0;
   let layout = { x: 0, y: 0, w: 1, h: 1 };
-  // the last auto run's result ({mode, corners}, corners null when it fell back) and the source it ran on. It's
-  // drawn, never written to the widget: the saved corners stay the fallback, and a batch's next photo can't inherit it
+  // the last auto run's result ({mode, corners, size, file}, corners null when it fell back), read once the source is
+  // current. It's drawn, never written to the widget: the saved corners stay the fallback, and a batch's next photo
+  // can't inherit it
   let detected = null;
-  let detectedUrl = null;
+  let showingRunSource = false; // the picture is the copy the run sent back, so it's the one the run used
+  // whether the run found its corners on the picture shown: not on the previous one while a new source loads, nor on
+  // another file picked in Load Image since: a new editor, after a workflow switch, gets the last run's result back
+  // whatever file is loaded now. A run that names no file (its source isn't a file name in the prompt) is checked by
+  // size alone
+  const ranOn = (run) => !!img && imgUrl === url && run.size?.[0] === img.naturalWidth && run.size?.[1] === img.naturalHeight
+    && (showingRunSource || run.file == null || run.file === fileWidget(sourceNode(node))?.value);
   // in an auto mode, what the server uses for this source: the found corners, the handles, or unknown until a run
   const autoState = () => {
     const mode = node.widgets?.find((w) => w.name === "corners_mode")?.value;
     if (typeof mode !== "string" || mode === "manual") return null;
-    // the found quad belongs to this source's picture: not drawn over the previous one while the new one loads
-    if (detected?.mode !== mode || detectedUrl !== url || imgUrl !== url) return { state: "waiting", mode };
+    if (detected?.mode !== mode || !ranOn(detected)) return { state: "waiting", mode };
     return detected.corners ? { state: "found", mode, corners: detected.corners } : { state: "fallback", mode };
   };
 
@@ -625,8 +640,8 @@ function createEditor(node, inputName) {
       next.src = u;
       return;
     }
-    const found = app.nodeOutputs?.[String(node.id)]?.corner_pin_detected?.[0] ?? null;
-    if (found !== detected) { detected = found; detectedUrl = url; }
+    detected = app.nodeOutputs?.[String(node.id)]?.corner_pin_detected?.[0] ?? null;
+    showingRunSource = !!url && url === runSourceUrl(node);
     const auto = JSON.stringify(autoState()); // a new run's result, or corners_mode changed
     if (auto !== lastAuto) { lastAuto = auto; draw(); }
     const text = !img ? "" : [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n");
