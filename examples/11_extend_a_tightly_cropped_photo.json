@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    725
+    700
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Photo Finish / Example 11",
    "widgets_values": [
-    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
+    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
+    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     50,
-    900
+    875
    ],
    "size": [
     575,
@@ -3816,8 +3816,7 @@
      "pos": null,
      "links": [
       40,
-      42,
-      44
+      42
      ]
     },
     {
@@ -3994,7 +3993,7 @@
    "type": "PhotoFinishWebExport",
    "pos": [
     7275,
-    2380
+    1805
    ],
    "size": [
     425,
@@ -4256,81 +4255,6 @@
    },
    "color": "#52282b",
    "bgcolor": "#71373b"
-  },
-  {
-   "id": 32,
-   "type": "ImageCompare",
-   "pos": [
-    7275,
-    1805
-   ],
-   "size": [
-    425,
-    475
-   ],
-   "flags": {},
-   "order": 36,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "ImageCompare",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "compare_view",
-     "locked": null,
-     "name": "compare_view",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "IMAGECOMPARE",
-     "widget": {
-      "name": "compare_view"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image_a",
-     "locked": null,
-     "name": "image_a",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 56
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image_b",
-     "locked": null,
-     "name": "image_b",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 44
-    }
-   ],
-   "outputs": [],
-   "title": "Compare (needs Nodes 2.0): before vs after",
-   "widgets_values": [],
-   "widgets_values_named": {},
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
   },
   {
    "id": 34,
@@ -4733,8 +4657,7 @@
       52,
       53,
       54,
-      55,
-      56
+      55
      ]
     },
     {
@@ -4783,7 +4706,7 @@
     100
    ],
    "flags": {},
-   "order": 37,
+   "order": 36,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -5101,14 +5024,6 @@
    "STRING"
   ],
   [
-   44,
-   29,
-   0,
-   32,
-   2,
-   "IMAGE"
-  ],
-  [
    48,
    20,
    0,
@@ -5237,14 +5152,6 @@
    "IMAGE"
   ],
   [
-   56,
-   36,
-   0,
-   32,
-   1,
-   "IMAGE"
-  ],
-  [
    57,
    4,
    0,
@@ -5325,7 +5232,7 @@
     0,
     0,
     675,
-    1250
+    1225
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -5421,7 +5328,7 @@
     7225,
     1200,
     525,
-    1650
+    1100
    ],
    "color": "#b06634",
    "flags": {}

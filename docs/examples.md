@@ -22,7 +22,7 @@ Pick a photo to open its walkthrough. For a first run, try [the wedding print](#
 The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
 
 > [!TIP]
-> For the before-and-after slider, enable **Settings → Comfy → Nodes 2.0 → Modern Node Design**. The classic canvas shows a placeholder for the slider. You can still see the result in the adjacent **Save Image** node.
+> Examples 01–04, 08 and 10 compare before and after in a **Compare** node. Its slider needs **Settings → Comfy → Nodes 2.0 → Modern Node Design**, and the classic canvas shows a placeholder instead. You can still see the result in the adjacent **Save Image** node. **QA Gate**'s slider works on both canvases.
 
 ## No diffusion or vision models
 

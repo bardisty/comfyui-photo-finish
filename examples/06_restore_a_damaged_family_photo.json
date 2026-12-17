@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    725
+    700
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 06",
    "properties": {},
    "widgets_values": [
-    "## Restore a damaged family photo\nRepair flaking and cracks, colorize the Wallin family portrait and review the faces before export.\n\n### Run the example\n1. Opening the example copies [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nCrop inside the border and update **Output Names**. Replace the sample facts. Only give colors you know. Edit the caption on the red **Web Export** node.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
+    "## Restore a damaged family photo\nRepair flaking and cracks, colorize the Wallin family portrait and review the faces before export.\n\n### Run the example\n1. Opening the example copies [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nCrop inside the border and update **Output Names**. Replace the sample facts. Only give colors you know. Edit the caption on the red **Web Export** node.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore a damaged family photo\nRepair flaking and cracks, colorize the Wallin family portrait and review the faces before export.\n\n### Run the example\n1. Opening the example copies [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nCrop inside the border and update **Output Names**. Replace the sample facts. Only give colors you know. Edit the caption on the red **Web Export** node.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
+    "text": "## Restore a damaged family photo\nRepair flaking and cracks, colorize the Wallin family portrait and review the faces before export.\n\n### Run the example\n1. Opening the example copies [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nCrop inside the border and update **Output Names**. Replace the sample facts. Only give colors you know. Edit the caption on the red **Web Export** node.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     50,
-    900
+    875
    ],
    "size": [
     575,
@@ -265,8 +265,7 @@
       15,
       34,
       38,
-      41,
-      43
+      41
      ]
     },
     {
@@ -3760,8 +3759,7 @@
      "pos": null,
      "links": [
       40,
-      42,
-      44
+      42
      ]
     },
     {
@@ -3942,7 +3940,7 @@
    "type": "PhotoFinishWebExport",
    "pos": [
     7275,
-    2380
+    1805
    ],
    "size": [
     425,
@@ -4204,81 +4202,6 @@
    "color": "#52282b",
    "bgcolor": "#71373b",
    "title": "Save: Web Export (edit caption)"
-  },
-  {
-   "id": 32,
-   "type": "ImageCompare",
-   "pos": [
-    7275,
-    1805
-   ],
-   "size": [
-    425,
-    475
-   ],
-   "flags": {},
-   "order": 33,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image_a",
-     "locked": null,
-     "name": "image_a",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 43
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image_b",
-     "locked": null,
-     "name": "image_b",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 44
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "compare_view",
-     "locked": null,
-     "name": "compare_view",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "IMAGECOMPARE",
-     "widget": {
-      "name": "compare_view"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [],
-   "title": "Compare (needs Nodes 2.0): before vs after",
-   "properties": {
-    "Node name for S&R": "ImageCompare",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [],
-   "widgets_values_named": {},
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
   },
   {
    "id": 34,
@@ -4551,7 +4474,7 @@
     100
    ],
    "flags": {},
-   "order": 34,
+   "order": 33,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -4901,22 +4824,6 @@
    "IMAGE"
   ],
   [
-   43,
-   4,
-   0,
-   32,
-   0,
-   "IMAGE"
-  ],
-  [
-   44,
-   29,
-   0,
-   32,
-   1,
-   "IMAGE"
-  ],
-  [
    13,
    7,
    0,
@@ -5085,7 +4992,7 @@
     0,
     0,
     675,
-    1250
+    1225
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -5181,7 +5088,7 @@
     7225,
     1200,
     525,
-    1650
+    1100
    ],
    "color": "#b06634",
    "flags": {}
