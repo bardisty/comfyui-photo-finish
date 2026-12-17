@@ -57,13 +57,14 @@ done
 
 ## Example workflows and media
 
-`python .github/scripts/check_examples.py` checks every workflow in `examples/*.json` for five things:
+`python .github/scripts/check_examples.py` checks every workflow in `examples/*.json` for six things:
 
 - A matching `.jpg` template thumbnail next to the `.json` file.
 - `properties.cnr_id` set on every Photo Finish (`photo-finish`) and MiniMax H3 Pro (`minimax-h3-pro`) node, so ComfyUI's missing-node dialog points to the right pack.
 - Hugging Face download links in `properties.models` for any model files a node loads, so ComfyUI's missing-models dialog can download them.
 - Favorited inputs (`extra.favoritedWidgets`) for the settings users are meant to change, on blue **Change:** nodes. Keep editable captions favorited on the red **Web Export** node.
 - A sample in `extra.photo_finish_samples` for every **Load Image** and **Load Photo From Folder** node, shipped in `examples/media/` (see below).
+- No `null` where ComfyUI's workflow schema expects a value or no key at all, such as an output's `slot_index`, `floatingLinks`, `definitions` or `extra.reroutes`. The frontend reports those workflows as invalid when the template opens. Some tools that re-save a workflow write them back, so run the check after any bulk edit.
 
 Edit the checked-in workflow JSON directly. Preserve the graph, widget values and layout when changing presentation. Use a **Start here** group and a Markdown note with numbered steps, linked sample files and guidance for other photos. Include a legend table with an emoji and a written color name for each node color used in the workflow. Keep both copies of note text in sync.
 

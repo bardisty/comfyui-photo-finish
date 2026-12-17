@@ -125,7 +125,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       1
      ]
@@ -143,7 +142,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -260,7 +258,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       2,
       7
@@ -279,7 +276,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -381,7 +377,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       3
      ]
@@ -399,7 +394,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -531,7 +525,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       4
      ]
@@ -549,7 +542,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -751,7 +743,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       5
      ]
@@ -769,7 +760,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -945,7 +935,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       6,
       8
@@ -964,7 +953,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1055,7 +1043,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1214,7 +1201,6 @@
    "IMAGE"
   ]
  ],
- "floatingLinks": null,
  "groups": [
   {
    "id": 1,
@@ -1277,7 +1263,6 @@
    "flags": {}
   }
  ],
- "definitions": null,
  "config": {},
  "extra": {
   "ds": {
@@ -1287,7 +1272,6 @@
     129
    ]
   },
-  "reroutes": null,
   "favoritedWidgets": {
    "favorites": [
     {

@@ -4,7 +4,8 @@ node loads carries a download link for the missing-models dialog, and the settin
 (listed in the properties panel) on blue "Change:" nodes or on the red Web Export node for its caption.
 A note's text is the same in widgets_values and widgets_values_named. Every photo a Load Image or Load Photo From Folder node
 opens with ships in examples/media/ and is listed in extra.photo_finish_samples, which js/samples.js copies into ComfyUI/input/
-when the example opens, and every photo in examples/media/ is listed somewhere."""
+when the example opens, and every photo in examples/media/ is listed somewhere. Nothing is null where ComfyUI's workflow
+schema allows a value or no key at all: the frontend reports such a workflow as invalid when the template opens."""
 
 import json
 import pathlib
@@ -24,6 +25,8 @@ ROLES = {
 NODE_COLORS = {kind: colors for colors, kinds in ROLES.items() for kind in kinds}
 FRONTEND_ONLY = {"MarkdownNote", "Note"}
 SAMPLE_WIDGET = {"LoadImage": "image", "PhotoFinishLoadPhotoFromFolder": "folder"}
+# optional in the frontend's workflow schema, but never null; a round trip through some tools writes them as null
+NOT_NULL = ("floatingLinks", "groups", "models", "definitions")
 
 
 def is_relative(p):
@@ -87,6 +90,14 @@ for path in examples:
         continue
     if not wf.get("nodes"):
         problems.append("%s: no nodes" % path.name)
+    nulls = [k for k in NOT_NULL if k in wf and wf[k] is None]
+    nulls += ["extra.reroutes"] if "reroutes" in (wf.get("extra") or {}) and wf["extra"]["reroutes"] is None else []
+    nulls += ["slot_index on %d slots" % n for n in [sum(1 for node in wf.get("nodes", [])
+              for slot in (node.get("inputs") or []) + (node.get("outputs") or []) if "slot_index" in slot
+              and slot["slot_index"] is None)] if n]
+    if nulls:
+        problems.append("%s: null %s; leave the key out instead (ComfyUI's workflow schema rejects null there)"
+                        % (path.name, ", ".join(nulls)))
     if not path.with_suffix(".jpg").exists():
         problems.append("%s: no template thumbnail %s" % (path.name, path.with_suffix(".jpg").name))
     for node in wf.get("nodes", []):

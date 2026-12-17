@@ -159,7 +159,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       8,
       54
@@ -178,7 +177,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       7
      ]
@@ -196,7 +194,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       5,
       22
@@ -215,7 +212,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -231,7 +227,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -372,7 +367,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       6,
       9,
@@ -396,7 +390,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -466,7 +459,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -526,7 +518,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -618,7 +609,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       10
      ]
@@ -636,7 +626,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       12
      ]
@@ -654,7 +643,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -670,7 +658,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -686,7 +673,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       11
      ]
@@ -704,7 +690,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -720,7 +705,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -736,7 +720,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       14
      ]
@@ -754,7 +737,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -770,7 +752,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       13
      ]
@@ -853,7 +834,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -916,7 +896,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       16
      ]
@@ -934,7 +913,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       17
      ]
@@ -952,7 +930,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1055,7 +1032,6 @@
      "shape": null,
      "type": "FLOAT",
      "pos": null,
-     "slot_index": null,
      "links": [
       19
      ]
@@ -1073,7 +1049,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -1089,7 +1064,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1202,7 +1176,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       20,
       21,
@@ -1272,7 +1245,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       28
      ]
@@ -1290,7 +1262,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       29
      ]
@@ -1308,7 +1279,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1400,7 +1370,6 @@
      "shape": null,
      "type": "CLIP",
      "pos": null,
-     "slot_index": null,
      "links": [
       52
      ]
@@ -1713,7 +1682,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       23,
       25
@@ -1732,7 +1700,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1821,7 +1788,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1900,7 +1866,6 @@
      "shape": null,
      "type": "MODEL",
      "pos": null,
-     "slot_index": null,
      "links": [
       30
      ]
@@ -1992,7 +1957,6 @@
      "shape": null,
      "type": "MODEL",
      "pos": null,
-     "slot_index": null,
      "links": [
       48
      ]
@@ -2010,7 +1974,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -2108,7 +2071,6 @@
      "shape": null,
      "type": "CLIP",
      "pos": null,
-     "slot_index": null,
      "links": [
       24
      ]
@@ -2187,7 +2149,6 @@
      "shape": null,
      "type": "VAE",
      "pos": null,
-     "slot_index": null,
      "links": [
       27,
       35
@@ -2420,7 +2381,6 @@
      "shape": null,
      "type": "CONDITIONING",
      "pos": null,
-     "slot_index": null,
      "links": [
       31
      ]
@@ -2438,7 +2398,6 @@
      "shape": null,
      "type": "CONDITIONING",
      "pos": null,
-     "slot_index": null,
      "links": [
       32
      ]
@@ -2456,7 +2415,6 @@
      "shape": null,
      "type": "LATENT",
      "pos": null,
-     "slot_index": null,
      "links": [
       33
      ]
@@ -2675,7 +2633,6 @@
      "shape": null,
      "type": "LATENT",
      "pos": null,
-     "slot_index": null,
      "links": [
       34
      ]
@@ -2768,7 +2725,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       36,
       38,
@@ -2844,7 +2800,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -2990,7 +2945,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       50
      ]
@@ -3008,7 +2962,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       58
      ]
@@ -3026,7 +2979,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3042,7 +2994,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       55
      ]
@@ -3146,7 +3097,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       2
      ]
@@ -3164,7 +3114,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3296,7 +3245,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       3
      ]
@@ -3314,7 +3262,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3516,7 +3463,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       4
      ]
@@ -3534,7 +3480,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3710,7 +3655,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       39
      ]
@@ -3728,7 +3672,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3883,7 +3826,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       42,
       47
@@ -3902,7 +3844,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3918,7 +3859,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       44
      ]
@@ -3936,7 +3876,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3952,7 +3891,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": [
       43
      ]
@@ -3970,7 +3908,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       53
      ]
@@ -4057,7 +3994,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -4137,7 +4073,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       45
      ]
@@ -4218,7 +4153,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -4458,7 +4392,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -4474,7 +4407,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -4553,7 +4485,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": [
       49,
       56,
@@ -4653,7 +4584,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       1
      ]
@@ -4749,7 +4679,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       57
      ]
@@ -4845,7 +4774,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       60
      ]
@@ -4911,7 +4839,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       61,
       62
@@ -5423,7 +5350,6 @@
    "STRING"
   ]
  ],
- "floatingLinks": null,
  "groups": [
   {
    "id": 1,
@@ -5534,7 +5460,6 @@
    "flags": {}
   }
  ],
- "definitions": null,
  "config": {},
  "extra": {
   "ds": {
@@ -5544,7 +5469,6 @@
     129
    ]
   },
-  "reroutes": null,
   "favoritedWidgets": {
    "favorites": [
     {
