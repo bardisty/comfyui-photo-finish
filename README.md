@@ -56,10 +56,10 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 [Example 01](docs/examples.md#01-finish-a-faded-print) runs locally with **no model downloads or API key**.
 
 1. In ComfyUI's template browser, open **01 Finish a faded print** under `photo-finish` (`comfyui-photo-finish` for manual installs). You can also drag the [workflow JSON](examples/01_finish_a_faded_print.json) onto the canvas. Either way, the example copies its sample photo, [wedding_party_1920s.jpg](https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/examples/media/wedding_party_1920s.jpg), into `ComfyUI/input/`.
-2. Click **Run** with the defaults. Check that the suits and shoes look darker and the white dresses still show detail. Find the result in `ComfyUI/output/photo_finish_examples/`.
+2. Click **Run** with the defaults. Check that the suits and shoes look darker and the white dresses still show detail. Find the result in `ComfyUI/output/photo_finish_examples/wedding-party-1920s/`.
 
 > [!TIP]
-> To try your own scan, change the photo in **Load Image**. Click an empty spot on the canvas, then open the properties panel at the top right. Its **Parameters** tab lists the main controls.
+> To try your own scan, change the photo in **Load Image** and its name in **Output Names**. Click an empty spot on the canvas, then open the properties panel at the top right. Its **Parameters** tab lists the main controls.
 >
 > For the comparison slider, enable **Settings → Comfy → Nodes 2.0 → Modern Node Design**. On the classic canvas, use the **Save Image** preview.
 

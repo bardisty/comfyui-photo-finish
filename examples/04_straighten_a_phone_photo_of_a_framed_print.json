@@ -1,8 +1,8 @@
 {
  "id": "6d902022-4f41-4fdd-b48f-e663e27a9ef1",
  "revision": 0,
- "last_node_id": 10,
- "last_link_id": 8,
+ "last_node_id": 11,
+ "last_link_id": 10,
  "nodes": [
   {
    "id": 1,
@@ -13,7 +13,7 @@
    ],
    "size": [
     525,
-    500
+    525
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 04",
    "properties": {},
    "widgets_values": [
-    "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Opening the example copies [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Opening the example copies [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nLoad your photo and update **Output Names**. Drag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Opening the example copies [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Opening the example copies [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nLoad your photo and update **Output Names**. Drag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     50,
-    675
+    700
    ],
    "size": [
     525,
@@ -260,7 +260,8 @@
      "pos": null,
      "links": [
       2,
-      7
+      7,
+      9
      ]
     },
     {
@@ -302,7 +303,7 @@
    "id": 5,
    "type": "PhotoFinishSmartColorBalance",
    "pos": [
-    2075,
+    2550,
     105
    ],
    "size": [
@@ -310,7 +311,7 @@
     200
    ],
    "flags": {},
-   "order": 4,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -416,7 +417,7 @@
    "id": 6,
    "type": "PhotoFinishSmartTone",
    "pos": [
-    2525,
+    3000,
     105
    ],
    "size": [
@@ -424,7 +425,7 @@
     250
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -568,7 +569,7 @@
    "id": 7,
    "type": "PhotoFinishSmartSaturation",
    "pos": [
-    2975,
+    3450,
     105
    ],
    "size": [
@@ -576,7 +577,7 @@
     325
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -792,7 +793,7 @@
    "id": 8,
    "type": "PhotoFinishSmartGrain",
    "pos": [
-    3425,
+    3900,
     105
    ],
    "size": [
@@ -800,7 +801,7 @@
     325
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -985,7 +986,7 @@
    "id": 9,
    "type": "SaveImage",
    "pos": [
-    3950,
+    4425,
     105
    ],
    "size": [
@@ -993,7 +994,7 @@
     575
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1027,7 +1028,7 @@
      "widget": {
       "name": "filename_prefix"
      },
-     "link": null
+     "link": 10
     }
    ],
    "outputs": [
@@ -1052,10 +1053,10 @@
     "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "photo_finish_examples/framed_pilot_portrait_finished"
+    "ComfyUI"
    ],
    "widgets_values_named": {
-    "filename_prefix": "photo_finish_examples/framed_pilot_portrait_finished"
+    "filename_prefix": "ComfyUI"
    },
    "color": "#52282b",
    "bgcolor": "#71373b"
@@ -1064,7 +1065,7 @@
    "id": 10,
    "type": "ImageCompare",
    "pos": [
-    3950,
+    4425,
     780
    ],
    "size": [
@@ -1072,7 +1073,7 @@
     575
    ],
    "flags": {},
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1134,6 +1135,243 @@
    "widgets_values_named": {},
    "color": "#21382b",
    "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 11,
+   "type": "PhotoFinishOutputNames",
+   "pos": [
+    2000,
+    180
+   ],
+   "size": [
+    350,
+    375
+   ],
+   "flags": {},
+   "order": 4,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 9
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_name",
+     "locked": null,
+     "name": "photo_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "photo_name"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "folder",
+     "locked": null,
+     "name": "folder",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "folder"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "before",
+     "locked": null,
+     "name": "before",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "after",
+     "locked": null,
+     "name": "after",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": [
+      10
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_frame",
+     "locked": null,
+     "name": "video_frame",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video",
+     "locked": null,
+     "name": "video",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "fibo",
+     "locked": null,
+     "name": "fibo",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "hires",
+     "locked": null,
+     "name": "hires",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_id",
+     "locked": null,
+     "name": "photo_id",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "web",
+     "locked": null,
+     "name": "web",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_upscaled",
+     "locked": null,
+     "name": "video_upscaled",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "review",
+     "locked": null,
+     "name": "review",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishOutputNames",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "framed-pilot-portrait",
+    "photo_finish_examples"
+   ],
+   "widgets_values_named": {
+    "photo_name": "framed-pilot-portrait",
+    "folder": "photo_finish_examples"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557",
+   "title": "Change: Output Names (the photo's name)"
   }
  ],
  "links": [
@@ -1200,6 +1438,22 @@
    10,
    1,
    "IMAGE"
+  ],
+  [
+   9,
+   4,
+   0,
+   11,
+   0,
+   "IMAGE"
+  ],
+  [
+   10,
+   11,
+   1,
+   9,
+   1,
+   "STRING"
   ]
  ],
  "groups": [
@@ -1210,7 +1464,7 @@
     0,
     0,
     625,
-    1000
+    1025
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -1233,7 +1487,7 @@
    "bounding": [
     1375,
     0,
-    550,
+    1025,
     1025
    ],
    "color": "#3f789e",
@@ -1243,7 +1497,7 @@
    "id": 4,
    "title": "3. Finish (no models)",
    "bounding": [
-    2025,
+    2500,
     0,
     1775,
     525
@@ -1255,7 +1509,7 @@
    "id": 5,
    "title": "4. Save & compare",
    "bounding": [
-    3900,
+    4375,
     0,
     550,
     1450
@@ -1282,6 +1536,10 @@
     {
      "nodeLocatorId": "4",
      "widgetName": "aspect_ratio"
+    },
+    {
+     "nodeLocatorId": "11",
+     "widgetName": "photo_name"
     }
    ]
   },

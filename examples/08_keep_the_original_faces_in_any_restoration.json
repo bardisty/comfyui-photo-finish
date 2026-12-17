@@ -1,8 +1,8 @@
 {
  "id": "964c868f-0f03-4e11-bf65-968feb7dae4b",
  "revision": 0,
- "last_node_id": 11,
- "last_link_id": 11,
+ "last_node_id": 12,
+ "last_link_id": 13,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Photo Finish / Example 08",
    "widgets_values": [
-    "## Keep the original faces in any restoration\nRecover faces, hair and fine detail from a scan while keeping the restoration’s color and broad shading.\n\n### Run the example\n1. Opening the example copies [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Use the preset crop from Example 02. The restored sample is already included, so no restoration model is needed.\n3. Run **Color Only** with `remove_damage` enabled. White in the mask marks areas where repairs replace damaged scan detail.\n4. Inspect the two **Face Identity Check** results at full size. FaceNet downloads about 110 MB on first use.\n\n### Use your own photo\nUse a scan and its restoration from any tool. Drag the corners to match the framing or press **Reset** for a full scan. Color Only aligns differences in scale and center crops.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Keep the original faces in any restoration\nRecover faces, hair and fine detail from a scan while keeping the restoration’s color and broad shading.\n\n### Run the example\n1. Opening the example copies [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Use the preset crop from Example 02. The restored sample is already included, so no restoration model is needed.\n3. Run **Color Only** with `remove_damage` enabled. White in the mask marks areas where repairs replace damaged scan detail.\n4. Inspect the two **Face Identity Check** results at full size. FaceNet downloads about 110 MB on first use.\n\n### Use your own photo\nUse a scan and its restoration from any tool, and update **Output Names**. Drag the corners to match the framing or press **Reset** for a full scan. Color Only aligns differences in scale and center crops.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Keep the original faces in any restoration\nRecover faces, hair and fine detail from a scan while keeping the restoration’s color and broad shading.\n\n### Run the example\n1. Opening the example copies [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Use the preset crop from Example 02. The restored sample is already included, so no restoration model is needed.\n3. Run **Color Only** with `remove_damage` enabled. White in the mask marks areas where repairs replace damaged scan detail.\n4. Inspect the two **Face Identity Check** results at full size. FaceNet downloads about 110 MB on first use.\n\n### Use your own photo\nUse a scan and its restoration from any tool. Drag the corners to match the framing or press **Reset** for a full scan. Color Only aligns differences in scale and center crops.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Keep the original faces in any restoration\nRecover faces, hair and fine detail from a scan while keeping the restoration’s color and broad shading.\n\n### Run the example\n1. Opening the example copies [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) and [mother_and_children_1903_restored.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903_restored.jpg) to `ComfyUI/input/`.\n2. Use the preset crop from Example 02. The restored sample is already included, so no restoration model is needed.\n3. Run **Color Only** with `remove_damage` enabled. White in the mask marks areas where repairs replace damaged scan detail.\n4. Inspect the two **Face Identity Check** results at full size. FaceNet downloads about 110 MB on first use.\n\n### Use your own photo\nUse a scan and its restoration from any tool, and update **Output Names**. Drag the corners to match the framing or press **Reset** for a full scan. Color Only aligns differences in scale and center crops.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -249,7 +249,8 @@
      "links": [
       2,
       5,
-      7
+      7,
+      12
      ]
     },
     {
@@ -286,7 +287,7 @@
    "id": 5,
    "type": "LoadImage",
    "pos": [
-    1950,
+    2425,
     105
    ],
    "size": [
@@ -372,7 +373,7 @@
    "id": 6,
    "type": "PhotoFinishColorOnly",
    "pos": [
-    2550,
+    3025,
     105
    ],
    "size": [
@@ -380,7 +381,7 @@
     275
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -561,7 +562,7 @@
    "id": 7,
    "type": "MaskPreview",
    "pos": [
-    3025,
+    3500,
     155
    ],
    "size": [
@@ -569,7 +570,7 @@
     425
    ],
    "flags": {},
-   "order": 10,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -618,7 +619,7 @@
    "id": 8,
    "type": "PhotoFinishFaceIdentityCheck",
    "pos": [
-    3575,
+    4050,
     105
    ],
    "size": [
@@ -626,7 +627,7 @@
     650
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -779,7 +780,7 @@
    "id": 9,
    "type": "PhotoFinishFaceIdentityCheck",
    "pos": [
-    3575,
+    4050,
     855
    ],
    "size": [
@@ -787,7 +788,7 @@
     650
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -940,7 +941,7 @@
    "id": 10,
    "type": "SaveImage",
    "pos": [
-    4200,
+    4675,
     105
    ],
    "size": [
@@ -948,7 +949,7 @@
     575
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -985,7 +986,7 @@
      "widget": {
       "name": "filename_prefix"
      },
-     "link": null
+     "link": 13
     }
    ],
    "outputs": [
@@ -1007,10 +1008,10 @@
    ],
    "title": "Save the result",
    "widgets_values": [
-    "photo_finish_examples/mother_and_children_color_only"
+    "ComfyUI"
    ],
    "widgets_values_named": {
-    "filename_prefix": "photo_finish_examples/mother_and_children_color_only"
+    "filename_prefix": "ComfyUI"
    },
    "color": "#52282b",
    "bgcolor": "#71373b"
@@ -1019,7 +1020,7 @@
    "id": 11,
    "type": "ImageCompare",
    "pos": [
-    4200,
+    4675,
     780
    ],
    "size": [
@@ -1027,7 +1028,7 @@
     575
    ],
    "flags": {},
-   "order": 9,
+   "order": 10,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1089,6 +1090,243 @@
    "widgets_values_named": {},
    "color": "#21382b",
    "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 12,
+   "type": "PhotoFinishOutputNames",
+   "pos": [
+    1875,
+    180
+   ],
+   "size": [
+    350,
+    375
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 12
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_name",
+     "locked": null,
+     "name": "photo_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "photo_name"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "folder",
+     "locked": null,
+     "name": "folder",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "folder"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "before",
+     "locked": null,
+     "name": "before",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "after",
+     "locked": null,
+     "name": "after",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": [
+      13
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_frame",
+     "locked": null,
+     "name": "video_frame",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video",
+     "locked": null,
+     "name": "video",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "fibo",
+     "locked": null,
+     "name": "fibo",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "hires",
+     "locked": null,
+     "name": "hires",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_id",
+     "locked": null,
+     "name": "photo_id",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "web",
+     "locked": null,
+     "name": "web",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_upscaled",
+     "locked": null,
+     "name": "video_upscaled",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "review",
+     "locked": null,
+     "name": "review",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishOutputNames",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "mother-and-children-1903-color-only",
+    "photo_finish_examples"
+   ],
+   "widgets_values_named": {
+    "photo_name": "mother-and-children-1903-color-only",
+    "folder": "photo_finish_examples"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557",
+   "title": "Change: Output Names (the photo's name)"
   }
  ],
  "links": [
@@ -1179,6 +1417,22 @@
    11,
    2,
    "IMAGE"
+  ],
+  [
+   12,
+   4,
+   0,
+   12,
+   0,
+   "IMAGE"
+  ],
+  [
+   13,
+   12,
+   1,
+   10,
+   1,
+   "STRING"
   ]
  ],
  "groups": [
@@ -1200,7 +1454,7 @@
    "bounding": [
     775,
     0,
-    1025,
+    1500,
     975
    ],
    "color": "#3f789e",
@@ -1210,7 +1464,7 @@
    "id": 3,
    "title": "2. The restoration (any tool)",
    "bounding": [
-    1900,
+    2375,
     0,
     500,
     675
@@ -1222,7 +1476,7 @@
    "id": 4,
    "title": "3. Keep the scan's detail (no models)",
    "bounding": [
-    2500,
+    2975,
     0,
     925,
     675
@@ -1234,7 +1488,7 @@
    "id": 5,
    "title": "4. Check faces",
    "bounding": [
-    3525,
+    4000,
     0,
     525,
     1600
@@ -1246,7 +1500,7 @@
    "id": 6,
    "title": "5. Save & compare",
    "bounding": [
-    4150,
+    4625,
     0,
     525,
     1450
@@ -1281,6 +1535,10 @@
     {
      "nodeLocatorId": "6",
      "widgetName": "detail_size"
+    },
+    {
+     "nodeLocatorId": "12",
+     "widgetName": "photo_name"
     }
    ]
   },
