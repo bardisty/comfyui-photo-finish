@@ -196,6 +196,7 @@ class DescribeSceneColors(io.ComfyNode):
         return io.NodeOutput(text, rep_text, ui=_ui(rep_text))
 
 
+# js/claude_settings.js hides every claude_* widget unless provider is claude, so a new Claude setting needs that prefix
 def _provider_inputs():
     return [
         io.Combo.Input("provider", options=claude_llm.PROVIDERS, default=claude_llm.PROVIDERS[0],

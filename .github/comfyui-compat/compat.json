@@ -9,7 +9,8 @@
     {"file": "smoke_finish.json", "expect_text": [6, 7, 8], "timeout": 120}
   ],
   "frontend": {
-    "extensions": ["PhotoFinish.CornerPin", "PhotoFinish.QAGate", "PhotoFinish.RunInfo", "PhotoFinish.Samples"],
+    "extensions": ["PhotoFinish.ClaudeSettings", "PhotoFinish.CornerPin", "PhotoFinish.QAGate", "PhotoFinish.RunInfo",
+                   "PhotoFinish.Samples"],
     "report_widget": {
       "prefix": "PhotoFinish",
       "widget": "preview_text",

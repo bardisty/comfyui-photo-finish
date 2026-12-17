@@ -156,12 +156,12 @@ The node keeps setting colors such as blue sky, green lawn and clear water. It f
 Write a structured JSON (VGL) caption describing the finished photo and a short edit instruction for Fibo 2. Connect the photo as it will reach Fibo. The local default uses a vision model from **Load CLIP** and keeps the image on your machine.
 
 <p align="center">
-  <img src="images/node_fibo_edit_prompt.webp" width="468" alt="Fibo Edit Prompt node with image and clip inputs, the known_facts and instruction boxes, and its advanced settings shown">
+  <img src="images/node_fibo_edit_prompt.webp" width="468" alt="Fibo Edit Prompt node on the local provider, with image and clip inputs, the known_facts and instruction boxes, and its advanced settings shown">
 </p>
 
 | Input | Default | What to adjust |
 | --- | --- | --- |
-| `provider` | `local (Qwen via clip)` | Choose `claude` to use the Anthropic API. See the setup below. |
+| `provider` | `local (Qwen via clip)` | Choose `claude` to use the Anthropic API. Its settings (`claude_model`, `claude_effort` and `claude_megapixels`) appear on the node when you do. See the setup below. |
 | `known_facts` | Empty | Override guesses about people, objects, colors or era. See [example 06](examples.md#06-restore-a-damaged-family-photo). |
 | `instruction` | Built-in | Explain what should change, such as how to continue each edge in [example 11](examples.md#11-extend-a-tightly-cropped-photo). |
 | `subject_detail` | `auto` | Describe portraits closely and groups or distant people more generally. Too much detail can make Fibo invent extra people. |
