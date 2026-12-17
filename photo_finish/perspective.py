@@ -408,6 +408,17 @@ def find_print(img, inside_mount=False):
             "reason": "photo found inside the mount" + ("" if card else " (the frame is the card)")}
 
 
+def source_file(prompt, node_id):
+    """The file name a node's image comes straight from, as Load Image's image input names it, or None. The corner
+    editor compares it with the file loaded now, so it draws a run's found corners only over the photo they're on."""
+    inputs = lambda nid: ((prompt or {}).get(str(nid)) or {}).get("inputs") or {}
+    link = inputs(node_id).get("image")
+    if not (isinstance(link, list) and link):
+        return None
+    name = inputs(link[0]).get("image")
+    return name if isinstance(name, str) and name else None
+
+
 def _rounded(corners):
     # as the editor stores corners, so its preview of the detected quad has exactly the server's size
     return [[round(x, 5), round(y, 5)] for x, y in order_corners(corners)]

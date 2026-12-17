@@ -321,6 +321,21 @@ def test_found_corners_are_stored_like_the_editor_stores_them():
     assert all(v == round(v, 5) for p in found for v in p)
 
 
+def test_source_file_names_the_file_the_image_comes_straight_from():
+    # an API prompt as ComfyUI passes it: the editor compares the name with Load Image's image widget
+    prompt = {"2": {"class_type": "LoadImage", "inputs": {"image": "scans/lid 1.jpg [input]"}},
+              "4": {"class_type": "PhotoFinishPerspectiveCorrect", "inputs": {"image": ["2", 0]}},
+              "5": {"class_type": "ImageScale", "inputs": {"image": ["2", 0]}},
+              "7": {"class_type": "PhotoFinishPerspectiveCorrect", "inputs": {"image": ["5", 0]}},
+              "8": {"class_type": "LoadImage", "inputs": {"image": ["9", 0]}},
+              "10": {"class_type": "PhotoFinishPerspectiveCorrect", "inputs": {"image": ["8", 0]}}}
+    assert P.source_file(prompt, "4") == "scans/lid 1.jpg [input]"
+    assert P.source_file(prompt, "7") is None   # through another node
+    assert P.source_file(prompt, "10") is None  # the file name comes from a link
+    assert P.source_file(prompt, "11") is None
+    assert P.source_file(None, "4") is None
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a GPU, where ComfyUI runs Perspective Correct")
 @pytest.mark.parametrize("inside_mount", [False, True])
 def test_find_print_runs_on_the_gpu(inside_mount):

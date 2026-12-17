@@ -41,7 +41,8 @@ class PerspectiveCorrect(io.ComfyNode):
             outputs=[io.Image.Output(), io.String.Output(display_name="report"),
                      io.Mask.Output(display_name="mask", tooltip="The mask input, straightened with the image. Empty when mask isn't connected."),
                      io.Mask.Output(display_name="mask_2", tooltip="The mask_2 input, straightened with the image. Empty when mask_2 isn't connected.")],
-            hidden=[io.Hidden.unique_id],
+            # the prompt, for the file name of the image: see corner_pin_detected in execute
+            hidden=[io.Hidden.unique_id, io.Hidden.prompt],
             has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
@@ -99,8 +100,11 @@ class PerspectiveCorrect(io.ComfyNode):
             lines.append(line)
         rep_text = _report(cls, lines)
         extra = {"corner_pin_source": [ui.PreviewImage(image[:1, ..., :3], cls=cls).values[0]]}
-        if auto:   # a separate key, so the editor can draw what was found without it becoming the saved corners
-            extra["corner_pin_detected"] = [{"mode": corners_mode, "corners": found[0]}]
+        if auto:   # a separate key, so the editor can draw what was found without it becoming the saved corners. The
+            # photo's size and file let it draw them only over this photo, not one picked in Load Image since the run
+            extra["corner_pin_detected"] = [{"mode": corners_mode, "corners": found[0],
+                                             "size": [image.shape[2], image.shape[1]],
+                                             "file": perspective.source_file(cls.hidden.prompt, cls.hidden.unique_id)}]
         inter = outs[0].device
         mask_outs = [torch.stack(warped[name]).to(inter, torch.float32) if name in warped
                      else torch.zeros(len(outs), *outs[0].shape[:2], device=inter) for name in ("mask", "mask_2")]
