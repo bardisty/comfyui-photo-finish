@@ -281,7 +281,8 @@
    ],
    "properties": {
     "Node name for S&R": "PhotoFinishPerspectiveCorrect",
-    "cnr_id": "photo-finish"
+    "cnr_id": "photo-finish",
+    "corner_pin_set_on": "framed_pilot_portrait.jpg"
    },
    "widgets_values": [
     "[[0.0587,0.1465],[0.8567,0.164],[0.77,0.883],[0.132,0.897]]",
