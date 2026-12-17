@@ -42,7 +42,7 @@ Run with the defaults. Compare the suits and shoes in this yellowed 1920s weddin
 
 Read the reports on the four Smart nodes. [Smart Color Balance](nodes.md#smart-color-balance) removes the yellow cast and [Smart Tone](nodes.md#smart-tone) brings the shadows down to black. [Smart Saturation](nodes.md#smart-saturation) leaves the nearly monochrome print alone. [Smart Grain](nodes.md#smart-grain) finds more texture than its medium-format target, so it adds none.
 
-**For your own print**, replace the scan in **Load Image**. Match the film format and ISO in Smart Grain, then check shadow detail before increasing contrast.
+**For your own print**, replace the scan in **Load Image** and set `photo_name` in **Output Names**. It names the result's folder in `ComfyUI/output/photo_finish_examples/`, which is `wedding-party-1920s/` for the sample. Match the film format and ISO in Smart Grain, then check shadow detail before increasing contrast.
 
 ### 03 Finish a generated image
 
@@ -58,7 +58,7 @@ At 100% you can see where [Smart Grain](nodes.md#smart-grain) adds 35mm ISO 400 
 
 ![Full-size crop of the face comparing the raw render with Photo Finish](images/generated_crop.jpg)
 
-**For your own render**, adjust the grain at full size. Leave Smart Color Balance out when the lighting is intentional. Neutralizing this scene would cool the warm light of dusk.
+**For your own render**, set `photo_name` in **Output Names** and adjust the grain at full size. Leave Smart Color Balance out when the lighting is intentional. Neutralizing this scene would cool the warm light of dusk.
 
 ### 04 Straighten a phone photo of a framed print
 
@@ -76,7 +76,7 @@ With `aspect_ratio` on `auto (recover from perspective)`, the node estimates the
 
 ![The angled phone photo beside the straightened and finished pilot portrait](images/example_framed.jpg)
 
-**For your own framed photo**, keep `corners_mode` on `manual`. Automatic detection needs a flat background around the print. A wooden frame against a wall breaks up that background.
+**For your own framed photo**, set `photo_name` in **Output Names** and keep `corners_mode` on `manual`. Automatic detection needs a flat background around the print. A wooden frame against a wall breaks up that background.
 
 ### 10 Restore the color of a faded color photo
 
@@ -90,7 +90,7 @@ The dyes in this 1974 slide faded unevenly, leaving red and magenta casts, milky
 
 Standard `white balance` applies one correction across all tones. Here it leaves yellow in the platform and lavender in the sky. [Smart Color Balance](nodes.md#smart-color-balance) in `faded color print` mode aligns each channel's black and white endpoints before white balancing. [Smart Tone](nodes.md#smart-tone) and [Smart Saturation](nodes.md#smart-saturation) restore contrast and color.
 
-**For your own slide**, use `faded color print` for dyes that have turned red, magenta or yellow. Choose `white balance` for a lighting cast. Strong intentional colors, such as a sunset, can look like dye fade to the first mode.
+**For your own slide**, set `photo_name` in **Output Names**. Use `faded color print` for dyes that have turned red, magenta or yellow. Choose `white balance` for a lighting cast. Strong intentional colors, such as a sunset, can look like dye fade to the first mode.
 
 ### 08 Keep the original faces in any restoration
 
@@ -104,7 +104,7 @@ Use the scan and the Fibo 2 result from [example 02](#02-restore-and-colorize-a-
 
 Fibo 2 scored `0.94` to `0.97` across the three faces, yet smoothed the skin and redrew the eyes and brows. [Color Only](nodes.md#color-only) restores the scan's fine detail in the faces, hair and paper while keeping the restoration's color, broad shading and repairs to dust and scratches. Scores rise to `0.97` to `0.98`. White in the damage mask shows where repairs replaced scan detail.
 
-**For your own restoration**, pair a full-resolution scan with the result from any tool.
+**For your own restoration**, pair a full-resolution scan with the result from any tool, and set `photo_name` in **Output Names**.
 
 - Crop the scan in **Perspective Correct** to match the restoration, or click **Reset** for a full scan. Color Only handles scaling, stretching and center crops automatically. Check its report for alignment warnings.
 - Lower `detail_size` if plain backgrounds pick up too much paper texture.
@@ -258,7 +258,7 @@ Both the scan and the restored portrait from [example 02](#02-restore-and-colori
   <img src="images/qa_gate.webp" width="620" alt="Selecting the mother's score of 0.97, comparing her face with the scan and returning to the group">
 </p>
 
-**For your own portrait**, replace both images and edit the web caption. [Web Export](nodes.md#web-export) writes matched before-and-after stills, a streamable MP4, a poster and a JSON manifest with the face scores and approval record.
+**For your own portrait**, replace both images, set `photo_name` in **Output Names** and edit the web caption. [Web Export](nodes.md#web-export) writes matched before-and-after stills, a streamable MP4, a poster and a JSON manifest with the face scores and approval record.
 
 ### 12 Approve held photos from a batch
 

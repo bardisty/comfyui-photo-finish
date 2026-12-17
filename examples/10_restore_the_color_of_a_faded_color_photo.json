@@ -1,8 +1,8 @@
 {
  "id": "f642adfd-d443-49b6-bcf9-9d872573b9dc",
  "revision": 0,
- "last_node_id": 9,
- "last_link_id": 7,
+ "last_node_id": 10,
+ "last_link_id": 9,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Photo Finish / Example 10",
    "widgets_values": [
-    "## Restore the color of a faded color photo\nRecover a 1974 slide whose shadows and highlights faded at different rates. No models required.\n\n### Run the example\n1. Opening the example copies [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/albuquerque_pennies_1974.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Compare shadows and highlights for remaining magenta. Check skin tones before adding more saturation.\n\n### Use your own photo\nChoose `faded color print` for aging dyes. Use `white balance` for an overall lighting cast. Match the grain to your film.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Albuquerque, June 1974. Charles O’Rear, EPA DOCUMERICA, US National Archives. No known copyright restrictions.*"
+    "## Restore the color of a faded color photo\nRecover a 1974 slide whose shadows and highlights faded at different rates. No models required.\n\n### Run the example\n1. Opening the example copies [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/albuquerque_pennies_1974.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Compare shadows and highlights for remaining magenta. Check skin tones before adding more saturation.\n\n### Use your own photo\nLoad your scan and update **Output Names**. Choose `faded color print` for aging dyes. Use `white balance` for an overall lighting cast. Match the grain to your film.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Albuquerque, June 1974. Charles O’Rear, EPA DOCUMERICA, US National Archives. No known copyright restrictions.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore the color of a faded color photo\nRecover a 1974 slide whose shadows and highlights faded at different rates. No models required.\n\n### Run the example\n1. Opening the example copies [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/albuquerque_pennies_1974.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Compare shadows and highlights for remaining magenta. Check skin tones before adding more saturation.\n\n### Use your own photo\nChoose `faded color print` for aging dyes. Use `white balance` for an overall lighting cast. Match the grain to your film.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Albuquerque, June 1974. Charles O’Rear, EPA DOCUMERICA, US National Archives. No known copyright restrictions.*"
+    "text": "## Restore the color of a faded color photo\nRecover a 1974 slide whose shadows and highlights faded at different rates. No models required.\n\n### Run the example\n1. Opening the example copies [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/albuquerque_pennies_1974.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Compare shadows and highlights for remaining magenta. Check skin tones before adding more saturation.\n\n### Use your own photo\nLoad your scan and update **Output Names**. Choose `faded color print` for aging dyes. Use `white balance` for an overall lighting cast. Match the grain to your film.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Albuquerque, June 1974. Charles O’Rear, EPA DOCUMERICA, US National Archives. No known copyright restrictions.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -131,7 +131,8 @@
      "pos": null,
      "links": [
       1,
-      6
+      6,
+      8
      ]
     },
     {
@@ -166,7 +167,7 @@
    "id": 4,
    "type": "PhotoFinishSmartColorBalance",
    "pos": [
-    1325,
+    1800,
     105
    ],
    "size": [
@@ -174,7 +175,7 @@
     200
    ],
    "flags": {},
-   "order": 3,
+   "order": 4,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -302,7 +303,7 @@
    "id": 5,
    "type": "PhotoFinishSmartTone",
    "pos": [
-    1775,
+    2250,
     105
    ],
    "size": [
@@ -310,7 +311,7 @@
     250
    ],
    "flags": {},
-   "order": 4,
+   "order": 5,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -454,7 +455,7 @@
    "id": 6,
    "type": "PhotoFinishSmartSaturation",
    "pos": [
-    2225,
+    2700,
     105
    ],
    "size": [
@@ -462,7 +463,7 @@
     325
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -678,7 +679,7 @@
    "id": 7,
    "type": "PhotoFinishSmartGrain",
    "pos": [
-    2675,
+    3150,
     105
    ],
    "size": [
@@ -686,7 +687,7 @@
     325
    ],
    "flags": {},
-   "order": 6,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -874,7 +875,7 @@
    "id": 8,
    "type": "SaveImage",
    "pos": [
-    3200,
+    3675,
     105
    ],
    "size": [
@@ -882,7 +883,7 @@
     575
    ],
    "flags": {},
-   "order": 7,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -919,7 +920,7 @@
      "widget": {
       "name": "filename_prefix"
      },
-     "link": null
+     "link": 9
     }
    ],
    "outputs": [
@@ -941,10 +942,10 @@
    ],
    "title": "Save the restored photo",
    "widgets_values": [
-    "photo_finish_examples/albuquerque_pennies_restored"
+    "ComfyUI"
    ],
    "widgets_values_named": {
-    "filename_prefix": "photo_finish_examples/albuquerque_pennies_restored"
+    "filename_prefix": "ComfyUI"
    },
    "color": "#52282b",
    "bgcolor": "#71373b"
@@ -953,7 +954,7 @@
    "id": 9,
    "type": "ImageCompare",
    "pos": [
-    3200,
+    3675,
     780
    ],
    "size": [
@@ -961,7 +962,7 @@
     575
    ],
    "flags": {},
-   "order": 8,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1023,6 +1024,243 @@
    "widgets_values_named": {},
    "color": "#21382b",
    "bgcolor": "#2c4c3a"
+  },
+  {
+   "id": 10,
+   "type": "PhotoFinishOutputNames",
+   "pos": [
+    1250,
+    180
+   ],
+   "size": [
+    350,
+    375
+   ],
+   "flags": {},
+   "order": 3,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 8
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_name",
+     "locked": null,
+     "name": "photo_name",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "photo_name"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "folder",
+     "locked": null,
+     "name": "folder",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "folder"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "before",
+     "locked": null,
+     "name": "before",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "after",
+     "locked": null,
+     "name": "after",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": [
+      9
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_frame",
+     "locked": null,
+     "name": "video_frame",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video",
+     "locked": null,
+     "name": "video",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "fibo",
+     "locked": null,
+     "name": "fibo",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "hires",
+     "locked": null,
+     "name": "hires",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "photo_id",
+     "locked": null,
+     "name": "photo_id",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "web",
+     "locked": null,
+     "name": "web",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "video_upscaled",
+     "locked": null,
+     "name": "video_upscaled",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "review",
+     "locked": null,
+     "name": "review",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishOutputNames",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    "albuquerque-pennies-1974",
+    "photo_finish_examples"
+   ],
+   "widgets_values_named": {
+    "photo_name": "albuquerque-pennies-1974",
+    "folder": "photo_finish_examples"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557",
+   "title": "Change: Output Names (the photo's name)"
   }
  ],
  "links": [
@@ -1081,6 +1319,22 @@
    9,
    2,
    "IMAGE"
+  ],
+  [
+   8,
+   3,
+   0,
+   10,
+   0,
+   "IMAGE"
+  ],
+  [
+   9,
+   10,
+   1,
+   8,
+   1,
+   "STRING"
   ]
  ],
  "groups": [
@@ -1102,7 +1356,7 @@
    "bounding": [
     725,
     0,
-    450,
+    925,
     675
    ],
    "color": "#3f789e",
@@ -1112,7 +1366,7 @@
    "id": 3,
    "title": "2. Restore the color (no models)",
    "bounding": [
-    1275,
+    1750,
     0,
     1775,
     525
@@ -1124,7 +1378,7 @@
    "id": 4,
    "title": "3. Save & compare",
    "bounding": [
-    3150,
+    3625,
     0,
     525,
     1450
@@ -1163,6 +1417,10 @@
     {
      "nodeLocatorId": "7",
      "widgetName": "iso"
+    },
+    {
+     "nodeLocatorId": "10",
+     "widgetName": "photo_name"
     }
    ]
   },
