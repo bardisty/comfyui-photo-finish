@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 03",
    "properties": {},
    "widgets_values": [
-    "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Save [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
+    "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Opening the example copies [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
    ],
    "widgets_values_named": {
-    "text": "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Save [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
+    "text": "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Opening the example copies [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -125,7 +125,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       1,
       6
@@ -144,7 +143,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -278,7 +276,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       2
      ]
@@ -296,7 +293,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -498,7 +494,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       3
      ]
@@ -516,7 +511,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -675,7 +669,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       4
      ]
@@ -693,7 +686,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -865,7 +857,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       5,
       7
@@ -884,7 +875,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -978,7 +968,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1129,7 +1118,6 @@
    "IMAGE"
   ]
  ],
- "floatingLinks": null,
  "groups": [
   {
    "id": 1,
@@ -1180,7 +1168,6 @@
    "flags": {}
   }
  ],
- "definitions": null,
  "config": {},
  "extra": {
   "ds": {
@@ -1190,7 +1177,6 @@
     129
    ]
   },
-  "reroutes": null,
   "favoritedWidgets": {
    "favorites": [
     {
@@ -1206,7 +1192,16 @@
      "widgetName": "iso"
     }
    ]
-  }
+  },
+  "photo_finish_samples": [
+   {
+    "nodeId": 3,
+    "widget": "image",
+    "files": [
+     "media/generated_cafe_at_dusk.jpg"
+    ]
+   }
+  ]
  },
  "version": 0.4
 }

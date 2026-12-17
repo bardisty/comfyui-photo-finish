@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 04",
    "properties": {},
    "widgets_values": [
-    "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Save [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Opening the example copies [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    ],
    "widgets_values_named": {
-    "text": "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Save [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
+    "text": "## Straighten a phone photo of a framed print\nStraighten a print photographed through glass and reduce the tint and haze. No models required.\n\n### Run the example\n1. Opening the example copies [framed_pilot_portrait.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/framed_pilot_portrait.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check that the four handles sit on the print. Compare the straightened image with the finished result.\n\n### Use your own photo\nDrag the handles onto the visible picture corners, inside the frame’s shadow. Set `aspect_ratio` to `auto` to infer the print shape. It snaps to a standard size within 2.5%.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -125,7 +125,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       1
      ]
@@ -143,7 +142,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -260,7 +258,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       2,
       7
@@ -279,7 +276,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -381,7 +377,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       3
      ]
@@ -399,7 +394,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -531,7 +525,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       4
      ]
@@ -549,7 +542,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -751,7 +743,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       5
      ]
@@ -769,7 +760,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -945,7 +935,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       6,
       8
@@ -964,7 +953,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1055,7 +1043,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1214,7 +1201,6 @@
    "IMAGE"
   ]
  ],
- "floatingLinks": null,
  "groups": [
   {
    "id": 1,
@@ -1277,7 +1263,6 @@
    "flags": {}
   }
  ],
- "definitions": null,
  "config": {},
  "extra": {
   "ds": {
@@ -1287,7 +1272,6 @@
     129
    ]
   },
-  "reroutes": null,
   "favoritedWidgets": {
    "favorites": [
     {
@@ -1299,7 +1283,16 @@
      "widgetName": "aspect_ratio"
     }
    ]
-  }
+  },
+  "photo_finish_samples": [
+   {
+    "nodeId": 3,
+    "widget": "image",
+    "files": [
+     "media/framed_pilot_portrait.jpg"
+    ]
+   }
+  ]
  },
  "version": 0.4
 }

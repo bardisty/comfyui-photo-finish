@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 02",
    "properties": {},
    "widgets_values": [
-    "## Restore and colorize a cabinet card\nRestore the cabinet card and keep fine detail from the full-size scan.\n\n### Run the example\n1. Save [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Use the preset crop just inside the card mount.\n3. Check **Known facts** before running. They guide the local prompt writer.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. Compare the cropped scan, raw Fibo result and finished photo in `photo_finish_examples/mother-and-children-1903/`.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nDrag the four corners inside the mount. Update **Output Names** and replace the sample facts. If Fibo invents people or objects, lower the 3.3 MP limit in the math node.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Koene & Co., Batavia, 28 September 1903. Rijksmuseum, public domain.*"
+    "## Restore and colorize a cabinet card\nRestore the cabinet card and keep fine detail from the full-size scan.\n\n### Run the example\n1. Opening the example copies [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Use the preset crop just inside the card mount.\n3. Check **Known facts** before running. They guide the local prompt writer.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. Compare the cropped scan, raw Fibo result and finished photo in `photo_finish_examples/mother-and-children-1903/`.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nDrag the four corners inside the mount. Update **Output Names** and replace the sample facts. If Fibo invents people or objects, lower the 3.3 MP limit in the math node.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Koene & Co., Batavia, 28 September 1903. Rijksmuseum, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore and colorize a cabinet card\nRestore the cabinet card and keep fine detail from the full-size scan.\n\n### Run the example\n1. Save [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Use the preset crop just inside the card mount.\n3. Check **Known facts** before running. They guide the local prompt writer.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. Compare the cropped scan, raw Fibo result and finished photo in `photo_finish_examples/mother-and-children-1903/`.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nDrag the four corners inside the mount. Update **Output Names** and replace the sample facts. If Fibo invents people or objects, lower the 3.3 MP limit in the math node.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Koene & Co., Batavia, 28 September 1903. Rijksmuseum, public domain.*"
+    "text": "## Restore and colorize a cabinet card\nRestore the cabinet card and keep fine detail from the full-size scan.\n\n### Run the example\n1. Opening the example copies [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/mother_and_children_1903.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Use the preset crop just inside the card mount.\n3. Check **Known facts** before running. They guide the local prompt writer.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. Compare the cropped scan, raw Fibo result and finished photo in `photo_finish_examples/mother-and-children-1903/`.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nDrag the four corners inside the mount. Update **Output Names** and replace the sample facts. If Fibo invents people or objects, lower the 3.3 MP limit in the math node.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Koene & Co., Batavia, 28 September 1903. Rijksmuseum, public domain.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -125,7 +125,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       5
      ]
@@ -143,7 +142,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -260,7 +258,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       6,
       7,
@@ -284,7 +281,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -386,7 +382,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       8
      ]
@@ -404,7 +399,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       10
      ]
@@ -422,7 +416,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -438,7 +431,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -454,7 +446,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       9
      ]
@@ -472,7 +463,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -488,7 +478,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -504,7 +493,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -520,7 +508,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -536,7 +523,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -620,7 +606,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -683,7 +668,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       12
      ]
@@ -701,7 +685,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       13
      ]
@@ -719,7 +702,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -822,7 +804,6 @@
      "shape": null,
      "type": "FLOAT",
      "pos": null,
-     "slot_index": null,
      "links": [
       15
      ]
@@ -840,7 +821,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -856,7 +836,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -969,7 +948,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       16,
       18,
@@ -1039,7 +1017,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       25
      ]
@@ -1057,7 +1034,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       26
      ]
@@ -1075,7 +1051,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1133,7 +1108,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       19
      ]
@@ -1235,7 +1209,6 @@
      "shape": null,
      "type": "CLIP",
      "pos": null,
-     "slot_index": null,
      "links": [
       17
      ]
@@ -1548,7 +1521,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       20,
       22
@@ -1567,7 +1539,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1656,7 +1627,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1735,7 +1705,6 @@
      "shape": null,
      "type": "MODEL",
      "pos": null,
-     "slot_index": null,
      "links": [
       27
      ]
@@ -1827,7 +1796,6 @@
      "shape": null,
      "type": "MODEL",
      "pos": null,
-     "slot_index": null,
      "links": [
       44
      ]
@@ -1845,7 +1813,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1943,7 +1910,6 @@
      "shape": null,
      "type": "CLIP",
      "pos": null,
-     "slot_index": null,
      "links": [
       21
      ]
@@ -2022,7 +1988,6 @@
      "shape": null,
      "type": "VAE",
      "pos": null,
-     "slot_index": null,
      "links": [
       24,
       32
@@ -2255,7 +2220,6 @@
      "shape": null,
      "type": "CONDITIONING",
      "pos": null,
-     "slot_index": null,
      "links": [
       28
      ]
@@ -2273,7 +2237,6 @@
      "shape": null,
      "type": "CONDITIONING",
      "pos": null,
-     "slot_index": null,
      "links": [
       29
      ]
@@ -2291,7 +2254,6 @@
      "shape": null,
      "type": "LATENT",
      "pos": null,
-     "slot_index": null,
      "links": [
       30
      ]
@@ -2510,7 +2472,6 @@
      "shape": null,
      "type": "LATENT",
      "pos": null,
-     "slot_index": null,
      "links": [
       31
      ]
@@ -2603,7 +2564,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       33,
       35,
@@ -2679,7 +2639,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -2825,7 +2784,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       38
      ]
@@ -2843,7 +2801,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -2859,7 +2816,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -2929,7 +2885,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": [
       36
      ]
@@ -3027,7 +2982,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       1
      ]
@@ -3125,7 +3079,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       2
      ]
@@ -3143,7 +3096,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3275,7 +3227,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       3
      ]
@@ -3293,7 +3244,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3495,7 +3445,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       4
      ]
@@ -3513,7 +3462,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3689,7 +3637,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       40,
       41,
@@ -3709,7 +3656,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3849,7 +3795,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3865,7 +3810,6 @@
      "shape": null,
      "type": "FLOAT",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3881,7 +3825,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3964,7 +3907,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -4411,7 +4353,6 @@
    "MODEL"
   ]
  ],
- "floatingLinks": null,
  "groups": [
   {
    "id": 1,
@@ -4510,7 +4451,6 @@
    "flags": {}
   }
  ],
- "definitions": null,
  "config": {},
  "extra": {
   "ds": {
@@ -4520,7 +4460,6 @@
     129
    ]
   },
-  "reroutes": null,
   "favoritedWidgets": {
    "favorites": [
     {
@@ -4544,7 +4483,16 @@
      "widgetName": "photo_name"
     }
    ]
-  }
+  },
+  "photo_finish_samples": [
+   {
+    "nodeId": 3,
+    "widget": "image",
+    "files": [
+     "media/mother_and_children_1903.jpg"
+    ]
+   }
+  ]
  },
  "version": 0.4
 }

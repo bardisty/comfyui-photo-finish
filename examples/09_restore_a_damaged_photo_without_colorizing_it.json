@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Photo Finish / Example 09",
    "widgets_values": [
-    "## Restore a damaged photo without colorizing it\nRepair the same print as Example 06 in black and white. The prompt describes tones and **Color Only** uses `color` set to `none`.\n\n### Run the example\n1. Save [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nSet the crop, output name and web caption. In **Known facts**, describe people, objects and light or dark tones. Skip color cues.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
+    "## Restore a damaged photo without colorizing it\nRepair the same print as Example 06 in black and white. The prompt describes tones and **Color Only** uses `color` set to `none`.\n\n### Run the example\n1. Opening the example copies [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nSet the crop, output name and web caption. In **Known facts**, describe people, objects and light or dark tones. Skip color cues.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore a damaged photo without colorizing it\nRepair the same print as Example 06 in black and white. The prompt describes tones and **Color Only** uses `color` set to `none`.\n\n### Run the example\n1. Save [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nSet the crop, output name and web caption. In **Known facts**, describe people, objects and light or dark tones. Skip color cues.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
+    "text": "## Restore a damaged photo without colorizing it\nRepair the same print as Example 06 in black and white. The prompt describes tones and **Color Only** uses `color` set to `none`.\n\n### Run the example\n1. Opening the example copies [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nSet the crop, output name and web caption. In **Known facts**, describe people, objects and light or dark tones. Skip color cues.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -129,7 +129,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       5
      ]
@@ -147,7 +146,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -264,7 +262,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       6,
       7,
@@ -289,7 +286,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -392,7 +388,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       8
      ]
@@ -410,7 +405,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       10
      ]
@@ -428,7 +422,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -444,7 +437,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -460,7 +452,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       9
      ]
@@ -478,7 +469,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -494,7 +484,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -510,7 +499,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       11
      ]
@@ -528,7 +516,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -544,7 +531,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -626,7 +612,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -690,7 +675,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       13
      ]
@@ -708,7 +692,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       14
      ]
@@ -726,7 +709,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -844,7 +826,6 @@
      "shape": null,
      "type": "FLOAT",
      "pos": null,
-     "slot_index": null,
      "links": [
       16
      ]
@@ -862,7 +843,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -878,7 +858,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -991,7 +970,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       17,
       18,
@@ -1061,7 +1039,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       25
      ]
@@ -1079,7 +1056,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": [
       26
      ]
@@ -1097,7 +1073,6 @@
      "shape": null,
      "type": "INT",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1155,7 +1130,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       19
      ]
@@ -1264,7 +1238,6 @@
      "shape": null,
      "type": "CLIP",
      "pos": null,
-     "slot_index": null,
      "links": [
       51
      ]
@@ -1588,7 +1561,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       20,
       22
@@ -1607,7 +1579,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1697,7 +1668,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1783,7 +1753,6 @@
      "shape": null,
      "type": "MODEL",
      "pos": null,
-     "slot_index": null,
      "links": [
       27
      ]
@@ -1869,7 +1838,6 @@
      "shape": null,
      "type": "MODEL",
      "pos": null,
-     "slot_index": null,
      "links": [
       45
      ]
@@ -1887,7 +1855,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -1991,7 +1958,6 @@
      "shape": null,
      "type": "CLIP",
      "pos": null,
-     "slot_index": null,
      "links": [
       21
      ]
@@ -2070,7 +2036,6 @@
      "shape": null,
      "type": "VAE",
      "pos": null,
-     "slot_index": null,
      "links": [
       24,
       32
@@ -2281,7 +2246,6 @@
      "shape": null,
      "type": "CONDITIONING",
      "pos": null,
-     "slot_index": null,
      "links": [
       28
      ]
@@ -2299,7 +2263,6 @@
      "shape": null,
      "type": "CONDITIONING",
      "pos": null,
-     "slot_index": null,
      "links": [
       29
      ]
@@ -2317,7 +2280,6 @@
      "shape": null,
      "type": "LATENT",
      "pos": null,
-     "slot_index": null,
      "links": [
       30
      ]
@@ -2536,7 +2498,6 @@
      "shape": null,
      "type": "LATENT",
      "pos": null,
-     "slot_index": null,
      "links": [
       31
      ]
@@ -2629,7 +2590,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       33,
       35,
@@ -2704,7 +2664,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -2869,7 +2828,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       47
      ]
@@ -2887,7 +2845,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       56
      ]
@@ -2905,7 +2862,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": [
       36
      ]
@@ -2923,7 +2879,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       53
      ]
@@ -2997,7 +2952,6 @@
      "shape": null,
      "type": "MASK",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3124,7 +3078,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       50
      ]
@@ -3142,7 +3095,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3312,7 +3264,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       37
      ]
@@ -3330,7 +3281,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3512,7 +3462,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       40,
       42,
@@ -3532,7 +3481,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3548,7 +3496,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3564,7 +3511,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3580,7 +3526,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3596,7 +3541,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       52
      ]
@@ -3680,7 +3624,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -3922,7 +3865,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     },
     {
@@ -3938,7 +3880,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": null
     }
    ],
@@ -4091,7 +4032,6 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "slot_index": null,
      "links": [
       46,
       54,
@@ -4191,7 +4131,6 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "slot_index": null,
      "links": [
       49
      ]
@@ -4283,7 +4222,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       55
      ]
@@ -4379,7 +4317,6 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "slot_index": null,
      "links": [
       58
      ]
@@ -4824,7 +4761,6 @@
    "STRING"
   ]
  ],
- "floatingLinks": null,
  "groups": [
   {
    "id": 1,
@@ -4935,7 +4871,6 @@
    "flags": {}
   }
  ],
- "definitions": null,
  "config": {},
  "extra": {
   "ds": {
@@ -4945,7 +4880,6 @@
     129
    ]
   },
-  "reroutes": null,
   "favoritedWidgets": {
    "favorites": [
     {
@@ -4985,7 +4919,16 @@
      "widgetName": "color"
     }
    ]
-  }
+  },
+  "photo_finish_samples": [
+   {
+    "nodeId": 3,
+    "widget": "image",
+    "files": [
+     "media/shoebox/wallin_family_1907.jpg"
+    ]
+   }
+  ]
  },
  "version": 0.4
 }

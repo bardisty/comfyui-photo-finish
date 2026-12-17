@@ -55,9 +55,8 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 
 [Example 01](docs/examples.md#01-finish-a-faded-print) runs locally with **no model downloads or API key**.
 
-1. Save [wedding_party_1920s.jpg](https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/examples/media/wedding_party_1920s.jpg) in `ComfyUI/input/`.
-2. In ComfyUI's template browser, open **01 Finish a faded print** under `photo-finish` (`comfyui-photo-finish` for manual installs). You can also drag the [workflow JSON](examples/01_finish_a_faded_print.json) onto the canvas.
-3. Click **Run** with the defaults. Check that the suits and shoes look darker and the white dresses still show detail. Find the result in `ComfyUI/output/photo_finish_examples/`.
+1. In ComfyUI's template browser, open **01 Finish a faded print** under `photo-finish` (`comfyui-photo-finish` for manual installs). You can also drag the [workflow JSON](examples/01_finish_a_faded_print.json) onto the canvas. Either way, the example copies its sample photo, [wedding_party_1920s.jpg](https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/examples/media/wedding_party_1920s.jpg), into `ComfyUI/input/`.
+2. Click **Run** with the defaults. Check that the suits and shoes look darker and the white dresses still show detail. Find the result in `ComfyUI/output/photo_finish_examples/`.
 
 > [!TIP]
 > To try your own scan, change the photo in **Load Image**. Click an empty spot on the canvas, then open the properties panel at the top right. Its **Parameters** tab lists the main controls.
@@ -66,7 +65,7 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 
 ## Examples
 
-Select a thumbnail or title to open its walkthrough, or **JSON** to get the workflow. Save the [sample photos](examples/media/) in `ComfyUI/input/`. The [examples guide](docs/examples.md#running-the-examples) and each workflow's **Start here** group link to the files you need.
+Select a thumbnail or title to open its walkthrough, or **JSON** to get the workflow. Each example copies its [sample photos](examples/media/) into `ComfyUI/input/` as it opens. The [examples guide](docs/examples.md#running-the-examples) and each workflow's **Start here** group list the models it needs.
 
 Examples **01, 03, 04 and 10** need no model downloads. To bring back the original facial details in a restoration from any tool, try [example 08](docs/examples.md#08-keep-the-original-faces-in-any-restoration).
 
@@ -158,9 +157,9 @@ To use Claude for prompts, [set up an API key](docs/nodes.md#fibo-edit-prompt) a
 </details>
 
 <details>
-<summary>Download all sample photos</summary>
+<summary>Where the sample photos go</summary>
 
-Registry installs omit the photos. Download and extract the [repository ZIP](https://github.com/bardisty/comfyui-photo-finish/archive/refs/heads/main.zip), or use your existing clone. Copy the **contents** of [examples/media/](examples/media/) into `ComfyUI/input/`. Keep the `shoebox/` folder intact so each photo stays with its matching text file.
+The pack ships its sample photos in [examples/media/](examples/media/). Opening an example copies the ones it uses into `ComfyUI/input/`, and example 07's four scans and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is. To get the photos without opening the examples, copy the **contents** of `examples/media/` from the pack's folder in `ComfyUI/custom_nodes/`.
 
 </details>
 
