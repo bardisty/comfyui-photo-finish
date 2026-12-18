@@ -100,7 +100,7 @@ Add grain mainly in the midtones. The node measures fine noise in the flattest a
 
 Connect **Load Image** directly to preview the print and drag the four handles before running. With another input node, run once to see the photo. **Reset** returns the handles to the full frame.
 
-The handles stay where they are when Load Image picks another photo, so a re-scan with the same framing keeps its corners. In `manual` mode, an amber line under the editor says when the corners were set on a different file. It goes when you drag a handle or press **Reset**.
+The handles stay where they are when Load Image picks another photo, so a re-scan with the same framing keeps its corners. In `manual` mode, an amber line under the editor says when the corners were set on a different file. It goes when you drag a handle or press **Reset**. A workflow saved with 0.4.1 or earlier has no record of the file, so the line can only appear once you've dragged a handle, moved one with the arrow keys or pressed **Reset** on the photo the corners belong to.
 
 <p align="center">
   <img src="images/corner_pin.webp" width="720" alt="Setting the four corners inside a frame and previewing the straightened print">
@@ -334,7 +334,7 @@ Connect the outputs to save nodes' `filename_prefix` inputs. Each photo gets its
 
 Pause to review an image and optional text. Connect `original` for a before-and-after slider and face scores. Click a score to inspect the face without boxes, then **Full photo** to return. Double-click the preview to open the restored image in a new tab at up to 2560 pixels on the long side.
 
-When a run stops at a gate whose banner you can't read on screen, a notification names the gate: the banner is out of view, the canvas is zoomed out below 60% (as when a long workflow is fitted to the window), or the gate is collapsed. **Go to gate** expands the gate, brings it into view and zooms in far enough to read it. A run that stops while another workflow tab is open is announced when you come back to its tab. There's no notification while more runs are queued, such as the rest of a batch.
+When a run stops at a gate whose banner you can't read on screen, a notification names the gate: the banner is out of view, the canvas is zoomed out below 60% (as when a long workflow is fitted to the window), or the gate is collapsed. **Go to gate** expands the gate, brings it into view and zooms in far enough to read it. A run that stops while another workflow tab is open is announced when you come back to its tab. There's no notification while more runs from the same workflow are queued, such as the rest of a batch.
 
 <p align="center">
   <img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, its image input wired from a sampler, with its inputs and outputs including qa, the empty review panel, the New seed on picker set to Auto: KSampler, and the auto_approve_faces, min_face, ok_above and check_above settings">

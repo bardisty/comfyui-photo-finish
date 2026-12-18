@@ -150,6 +150,21 @@ async function runWorkflowId(promptId) {
   }
 }
 
+// Whether runs from the gate's own workflow are in the queue besides the one that stopped here, as the rest of a batch
+// is. Runs from other workflows don't hold the toast back: the gate has stopped all the same, and with nothing to
+// announce it later, it would never be announced. The batch's next run counts while running too, since it starts as
+// soon as the gate's run ends, often before the queue is read. If the queue can't be read, the gate stays quiet.
+async function ownRunsQueued(node, stopped) {
+  try {
+    const q = await (await api.fetchApi("/queue")).json();
+    const id = rootOf(node.graph)?.id;
+    return [...(q?.queue_running ?? []), ...(q?.queue_pending ?? [])].some((r) => r?.[1] !== stopped
+      && (queuedFrom.get(r?.[1]) ?? r?.[3]?.extra_pnginfo?.workflow?.id) === id);
+  } catch {
+    return true;
+  }
+}
+
 // A run nothing can place is left alone, not given to the workflow open now, which can be another one whose gate has
 // the same id.
 async function ownsRun(node, promptId) {
@@ -511,10 +526,15 @@ function createPanel(node, inputName) {
   }
   // whether the toast is still up, so one you closed with its × doesn't come back with you to this tab
   const toastShowing = () => [...document.querySelectorAll('[data-testid="toast"]')].some((t) => t.textContent.includes(toastTitle));
-  function announce() {
+  let announcing = 0;
+  async function announce() {
+    const n = ++announcing;
     dismissToast();
     unannounced = !inOpenWorkflow(node);
-    if (unannounced || queueRemaining > 1 || onScreen(node, banner)) return;
+    if (unannounced || onScreen(node, banner)) return;
+    if (queueRemaining > 1 && await ownRunsQueued(node, promptId)) return;
+    // the answer took a moment: a newer call, an approval or a tab switch may have come in meanwhile
+    if (n !== announcing || state !== "waiting" || !inOpenWorkflow(node) || onScreen(node, banner)) return;
     const toast = app.extensionManager?.toast;
     const title = toastTitle = `"${nodeName(node)}" is waiting for you`;
     const description = "Everything after it is on hold until you approve.";

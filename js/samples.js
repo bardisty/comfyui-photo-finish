@@ -81,8 +81,9 @@ function describe(files) {
   for (const { name, subfolder } of files) byFolder.set(subfolder, [...(byFolder.get(subfolder) ?? []), name]);
   return [...byFolder].map(([sub, names]) => {
     const what = names.length > 2 ? `${names.length} sample files` : `the sample${names.length > 1 ? "s" : ""} ${names.join(" and ")}`;
-    // a zero-width space after each inner slash lets a long path wrap there rather than mid-word
-    const path = `ComfyUI/input/${sub ? `${sub}/` : ""}`.replace(/\/(?=.)/g, "/\u200b");
+    // a zero-width space after each inner slash lets a subfolder's long path wrap there rather than mid-word; the
+    // short path stays whole
+    const path = sub ? `ComfyUI/input/${sub}/`.replace(/\/(?=.)/g, "/\u200b") : "ComfyUI/input/";
     return `${what} into ${path}`;
   }).join("; ");
 }
