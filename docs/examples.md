@@ -119,6 +119,8 @@ Use ComfyUI's missing-models dialog or the links in each workflow's notes to get
 | Local, the default | Download [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image). No API key is needed. [Example 11](#11-extend-a-tightly-cropped-photo) shows this setup. |
 | Claude, used for most other Fibo results here | [Set up an API key](nodes.md#claude-api-key-setup) and set `provider` to `claude`. The node sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges. Bypass the **Vision model** loader (select it and press Ctrl+B) to skip the 7.3 GB Qwen3.5 9B download: ComfyUI checks every connected loader's file before a run, even one the prompt writer won't use. |
 
+**If Fibo invents people, objects or texture**, lower **Change: Fibo's max megapixels** from `3.3` to about `2`, change the sampler's seed or add to **Known facts**. A smaller canvas also renders faster. With **Use Color Only** on, the finished photo keeps the scan's full size, so only the color, shading and repairs come from the smaller render. With it off, the finished photo is the size Fibo rendered.
+
 ### 02 Restore and colorize a cabinet card
 
 [Workflow JSON](../examples/02_restore_and_colorize_a_cabinet_card.json)&emsp;[Sample photo](../examples/media/mother_and_children_1903.jpg)&emsp;[Gallery](#workflow-gallery)
