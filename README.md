@@ -3,7 +3,7 @@
 <p align="center">
   <strong>Restore old photographs without losing the faces you recognize.</strong><br>
   <a href="#installation">Install</a>&emsp;
-  <a href="#examples">12 workflows</a>&emsp;
+  <a href="#examples">11 workflows</a>&emsp;
   <a href="#nodes">17 nodes</a>&emsp;
   <a href="CHANGELOG.md">What's new</a>&emsp;
   <a href="CONTRIBUTING.md">Contribute</a>
@@ -51,12 +51,12 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 
 </details>
 
-### Try a faded print
+### Try a faded slide
 
-[Example 01](docs/examples.md#01-finish-a-faded-print) runs locally with **no model downloads or API key**.
+[Example 01](docs/examples.md#01-restore-the-color-of-a-faded-color-photo) recovers the color of a 1974 slide. It runs locally with **no model downloads or API key**.
 
-1. In ComfyUI's template browser, open **01 Finish a faded print** under `photo-finish` (`comfyui-photo-finish` for manual installs). You can also drag the [workflow JSON](examples/01_finish_a_faded_print.json) onto the canvas. Either way, the example copies its sample photo, [wedding_party_1920s.jpg](https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/examples/media/wedding_party_1920s.jpg), into `ComfyUI/input/`.
-2. Click **Run** with the defaults. Check that the suits and shoes look darker and the white dresses still show detail. Find the result in `ComfyUI/output/photo_finish_examples/wedding-party-1920s/`.
+1. In ComfyUI's template browser, open **01 Restore the color of a faded color photo** under `photo-finish` (`comfyui-photo-finish` for manual installs). You can also drag the [workflow JSON](examples/01_restore_the_color_of_a_faded_color_photo.json) onto the canvas. Either way, the example copies its sample photo, [albuquerque_pennies_1974.jpg](https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/examples/media/albuquerque_pennies_1974.jpg), into `ComfyUI/input/`.
+2. Click **Run** with the defaults. Check that the pavement has gone from tan to gray and the mauve sky has turned bluer. Find the result in `ComfyUI/output/photo_finish_examples/albuquerque-pennies-1974/`.
 
 > [!TIP]
 > To try your own scan, change the photo in **Load Image** and its name in **Output Names**. Click an empty spot on the canvas, then open the properties panel at the top right. Its **Parameters** tab lists the main controls.
@@ -67,13 +67,13 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 
 Select a thumbnail or title to open its walkthrough, or **JSON** to get the workflow. Each example copies its [sample photos](examples/media/) into `ComfyUI/input/` as it opens. The [examples guide](docs/examples.md#running-the-examples) and each workflow's **Start here** group list the models it needs.
 
-Examples **01, 03, 04 and 10** need no model downloads. To bring back the original facial details in a restoration from any tool, try [example 08](docs/examples.md#08-keep-the-original-faces-in-any-restoration).
+Examples **01, 03 and 04** need no model downloads. To bring back the original facial details in a restoration from any tool, try [example 08](docs/examples.md#08-keep-the-original-faces-in-any-restoration).
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="docs/examples.md#01-finish-a-faded-print"><img src="docs/images/gallery/01.jpg" alt="Wedding portrait before and after correcting the yellow cast"><br><strong>01. Fix a faded print</strong></a><br>
-      <a href="examples/01_finish_a_faded_print.json">JSON</a>
+      <a href="docs/examples.md#01-restore-the-color-of-a-faded-color-photo"><img src="docs/images/gallery/01.jpg" alt="Faded slide and corrected colors"><br><strong>01. Recover faded colors</strong></a><br>
+      <a href="examples/01_restore_the_color_of_a_faded_color_photo.json">JSON</a>
     </td>
     <td align="center" width="33%">
       <a href="docs/examples.md#02-restore-and-colorize-a-cabinet-card"><img src="docs/images/gallery/02.jpg" alt="Sepia cabinet card and colorized portrait"><br><strong>02. Colorize a portrait</strong></a><br>
@@ -114,16 +114,12 @@ Examples **01, 03, 04 and 10** need no model downloads. To bring back the origin
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="docs/examples.md#10-restore-the-color-of-a-faded-color-photo"><img src="docs/images/gallery/10.jpg" alt="Faded slide and corrected colors"><br><strong>10. Recover faded colors</strong></a><br>
-      <a href="examples/10_restore_the_color_of_a_faded_color_photo.json">JSON</a>
+      <a href="docs/examples.md#10-approve-held-photos-from-a-batch"><img src="docs/images/gallery/10.jpg" alt="Family scan and restoration held for review"><br><strong>10. Review a photo batch</strong></a><br>
+      <a href="examples/10_approve_held_photos_from_a_batch.json">JSON</a>
     </td>
     <td align="center" width="33%">
       <a href="docs/examples.md#11-extend-a-tightly-cropped-photo"><img src="docs/images/gallery/11.jpg" alt="Padded portrait and extended backdrop"><br><strong>11. Extend a cropped photo</strong></a><br>
       <a href="examples/11_extend_a_tightly_cropped_photo.json">JSON</a>
-    </td>
-    <td align="center" width="33%">
-      <a href="docs/examples.md#12-approve-held-photos-from-a-batch"><img src="docs/images/gallery/12.jpg" alt="Family scan and restoration held for review"><br><strong>12. Review a photo batch</strong></a><br>
-      <a href="examples/12_approve_held_photos_from_a_batch.json">JSON</a>
     </td>
   </tr>
 </table>
@@ -135,7 +131,7 @@ Times are approximate, measured on an RTX 5080.
 
 | Example | Models and prerequisites | Time |
 | --- | --- | ---: |
-| [01. Fix a faded print](docs/examples.md#01-finish-a-faded-print) | None | ~20 s |
+| [01. Recover faded colors](docs/examples.md#01-restore-the-color-of-a-faded-color-photo) | None | Seconds |
 | [02. Colorize a portrait](docs/examples.md#02-restore-and-colorize-a-cabinet-card) | Fibo 2, prompt writer and face models | ~3 min |
 | [03. Finish an AI image](docs/examples.md#03-finish-a-generated-image) | None | Seconds |
 | [04. Straighten a framed print](docs/examples.md#04-straighten-a-phone-photo-of-a-framed-print) | None | Seconds |
@@ -144,9 +140,8 @@ Times are approximate, measured on an RTX 5080.
 | [07. Restore a shoebox of photos](docs/examples.md#07-restore-a-shoebox-of-photos) | Fibo 2, prompt writer and face models | ~3 min/photo |
 | [08. Preserve original faces](docs/examples.md#08-keep-the-original-faces-in-any-restoration) | Face models, original scan and restoration | ~8 s |
 | [09. Repair in black and white](docs/examples.md#09-restore-a-damaged-photo-without-colorizing-it) | Fibo 2, prompt writer and face models | ~3 min |
-| [10. Recover faded colors](docs/examples.md#10-restore-the-color-of-a-faded-color-photo) | None | Seconds |
+| [10. Review a photo batch](docs/examples.md#10-approve-held-photos-from-a-batch) | Face models and held photos from 07 | Seconds/photo |
 | [11. Extend a cropped photo](docs/examples.md#11-extend-a-tightly-cropped-photo) | Fibo 2, prompt writer and face models | ~3 min |
-| [12. Review a photo batch](docs/examples.md#12-approve-held-photos-from-a-batch) | Face models and held photos from 07 | Seconds/photo |
 
 Fibo 2 workflows run locally by default, with no API key. ComfyUI's missing-models dialog links to [Fibo 2 Dev, its text encoder and VAE](https://huggingface.co/Comfy-Org/Fibo-2.0) and [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image), which writes the edit prompt.
 
@@ -159,7 +154,7 @@ To use Claude for prompts, [set up an API key](docs/nodes.md#fibo-edit-prompt) a
 <details>
 <summary>Where the sample photos go</summary>
 
-The pack ships its sample photos in [examples/media/](examples/media/). Opening an example copies the ones it uses into `ComfyUI/input/`, and examples 07 and 12 copy the four scans in `examples/media/shoebox/` and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is. To place the photos without opening the examples, copy them from the pack's folder in `ComfyUI/custom_nodes/`: the files at the top of `examples/media/`, plus `shoebox/wallin_family_1907.jpg` for examples 06 and 09, go into `ComfyUI/input/`, and the contents of `examples/media/shoebox/` go into `ComfyUI/input/photo_finish_examples/shoebox/`.
+The pack ships its sample photos in [examples/media/](examples/media/). Opening an example copies the ones it uses into `ComfyUI/input/`, and examples 07 and 10 copy the four scans in `examples/media/shoebox/` and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is. To place the photos without opening the examples, copy them from the pack's folder in `ComfyUI/custom_nodes/`: the files at the top of `examples/media/`, plus `shoebox/wallin_family_1907.jpg` for examples 06 and 09, go into `ComfyUI/input/`, and the contents of `examples/media/shoebox/` go into `ComfyUI/input/photo_finish_examples/shoebox/`.
 
 </details>
 
@@ -214,7 +209,7 @@ Chain the nodes you need in the order below. Put **Smart Grain** last, after res
 
 <p align="center">
   <a href="docs/examples.md#07-restore-a-shoebox-of-photos"><img src="docs/images/shoebox.jpg" width="760" alt="Four scans above their restorations. Three passed automatically and one was held for review after a face scored 0.53."></a><br>
-  <em>In <a href="docs/examples.md#07-restore-a-shoebox-of-photos">example 07</a>, QA Gate saved three portraits and held the fourth. <a href="docs/examples.md#12-approve-held-photos-from-a-batch">Example 12</a> opens the saved result for review without running Fibo again.</em>
+  <em>In <a href="docs/examples.md#07-restore-a-shoebox-of-photos">example 07</a>, QA Gate saved three portraits and held the fourth. <a href="docs/examples.md#10-approve-held-photos-from-a-batch">Example 10</a> opens the saved result for review without running Fibo again.</em>
 </p>
 
 | Node | What it does |
@@ -229,10 +224,9 @@ Chain the nodes you need in the order below. Put **Smart Grain** last, after res
 ## Photo credits
 
 <details>
-<summary>Sample image attributions (8 archival photographs)</summary>
+<summary>Sample image attributions (7 archival photographs)</summary>
 
 - Cabinet card of a mother and two children: Koene & Co., Batavia, 28 September 1903, via the [Rijksmuseum](https://commons.wikimedia.org/wiki/File:Portret_van_vermoedelijk_een_moeder_met_haar_twee_kinderen,_RP-F-F18867.jpg).
-- Wedding party: 1920 to 1930, via the [State Library of Queensland](https://www.flickr.com/photos/statelibraryqueensland/8471996650/) on Flickr Commons.
 - Wallin family portrait: Carl Jette, around 1907, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sofia_Jansdotter_Wallin_family.jpg).
 - Lu Yuye and her classmates: Peng Ruilin, Taiwan, 1931 to 1935, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_photo_of_Lu_Yuye_with_classmates.jpg).
 - Two women in Miaoli: Zhang A-xiang, Taiwan, 1940 to 1945, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Women_in_dresses_in_By%C5%8Dritsu.jpg).

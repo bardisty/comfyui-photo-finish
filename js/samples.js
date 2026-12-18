@@ -2,7 +2,7 @@
 // Example 07's folder) find them on the first run. The pack ships the photos in examples/media/, and ComfyUI serves
 // the pack's examples folder at /api/workflow_templates/<pack folder>/. Each example lists its samples in
 // extra.photo_finish_samples, one entry per node:
-//   {"nodeId": 3, "widget": "image", "files": ["media/wedding_party_1920s.jpg"]}
+//   {"nodeId": 3, "widget": "image", "files": ["media/albuquerque_pennies_1974.jpg"]}
 //   {"nodeId": 3, "widget": "folder", "subfolder": "photo_finish_examples/shoebox", "files": ["media/shoebox/a.jpg", ...]}
 // Without subfolder the one file goes straight into input/ and the widget holds its name; with it, every file goes
 // into input/<subfolder>/ and the widget holds the folder. An entry is skipped once its widget names another photo or

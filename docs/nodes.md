@@ -31,11 +31,11 @@ Remove a lighting cast or compensate for aging dyes. The node reads the most neu
 | `strength` | `0.7` | Set to `0` to leave the cast or `1` to neutralize it fully. |
 | `max_gain` | `1.25` | Limit the gain on any one channel if the correction shifts colors too far. |
 
-In [example 10](examples.md#10-restore-the-color-of-a-faded-color-photo), `faded color print` moves each channel's black and white endpoints toward the three-channel average before white balancing. Keep the default for naturally strong colors such as sunsets.
+In [example 01](examples.md#01-restore-the-color-of-a-faded-color-photo), `faded color print` moves each channel's black and white endpoints toward the three-channel average before white balancing. Keep the default for naturally strong colors such as sunsets.
 
 ### Smart Tone
 
-Set black and white points with a smooth roll-off that preserves hue and chroma. The node measures the 0.5th and 99.5th percentiles of OKLab lightness. Watch the dark suits and white dresses in [example 01](examples.md#01-finish-a-faded-print).
+Set black and white points with a smooth roll-off that preserves hue and chroma. The node measures the 0.5th and 99.5th percentiles of OKLab lightness. In [example 01](examples.md#01-restore-the-color-of-a-faded-color-photo), it moves the slide's blacks from 0.16 to 0.10 and its whites from 0.86 to 0.91.
 
 | Input | Default | What to adjust |
 | --- | --- | --- |
@@ -292,13 +292,13 @@ Adjust `ok_above` and `check_above` to move the thresholds. The default `min_fac
 
 Load one photo per run, in alphabetical order. The loader increments `index` after each run. Queue one run per file. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
 
-To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Examples 07 and 12 feed both from one string node, so they can't drift apart. Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image supplies the name.
+To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Examples 07 and 10 feed both from one string node, so they can't drift apart. Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image supplies the name.
 
 | `only` | Which photos run |
 | --- | --- |
 | `every photo` (default) | All photos, including previously saved results. |
 | `not finished` | Photos with neither `<photo>_2_after` nor `<photo>_2_review`. Reset `index` to `0` and queue the full count to resume [example 07](examples.md#07-restore-a-shoebox-of-photos). |
-| `held for review` | Photos with `<photo>_2_review` and no `<photo>_2_after`. Connect `held_take` to QA Gate's `image` to review the newest take without sampling again, as in [example 12](examples.md#12-approve-held-photos-from-a-batch). |
+| `held for review` | Photos with `<photo>_2_review` and no `<photo>_2_after`. Connect `held_take` to QA Gate's `image` to review the newest take without sampling again, as in [example 10](examples.md#10-approve-held-photos-from-a-batch). |
 
 The index counts every photo, including skipped files, so the count stays stable as other photos finish. The report explains skips, for example `photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`. Names that differ only in case or punctuation can share a results folder. The report warns about collisions such as `Family.jpg` and `family.png`.
 
@@ -309,7 +309,7 @@ The index counts every photo, including skipped files, so the count stays stable
 
 Afterward, use `held for review` to approve a held take or `every photo` to retake a saved one. If `--cache-lru` or `--cache-ram` with a low inactive threshold keeps earlier loader results, restarting ComfyUI before resuming prevents a same-session batch from rerunning finished photos.
 
-In `held for review` with `output_folder` connected from another node, as in example 12, the loader runs on every run: ComfyUI doesn't give it a connected value before the run, so it can't tell from its cache whether the photo was approved since. **Approve & continue** then repeats the steps between the loader and the gate, such as Perspective Correct and the face check, rather than taking them from the cache.
+In `held for review` with `output_folder` connected from another node, as in example 10, the loader runs on every run: ComfyUI doesn't give it a connected value before the run, so it can't tell from its cache whether the photo was approved since. **Approve & continue** then repeats the steps between the loader and the gate, such as Perspective Correct and the face check, rather than taking them from the cache.
 
 </details>
 
@@ -363,7 +363,7 @@ Connect `original` and set `auto_approve_faces` to a minimum score. The default 
 
 When `original` changes each run with Load Photo From Folder, a replacement applies to that photo only. On the next photo the gate sets it aside, tells you and checks the incoming take. Outside a batch the replacement stays active until cleared.
 
-A loaded image saved in a workflow before 0.4.0 also stays active. Clear it and load it again before running a batch. See [example 12](examples.md#12-approve-held-photos-from-a-batch).
+A loaded image saved in a workflow before 0.4.0 also stays active. Clear it and load it again before running a batch. See [example 10](examples.md#10-approve-held-photos-from-a-batch).
 
 </details>
 

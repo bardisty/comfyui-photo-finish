@@ -4,7 +4,7 @@
   "examples_dir": "examples",
   "external_nodes": ["SetNode", "GetNode"],
   "external_prefixes": ["MiniMaxH3Pro", "FilmComp"],
-  "media": [{"from": "examples/media/wedding_party_1920s.jpg", "to": ""}],
+  "media": [{"from": "examples/media/albuquerque_pennies_1974.jpg", "to": ""}],
   "smoke_prompts": [
     {"file": "smoke_finish.json", "expect_text": [6, 7, 8], "timeout": 120}
   ],
@@ -25,11 +25,10 @@
     },
     "run_smoke_prompts": true,
     "run_examples": [
-      "01_finish_a_faded_print.json",
+      "01_restore_the_color_of_a_faded_color_photo.json",
       "03_finish_a_generated_image.json",
       "04_straighten_a_phone_photo_of_a_framed_print.json",
-      "08_keep_the_original_faces_in_any_restoration.json",
-      "10_restore_the_color_of_a_faded_color_photo.json"
+      "08_keep_the_original_faces_in_any_restoration.json"
     ]
   }
 }
