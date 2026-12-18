@@ -1,9 +1,5 @@
-"""Checks whether each face in the result still looks like the same person.
-
-Faces are found with YuNet (kornia, pure PyTorch) and compared with FaceNet embeddings
-(InceptionResnetV1 trained on VGGFace2). Both images are compared in grayscale, so
-colorization itself doesn't count as a change; only the face's structure does.
-"""
+"""Both images are compared in grayscale, so colorization itself doesn't count as a change; only the face's structure
+does."""
 import collections
 import hashlib
 import math
@@ -208,7 +204,7 @@ def load_legacy_state_dict(path):
             raise RuntimeError(f"{path} isn't a little-endian legacy torch checkpoint")
         obj = plain(f)
         storages = {}
-        for key in plain(f):  # each storage: element count (int64), then the raw little-endian data
+        for key in plain(f):
             dtype = dtypes[key]
             (numel,) = struct.unpack("<q", f.read(8))
             data = f.read(numel * dtype.itemsize)
@@ -237,7 +233,7 @@ def _embedder(device):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             try:
                 torch.hub.download_url_to_file(WEIGHTS_URL, path + ".part", progress=True)
-            except Exception as e:  # offline or blocked: say what to fetch and where it goes
+            except Exception as e:
                 raise RuntimeError(f"Couldn't download the FaceNet weights ({e}). Download {WEIGHTS_URL} and save it as {path}.") from e
             os.replace(path + ".part", path)
         with open(path, "rb") as f:
@@ -256,7 +252,7 @@ def _detector(device):
         from kornia.contrib import FaceDetector
         try:
             _cache["yunet"] = FaceDetector(confidence_threshold=0.6).eval()
-        except Exception as e:  # its weights download from GitHub the first time
+        except Exception as e:
             raise RuntimeError(f"Couldn't load the YuNet face detector ({e}). It downloads its weights from "
                                "github.com/kornia/data the first time it runs; check the internet connection and run again.") from e
     return _cache["yunet"].to(device)
@@ -264,7 +260,7 @@ def _detector(device):
 
 
 def _face_shaped(d):
-    """Landmarks laid out like a face: eyes in the upper box, mouth below them. Loose enough for profiles."""
+    """Landmarks laid out like a face, loosely enough for profiles."""
     x0, y0, x1, y1 = d[0:4]
     w, h = x1 - x0, y1 - y0
     if w <= 0 or h <= 0:
@@ -339,11 +335,7 @@ def embed(img, geometries, size=160):
 
 
 def portrait_check(img, min_largest=0.12, max_faces=3):
-    """(is_portrait, n_faces, largest face width / short side) for img [H, W, 3].
-
-    A photo counts as a close portrait when the largest face spans at least min_largest of the short side and
-    no more than max_faces faces are visible (faces under 5% of the short side don't count).
-    """
+    """(is_portrait, n_faces, largest face width / short side) for img [H, W, 3]."""
     H, W = img.shape[:2]
     short = min(H, W)
     widths = [f["box"][2] - f["box"][0] for f in detect(img)]
@@ -363,7 +355,7 @@ def _iou(a, b):
 def compare(original, result, min_face=48):
     """Match faces between original and result by position, compare each pair.
 
-    Returns a list of {box (in result pixels), similarity or None, note}.
+    Returns ([{box (in result pixels), similarity or None, note}], how many of the original's faces were under min_face).
     """
     Ho, Wo = original.shape[:2]
     Hr, Wr = result.shape[:2]

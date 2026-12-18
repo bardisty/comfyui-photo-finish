@@ -26,12 +26,18 @@ const isRelative = (p) => typeof p === "string" && p !== "" && !/(^|\/)\.\.(\/|$
 const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 const timeout = (ms) => AbortSignal.timeout?.(ms);
 
-// the widget's value as saved in the workflow, by name where the workflow has names
-function savedValue(node, widget, expected) {
+// Where a sample's widget sits in a workflow saved without names: first on both loaders the examples use. Not just
+// anywhere in the values, where Load Photo From Folder's output_folder can still hold the sample folder's name.
+const POSITION = { LoadImage: { image: 0 }, PhotoFinishLoadPhotoFromFolder: { folder: 0 } };
+
+function savedValue(node, widget) {
   const named = node.widgets_values_named;
   if (named && typeof named === "object" && widget in named) return named[widget];
   const values = node.widgets_values;
-  if (Array.isArray(values)) return values.includes(expected) ? expected : undefined;
+  if (Array.isArray(values)) {
+    const at = POSITION[node.type]?.[widget];
+    return at == null ? undefined : values[at];
+  }
   return values && typeof values === "object" ? values[widget] : undefined;
 }
 
@@ -70,12 +76,15 @@ async function refreshInputLists() {
   }
 }
 
-// "a.jpg into ComfyUI/input/", "4 files into ComfyUI/input/photo_finish_examples/shoebox/"
 function describe(files) {
   const byFolder = new Map();
   for (const { name, subfolder } of files) byFolder.set(subfolder, [...(byFolder.get(subfolder) ?? []), name]);
-  return [...byFolder].map(([sub, names]) => `${names.length > 2 ? `${names.length} files` : names.join(" and ")} `
-    + `into ComfyUI/input/${sub ? `${sub}/` : ""}`).join("; ");
+  return [...byFolder].map(([sub, names]) => {
+    const what = names.length > 2 ? `${names.length} sample files` : `the sample${names.length > 1 ? "s" : ""} ${names.join(" and ")}`;
+    // a zero-width space after each inner slash lets a long path wrap there rather than mid-word
+    const path = `ComfyUI/input/${sub ? `${sub}/` : ""}`.replace(/\/(?=.)/g, "/\u200b");
+    return `${what} into ${path}`;
+  }).join("; ");
 }
 
 async function prepareSamples(graph, samples) {
@@ -90,9 +99,9 @@ async function prepareSamples(graph, samples) {
     if (!node || !files.length || (subfolder && !isRelative(subfolder))) continue;
     if (!subfolder && files.length > 1) continue; // one widget, one file
     const expected = subfolder || baseName(files[0]);
-    if (savedValue(node, s.widget, expected) !== expected) continue; // it loads something else now
+    if (savedValue(node, s.widget) !== expected) continue;
     for (const file of files) {
-      const entry = { name: baseName(file), subfolder };
+      const entry = { name: baseName(file), subfolder, order: queued.size };
       const key = `${subfolder}/${entry.name}`;
       if (queued.has(key)) continue;
       queued.add(key);
@@ -110,10 +119,11 @@ async function prepareSamples(graph, samples) {
     }
   }
   await Promise.all(jobs);
+  for (const list of [copied, failed]) list.sort((a, b) => a.order - b.order); // the example's order, not finishing order
   if (copied.some((f) => !f.subfolder)) await refreshInputLists(); // a folder's files aren't on Load Image's list
   const toast = app.extensionManager?.toast;
   if (copied.length) {
-    toast?.add({ severity: "info", summary: "Photo Finish", detail: `Copied the example's ${describe(copied)}.`, life: 5000 });
+    toast?.add({ severity: "info", summary: "Photo Finish", detail: `Copied ${describe(copied)}.`, life: 5000 });
   }
   if (failed.length) {
     toast?.add({ severity: "warn", summary: "Photo Finish",

@@ -152,14 +152,14 @@ Fibo 2 workflows run locally by default, with no API key. ComfyUI's missing-mode
 
 Example 05 also needs [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) v0.7.0 or later and the H3 models linked in the workflow.
 
-To use Claude for prompts, [set up an API key](docs/nodes.md#fibo-edit-prompt) and set `provider` to `claude` in **Fibo Edit Prompt**. This sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges.
+To use Claude for prompts, [set up an API key](docs/nodes.md#fibo-edit-prompt) and set `provider` to `claude` in **Fibo Edit Prompt**. This sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges. Bypass the **Vision model** loader (select it and press Ctrl+B) to skip the 7.3 GB Qwen3.5 9B download, which ComfyUI otherwise asks for before a run.
 
 </details>
 
 <details>
 <summary>Where the sample photos go</summary>
 
-The pack ships its sample photos in [examples/media/](examples/media/). Opening an example copies the ones it uses into `ComfyUI/input/`, and example 07's four scans and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is. To get the photos without opening the examples, copy the **contents** of `examples/media/` from the pack's folder in `ComfyUI/custom_nodes/`.
+The pack ships its sample photos in [examples/media/](examples/media/). Opening an example copies the ones it uses into `ComfyUI/input/`, and examples 07 and 12 copy the four scans in `examples/media/shoebox/` and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is. To place the photos without opening the examples, copy them from the pack's folder in `ComfyUI/custom_nodes/`: the files at the top of `examples/media/`, plus `shoebox/wallin_family_1907.jpg` for examples 06 and 09, go into `ComfyUI/input/`, and the contents of `examples/media/shoebox/` go into `ComfyUI/input/photo_finish_examples/shoebox/`.
 
 </details>
 

@@ -1,8 +1,7 @@
 name: GitHub release
 
-# A push to main that changes the version in pyproject.toml gets a vX.Y.Z tag and a GitHub release. The notes are the
-# version's section of CHANGELOG.md, followed by GitHub's list of the pull requests merged since the previous version's
-# tag. A later push that changes CHANGELOG.md brings the current version's release title and notes up to date.
+# A push to main that changes the version in pyproject.toml gets a vX.Y.Z tag and a GitHub release. A later push that
+# changes CHANGELOG.md brings the current version's release title and notes up to date.
 on:
   push:
     branches:

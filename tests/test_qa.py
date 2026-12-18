@@ -13,8 +13,6 @@ def run(faces, small=0, auto=0.8, approval="", override="", min_face=96):
     return qa.gate("key", approval, override, auto, faces, small, lowest)
 
 
-# --- face_summary ---
-
 def test_no_faces_has_nothing_to_judge():
     lines, lowest = qa.face_summary([], 0, 96, qa.OK_ABOVE, qa.CHECK_ABOVE)
     assert lowest == 1.0 and lines == ["no faces found"]
@@ -30,12 +28,9 @@ def test_verdicts_follow_the_thresholds():
     lines, lowest = qa.face_summary([face(0.9), face(0.7), face(0.5)], 0, 96, 0.8, 0.65)
     assert lowest == 0.5
     assert lines[1:] == ["face 1: 0.90 same person", "face 2: 0.70 check", "face 3: 0.50 likely changed"]
-    # custom thresholds move the same scores
     lines, _ = qa.face_summary([face(0.7)], 0, 96, 0.6, 0.4)
     assert lines[-1] == "face 1: 0.70 same person"
 
-
-# --- gate ---
 
 def test_every_face_at_or_above_the_threshold_auto_approves():
     d = run([face(0.85), face(0.80)])
@@ -113,8 +108,6 @@ def test_auto_approval_is_exactly_every_face_judged_and_passing(faces, small, th
     if not expect:
         assert d["head"][1].startswith("held for you: ")
 
-
-# --- details: the qa output Web Export keeps in its manifest ---
 
 def details(faces, small=0, auto=0.8, approval="", override="", size=(1000, 500)):
     d = run(faces, small=small, auto=auto, approval=approval, override=override)

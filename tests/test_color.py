@@ -59,7 +59,7 @@ def test_gamut_mapping_keeps_lightness_and_hue(values):
     back = C.linear_to_oklab(rgb)
     assert same_lightness(back[:, 0], lab[:, 0].clamp(0, 1)).all()
     c_in, c_out = C.chroma(lab), C.chroma(back)
-    assert (c_out <= c_in + 2e-3).all()                     # only ever loses chroma
+    assert (c_out <= c_in + 2e-3).all()
     sure = (c_out > 0.02) & (c_in > 0.02) & (back[:, 0] > HUE_VISIBLE)
     cross = lab[:, 1] * back[:, 2] - lab[:, 2] * back[:, 1]  # sine of the hue shift, scaled by both chromas
     dot = lab[:, 1] * back[:, 1] + lab[:, 2] * back[:, 2]
@@ -102,7 +102,7 @@ def test_tone_keeps_the_order_of_lightness(img, strength):
     L_in = lab_of(img)[..., 0].flatten()
     L_out = lab_of(C.tone(img, strength=strength)[0])[..., 0].flatten()
     order = L_in.argsort()
-    assert (L_out[order].diff() >= -2e-3).all()               # darker stays darker
+    assert (L_out[order].diff() >= -2e-3).all()
 
 
 @given(images(), st.floats(0.02, 0.3), st.floats(0, 1))
@@ -150,6 +150,6 @@ def test_channel_levels_undo_a_fade_that_differs_from_shadows_to_highlights(b_r,
     lo, hi = torch.tensor([b_r, b_g, b_b]), torch.tensor([w_r, w_g, w_b])
     faded = lo + ramp * (hi - lo)
     out, info = C.channel_levels(faded, strength=1.0, max_gain=2.0)
-    spread = out.max(-1).values - out.min(-1).values          # 0 where a pixel is gray again
+    spread = out.max(-1).values - out.min(-1).values
     assert spread.max() < 0.01
     assert abs(out.mean() - faded.mean()) < 0.02              # the color comes back, not a contrast change

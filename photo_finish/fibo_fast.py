@@ -1,6 +1,4 @@
-"""Fast sampling acceleration for Fibo 2.0 (50-step flow-matching restoration and editing).
-
-Pure-PyTorch trajectory caching and CFG optimization live at module level so unit tests can run
+"""Pure-PyTorch trajectory caching and CFG optimization live at module level so unit tests can run
 without ComfyUI; ComfyUI model-patching helpers import `comfy.*` lazily inside `apply_fibo_fast`.
 
 How it works (measured on 3.45 MP Fibo 2.0 Dev, 50 Euler steps, CFG 5.0):
@@ -27,8 +25,6 @@ import torch
 
 @dataclass(frozen=True)
 class ModeConfig:
-    """Fractional schedule specification for a Fibo Fast Sampling preset."""
-
     taylor_zones_pct: tuple[tuple[float, float, int], ...]  # (start_frac, end_frac, stride)
     uncond_start_pct: float
     uncond_end_pct: float
@@ -85,14 +81,11 @@ MODES: dict[str, ModeConfig] = {
 
 DEFAULT_MODE = "balanced (~2.6x, lossless)"
 
-# Refuse linear extrapolation if the target sigma jump exceeds this multiple of the measured interval
 MAX_EXTRAP_RATIO = 3.5
 
 
 @dataclass(frozen=True)
 class StepPlan:
-    """Concrete step-index plan resolved for a specific run length."""
-
     mode: str
     total_steps: int
     taylor_zones: tuple[tuple[int, int, int], ...]
@@ -150,15 +143,12 @@ def extrapolate_velocity(hist: list[tuple[float, torch.Tensor]], sigma: float) -
         s0, v0 = hist[-2]
         ds = s1 - s0
         dt = sigma - s1
-        # Only extrapolate forward along a strictly decreasing sigma trajectory within a bounded ratio
         if ds < -1e-6 and dt <= 0.0 and abs(dt) <= MAX_EXTRAP_RATIO * abs(ds):
             return v1 + (v1 - v0) * (dt / ds)
     return v1
 
 
 class VelocityCacheState:
-    """Stateful step/CFG controller for one sampling run (ComfyUI-independent)."""
-
     def __init__(self, mode: str = DEFAULT_MODE):
         self.mode = mode
         self.plan = build_plan(mode, 50)
@@ -169,7 +159,6 @@ class VelocityCacheState:
         self.last_vd: torch.Tensor | None = None
         self.steps_since_compute = 0
         self.computed_since_uncond = 0
-        # Run telemetry
         self.nfes_cond = 0
         self.nfes_uncond = 0
         self.skipped_steps = 0
@@ -218,11 +207,9 @@ class VelocityCacheState:
         self.prev_sigma = sigma
         sigma_safe = max(sigma, 1e-6)
 
-        # If input shape changed unexpectedly mid-run, drop cached velocity tensors safely
         if self.hist_c and self.hist_c[-1][1].shape != x.shape:
             self.clear_tensors()
 
-        # 1. Try skipping the full step via 1st-order velocity Taylor extrapolation
         stride = self.plan.stride_for_step(step)
         can_skip_full = (
             monotonic
@@ -250,7 +237,6 @@ class VelocityCacheState:
 
         self.steps_since_compute = 0
 
-        # 2. Decide whether to evaluate only the conditional pass (CFG off or cached guidance delta)
         skip_uncond_off = (
             has_uncond
             and monotonic
@@ -288,7 +274,6 @@ class VelocityCacheState:
                 self._push(self.hist_u, sigma, vu_hat.float().detach())
             return c_den, u_den
 
-        # 3. Full evaluation of both conditional and unconditional branches
         c_den, u_den = eval_both_fn()
         self.nfes_cond += 1
         self.nfes_uncond += 1
@@ -315,11 +300,8 @@ class VelocityCacheState:
 
 
 def _apply_fibo_gist_sink_sparse(model, cfg: ModeConfig) -> tuple[object, str]:
-    """Attach Fibo-2-aware chunked Sol-Attn keeping text gist tokens (0..num_gist) exact.
-
-    Returns `(patched_model, status_line)`. Gracefully returns `(model, fallback_reason)` when
-    the model is not Fibo 2 or the CUDA `sol_attn_chunked` kernel is unavailable.
-    """
+    """Keeps the text gist tokens (0..num_gist) exact. Returns (patched_model, status_line), or (model, the reason) when
+    the model isn't Fibo 2 or the CUDA sol_attn_chunked kernel is missing, rather than raising."""
     try:
         import comfy_kitchen as ck
         import comfy.model_management as mm
@@ -570,7 +552,6 @@ def apply_fibo_fast(model, mode: str = DEFAULT_MODE) -> tuple[object, list[str]]
     if cfg.use_sparse:
         m, attn_line = _apply_fibo_gist_sink_sparse(m, cfg)
 
-    # Human-readable summary of what this preset will do on a standard 50-step run
     p50 = build_plan(mode, 50)
     zone_desc = ", ".join(f"{a}-{b} (1/{st})" for a, b, st in p50.taylor_zones)
     lines = [

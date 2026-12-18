@@ -108,8 +108,6 @@ def test_full_frame_warp_is_the_identity(h, w, seed):
     assert torch.allclose(out, img, atol=1e-5)
 
 
-# masks go through the image's own grid
-
 @st.composite
 def small_print(draw):
     pts = draw(print_corners())[0]
@@ -124,7 +122,7 @@ def test_a_mask_lands_on_the_same_pixels_as_the_image(case, aspect, margin, seed
     img = texture(H, W, seed, grain=0.0)
     plain, _ = P.warp(img, corners, aspect, margin)
     out, info = P.warp(img, corners, aspect, margin, [img[..., 1], img[..., 0]])
-    assert torch.equal(out, plain)   # a mask changes nothing about the image
+    assert torch.equal(out, plain)
     for m, ch in zip(info["masks"], (1, 0)):
         assert m.shape == out.shape[:2]
         # the image is sampled bicubic and the mask bilinear: on smooth content they differ only slightly
@@ -140,7 +138,7 @@ def test_full_frame_corners_leave_a_mask_unchanged(h, w, seed):
 
 def test_a_smaller_mask_is_stretched_to_the_image_first():
     mask = torch.zeros(20, 30)
-    mask[:, :15] = 1   # the left half, drawn at half size
+    mask[:, :15] = 1
     _, info = P.warp(torch.rand(40, 60, 3), P.FULL, "auto (average edge lengths)", masks=[mask])
     out = info["masks"][0]
     assert out.shape == (40, 60)
@@ -157,8 +155,6 @@ def test_a_mask_stays_within_zero_and_one():
     m = info["masks"][0]
     assert float(m.min()) >= 0 and float(m.max()) <= 1 and float(m.max()) == 1
 
-
-# corners the editor lets you drag into but no print looks like
 
 @given(SIZES, UNIT, UNIT, st.permutations(range(4)))
 def test_two_handles_on_one_spot_are_refused(size, x, y, perm):
@@ -188,8 +184,6 @@ def test_refused_corners_reach_warp_as_a_clear_error():
     with pytest.raises(ValueError, match="handles"):
         P.warp(torch.rand(30, 40, 3), P.parse_corners("[[0,0],[0,0],[1,1],[0,1]]"))
 
-
-# automatic corners
 
 def scene(W, H, quad, bg, print_lo=0.25, print_hi=0.75, seed=0, card=None, inner=None, ss=4):
     """A W x H scan: a textured print with pixel corners `quad` (TL TR BR BL) on a flat `bg`, edges anti-aliased.
@@ -223,12 +217,12 @@ def corner_error(found, quad, W, H):
     return max(math.hypot(fx * W - qx, fy * H - qy) for (fx, fy), (qx, qy) in zip(found, quad))
 
 
-SCANS = [   # (W, H, corners in pixels, background)
+SCANS = [
     (1200, 900, [[150, 120], [1010, 95], [1050, 800], [170, 830]], [0.93, 0.93, 0.92]),        # skewed on a white lid
     (1200, 900, [[300, 80], [1000, 160], [900, 820], [200, 740]], [0.05, 0.05, 0.06]),          # rotated 8 deg on black
     (900, 1200, [[120, 200], [780, 150], [700, 1050], [180, 1100]], [0.45, 0.55, 0.65]),        # keystoned on blue
     (1600, 1000, [[400, 300], [1300, 260], [1290, 800], [420, 820]], [0.6, 0.6, 0.6]),          # small, gray table
-    (640, 480, [[40, 40], [600, 40], [600, 440], [40, 440]], [0.9, 0.88, 0.85]),                # square on, below ANALYSIS
+    (640, 480, [[40, 40], [600, 40], [600, 440], [40, 440]], [0.9, 0.88, 0.85]),                # square on
 ]
 
 

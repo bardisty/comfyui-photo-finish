@@ -165,7 +165,7 @@ class Session:
     def __init__(self, model, effort):
         self.model, self.effort = model, effort
         self.calls = self.tokens_in = self.tokens_out = 0
-        self.price_in = 0.0   # input tokens weighted by what they cost: cache writes 1.25x, cache reads 0.1x
+        self.price_in = 0.0
         self.image_size = None
 
     def ask(self, system, user, image=None, schema=None, effort=None, megapixels=None):

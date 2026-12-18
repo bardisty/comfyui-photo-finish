@@ -1,4 +1,3 @@
-"""Image strategies shared by the tests."""
 import torch
 import torch.nn.functional as F
 from hypothesis import strategies as st
@@ -17,7 +16,6 @@ def texture(h, w, seed, lo=0.0, hi=1.0, gray=False, grain=0.03):
 
 
 def tint(img, a, b):
-    """img with (a, b) added to its OKLab color: same lightness, a uniform color cast."""
     lab = C.srgb_to_oklab(img)
     lab = torch.cat([lab[..., :1], lab[..., 1:] + torch.tensor([a, b], dtype=img.dtype)], -1)
     return C.oklab_to_srgb(lab)

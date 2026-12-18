@@ -9,7 +9,7 @@ const LOUPE = 130; // loupe diameter, CSS px
 const ZOOM = 4;
 const CORNER_NAMES = ["top left", "top right", "bottom right", "bottom left"];
 const HINT = "Drag the handles onto the print's corners";
-const DETECTED = "#ffb74d"; // the quad an auto corners_mode found on the last run
+const DETECTED = "#ffb74d";
 const AUTO_HINTS = {
   waiting: "Auto corners: found when the workflow runs. The handles are the fallback",
   found: "Orange: the corners found on the last run. The handles are only the fallback",
@@ -76,7 +76,6 @@ function pyRound(x) { // rounds halves to the even neighbor, like Python's round
   return Math.abs(x % 1) === 0.5 ? 2 * Math.round(x / 2) : r;
 }
 
-// "5:4 (4x5, 8x10)" -> 1.25; "auto (average ...)" -> "edges"; "auto (recover ...)" -> null
 function aspectSpec(label) {
   const m = /^(\d+):(\d+)/.exec(label ?? "");
   if (m) return +m[1] / +m[2];
@@ -242,16 +241,15 @@ function createEditor(node, inputName) {
   let imgUrl = null; // the source img was loaded from: until it matches url, the new source is still loading
   let drag = -1;
   let hover = -1;
-  let sel = 0; // the handle the arrow keys move
-  let loupeAt = null; // the loupe's corner, chosen when a drag starts
-  let missing = false; // the source image failed to load (Load Image's file isn't in input/)
+  let sel = 0;
+  let loupeAt = null;
+  let missing = false;
   let focused = false;
-  let keyMode = false; // focus came from the keyboard: show the key help instead of the drag hint
+  let keyMode = false;
   let pointerAt = 0;
   let layout = { x: 0, y: 0, w: 1, h: 1 };
-  // the last auto run's result ({mode, corners, size, file}, corners null when it fell back), read once the source is
-  // current. It's drawn, never written to the widget: the saved corners stay the fallback, and a batch's next photo
-  // can't inherit it
+  // the last auto run's result (corners null when it fell back). It's drawn, never written to the widget: the saved corners stay the fallback, and a
+  // batch's next photo can't inherit it
   let detected = null;
   let showingRunSource = false; // the picture is the copy the run sent back, so it's the one the run used
   // whether the run found its corners on the picture shown: not on the previous one while a new source loads, nor on
@@ -260,7 +258,6 @@ function createEditor(node, inputName) {
   // size alone
   const ranOn = (run) => !!img && imgUrl === url && run.size?.[0] === img.naturalWidth && run.size?.[1] === img.naturalHeight
     && (showingRunSource || run.file == null || run.file === fileWidget(sourceNode(node))?.value);
-  // in an auto mode, what the server uses for this source: the found corners, the handles, or unknown until a run
   const autoState = () => {
     const mode = node.widgets?.find((w) => w.name === "corners_mode")?.value;
     if (typeof mode !== "string" || mode === "manual") return null;
@@ -268,8 +265,8 @@ function createEditor(node, inputName) {
     return detected.corners ? { state: "found", mode, corners: detected.corners } : { state: "fallback", mode };
   };
   // The corners stay put when Load Image picks another photo, also from the Parameters panel, where the editor isn't
-  // shown: a re-scan with the same framing keeps them. So the editor records the file they were placed on (when a
-  // handle is dragged or clicked, moved with the keys, or reset) and says so when manual corners meet another file.
+  // shown: a re-scan with the same framing keeps them. So the editor records the file they were placed on and says
+  // so when manual corners meet another file.
   // A source that isn't a file, or a workflow saved without the record, gets no warning.
   const sourceFile = () => fileWidget(sourceNode(node))?.value ?? null;
   const markSetOn = () => {
@@ -311,7 +308,6 @@ function createEditor(node, inputName) {
   reset.title = "Put the handles back on the frame corners";
   reset.style.cssText = "padding:2px 10px;font:11px sans-serif;color:var(--input-text, #ddd);background:var(--comfy-input-bg, #2a2a2a);border:1px solid var(--border-color, #555);border-radius:4px;cursor:pointer;";
   bar.append(hint, reset);
-  // the last run's report (size, aspect and how it was found), here rather than in a separate box under the node
   const report = document.createElement("div");
   // two lines reserved from the start, so the editor doesn't shrink when the first report arrives
   report.style.cssText = "font:10px monospace;line-height:1.35;color:var(--descrip-text, #999);white-space:pre-wrap;"
@@ -376,8 +372,7 @@ function createEditor(node, inputName) {
     ctx.fill("evenodd");
     ctx.restore();
 
-    // red, and no grid (the mapping folds over itself), when the server would refuse these corners; amber when they were
-    // placed on another photo
+    // red, and no grid (the mapping folds over itself), when the server would refuse these corners
     const other = valid && !(focused && keyMode) && setOnOther();
     hint.textContent = !valid ? "These corners can't outline a print: put each handle on its own corner"
       : focused && keyMode ? `Arrow keys move the ${CORNER_NAMES[sel]} corner (Shift: faster); 1 to 4 pick a corner`
@@ -531,7 +526,6 @@ function createEditor(node, inputName) {
   canvas.addEventListener("pointercancel", end);
   // keep the graph from starting a node drag when a handle is grabbed
   canvas.addEventListener("mousedown", (e) => { if (nearest(local(e)) >= 0) e.stopPropagation(); });
-  // keyboard: 1-4 pick a corner, arrows move it a screen pixel at a time (Shift: ten)
   let keyCommit = null;
   canvas.addEventListener("focus", () => { focused = true; keyMode = performance.now() - pointerAt > 300; draw(); });
   canvas.addEventListener("pointerdown", () => { pointerAt = performance.now(); keyMode = false; }, true);
@@ -573,7 +567,6 @@ function createEditor(node, inputName) {
 
   // The rectified image is published as this node's output (uploaded to temp/, like Load Image's
   // file), so it shows under the editor, and on a crop node downstream, before anything runs.
-  // Re-rendered when the image, corners, aspect or margin change; re-published if a run cleared it.
   const token = Math.random().toString(36).slice(2, 8);
   let previewSig = null;
   let previewFile = null;
@@ -593,7 +586,7 @@ function createEditor(node, inputName) {
   function clearPreview() {
     previewSig = null;
     previewFile = null;
-    if (!onScreen()) return; // only this workflow's node, never one with the same id in another
+    if (!onScreen()) return;
     outputStore()?.setNodeOutputImages?.(node, []);
     node.imgs = null;
     redraw();
@@ -650,14 +643,13 @@ function createEditor(node, inputName) {
     }
   }
 
-  // follow the source image as it changes (new file picked, new run)
   let lastState = null;
   const timer = setInterval(() => {
     if (!box.isConnected && !node.graph) { clearInterval(timer); return; }
     const u = sourceUrl(node);
     if (u !== url) {
       url = u;
-      missing = false; // a new source (or none) clears the last load failure
+      missing = false;
       if (!u) { img = null; imgUrl = null; clearPreview(); draw(); return; }
       const next = new Image();
       next.crossOrigin = "anonymous";
@@ -668,7 +660,7 @@ function createEditor(node, inputName) {
     }
     detected = app.nodeOutputs?.[String(node.id)]?.corner_pin_detected?.[0] ?? null;
     showingRunSource = !!url && url === runSourceUrl(node);
-    const state = JSON.stringify([autoState(), setOnOther()]); // a new run's result, corners_mode or the photo changed
+    const state = JSON.stringify([autoState(), setOnOther()]);
     if (state !== lastState) { lastState = state; draw(); }
     const text = !img ? "" : [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n");
     if (report.textContent !== text) { report.textContent = text; report.title = text; }

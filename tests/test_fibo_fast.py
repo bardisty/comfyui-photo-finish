@@ -115,7 +115,6 @@ def test_non_monotonic_sigma_substeps_never_skip():
         st_obj.step(x, sigs[i], True, lambda: x.clone(), lambda: (x.clone(), x.clone()))
 
     before_c, before_u = st_obj.nfes_cond, st_obj.nfes_uncond
-    # Repeat same sigma and then jump upward: both must run full eval_both
     st_obj.step(x, sigs[9], True, lambda: x.clone(), lambda: (x.clone(), x.clone()))
     st_obj.step(x, sigs[8], True, lambda: x.clone(), lambda: (x.clone(), x.clone()))
     assert st_obj.nfes_cond == before_c + 2
@@ -133,11 +132,9 @@ def test_shape_change_and_reset_cleanly_drop_stale_cache():
         st_obj.step(x1, sigs[i], True, lambda: x1.clone(), lambda: (x1.clone(), x1.clone()))
     assert st_obj.hist_c
 
-    # Mid-run shape change does not crash
     c, u = st_obj.step(x2, sigs[8], True, lambda: x2.clone(), lambda: (x2.clone(), x2.clone()))
     assert c.shape == x2.shape and u.shape == x2.shape
 
-    # Reset clears tensors and counters for a new photo in a batch
     st_obj.reset(50)
     assert st_obj.hist_c == [] and st_obj.hist_u == [] and st_obj.last_vd is None
     assert st_obj.nfes_total == 0

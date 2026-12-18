@@ -1,5 +1,3 @@
-"""The batch filter behind Load Photo From Folder's `only`: Output Names' file names, SaveImage's counters, and which
-photos each mode skips. Checked on a temp output folder, the way a batch leaves it."""
 import os
 import time
 
@@ -39,7 +37,7 @@ def test_saved_results_sorts_by_the_save_counter(batch):
     assert status(batch, "Knowles") == {"after": ["knowles_2_after_00001_.png", "knowles_2_after_00002_.png"], "review": []}
     held = status(batch, "wallin_family_1907")
     assert held == {"after": [], "review": ["wallin-family-1907_2_review_00001_.png", "wallin-family-1907_2_review_00002_.png"]}
-    assert status(batch, "two_women") == {"after": [], "review": []}   # no folder yet
+    assert status(batch, "two_women") == {"after": [], "review": []}
 
 
 def test_the_counter_beats_the_file_time(tmp_path):

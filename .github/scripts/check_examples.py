@@ -1,11 +1,9 @@
-"""Checks the example workflows: each one parses, has a template thumbnail next to it, and names the pack of every
-node (comfy-core for ComfyUI's own), so ComfyUI's missing-node dialog can offer to install or update it. Every model file a
-node loads carries a download link for the missing-models dialog, and the settings to check before a run are favorited
-(listed in the properties panel) on blue "Change:" nodes or on the red Web Export node for its caption.
-A note's text is the same in widgets_values and widgets_values_named. Every photo a Load Image or Load Photo From Folder node
-opens with ships in examples/media/ and is listed in extra.photo_finish_samples, which js/samples.js copies into ComfyUI/input/
-when the example opens, and every photo in examples/media/ is listed somewhere. Nothing is null where ComfyUI's workflow
-schema allows a value or no key at all: the frontend reports such a workflow as invalid when the template opens."""
+"""Every node names its pack (comfy-core for ComfyUI's own), so ComfyUI's missing-node dialog can offer to install or
+update it. Every model file a node loads carries a download link for the missing-models dialog. The settings to check
+before a run are favorited (listed in the properties panel). Every photo an example opens with is listed in
+extra.photo_finish_samples, which js/samples.js copies into ComfyUI/input/ when the example opens. Nothing is null where
+ComfyUI's workflow schema allows a value or no key at all: the frontend reports such a workflow as invalid when the
+template opens."""
 
 import json
 import pathlib
@@ -34,8 +32,7 @@ def is_relative(p):
 
 
 def check_samples(name, wf, nodes, problems):
-    """extra.photo_finish_samples: each entry names a node whose widget still holds its sample (the file's name, or the
-    subfolder of input/ it goes to), and its files exist under examples/media/. Returns the files listed."""
+    """Returns the files listed."""
     samples = (wf.get("extra") or {}).get("photo_finish_samples") or []
     listed, covered = set(), set()
     for s in samples:

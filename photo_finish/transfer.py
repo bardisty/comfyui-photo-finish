@@ -1,6 +1,4 @@
-"""Color-only restoration: the original's fine detail at full resolution, the colorized result's color.
-
-Fibo's output lines up with its input, which is the original crop scaled (stretched, or scaled
+"""Fibo's output lines up with its input, which is the original crop scaled (stretched, or scaled
 and center-cropped). This finds that frame in the original, refines the alignment by phase
 correlation, and builds the image in OKLab from these parts.
 - fine lightness detail of the original (facial features, hair, grain: where identity lives),
@@ -92,7 +90,6 @@ def _phase_shift(ref, mov, max_frac=0.03):
 
 
 def _local_range(t, k):
-    """Per-pixel min and max of t [h, w] over a k x k window."""
     x = t[None, None]
     return -F.max_pool2d(-x, k, 1, k // 2)[0, 0], F.max_pool2d(x, k, 1, k // 2)[0, 0]
 
@@ -291,17 +288,8 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
                repair_mask=None, protect_mask=None, keep_color=None, edge_transition=0.0):
     """original [H, W, 3] full res, colorized [h, w, 3] aligned with it up to scale + center crop.
 
-    Lightness is split by scale. Broad light and shade (exposure, the sky's tone, stains) come
-    from the colorized result, and the original gives the fine detail below `detail_size` percent
-    of the short side (facial features, hair, grain). remove_damage > 0 (sensitivity, 1 = default)
-    also drops the original's detail where it's damage the colorized result doesn't have. repair_mask and protect_mask
-    ([H, W] drawn on the original) take the colorized detail there, or keep the original's, whatever remove_damage
-    found; repair_mask works with remove_damage off too. color="none" (or the older keep_color=False) gives a neutral
-    black-and-white result with the same lightness, and color="print tone" tints it like the original print: the
-    original's a/b by lightness, fitted where its detail was kept, applied by the result's lightness. Near padded
-    sides the original's detail fades out over edge_transition percent of the short side, so an outpainted margin
-    meets the scan without a seam in its texture. Returns
-    (image at the matched region of `original`, damage mask or None, info).
+    detail_size and edge_transition are percent of the short side; remove_damage > 0 is the sensitivity (1 = default).
+    Returns (image at the matched region of `original`, damage mask or None, info).
     """
     if keep_color is not None:
         color = keep_color
@@ -316,7 +304,7 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     def sample(bx, by, bw, bh):
         return srgb_to_oklab(_resize(original[round(by):round(by + bh), round(bx):round(bx + bw)], h, w))[..., 0]
 
-    def score(a, b):  # normalized correlation of gradient magnitudes
+    def score(a, b):
         g = lambda t: torch.hypot(F.pad(t[:, 1:] - t[:, :-1], (0, 1)), F.pad(t[1:] - t[:-1], (0, 0, 0, 1)))
         ga, gb = g(a), g(b)
         ga, gb = ga - ga.mean(), gb - gb.mean()
@@ -324,7 +312,7 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
 
     # Where the colorizer's frame sits in the original, by how the image was sized for it:
     # stretched to the new size, scaled to cover it and center-cropped, or center-cropped to
-    # whole multiples of 16 at the same scale. Keep the best match.
+    # whole multiples of 16 at the same scale.
     cover = (H * w / h, H) if W / H > w / h else (W, W * h / w)
     candidates = {"stretch": (0.0, 0.0, W, H), "cover crop": ((W - cover[0]) / 2, (H - cover[1]) / 2, *cover)}
     if 0 <= W - w < 64 and 0 <= H - h < 64:
@@ -342,12 +330,10 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
     L_full = lab_o[..., 0]
     L_low = srgb_to_oklab(_resize(orig, h, w))[..., 0]
 
-    # color: guided upsampling of a/b steered by the original's lightness
     r = max(1, round(min(h, w) / 400))
     ab = guided_upsample(L_full, L_low, lab_c[..., 1:], r=r)
 
-    # lightness: broad light and shade from the colorized result, fine detail from the original.
-    # The split is edge-aware (guided filter): strong edges such as a head against the sky stay
+    # The lightness split is edge-aware (guided filter): strong edges such as a head against the sky stay
     # with each image's own base, so the original's white-sky edge can't overshoot onto Fibo's
     # blue sky as a halo. Facial features are weaker than that and land in the detail.
     Hh, Ww = L_full.shape
@@ -371,10 +357,9 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
         from . import faceid
         faces = faceid.detect(orig)
         mask, lost = damage_mask(orig, L_full, L_low, lab_c[..., 0], remove_damage, repair, protect, faces)
-    elif repair is not None:  # manual repair only: exactly what was drawn, no face detection
+    elif repair is not None:
         mask = repair if protect is None else repair * (1 - protect)
-    # Near padded sides the colorized detail takes over too. The fade is separate from the damage mask (and
-    # from the damage output); where both apply, the stronger one wins.
+    # The fade near padded sides is separate from the damage mask (and from the damage output); where both apply, the stronger one wins.
     pad = detect_padding(orig)
     pull, edge = mask, None
     if pad and edge_transition > 0:

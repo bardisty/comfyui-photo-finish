@@ -1,8 +1,7 @@
 """Image-adaptive color corrections in OKLab. Pure torch, no ComfyUI imports.
 
 Every function takes and returns one sRGB image as a float tensor [H, W, 3] in 0..1, plus a
-dict of what it measured and did. Statistics come from a downsampled copy (~1 MP); the
-correction is applied to the full-resolution image.
+dict of what it measured and did.
 """
 import math
 
@@ -93,7 +92,6 @@ def chroma(lab):
 
 
 def colorfulness(lab_flat):
-    """90th-percentile OKLab chroma over pixels that are neither near-black nor near-white."""
     L, C = lab_flat[:, 0], chroma(lab_flat)
     m = (L > 0.1) & (L < 0.95)
     return q(C[m] if m.sum() > 1000 else C, 0.9)
@@ -110,7 +108,7 @@ def channel_levels(img, strength=1.0, max_gain=1.25, lo_p=0.005, hi_p=0.995):
 
     Each dye layer of a color print fades by its own amount, so the cast differs between the shadows and the
     highlights, which one gain per channel can't undo. Matching the channels' ranges can, and leaves the overall
-    black and white points to Smart Tone. max_gain limits each channel's stretch or squeeze."""
+    black and white points to Smart Tone."""
     s = stats_sample(img)
     lo = torch.quantile(s.float(), lo_p, dim=0).to(img.dtype)
     hi = torch.quantile(s.float(), hi_p, dim=0).to(img.dtype)
@@ -124,12 +122,9 @@ def channel_levels(img, strength=1.0, max_gain=1.25, lo_p=0.005, hi_p=0.995):
 
 
 def color_balance(img, strength=0.7, max_gain=1.25, faded=False):
-    """Neutralize a color cast with per-channel gains in linear light (white balance).
-
-    The cast is read from the image's most neutral pixels. If even those are clearly colored
+    """The cast is read from the image's most neutral pixels. If even those are clearly colored
     (a scene full of grass and sky), confidence drops and so does the correction, so a
-    colorful scene isn't forced gray. faded=True first matches the channels' black and white
-    points (channel_levels), for a faded color print whose cast differs from shadows to highlights.
+    colorful scene isn't forced gray.
     """
     levels = None
     if faded:
@@ -214,8 +209,6 @@ def saturation(img, target=0.12, strength=0.85, min_gain=0.5, max_gain=1.25, vib
 
     Per pixel, the change is weighted like a vibrance control: when cutting, vivid pixels lose
     more than muted ones; when boosting, muted pixels gain more and skin tones are held back.
-    The 90th-percentile pixel always gets exactly the global gain. Near-monochrome images
-    (restored black-and-white, sepia) are left alone.
     """
     s_lab = srgb_to_oklab(stats_sample(img))
     c90 = colorfulness(s_lab)

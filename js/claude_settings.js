@@ -1,4 +1,4 @@
-// Fibo Edit Prompt's Claude settings (model, effort, custom model ID and send size) apply only when provider is claude.
+// Fibo Edit Prompt's Claude settings apply only when provider is claude.
 // Hide them otherwise, so a local run doesn't look as if Claude were in use, and claude_megapixels isn't mistaken for
 // the local model's size. Only the display changes: the inputs keep their place in the schema, and a hidden widget is
 // still saved with the workflow and sent with the prompt, so workflows and API prompts saved before this load and run
@@ -8,7 +8,10 @@ import { app } from "../../scripts/app.js";
 const NODE = "PhotoFinishFiboEditPrompt";
 const isClaude = (w) => w.name.startsWith("claude_");
 
-const linked = (node, name) => node.inputs?.some((i) => i.widget?.name === name && i.link != null);
+const linked = (node, name) => {
+  const slot = node.inputs?.findIndex((i) => i.widget?.name === name) ?? -1;
+  return slot >= 0 && !!node.isInputConnected?.(slot);
+};
 
 function sync(node) {
   const provider = node.widgets?.find((w) => w.name === "provider");

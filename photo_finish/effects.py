@@ -1,4 +1,4 @@
-"""Film effects that adapt to the image: halation and grain. Pure torch, no ComfyUI imports.
+"""Pure torch, no ComfyUI imports.
 
 Sizes are physical (a fraction of the frame, or millimeters on film), never pixels, so a
 1 MP preview and a 9 MP final look the same at the same print size.
@@ -61,7 +61,7 @@ def halation(img, strength=0.35, radius=0.8, threshold=0.97, floor=0.45, tint=No
     src = weight * Y
     sigma = radius / 100 * min(img.shape[:2])
     if tint is None:
-        # Blur only emitting pixels. One luminance gate keeps the hue intact at edges.
+        # One luminance gate keeps the hue intact at edges.
         rgb = lin * weight[..., None]
         blurred = wide_blur(rgb.movedim(-1, 0), sigma).movedim(0, -1)
         glow = blurred @ luma
@@ -92,7 +92,7 @@ def _hp_std(L, block=32, pct=0.2):
     ch, cw = min(h, 2048), min(w, 2048)
     y0, x0 = (h - ch) // 2, (w - cw) // 2
     crop = L[y0:y0 + ch, x0:x0 + cw]
-    block = min(block, ch, cw)   # an image under 32 px gets smaller blocks
+    block = min(block, ch, cw)
     if block < 2:
         return 0.0
     hp = crop - gaussian_blur(crop[None], 1.0)[0]

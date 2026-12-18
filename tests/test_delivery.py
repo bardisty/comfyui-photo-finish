@@ -1,4 +1,3 @@
-"""Web Export's manifest: the schema version and the details (QA Gate's qa output) it keeps."""
 import json
 
 import pytest
@@ -47,11 +46,21 @@ def test_color_only_details_parse_to_its_record_or_nothing():
 
 @pytest.mark.parametrize("text", [
     "damage taken from the colorized image: 7.2% of the photo",                   # Color Only's report
-    json.dumps({k: v for k, v in COLOR_ONLY.items() if k != "match"}),            # not all of Color Only's keys
+    json.dumps({k: v for k, v in COLOR_ONLY.items() if k != "match"}),
     "[1, 2]", "null", "{not json"])
 def test_anything_else_on_color_only_is_left_out_with_a_report_line(text):
     record, note = delivery.parse_color_only(text)
     assert record is None and note.startswith("color_only left out of the manifest: ")
+
+
+def test_color_only_is_left_out_when_qa_gate_passed_on_a_loaded_image():
+    # examples 06, 07, 09 and 11: Color Only's record still arrives from the run, but the exported image is the loaded one
+    text = json.dumps(COLOR_ONLY)
+    record, note = delivery.parse_color_only(text, {"state": "override", "lowest": None})
+    assert record is None and note.startswith("color_only left out of the manifest: ") and "Load image" in note
+    for state in ("approved", "auto", "held"):
+        assert delivery.parse_color_only(text, {"state": state}) == (COLOR_ONLY, None)
+    assert delivery.parse_color_only(text, None) == (COLOR_ONLY, None)
 
 
 def test_a_record_on_the_other_input_says_where_it_goes():

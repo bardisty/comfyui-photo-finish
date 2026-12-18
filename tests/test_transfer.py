@@ -83,7 +83,7 @@ def test_specks_the_colorizer_removed_are_taken_from_it(h, w, seed, ab, data):
     original = clean.clone()
     specks = data.draw(st.lists(st.tuples(st.integers(8, h - 11), st.integers(8, w - 11)), min_size=1, max_size=4,
                                 unique_by=lambda p: (p[0] // 12, p[1] // 12)))
-    for y, x in specks:                          # dark 3 x 3 dust specks
+    for y, x in specks:
         original[y:y + 3, x:x + 3] = (original[y:y + 3, x:x + 3] - 0.4).clamp(min=0)
     colorized = tint(clean, *ab)
     out, mask, _ = T.color_only(original, colorized, remove_damage=1.0)
@@ -180,9 +180,9 @@ def test_a_full_repair_mask_takes_the_colorized_lightness(H, W, seed, scale, ab,
 @given(st.integers(40, 80), st.integers(100, 160), SEED, st.sampled_from(["stretch", "cover crop"]), st.data())
 def test_masks_follow_the_matched_region(H, W, seed, how, data):
     original = texture(H, W, seed)
-    if how == "stretch":                          # squeezed to a square
+    if how == "stretch":
         src = original
-    else:                                         # scaled to cover a square, then center-cropped
+    else:
         x0 = (W - H) // 2
         src = original[:, x0:x0 + H]
     colorized = tint(F.interpolate(src.permute(2, 0, 1)[None], size=(48, 48), mode="area")[0].permute(1, 2, 0), 0.02, 0.01)
@@ -190,7 +190,6 @@ def test_masks_follow_the_matched_region(H, W, seed, how, data):
     X0, Y0, rw, rh = info["region"]
     assert info["fit"] == how
     full, _, _ = T.color_only(original, colorized, repair_mask=torch.ones(H, W))
-    # a repair rectangle drawn on the original, inside the matched region
     y0 = data.draw(st.integers(Y0, Y0 + rh - 12)); y1 = data.draw(st.integers(y0 + 10, Y0 + rh))
     x0 = data.draw(st.integers(X0, X0 + rw - 12)); x1 = data.draw(st.integers(x0 + 10, X0 + rw))
     out, mask, _ = T.color_only(original, colorized, repair_mask=rect(H, W, y0, x0, y1, x1))
@@ -243,14 +242,12 @@ def test_a_protected_face_is_not_taken_whole():
     face = {"box": (32.0, 32.0, 96.0, 96.0), "eyes": ((50.0, 55.0), (78.0, 55.0)), "score": 1.0}
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(faceid, "detect", lambda img, **kw: [face])
-        repair = rect(h, w, 32, 32, 96, 96)               # most of the face drawn over: lost, taken whole
+        repair = rect(h, w, 32, 32, 96, 96)
         _, mask, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=repair)
         assert info["faces_taken_whole"] == 1
-        # protecting the eyes keeps them, though the rest of the face is still taken whole
         eyes = rect(h, w, 48, 44, 62, 84)
         _, mask, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=repair, protect_mask=eyes)
         assert info["faces_taken_whole"] == 1 and (mask[51:59, 47:81] == 0).all()
-        # protecting the face counts it as intact: not lost, and nothing taken inside it
         _, mask, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=repair,
                                      protect_mask=rect(h, w, 28, 28, 100, 100))
         assert info["faces_taken_whole"] == 0 and (mask[32:96, 32:96] == 0).all()
@@ -279,7 +276,6 @@ def test_details_say_what_was_taken_from_the_colorized_image():
 
 
 def sepia(img, a0, a1, b0, b1):
-    """img with a lightness-dependent tint added: a = a0 + a1 (L - 0.5), b likewise."""
     lab = C.srgb_to_oklab(img)
     d = lab[..., :1] - 0.5
     return C.oklab_to_srgb(torch.cat([lab[..., :1], lab[..., 1:2] + a0 + a1 * d, lab[..., 2:] + b0 + b1 * d], -1))
@@ -398,7 +394,6 @@ def padded(h, w, seed, sides, band=16):
 
 
 def hf_rows(img):
-    """Mean high-frequency energy of each row of OKLab L."""
     L = L_of(img)
     smooth = T._box(L[None], 1)[0]
     return (L - smooth).abs().mean(1)
@@ -421,9 +416,7 @@ def test_texture_rises_smoothly_from_a_padded_edge(seed, pct):
     out, _, info = T.color_only(original, colorized, edge_transition=pct)
     width = info["edge"]["px"]
     assert info["edge"]["sides"] == ["top"] and width == round(pct / 100 * w)
-    # the opposite, unpadded edge is untouched
     assert torch.equal(out[band + width + 1:], plain[band + width + 1:])
-    # the scan's grain comes back gradually over the transition: weak at the edge, full beyond, rising in between.
     # Measured above the clean colorized image's own fine detail.
     base = hf_rows(T.color_only(original, colorized, original_detail=0.0)[0])
     e, full = hf_rows(out) - base, hf_rows(plain) - base
@@ -439,7 +432,7 @@ def test_edge_fade_and_damage_removal_combine_without_overshoot(seed, pct):
     original, colorized = padded(h, w, seed, ("left",), band)
     plain, plain_mask, _ = T.color_only(original, colorized, remove_damage=1.0)
     out, mask, info = T.color_only(original, colorized, remove_damage=1.0, edge_transition=pct)
-    assert torch.equal(mask, plain_mask)               # the damage output is still only damage
+    assert torch.equal(mask, plain_mask)
     L_col = F.interpolate(L_of(colorized)[None, None], size=out.shape[:2], mode="bicubic", align_corners=False)[0, 0]
     # the stronger of the two pulls wins, so lightness moves toward the colorized image and never past it
     assert ((L_of(out) - L_col).abs() <= (L_of(plain) - L_col).abs() + 2e-3).all()
@@ -484,7 +477,7 @@ def test_a_face_taken_whole_at_a_padded_edge_is_not_also_kept():
     face = {"box": (40.0, band + 2.0, 80.0, band + 42.0), "eyes": ((52.0, band + 16.0), (68.0, band + 16.0)), "score": 1.0}
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(faceid, "detect", lambda img, **kw: [face])
-        repair = rect(h, w, band, 36, band + 46, 84)       # the whole face drawn over: taken whole
+        repair = rect(h, w, band, 36, band + 46, 84)
         _, _, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=repair, edge_transition=15.0)
         assert info["faces_taken_whole"] == 1 and info["edge"]["faces_kept"] == 0
         _, _, info = T.color_only(original, colorized, remove_damage=1.0, edge_transition=15.0)

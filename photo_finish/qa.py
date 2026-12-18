@@ -1,5 +1,4 @@
-"""What QA Gate and Face Identity Check make of a face comparison: the per-face verdicts, the report lines and the
-gate's approve/hold decision. Plain Python with no ComfyUI imports, so tests/test_qa.py can check it directly."""
+"""Plain Python with no ComfyUI imports, so tests/test_qa.py can check it directly."""
 import os
 
 OK_ABOVE, CHECK_ABOVE = 0.80, 0.65   # Face Identity Check's and QA Gate's defaults; js/qa_gate.js gets them from info
@@ -44,7 +43,7 @@ def face_summary(faces, small, min_face, ok_above, check_above):
 def override_applies(bound, original_key):
     """Whether an image loaded with QA Gate's Load image… still applies: it was loaded for the original with fingerprint
     `bound`, so a different original (the next photo of a batch) sets it aside. An unbound one (saved before 0.4.0) or a
-    gate without original keeps it, as before."""
+    gate without original keeps it."""
     return not bound or original_key is None or bound == original_key
 
 
@@ -99,7 +98,7 @@ def details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above
     name, so no path or image data gets into a published manifest.
     """
     r = lambda v: None if v is None else round(float(v), 3)
-    out = {"state": "held" if d["state"] == "waiting" else d["state"],   # approved, auto, override or held
+    out = {"state": "held" if d["state"] == "waiting" else d["state"],
            "auto_approve_faces": r(auto_approve_faces), "ok_above": r(ok_above), "check_above": r(check_above),
            "lowest": r(d["lowest"]), "faces": None, "faces_too_small": None, "min_face": int(min_face),
            "held_because": list(d["why"]), "override": os.path.basename(override.replace("\\", "/")) or None}

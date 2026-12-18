@@ -1,9 +1,7 @@
 name: ComfyUI compatibility
 
-# Tests this node pack against the newest ComfyUI and frontend.
 # Once a day a quick job looks up the current versions; the full test runs only when a version (or this pack's code)
 # changed since the last passing run. A push that changes the pack runs it too, so a PR finds a break before it merges.
-# Run it by hand from the Actions tab to test now or to pin versions.
 
 on:
   schedule:
