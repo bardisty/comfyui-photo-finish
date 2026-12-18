@@ -74,7 +74,7 @@ Sample photos go in `examples/media/` and ship in the registry package. List eac
 
 ```json
 "photo_finish_samples": [
- {"nodeId": 3, "widget": "image", "files": ["media/wedding_party_1920s.jpg"]},
+ {"nodeId": 3, "widget": "image", "files": ["media/albuquerque_pennies_1974.jpg"]},
  {"nodeId": 2, "widget": "folder", "subfolder": "photo_finish_examples/shoebox", "files": ["media/shoebox/a.jpg", "media/shoebox/a.txt"]}
 ]
 ```

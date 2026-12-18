@@ -4,45 +4,45 @@
 
 ## Workflow gallery
 
-Pick a photo to open its walkthrough. For a first run, try [the wedding print](#01-finish-a-faded-print). It needs no models or API key.
+Pick a photo to open its walkthrough. For a first run, try [the faded slide](#01-restore-the-color-of-a-faded-color-photo). It needs no models or API key.
 
-| Finish a photo | Restore with Fibo 2 | Compare, batch and publish |
+| Finish a photo | Restore with Fibo 2 | Batch and publish |
 | :---: | :---: | :---: |
-| [<img src="../examples/01_finish_a_faded_print.jpg" height="138" alt=""><br>**01 Faded print**](#01-finish-a-faded-print) | [<img src="../examples/02_restore_and_colorize_a_cabinet_card.jpg" height="138" alt=""><br>**02 Cabinet card**](#02-restore-and-colorize-a-cabinet-card) | [<img src="../examples/08_keep_the_original_faces_in_any_restoration.jpg" height="138" alt=""><br>**08 Original faces**](#08-keep-the-original-faces-in-any-restoration) |
-| [<img src="../examples/10_restore_the_color_of_a_faded_color_photo.jpg" height="138" alt=""><br>**10 Faded slide**](#10-restore-the-color-of-a-faded-color-photo) | [<img src="../examples/06_restore_a_damaged_family_photo.jpg" height="138" alt=""><br>**06 Damaged portrait**](#06-restore-a-damaged-family-photo) | [<img src="../examples/05_approve_animate_and_publish.jpg" height="138" alt=""><br>**05 Photo to video**](#05-approve-animate-and-publish-a-restored-photo) |
-| [<img src="../examples/03_finish_a_generated_image.jpg" height="138" alt=""><br>**03 Generated image**](#03-finish-a-generated-image) | [<img src="../examples/09_restore_a_damaged_photo_without_colorizing_it.jpg" height="138" alt=""><br>**09 Black and white**](#09-restore-a-damaged-photo-without-colorizing-it) | [<img src="../examples/07_restore_a_shoebox_of_photos.jpg" height="138" alt=""><br>**07 Shoebox batch**](#07-restore-a-shoebox-of-photos) |
-| [<img src="../examples/04_straighten_a_phone_photo_of_a_framed_print.jpg" height="138" alt=""><br>**04 Framed print**](#04-straighten-a-phone-photo-of-a-framed-print) | [<img src="../examples/11_extend_a_tightly_cropped_photo.jpg" height="138" alt=""><br>**11 Outpainting**](#11-extend-a-tightly-cropped-photo) | [<img src="../examples/12_approve_held_photos_from_a_batch.jpg" height="138" alt=""><br>**12 Held photos**](#12-approve-held-photos-from-a-batch) |
+| [<img src="../examples/01_restore_the_color_of_a_faded_color_photo.jpg" height="138" alt=""><br>**01 Faded slide**](#01-restore-the-color-of-a-faded-color-photo) | [<img src="../examples/02_restore_and_colorize_a_cabinet_card.jpg" height="138" alt=""><br>**02 Cabinet card**](#02-restore-and-colorize-a-cabinet-card) | [<img src="../examples/05_approve_animate_and_publish.jpg" height="138" alt=""><br>**05 Photo to video**](#05-approve-animate-and-publish-a-restored-photo) |
+| [<img src="../examples/03_finish_a_generated_image.jpg" height="138" alt=""><br>**03 Generated image**](#03-finish-a-generated-image) | [<img src="../examples/06_restore_a_damaged_family_photo.jpg" height="138" alt=""><br>**06 Damaged portrait**](#06-restore-a-damaged-family-photo) | [<img src="../examples/07_restore_a_shoebox_of_photos.jpg" height="138" alt=""><br>**07 Shoebox batch**](#07-restore-a-shoebox-of-photos) |
+| [<img src="../examples/04_straighten_a_phone_photo_of_a_framed_print.jpg" height="138" alt=""><br>**04 Framed print**](#04-straighten-a-phone-photo-of-a-framed-print) | [<img src="../examples/09_restore_a_damaged_photo_without_colorizing_it.jpg" height="138" alt=""><br>**09 Black and white**](#09-restore-a-damaged-photo-without-colorizing-it) | [<img src="../examples/10_approve_held_photos_from_a_batch.jpg" height="138" alt=""><br>**10 Held photos**](#10-approve-held-photos-from-a-batch) |
+| [<img src="../examples/08_keep_the_original_faces_in_any_restoration.jpg" height="138" alt=""><br>**08 Original faces**](#08-keep-the-original-faces-in-any-restoration) | [<img src="../examples/11_extend_a_tightly_cropped_photo.jpg" height="138" alt=""><br>**11 Outpainting**](#11-extend-a-tightly-cropped-photo) |  |
 
 ## Running the examples
 
 1. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
-2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../examples/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Examples 07 and 12 copy the four shoebox scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
+2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../examples/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Examples 07 and 10 copy the four shoebox scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
 3. **Check the Start here group.** It lists any models you need and explains the node colors. Click an empty area of the canvas and open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs: the main settings and editable web captions.
 
 The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
 
 > [!TIP]
-> Examples 01–04, 08 and 10 compare before and after in a **Compare** node. Its slider needs **Settings → Comfy → Nodes 2.0 → Modern Node Design**, and the classic canvas shows a placeholder instead. You can still see the result in the adjacent **Save Image** node. **QA Gate**'s slider works on both canvases.
+> Examples 01–04 and 08 compare before and after in a **Compare** node. Its slider needs **Settings → Comfy → Nodes 2.0 → Modern Node Design**, and the classic canvas shows a placeholder instead. You can still see the result in the adjacent **Save Image** node. **QA Gate**'s slider works on both canvases.
 
 ## No diffusion or vision models
 
-Examples 01, 03, 04 and 10 run without model downloads. Example 08 uses a pair of existing images and downloads small [face models](nodes.md#face-model-downloads) on first use.
+Examples 01, 03 and 04 run without model downloads. Example 08 uses a pair of existing images and downloads small [face models](nodes.md#face-model-downloads) on first use.
 
-### 01 Finish a faded print
+### 01 Restore the color of a faded color photo
 
-[Workflow JSON](../examples/01_finish_a_faded_print.json)&emsp;[Sample photo](../examples/media/wedding_party_1920s.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../examples/01_restore_the_color_of_a_faded_color_photo.json)&emsp;[Sample photo](../examples/media/albuquerque_pennies_1974.jpg)&emsp;[Gallery](#workflow-gallery)
 
-**20 s** on RTX 5080 &emsp; No models
+**A few seconds** on RTX 5080 &emsp; No models
 
-Run with the defaults. Compare the suits and shoes in this yellowed 1920s wedding portrait, then check that you can still see the folds in the white dresses.
+The dyes in this 1974 slide faded unevenly, leaving red and magenta casts, milky blacks and dull whites. Compare the platform and sky across all three versions.
 
-<p align="center">
-  <img src="images/example_print.webp" width="440" alt="A wedding print before and after removing the yellow cast and restoring deep shadows">
-</p>
+![The 1974 slide of a child laying pennies on a railroad track with the original scan, white balance and faded color print mode](images/faded_color.jpg)
 
-Read the reports on the four Smart nodes. [Smart Color Balance](nodes.md#smart-color-balance) removes the yellow cast and [Smart Tone](nodes.md#smart-tone) brings the shadows down to black. [Smart Saturation](nodes.md#smart-saturation) leaves the nearly monochrome print alone. [Smart Grain](nodes.md#smart-grain) finds more texture than its medium-format target, so it adds none.
+Standard `white balance` applies one correction across all tones. Here it leaves yellow in the platform and lavender in the sky. [Smart Color Balance](nodes.md#smart-color-balance) in `faded color print` mode aligns each channel's black and white endpoints before white balancing. [Smart Tone](nodes.md#smart-tone) and [Smart Saturation](nodes.md#smart-saturation) restore contrast and color.
 
-**For your own print**, replace the scan in **Load Image** and set `photo_name` in **Output Names**. It names the result's folder in `ComfyUI/output/photo_finish_examples/`, which is `wedding-party-1920s/` for the sample. Match the film format and ISO in Smart Grain, then check shadow detail before increasing contrast.
+**For your own slide**, replace the scan in **Load Image** and set `photo_name` in **Output Names**. It names the result's folder in `ComfyUI/output/photo_finish_examples/`, which is `albuquerque-pennies-1974/` for the sample. Use `faded color print` for dyes that have turned red, magenta or yellow. Choose `white balance` for a lighting cast. Strong intentional colors, such as a sunset, can look like dye fade to the first mode.
+
+**For a black-and-white or sepia print**, set Smart Color Balance to `white balance`, or bypass it to keep the warm tone. Smart Saturation leaves nearly monochrome prints alone, and Smart Grain adds little or nothing when the scan already has texture.
 
 ### 03 Finish a generated image
 
@@ -77,20 +77,6 @@ With `aspect_ratio` on `auto (recover from perspective)`, the node estimates the
 ![The angled phone photo beside the straightened and finished pilot portrait](images/example_framed.jpg)
 
 **For your own framed photo**, set `photo_name` in **Output Names** and keep `corners_mode` on `manual`. Automatic detection needs a flat background around the print. A wooden frame against a wall breaks up that background.
-
-### 10 Restore the color of a faded color photo
-
-[Workflow JSON](../examples/10_restore_the_color_of_a_faded_color_photo.json)&emsp;[Sample photo](../examples/media/albuquerque_pennies_1974.jpg)&emsp;[Gallery](#workflow-gallery)
-
-**A few seconds** on RTX 5080 &emsp; No models
-
-The dyes in this 1974 slide faded unevenly, leaving red and magenta casts, milky blacks and dull whites. Compare the platform and sky across all three versions.
-
-![The 1974 slide of a child laying pennies on a railroad track with the original scan, white balance and faded color print mode](images/faded_color.jpg)
-
-Standard `white balance` applies one correction across all tones. Here it leaves yellow in the platform and lavender in the sky. [Smart Color Balance](nodes.md#smart-color-balance) in `faded color print` mode aligns each channel's black and white endpoints before white balancing. [Smart Tone](nodes.md#smart-tone) and [Smart Saturation](nodes.md#smart-saturation) restore contrast and color.
-
-**For your own slide**, set `photo_name` in **Output Names**. Use `faded color print` for dyes that have turned red, magenta or yellow. Choose `white balance` for a lighting cast. Strong intentional colors, such as a sunset, can look like dye fade to the first mode.
 
 ### 08 Keep the original faces in any restoration
 
@@ -190,7 +176,7 @@ Most of the seated young woman's face had flaked away. Color Only used Fibo's en
 
 ![Four scans above their results. Three passed at 0.96 or higher and the Wallin family was held for one face at 0.53.](images/shoebox.jpg)
 
-In this run, three portraits passed at `0.96` or better. One face in the Wallin family scored `0.53`. Open [example 12](#12-approve-held-photos-from-a-batch) to review the saved take without sampling again.
+In this run, three portraits passed at `0.96` or better. One face in the Wallin family scored `0.53`. Open [example 10](#10-approve-held-photos-from-a-batch) to review the saved take without sampling again.
 
 **For your own folder**, queue one run per photo. This workflow sets the loader's `only` filter to `not finished`. To resume a stopped batch or add new photos, reset `index` to `0` and queue the full count. The loader skips finished and held photos. **Change: batch output folder** sets where they're saved, for both the loader's check and [Output Names](nodes.md#output-names). See [cache settings](nodes.md#load-photo-from-folder) if a finished photo runs again.
 
@@ -262,16 +248,18 @@ Both the scan and the restored portrait from [example 02](#02-restore-and-colori
 
 **For your own portrait**, replace both images, set `photo_name` in **Output Names** and edit the web caption. [Web Export](nodes.md#web-export) writes matched before-and-after stills, a streamable MP4, a poster and a JSON manifest with the face scores and approval record.
 
-### 12 Approve held photos from a batch
+<a id="12-approve-held-photos-from-a-batch"></a><!-- its number until 0.5.0; the 0.4.0 release notes link here -->
 
-[Workflow JSON](../examples/12_approve_held_photos_from_a_batch.json)&emsp;[Held takes from 07](#07-restore-a-shoebox-of-photos)&emsp;[Gallery](#workflow-gallery)
+### 10 Approve held photos from a batch
+
+[Workflow JSON](../examples/10_approve_held_photos_from_a_batch.json)&emsp;[Held takes from 07](#07-restore-a-shoebox-of-photos)&emsp;[Gallery](#workflow-gallery)
 
 **Seconds per photo** on RTX 5080 &emsp; [Face models](nodes.md#face-model-downloads) only
 
 Run [example 07](#07-restore-a-shoebox-of-photos) first. Look for a `_2_review` take under `ComfyUI/output/photo_finish_examples/shoebox/`. [Load Photo From Folder](nodes.md#load-photo-from-folder) uses `held for review` to pair each held scan with its newest take. [QA Gate](nodes.md#qa-gate) scores the faces again without running the sampler.
 
 <p align="center">
-  <img src="../examples/12_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
+  <img src="../examples/10_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
 </p>
 
 1. Set the queue batch count to `1`, since example 07 left it at `4`, and press **Run** once per photo. The loader skips unheld photos and reports why. Keep going until QA Gate shows a held take.

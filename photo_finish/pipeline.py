@@ -123,7 +123,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
     @classmethod
     def fingerprint_inputs(cls, folder, index, only="every photo", output_folder=None):
         # ComfyUI passes this only the inputs set on the node: output_folder is missing when it comes through a link, as
-        # from example 07's and 12's "Change: batch output folder", or from an API prompt saved before it existed
+        # from example 07's and 10's "Change: batch output folder", or from an API prompt saved before it existed
         try:
             path, names = cls._files(folder)
         except FileNotFoundError:
@@ -247,7 +247,7 @@ class QAGate(io.ComfyNode):
     @classmethod
     def _live(cls, approval, original):
         """(approved, override, set_aside): a loaded image applies only to the photo it was loaded for, so a batch's
-        next photo (example 12) can't pass with the previous photo's image under its own name."""
+        next photo (example 10) can't pass with the previous photo's image under its own name."""
         approved, override, bound = cls._parse(approval)
         key = None if original is None else delivery.qa_key(original)
         if override and not qa.override_applies(bound, key):
