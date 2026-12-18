@@ -1,8 +1,8 @@
 {
  "id": "f9bddd5c-9751-4b24-8943-873aa0263f0a",
  "revision": 0,
- "last_node_id": 38,
- "last_link_id": 65,
+ "last_node_id": 39,
+ "last_link_id": 66,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Photo Finish / Example 11",
    "widgets_values": [
-    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
+    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. If it invents details, lower **max megapixels** (try 2) or change the seed. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
+    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. If it invents details, lower **max megapixels** (try 2) or change the seed. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -173,7 +173,7 @@
     775
    ],
    "flags": {},
-   "order": 11,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -308,7 +308,7 @@
     375
    ],
    "flags": {},
-   "order": 13,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -551,7 +551,7 @@
     350
    ],
    "flags": {},
-   "order": 15,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -630,7 +630,7 @@
     100
    ],
    "flags": {},
-   "order": 14,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -708,6 +708,73 @@
    "title": "Scan size"
   },
   {
+   "id": 39,
+   "type": "PrimitiveFloat",
+   "pos": [
+    2900,
+    355
+   ],
+   "size": [
+    300,
+    75
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": "max megapixels",
+     "localized_name": "value",
+     "locked": null,
+     "name": "value",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "FLOAT",
+     "locked": null,
+     "name": "FLOAT",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "pos": null,
+     "links": [
+      66
+     ]
+    }
+   ],
+   "title": "Change: Fibo's max megapixels",
+   "widgets_values": [
+    3.3
+   ],
+   "widgets_values_named": {
+    "value": 3.3
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
    "id": 8,
    "type": "ComfyMathExpression",
    "pos": [
@@ -716,10 +783,10 @@
    ],
    "size": [
     400,
-    168
+    190
    ],
    "flags": {},
-   "order": 16,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -802,6 +869,21 @@
      "shape": 7,
      "type": "FLOAT,INT,BOOLEAN",
      "pos": null,
+     "link": 66
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "d",
+     "locked": null,
+     "name": "values.d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT,INT,BOOLEAN",
+     "pos": null,
      "link": null
     }
    ],
@@ -854,12 +936,12 @@
      "links": null
     }
    ],
-   "title": "Fibo size: the scan's MP, at most 3.3",
+   "title": "Fibo size: the scan's MP, capped",
    "widgets_values": [
-    "min(a * b / 1000000, 3.3)"
+    "min(a * b / 1000000, c)"
    ],
    "widgets_values_named": {
-    "expression": "min(a * b / 1000000, 3.3)"
+    "expression": "min(a * b / 1000000, c)"
    }
   },
   {
@@ -874,7 +956,7 @@
     125
    ],
    "flags": {},
-   "order": 17,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -994,7 +1076,7 @@
     100
    ],
    "flags": {},
-   "order": 18,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1262,7 +1344,7 @@
     825
    ],
    "flags": {},
-   "order": 19,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1623,7 +1705,7 @@
     375
    ],
    "flags": {},
-   "order": 20,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -1775,7 +1857,7 @@
     175
    ],
    "flags": {},
-   "order": 12,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2056,7 +2138,7 @@
     294
    ],
    "flags": {},
-   "order": 21,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2306,7 +2388,7 @@
     275
    ],
    "flags": {},
-   "order": 22,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2530,7 +2612,7 @@
     50
    ],
    "flags": {},
-   "order": 23,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2603,7 +2685,7 @@
     350
    ],
    "flags": {},
-   "order": 24,
+   "order": 25,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2682,7 +2764,7 @@
     275
    ],
    "flags": {},
-   "order": 25,
+   "order": 26,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2909,7 +2991,7 @@
     400
    ],
    "flags": {},
-   "order": 28,
+   "order": 29,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -2966,7 +3048,7 @@
     200
    ],
    "flags": {},
-   "order": 29,
+   "order": 30,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3099,7 +3181,7 @@
     250
    ],
    "flags": {},
-   "order": 30,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3251,7 +3333,7 @@
     325
    ],
    "flags": {},
-   "order": 31,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3475,7 +3557,7 @@
     325
    ],
    "flags": {},
-   "order": 32,
+   "order": 33,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3695,7 +3777,7 @@
     800
    ],
    "flags": {},
-   "order": 33,
+   "order": 34,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -3921,7 +4003,7 @@
     400
    ],
    "flags": {},
-   "order": 34,
+   "order": 35,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4000,7 +4082,7 @@
     400
    ],
    "flags": {},
-   "order": 35,
+   "order": 36,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4337,7 +4419,7 @@
     100
    ],
    "flags": {},
-   "order": 26,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4432,7 +4514,7 @@
     100
    ],
    "flags": {},
-   "order": 27,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -4527,7 +4609,7 @@
     250
    ],
    "flags": {},
-   "order": 10,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
    "properties": {
@@ -4706,7 +4788,7 @@
     100
    ],
    "flags": {},
-   "order": 36,
+   "order": 37,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -5222,6 +5304,14 @@
    29,
    5,
    "STRING"
+  ],
+  [
+   66,
+   39,
+   0,
+   8,
+   4,
+   "FLOAT"
   ]
  ],
  "groups": [
@@ -5256,7 +5346,7 @@
     2850,
     0,
     1725,
-    400
+    525
    ],
    "color": "#3f9e8c",
    "flags": {}
@@ -5380,6 +5470,10 @@
     {
      "nodeLocatorId": "13",
      "widgetName": "subject_detail"
+    },
+    {
+     "nodeLocatorId": "39",
+     "widgetName": "value"
     },
     {
      "nodeLocatorId": "34",
