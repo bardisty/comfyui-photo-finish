@@ -123,7 +123,9 @@ class LoadPhotoFromFolder(io.ComfyNode):
         return f"{root}/{pid}", photo_dir, delivery.saved_results(photo_dir, pid)
 
     @classmethod
-    def fingerprint_inputs(cls, folder, index, only="every photo", output_folder="photo_finish"):
+    def fingerprint_inputs(cls, folder, index, only="every photo", output_folder=None):
+        # ComfyUI passes this only the inputs set on the node: output_folder is missing when it comes through a link, as
+        # from example 07's and 12's "Change: batch output folder", or from an API prompt saved before it existed
         try:
             path, names = cls._files(folder)
         except FileNotFoundError:
@@ -140,6 +142,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
             # _2_review or _2_after, and the cached load lets the photo through. Another index misses the cache under ComfyUI's
             # default caching; --cache-lru, or --cache-ram with a low inactive threshold, keeps earlier indexes (docs/nodes.md).
             return f"{key}|{only}|{output_folder}"
+        if output_folder is None:   # can't see the saved results, so always run: it only reads the held take from disk
+            return float("nan")
         try:   # a new held take or an approval re-runs it, so the cache never serves an older take or a finished photo
             where, photo_dir, saved = cls._saved(path, names, index, output_folder)
         except ValueError:
@@ -203,10 +207,10 @@ class QAGate(io.ComfyNode):
             node_id="PhotoFinishQAGate",
             display_name="QA Gate",
             search_aliases=["approve", "approval", "review", "checkpoint", "pause", "gate", "quality check", "photo finish"],
-            description="Stops the run here until you approve what came in. Shows the image (with a slider against the original, if connected), face similarity scores and any text. Approve & continue re-runs the workflow: everything before the gate is cached, so only what comes after it runs. New seed & run picks a new seed on the node chosen in New seed on: Auto is the nearest seed behind the image (usually its sampler, not a prompt writer wired to text); pick another seeded node there to change its seed instead, or Everything upstream for a whole new take (a new prompt and a new image from it). Approval belongs to the exact image and text, so a new seed or prompt locks the gate again. Load image… replaces what came in with an image you pick (an earlier take, say) and passes it on. Bypass the node to skip QA.",
+            description="Stops the run here until you approve what came in. Shows the image (with a slider against the original, if connected), face similarity scores and any text. Approve & continue re-runs the workflow: steps before the gate come from the cache where they can, so mostly what comes after it runs. New seed & run picks a new seed on the node chosen in New seed on: Auto is the nearest seed behind the image (usually its sampler, not a prompt writer wired to text); pick another seeded node there to change its seed instead, or Everything upstream for a whole new take (a new prompt and a new image from it). Approval belongs to the exact image and text, so a new seed or prompt locks the gate again. Load image… replaces what came in with an image you pick (an earlier take, say) and passes it on. Bypass the node to skip QA.",
             category=CATEGORY + "/pipeline",
             inputs=[
-                io.Image.Input("image", lazy=True, tooltip="What to check. Passed through once approved. Not computed at all while an image is loaded with Load image…, so nothing upstream re-runs."),
+                io.Image.Input("image", lazy=True, tooltip="What to check. Passed through once approved. Not computed at all while an image is loaded with Load image…, so what feeds only this input doesn't run again."),
                 io.String.Input("approval", default="", socketless=True,   # js/qa_gate.js shows it as the panel
                                 tooltip="Approve here: once you approve, the gate passes on what came in. Saved as the approved image's fingerprint."),
                 io.Image.Input("original", optional=True, tooltip="The same frame before this step, for the slider and the face check."),
@@ -329,7 +333,7 @@ class QAVideoGate(io.ComfyNode):
             node_id="PhotoFinishQAVideoGate",
             display_name="QA Video Gate",
             search_aliases=["approve video", "video approval", "review video", "gate", "photo finish"],
-            description="Stops the run here until you approve the video that came in, e.g. before a paid upscale. Plays the clip with its sound. Approve & continue re-runs the workflow: everything before the gate is cached, so only what comes after it runs. New seed & run picks a new seed on the node chosen in New seed on: Auto is the nearest seed behind the video (the video sampler's noise seed); pick another seeded node there, such as a prompt writer's, to change its seed instead, or Everything upstream to change them all. Approval belongs to that exact clip, so a new take locks the gate again. Bypass the node to skip QA.",
+            description="Stops the run here until you approve the video that came in, e.g. before a paid upscale. Plays the clip with its sound. Approve & continue re-runs the workflow: steps before the gate come from the cache where they can, so mostly what comes after it runs. New seed & run picks a new seed on the node chosen in New seed on: Auto is the nearest seed behind the video (the video sampler's noise seed); pick another seeded node there, such as a prompt writer's, to change its seed instead, or Everything upstream to change them all. Approval belongs to that exact clip, so a new take locks the gate again. Bypass the node to skip QA.",
             category=CATEGORY + "/pipeline",
             inputs=[
                 io.Video.Input("video", lazy=True, tooltip="The clip to check. Passed through once approved."),
@@ -420,7 +424,7 @@ class WebExport(io.ComfyNode):
                 io.String.Input("details", optional=True, force_input=True,
                                 tooltip="QA Gate's qa output: how the photo was approved and its face scores, saved in the manifest under qa."),
                 io.String.Input("color_only", optional=True, force_input=True,
-                                tooltip="Color Only's details output: how much of the photo was repaired from the colorized image and how many faces were taken whole from it, saved in the manifest under color_only. When a switch picks between Color Only and the colorized image, as in the examples, pass this through a second switch on the same boolean, so the manifest describes Color Only only when its result is the one exported."),
+                                tooltip="Color Only's details output: how much of the photo was repaired from the colorized image and how many faces were taken whole from it, saved in the manifest under color_only. When a switch picks between Color Only and the colorized image, as in the examples, pass this through a second switch on the same boolean, so the manifest describes Color Only only when its result is the one exported. Left out when details says QA Gate passed on an image loaded with Load image…, which replaces Color Only's result when the gate comes after it."),
             ],
             outputs=[io.String.Output(display_name="manifest", tooltip="The path of <name>.json, which lists the files."),
                      io.String.Output(display_name="report", tooltip="Where the files went, their sizes and how many.")],
@@ -434,7 +438,7 @@ class WebExport(io.ComfyNode):
         import folder_paths
 
         checks, details_note = delivery.parse_details(details)
-        found, color_only_note = delivery.parse_color_only(color_only)
+        found, color_only_note = delivery.parse_color_only(color_only, checks)
         folder, stem = delivery.resolve(folder_paths.get_output_directory(), prefix)
         os.makedirs(folder, exist_ok=True)
         ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]

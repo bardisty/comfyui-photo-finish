@@ -143,14 +143,20 @@ def parse_details(text):
                   "(a bypassed QA Gate passes its text there)")
 
 
-def parse_color_only(text):
+def parse_color_only(text, qa=None):
     """Web Export's color_only input: (Color Only's details record or None, a report line or None). Like details,
     anything else is left out with a report line rather than refused. Nothing connected, or a switch that passes
-    nothing on because Color Only's result isn't the one exported, gives (None, None)."""
+    nothing on because Color Only's result isn't the one exported, gives (None, None). qa is QA Gate's record from
+    details, if any: when the gate passed on an image loaded with Load image… (state override), the exported image
+    is the loaded one wherever the gate comes after Color Only, as in the examples, though Color Only's record still
+    arrives from the run, so the record is left out too."""
     if text is None or not text.strip():
         return None, None
     value = _load(text)
     if _is_color_only(value):
+        if (qa or {}).get("state") == "override":
+            return None, ("color_only left out of the manifest: QA Gate passed on an image loaded with Load image…, "
+                          "which replaces Color Only's result when the gate comes after it")
         return {k: value[k] for k in COLOR_ONLY_KEYS}, None
     if _is_qa(value):
         return None, "color_only left out of the manifest: that's QA Gate's qa output, so connect it to details"

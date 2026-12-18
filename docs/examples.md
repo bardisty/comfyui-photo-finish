@@ -16,7 +16,7 @@ Pick a photo to open its walkthrough. For a first run, try [the wedding print](#
 ## Running the examples
 
 1. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
-2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../examples/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Example 07 copies its four scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
+2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../examples/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Examples 07 and 12 copy the four shoebox scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
 3. **Check the Start here group.** It lists any models you need and explains the node colors. Click an empty area of the canvas and open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs: the main settings and editable web captions.
 
 The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
@@ -161,7 +161,7 @@ Keep the full 1907 Wallin family scan. [Fibo Edit Prompt](nodes.md#fibo-edit-pro
 
 ![The father's face in the flaked scan, red damage mask, Fibo 2 repair and final blend](images/family_damage.jpg)
 
-Most of the seated young woman's face had flaked away. Color Only used Fibo's entire reconstruction there and noted it in the report and in the web manifest's `color_only` record. QA Gate flagged her similarity score of `0.34`. Click the score to inspect her face before approving.
+Most of the seated young woman's face had flaked away. Color Only used Fibo's entire reconstruction there and counted it as a face taken whole, in the report and in the web manifest's `color_only` record. Neither says which face it was. QA Gate flagged her similarity score of `0.34`. Click the score to inspect her face before approving.
 
 **For your own portrait**, use **Known facts** to count and place the people. Describe objects, who holds them and how. A date such as “circa 1907” helps the model interpret clothing, hairstyles and objects. Include hair, eye and clothing colors only if you know them. Save names for the web caption.
 
@@ -272,7 +272,7 @@ Run [example 07](#07-restore-a-shoebox-of-photos) first. Look for a `_2_review` 
   <img src="../examples/12_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
 </p>
 
-1. Press **Run** once per photo. The loader skips unheld photos and reports why. Keep going until QA Gate shows a held take.
+1. Set the queue batch count to `1`, since example 07 left it at `4`, and press **Run** once per photo. The loader skips unheld photos and reports why. Keep going until QA Gate shows a held take.
 2. Click the face scores to compare the result with the scan.
 3. Choose **Approve & continue** to save `_2_after` and the web files, or **Load image…** to use another take. Both choices save immediately. A loaded image applies to this photo only. On the next scan the gate checks that photo's held take.
 

@@ -8,7 +8,10 @@ import { app } from "../../scripts/app.js";
 const NODE = "PhotoFinishFiboEditPrompt";
 const isClaude = (w) => w.name.startsWith("claude_");
 
-const linked = (node, name) => node.inputs?.some((i) => i.widget?.name === name && i.link != null);
+const linked = (node, name) => {
+  const slot = node.inputs?.findIndex((i) => i.widget?.name === name) ?? -1;
+  return slot >= 0 && !!node.isInputConnected?.(slot);
+};
 
 function sync(node) {
   const provider = node.widgets?.find((w) => w.name === "provider");

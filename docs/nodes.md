@@ -161,7 +161,7 @@ Write a structured JSON (VGL) caption describing the finished photo and a short 
 
 | Input | Default | What to adjust |
 | --- | --- | --- |
-| `provider` | `local (Qwen via clip)` | Choose `claude` to use the Anthropic API. Its settings (`claude_model`, `claude_effort` and `claude_megapixels`) appear on the node when you do. See the setup below. |
+| `provider` | `local (Qwen via clip)` | Choose `claude` to use the Anthropic API. Its settings (`claude_model`, `claude_model_custom`, `claude_effort` and `claude_megapixels`) appear on the node when you do. See the setup below. |
 | `known_facts` | Empty | Override guesses about people, objects, colors or era. See [example 06](examples.md#06-restore-a-damaged-family-photo). |
 | `instruction` | Built-in | Explain what should change, such as how to continue each edge in [example 11](examples.md#11-extend-a-tightly-cropped-photo). |
 | `subject_detail` | `auto` | Describe portraits closely and groups or distant people more generally. Too much detail can make Fibo invent extra people. |
@@ -309,6 +309,8 @@ The index counts every photo, including skipped files, so the count stays stable
 
 Afterward, use `held for review` to approve a held take or `every photo` to retake a saved one. If `--cache-lru` or `--cache-ram` with a low inactive threshold keeps earlier loader results, restarting ComfyUI before resuming prevents a same-session batch from rerunning finished photos.
 
+In `held for review` with `output_folder` connected from another node, as in example 12, the loader runs on every run: ComfyUI doesn't give it a connected value before the run, so it can't tell from its cache whether the photo was approved since. **Approve & continue** then repeats the steps between the loader and the gate, such as Perspective Correct and the face check, rather than taking them from the cache.
+
 </details>
 
 ### Output Names
@@ -332,7 +334,7 @@ Connect the outputs to save nodes' `filename_prefix` inputs. Each photo gets its
 
 Pause to review an image and optional text. Connect `original` for a before-and-after slider and face scores. Click a score to inspect the face without boxes, then **Full photo** to return. Double-click the preview to open the restored image in a new tab at up to 2560 pixels on the long side.
 
-When a run stops at a gate that isn't fully in view, a notification names the gate. **Go to gate** brings it into view. There's no notification while more runs are queued, such as the rest of a batch.
+When a run stops at a gate whose banner you can't read on screen, a notification names the gate: the banner is out of view, the canvas is zoomed out below 60% (as when a long workflow is fitted to the window), or the gate is collapsed. **Go to gate** expands the gate, brings it into view and zooms in far enough to read it. A run that stops while another workflow tab is open is announced when you come back to its tab. There's no notification while more runs are queued, such as the rest of a batch.
 
 <p align="center">
   <img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, its image input wired from a sampler, with its inputs and outputs including qa, the empty review panel, the New seed on picker set to Auto: KSampler, and the auto_approve_faces, min_face, ok_above and check_above settings">
@@ -340,9 +342,11 @@ When a run stops at a gate that isn't fully in view, a notification names the ga
 
 | Control | What happens |
 | --- | --- |
-| **Approve & continue** | Replays the workflow with upstream work cached so downstream nodes run. Changing the reviewed image or text requires fresh approval. |
+| **Approve & continue** | Replays the workflow so the nodes after the gate run. Upstream work comes from the cache where ComfyUI can reuse it. Changing the reviewed image or text requires fresh approval. |
 | **New seed & run** | Changes the seed selected under **New seed on** and runs again. Both are hidden when nothing upstream has a seed to change, such as a gate fed by a loaded photo. |
 | **Load image…** | Uses an image from disk without rerunning upstream image generation. In a batch, run once first so the gate knows which photo the replacement belongs to. |
+
+Each of these queues one run for the photo the gate shows, whatever the batch count in the **Run** menu.
 
 The workflow saves your **New seed on** selection. **Auto** picks the nearest upstream seed on the image branch, usually the sampler. Pick a specific node to change only its seed, such as the prompt writer's. **Everything upstream** changes all available upstream seeds for a new prompt and image. It appears when more than one seed is available.
 
@@ -403,7 +407,7 @@ Connect the cropped scan to `before`, the finished photo to `after` and [Output 
 
 Connect QA Gate's `qa` output to `details` to include the approval record. Web Export accepts a JSON object with `state` set to `approved`, `auto`, `override` or `held` and keeps only QA Gate's top-level fields. It omits invalid input, such as text passed through a bypassed gate, and explains why in the report.
 
-Connect [Color Only](#color-only)'s `details` output to `color_only` to record how much of the photo came from the restoration. A reader can then tell a face rebuilt by the restoration from one kept from the scan. Web Export keeps only these fields. It leaves out input that isn't Color Only's record and explains why in the report.
+Connect [Color Only](#color-only)'s `details` output to `color_only` to record how much of the photo came from the restoration and how many faces were rebuilt by it rather than kept from the scan. It counts those faces but doesn't say which they are. Web Export keeps only these fields. It leaves out input that isn't Color Only's record, and Color Only's record when `details` says QA Gate passed on an image loaded with **Load image…** (state `override`). With the gate after Color Only, as in the examples, the exported image is then the loaded one, not Color Only's result. The report says why.
 
 | Field | Meaning |
 | --- | --- |

@@ -13,7 +13,7 @@ const STATES = {
   waiting: ["#8a6212", "Waiting for your approval. Everything after this node is on hold."],
   approved: ["#2e6b3a", "Approved. The rest of the workflow runs from here."],
   auto: ["#2e5d6b", "Auto-approved: every face scored at least auto_approve_faces."],
-  running: ["#3a4a6b", "Queued. Everything before this node is cached, so only the new parts run."],
+  running: ["#3a4a6b", "Queued. Steps before this node come from the cache where they can, so mostly the new parts run."],
   override: ["#2e6b3a", "Using the image you loaded. The rest of the workflow runs from here."],
 };
 
@@ -115,50 +115,95 @@ function inOpenWorkflow(node) {
   return !!g && rootOf(g) === rootOf(app.rootGraph ?? app.graph);
 }
 
-// The workflow each run was queued from, as its root graph. The server's `executed` message names only a node id, and
-// examples 06, 09 and 11 all give their gate id 29, so without this a gate in a background tab would take in another
-// workflow's run. The frontend's node.onExecuted does check the workflow, but only reaches a node whose workflow is
-// open: a gate whose run finished while you were on another tab would come back showing nothing.
+// The workflow each run was queued from, by its id. The server's `executed` message names only a node id, and examples
+// 06, 09 and 11 all give their gate id 29, so without this a gate in a background tab would take in another workflow's
+// run. The frontend's node.onExecuted does check the workflow, but only reaches a node whose workflow is open: a gate
+// whose run finished while you were on another tab would come back showing nothing. The id is the one of the workflow
+// the prompt was built from, which comes with it, not the tab open as it's sent, which can change while it's built.
 const queuedFrom = new Map();
+let lastSent;                                         // the newest prompt's id once sent, or null if the server refused it
 const queuePrompt = api.queuePrompt;
-api.queuePrompt = async function () {
-  const graph = rootOf(app.rootGraph ?? app.graph);  // the workflow open as the prompt goes to the server
-  const res = await queuePrompt.apply(this, arguments);
-  if (res?.prompt_id) {
-    queuedFrom.set(res.prompt_id, graph);
-    if (queuedFrom.size > 500) queuedFrom.delete(queuedFrom.keys().next().value);
-  }
-  return res;
+api.queuePrompt = function (number, data) {
+  const from = data?.workflow?.id ?? rootOf(app.rootGraph ?? app.graph)?.id ?? null;
+  // Called from a later microtask, so this file isn't on the stack when a queue fails (ComfyUI stopped, say): the
+  // frontend's error dialog would name it as the likely cause of a failure in any workflow.
+  const sent = Promise.resolve().then(queuePrompt.bind(this, ...arguments));
+  sent.then((res) => {
+    lastSent = res?.prompt_id ?? null;
+    if (res?.prompt_id && from != null) {
+      queuedFrom.set(res.prompt_id, from);
+      if (queuedFrom.size > 500) queuedFrom.delete(queuedFrom.keys().next().value);
+    }
+  }, () => { lastSent = null; });
+  return sent;
 };
 
-// Whether a run's result is for this gate: the run was queued from the gate's workflow. A run this page didn't queue
-// (one queued before a reload), or one whose result beat the queue's reply, goes to the workflow open now.
-function ownsRun(node, promptId) {
-  const from = queuedFrom.get(promptId);
-  return from ? from === rootOf(node.graph) : inOpenWorkflow(node);
+// The id of the workflow a run came from, for a run this page didn't queue (one queued before a reload) or one whose
+// result beat the queue's reply. The frontend sends the workflow with each prompt, and the server keeps it with the
+// run, in the queue while it runs and in the history once it's done. null when neither has it or it carries no
+// workflow, as a prompt sent through the API may not.
+async function runWorkflowId(promptId) {
+  if (!promptId) return null;
+  try {
+    const q = await (await api.fetchApi("/queue")).json();
+    let extra = [...(q?.queue_running ?? []), ...(q?.queue_pending ?? [])].find((r) => r?.[1] === promptId)?.[3];
+    if (!extra) {
+      const h = await (await api.fetchApi(`/history/${encodeURIComponent(promptId)}`)).json();
+      extra = h?.[promptId]?.prompt?.[3];
+    }
+    return extra?.extra_pnginfo?.workflow?.id ?? null;
+  } catch {
+    return null;
+  }
 }
 
-// Whether the whole node is in view on the canvas, so its banner shows that the run stopped without a toast.
-function onScreen(node) {
-  const c = app.canvas, v = c?.ds?.visible_area, b = node.boundingRect;
-  if (!v || !b || c.graph !== node.graph) return false;
-  return b[0] >= v[0] && b[1] >= v[1] && b[0] + b[2] <= v[0] + v[2] && b[1] + b[3] <= v[1] + v[3];
+// Whether a run's result is for this gate: the run came from the gate's workflow. A run nothing can place is left
+// alone, not given to the workflow open now, which can be another one whose gate has the same id.
+async function ownsRun(node, promptId) {
+  const from = queuedFrom.get(promptId) ?? await runWorkflowId(promptId);
+  return from != null && from === rootOf(node.graph)?.id;
 }
 
-// Bring the whole node into view: pan to it, zooming out only when it doesn't fit at the current zoom.
+// Below this zoom the panel is too small to read; the classic canvas stops drawing it at about the same zoom.
+const READABLE = 0.6;
+
+// Whether you can read the gate's banner, so it shows that the run stopped without a toast: the gate's workflow is the
+// one on the canvas, the gate is expanded, the zoom is high enough to read, and the banner lies inside the canvas. Not
+// the whole node, which at 100% is taller than many windows' canvas.
+function onScreen(node, banner) {
+  const c = app.canvas;
+  if (!c?.canvas || c.graph !== node.graph || node.flags?.collapsed || c.low_quality || !(c.ds?.scale >= READABLE)) return false;
+  const r = banner.getBoundingClientRect(), v = c.canvas.getBoundingClientRect();
+  return r.height > 0 && r.top >= v.top && r.bottom <= v.bottom && r.left >= v.left && r.right <= v.right;
+}
+
+// Bring the whole node into view, expanded: pan to it, zooming out only when it doesn't fit at the current zoom, and
+// in to 100% (or as far as it fits) from a zoom too far out to read it.
 function goTo(node) {
   const c = app.canvas;
   if (!c || c.graph !== node.graph) return;
-  const b = node.boundingRect, v = c.ds?.visible_area;
-  if (b && v && c.animateToBounds) c.animateToBounds(b, { zoom: b[2] <= v[2] * 0.9 && b[3] <= v[3] * 0.9 ? 0 : 0.9 });
-  else c.centerOnNode?.(node);
+  if (node.flags?.collapsed) {
+    node.collapse?.(true);
+    node.updateArea?.(c.ctx);                         // boundingRect is measured as it's drawn: measure the open node now
+  }
+  const b = node.boundingRect, v = c.ds?.visible_area, s = c.ds?.scale;
+  if (!(b && v && s && c.animateToBounds)) { c.centerOnNode?.(node); return; }
+  // the zoom at which the node fills the view, as animateToBounds works it out (it counts a side as at least 300)
+  const fill = Math.min((v[2] * s) / Math.max(b[2], 300), (v[3] * s) / Math.max(b[3], 300));
+  const fits = b[2] <= v[2] * 0.9 && b[3] <= v[3] * 0.9;
+  c.animateToBounds(b, { zoom: s < READABLE ? Math.min(0.9, 1 / fill) : fits ? 0 : 0.9 });
 }
+
+const connected = (node, name) => {
+  const slot = node.inputs?.findIndex((x) => x.name === name) ?? -1;
+  return slot >= 0 && !!node.isInputConnected?.(slot);
+};
 
 // What the idle banner says when auto_approve_faces is set, or null when the gate always asks (QA Video Gate has no
 // threshold, and one that comes in through a link isn't known until the run).
 function idleAutoText(node) {
   const w = node.widgets?.find((x) => x.name === "auto_approve_faces");
-  const linked = (name) => node.inputs?.some((x) => x.name === name && x.link != null);
+  const linked = (name) => connected(node, name);
   const t = Number(w?.value) || 0;
   if (!w || t <= 0 || linked("auto_approve_faces")) return null;
   if (!linked("original")) return "auto_approve_faces needs original connected to score faces, so every image stops here for your check.";
@@ -182,10 +227,10 @@ function seedTarget(node) {
   return { all, auto, picked, everything, stale, targets };
 }
 
+// One run, whatever the batch count in the Run menu: a gate's action is for the photo it shows. The Queue Prompt command
+// sends the batch count's worth, each moving on to the next seed or photo (example 07's walkthrough sets it to 4).
 async function queue() {
-  const cmd = app.extensionManager?.command;
-  if (cmd?.execute) await cmd.execute("Comfy.QueuePrompt");
-  else await app.queuePrompt(0, 1);
+  await app.queuePrompt(0, 1);
 }
 
 // Queue the run the gate is showing again, not the next one. A widget with a control after generate (Load Photo From
@@ -193,11 +238,14 @@ async function queue() {
 // photo or a new take. Put each one back to the value the reviewed run used, from the server's history, hold it
 // fixed for this one queue, then restore the moved-on values for the next ordinary Run. Widgets in `except` (the
 // seeds New seed & run just changed) keep their new values.
+// What came of it: "queued"; "switched" when another workflow tab was open by the time the history loaded (the queue
+// goes to the workflow open now, so nothing is queued); "refused" when the server didn't take the prompt, which the
+// frontend reports itself without throwing.
 const shownFile = (q) => (q?.video ?? q?.result)?.filename;
-async function queueReplay(promptId, gateId, shown, except = new Set()) {
+async function queueReplay(node, promptId, shown, except = new Set()) {
   const held = [];
+  let prompt = null;
   try {
-    let prompt = null;
     if (promptId) {
       const r = await api.fetchApi(`/history/${encodeURIComponent(promptId)}`);
       prompt = r.ok ? (await r.json())?.[promptId]?.prompt?.[2] : null;
@@ -206,27 +254,30 @@ async function queueReplay(promptId, gateId, shown, except = new Set()) {
       // through a gate with this id, which can be another workflow's
       const r = await api.fetchApi("/history?max_items=64");
       const runs = r.ok ? Object.values(await r.json()) : [];
-      prompt = runs.filter((h) => shownFile(h?.outputs?.[String(gateId)]?.qa?.[0]) === shownFile(shown)).at(-1)?.prompt?.[2] ?? null;
-    }
-    for (const n of prompt ? app.graph._nodes : []) {
-      const inputs = prompt[String(n.id)]?.inputs;
-      for (const w of inputs ? n.widgets ?? [] : []) {
-        const control = w.linkedWidgets?.find((l) => l.name === "control_after_generate");
-        const used = inputs[w.name];
-        if (!control || except.has(w) || used === undefined || typeof used === "object") continue;
-        held.push([w, w.value, control, control.value]);
-        w.value = used;
-        control.value = "fixed";
-      }
+      prompt = runs.filter((h) => shownFile(h?.outputs?.[String(node.id)]?.qa?.[0]) === shownFile(shown)).at(-1)?.prompt?.[2] ?? null;
     }
   } catch (err) {
     console.warn("[PhotoFinish] QA Gate couldn't read the reviewed run's values:", err);
   }
+  if (!inOpenWorkflow(node)) return "switched";
+  for (const n of prompt ? app.graph._nodes : []) {
+    const inputs = prompt[String(n.id)]?.inputs;
+    for (const w of inputs ? n.widgets ?? [] : []) {
+      const control = w.linkedWidgets?.find((l) => l.name === "control_after_generate");
+      const used = inputs[w.name];
+      if (!control || except.has(w) || used === undefined || typeof used === "object") continue;
+      held.push([w, w.value, control, control.value]);
+      w.value = used;
+      control.value = "fixed";
+    }
+  }
+  lastSent = undefined;
   try {
     await queue();
   } finally {
     for (const [w, value, control, mode] of held) { w.value = value; control.value = mode; }
   }
+  return lastSent ? "queued" : "refused";
 }
 
 function button(label, primary) {
@@ -461,19 +512,25 @@ function createPanel(node, inputName) {
     im.src = u;
   }
 
-  // One toast when a run stops here, naming the gate, so one off screen in a long graph isn't missed. None when the
-  // whole gate is in view, or while more runs are queued, such as the rest of a batch that carries on past a held photo.
-  // Only for the workflow open now: it goes when you switch to another tab.
+  // One toast when a run stops here, naming the gate, so one off screen in a long graph isn't missed. None when its
+  // banner is readable on screen, or while more runs are queued, such as the rest of a batch that carries on past a held photo.
+  // Only for the workflow open now: it goes when you switch to another tab, and comes back with you. A gate whose run
+  // stopped while you were in another tab says so when you come back.
   let toastId = null;
+  let toastTitle = "";
+  let unannounced = false;                            // waiting, but its workflow wasn't open to say so
   function dismissToast() {
     if (toastId != null) app.extensionManager?.toast?.dismiss?.(toastId);
     toastId = null;
   }
+  // whether the toast is still up, so one you closed with its × doesn't come back with you to this tab
+  const toastShowing = () => [...document.querySelectorAll('[data-testid="toast"]')].some((t) => t.textContent.includes(toastTitle));
   function announce() {
     dismissToast();
-    if (!inOpenWorkflow(node) || queueRemaining > 1 || onScreen(node)) return;
+    unannounced = !inOpenWorkflow(node);
+    if (unannounced || queueRemaining > 1 || onScreen(node, banner)) return;
     const toast = app.extensionManager?.toast;
-    const title = `"${nodeName(node)}" is waiting for you`;
+    const title = toastTitle = `"${nodeName(node)}" is waiting for you`;
     const description = "Everything after it is on hold until you approve.";
     if (typeof toast?.info === "function") {          // newer frontends: a toast that stays, with a button
       toastId = toast.info(title, { description, action: { label: "Go to gate", onClick: () => { dismissToast(); goTo(node); } } });
@@ -494,7 +551,7 @@ function createPanel(node, inputName) {
 
   function render() {
     paintBanner();
-    if (state !== "waiting") dismissToast();
+    if (state !== "waiting") { dismissToast(); unannounced = false; }
     const fs = info?.faces ?? [];
     faces.innerHTML = "";
     if (fs.length) {
@@ -543,21 +600,40 @@ function createPanel(node, inputName) {
     draw();
   }
 
+  // A click whose run didn't go out, because the gate's workflow wasn't open any more or the queue failed: put the
+  // panel back as it was, seeds included, so the same button can be pressed again (a plain Run would bring in a
+  // batch's next photo). seeds: the [widget, value] pairs New seed & run is about to change.
+  const snapshot = (seeds = []) => ({ state, approved, override, overrideFor, seeds });
+  function putBack(was, text) {
+    ({ state, approved, override, overrideFor } = was);
+    for (const [w, v] of was.seeds) { w.value = v; w.callback?.(v); }
+    render();
+    app.graph?.setDirtyCanvas?.(true, true);
+    note.textContent = text;
+  }
+  const notQueued = (was, why, again) => putBack(was, `Nothing was queued: ${why === "switched"
+    ? "another workflow was open by then" : "ComfyUI didn't take the run, as its message says"}. ${again}`);
+
   approveBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (!info || state !== "waiting") return;
+    const was = snapshot();
     approved = info.key;
     state = "running";
     note.textContent = "";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try { await queueReplay(promptId, node.id, info); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
+    try {
+      const sent = await queueReplay(node, promptId, info);
+      if (sent !== "queued") notQueued(was, sent, "Press Approve & continue again.");
+    } catch (err) { putBack(was, `couldn't queue: ${err}`); }
   });
   retryBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
     const { targets, stale } = seedTarget(node);
     if (!targets.length) { note.textContent = "No seeded node upstream: change the seed or prompt yourself and run."; return; }
     if (stale) refreshSeedPick(true);
+    const was = snapshot(targets.map((c) => [c.widget, c.widget.value]));
     override = "";                                    // a new take replaces any loaded image
     overrideFor = "";
     for (const { widget } of targets) {
@@ -571,7 +647,10 @@ function createPanel(node, inputName) {
     state = "running";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try { await queueReplay(promptId, node.id, info, new Set(targets.map((c) => c.widget))); } catch (err) { note.textContent = `couldn't queue: ${err}`; }
+    try {
+      const sent = await queueReplay(node, promptId, info, new Set(targets.map((c) => c.widget)));
+      if (sent !== "queued") notQueued(was, sent, "Press New seed & run again.");
+    } catch (err) { putBack(was, `couldn't queue: ${err}`); }
   });
 
   loadBtn.addEventListener("click", (e) => {
@@ -579,7 +658,7 @@ function createPanel(node, inputName) {
     // In a batch, where original moves on by itself, a loaded image is tied to the photo the panel shows, so the gate
     // needs to have shown one. Elsewhere the replay runs the graph as it is now (another scan, moved corners), so a
     // key from the last result could be the wrong photo: the image goes unbound, as before 0.4.0.
-    const moves = node.inputs?.some((i) => i.name === "original" && i.link != null) && originalMoves(node);
+    const moves = connected(node, "original") && originalMoves(node);
     if (moves && !lastOriginalKey) {
       note.textContent = "Run the workflow first: in a batch, a loaded image is tied to the photo it replaces.";
       return;
@@ -602,6 +681,7 @@ function createPanel(node, inputName) {
     };
     if (moved(file.name)) return;
     note.textContent = `Uploading ${file.name}…`;
+    let was = null;
     try {
       const body = new FormData();
       body.append("image", file);
@@ -611,15 +691,19 @@ function createPanel(node, inputName) {
       if (resp.status !== 200) throw new Error(`upload failed (${resp.status})`);
       const f = await resp.json();
       if (moved(f.name)) return;
+      was = snapshot();
       override = f.subfolder ? `${f.subfolder}/${f.name}` : f.name;
       overrideFor = pick.key;
       state = "running";
       note.textContent = `Using ${f.name}; running the rest of the workflow.`;
       render();
       app.graph.setDirtyCanvas(true, true);
-      await queueReplay(pick.key ? pick.prompt : promptId, node.id, pick.key ? pick.shown : info);
+      const sent = await queueReplay(node, pick.key ? pick.prompt : promptId, pick.key ? pick.shown : info);
+      if (sent !== "queued") notQueued(was, sent, "Load the image again.");
     } catch (err) {
-      note.textContent = `Couldn't load the image: ${err.message ?? err}`;
+      const text = `Couldn't load the image: ${err.message ?? err}`;
+      if (was) putBack(was, text);
+      else note.textContent = text;
     }
   });
   ovClear.addEventListener("click", (e) => {
@@ -694,11 +778,15 @@ function createPanel(node, inputName) {
     }
     render();
   }
-  const onExecuted = (e) => {
+  let heard = 0, newest = 0;                          // this gate's results, numbered as they arrive, and the newest shown
+  const onExecuted = async (e) => {
     const d = e.detail;
-    if (String(d?.display_node ?? d?.node) !== String(node.id) || !ownsRun(node, d.prompt_id)) return;
-    const q = d.output?.qa?.[0];
-    if (!q) return;
+    const q = d?.output?.qa?.[0];
+    if (String(d?.display_node ?? d?.node) !== String(node.id) || !q) return;
+    const n = ++heard;
+    // a run placed by asking the server can be placed after a newer one placed at once: keep the newer one
+    if (!(await ownsRun(node, d.prompt_id)) || n < newest) return;
+    newest = n;
     cleared = false;
     promptId = d.prompt_id ?? promptId;
     apply(q);
@@ -712,7 +800,9 @@ function createPanel(node, inputName) {
     if (root.isConnected) refreshSeedPick();          // follow rewiring and renamed nodes (a no-op when nothing changed)
     paintBanner();                                    // and a new auto_approve_faces, also while the gate is off screen
     const open = inOpenWorkflow(node);
-    if (toastId != null && !open) dismissToast();
+    if (toastId != null && !open) { unannounced = toastShowing(); dismissToast(); }
+    else if (toastId != null && onScreen(node, banner)) dismissToast();  // you found the gate yourself
+    else if (unannounced && open && state === "waiting") announce();
     if (info || cleared || !open) return;
     const q = app.nodeOutputs?.[String(node.id)]?.qa?.[0];
     if (q) apply(q);
