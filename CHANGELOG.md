@@ -2,6 +2,50 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
+## 0.5.0: Examples with bundled sample photos, QA Gate notifications, and Color Only details in the manifest
+
+### Before you update
+
+- The registry package is about 9 MB larger because the examples now ship with their sample photos. Opening an example copies those photos into `ComfyUI/input/`. If a file with the same name is already in `ComfyUI/input/`, it stays as it is and is used as the sample.
+- Paths and output names changed in several examples:
+  - **Examples 07 and 12** now read their four sample scans from `ComfyUI/input/photo_finish_examples/shoebox/` instead of `ComfyUI/input/shoebox/`. If you saved a copy with your own folder, it keeps that folder; only a freshly opened example uses the new one.
+  - **Examples 01, 03, 04, 08, and 10** (the quick examples) now name their results with **Output Names**. A freshly opened example saves into a folder named after the photo, such as `output/photo_finish_examples/wedding-party-1920s/`, instead of as `output/photo_finish_examples/wedding_party_finished_00001_.png`. Copies you saved before keep their old names.
+  - **Examples 06 and 09** (copies saved with 0.4.1) still load and run, but the link to the sample photo in their **Start here** note no longer opens because `examples/media/wallin_family_1907.jpg` moved to `examples/media/shoebox/wallin_family_1907.jpg`. Open the example again for the updated note.
+- In **QA Gate**, the **Approve & continue**, **New seed & run**, and **Load image…** buttons now queue one run each, regardless of the batch count in the Run menu. Before, they queued as many runs as the batch count, each with the next seed or photo.
+- In example 12 as it now ships, **Approve & continue** takes a little longer because it re-runs the steps between the loader and **QA Gate** (**Perspective Correct** and the face check) instead of reusing cached results. This lets the loader see that a photo was approved when you go through the batch again. A copy of example 12 saved with 0.4.1 keeps its cached steps.
+- **Fibo Edit Prompt** now hides its Claude settings (`claude_model`, `claude_model_custom`, `claude_effort`, `claude_megapixels`) unless `provider` is set to `claude`. Hidden settings are still saved with the workflow and sent with the prompt, so saved workflows and API prompts run as before.
+- Everything else loads and runs as before. The new `details` output on **Color Only** comes after its existing outputs, so saved links keep their places, and the new `color_only` input on **Web Export** is optional.
+
+### New
+
+- **Color Only** and **Web Export** can now add a `color_only` record to the exported JSON manifest. Connect the new `details` output on Color Only to the new `color_only` input on Web Export. See the [Web Export reference](https://github.com/bardisty/comfyui-photo-finish/blob/main/docs/nodes.md#web-export).
+  - The record includes how much of the photo came from the restoration's detail (`damaged`) and how many faces were mostly lost to damage and taken whole from the restoration (`faces_taken_whole`, a count; `null` when `remove_damage` is off).
+  - It also includes how much `repair_mask` and `protect_mask` covered, the color mode, whether padded margins were filled, and how well the restoration lined up with the scan.
+  - Examples 06, 07, 09, and 11 connect `details` through a second switch that follows the same "use Color Only" toggle, so the manifest includes the record only when Color Only's result is the one exported.
+  - When **QA Gate** passes along an image loaded with **Load image…**, Web Export leaves the record out and says why in its report, because the exported image isn't Color Only's result.
+- Opening an example now copies its sample photos into `ComfyUI/input/`, so **Load Image** shows the photo right away and the first run finds it. A toast says what was copied. Examples 07 and 12 copy the four shoebox scans and their notes into `ComfyUI/input/photo_finish_examples/shoebox/`. If you saved a copy of an example with your own photo or folder, the samples aren't copied again.
+- **QA Gate** now shows a notification when a run stops at a gate you can't read on screen. This happens when the gate is out of view or collapsed, or when the canvas is zoomed out below 60% (as when a long workflow is fitted to the window).
+  - **Go to gate** expands the gate, brings it into view, and zooms in far enough to read it.
+  - If a run stops while another workflow tab is open, the notification appears when you switch back to that tab.
+  - No notification appears while more runs from the same workflow are queued, such as the rest of a batch.
+- **QA Gate** hides its seed picker and **New seed & run** when nothing upstream has a seed to change, such as a gate fed by a loaded photo or a held take.
+- Before a run, **QA Gate**'s banner now says what `auto_approve_faces` will do, including that it needs `original` connected to score faces.
+- **Perspective Correct**'s corner editor now shows an amber line of text under the editor when its manual corners were set on a different photo than the one that **Load Image** currently loads. The warning clears when you drag a handle or press **Reset**. Workflows saved with 0.4.1 or earlier have no record of the photo, so the warning can appear only after you move a handle or press **Reset** on the right photo.
+- The example workflows are easier to set up and adapt:
+  - Each **Start here** note covers setup, including how to skip the 7.3 GB Qwen3.5 9B download when you use Claude (bypass the **Vision model** loader with Ctrl+B).
+  - Example 09's **Fibo Edit Prompt** shows the black-and-white instruction it sends.
+  - Examples 07 and 12 take their output folder from one **Change: batch output folder** node.
+  - In examples 06, 07, 09, and 11, **QA Gate** shows Color Only's report only when Color Only's result is the one exported.
+
+### Fixed
+
+- **QA Gate** no longer picks up another workflow's run. With several workflow tabs open (examples 06, 09, and 11 all give their gate the same ID), a run in one tab could show up in another tab's gate, where **Approve & continue** replayed the wrong workflow. Each gate now accepts only runs from its own workflow, including a run that finished while its tab was in the background or that was queued before a page reload.
+- **QA Gate** no longer leaves its panel stuck on "Queued" with **Approve & continue** disabled when ComfyUI refuses the run (a validation error or a lost connection) or when you switch to another workflow tab before the run goes out. Instead, the panel goes back to how it was, seed included, and says why, so you can press the button again. Before, switching tabs at that moment could also run the other workflow.
+- When any workflow fails to queue, ComfyUI's error dialog no longer names Photo Finish as the likely cause.
+- **Perspective Correct**'s editor no longer shows corners found by an `auto` mode over another photo picked in **Load Image** after the run. It shows them only over the photo they were found on.
+- Examples 06, 09, and 11 no longer include a **Compare** node that only works with the Modern Node Design (Nodes 2.0) setting. **QA Gate**'s slider already shows the before and after.
+- Opening the examples from the template browser no longer logs a workflow schema error.
+
 ## 0.4.1: Face checks work on torch 2.16, and Smart Halation glows in each highlight's color
 
 ### Before you update
