@@ -4,6 +4,8 @@ What changed in each Photo Finish release, newest first. Each release's [GitHub 
 
 ## 0.5.0: Examples with bundled sample photos, QA Gate notifications, and Color Only details in the manifest
 
+Examples now ship with their sample photos and copy them into ComfyUI/input when you open them. QA Gate shows a notification when a run stops at a gate you can't see, no longer picks up runs from other workflow tabs, and Color Only can add its details to Web Export's manifest. Several examples changed their sample folders and output names.
+
 ### Before you update
 
 - The registry package is about 9 MB larger because the examples now ship with their sample photos. Opening an example copies those photos into `ComfyUI/input/`. If a file with the same name is already in `ComfyUI/input/`, it stays as it is and is used as the sample.
@@ -48,6 +50,8 @@ What changed in each Photo Finish release, newest first. Each release's [GitHub 
 
 ## 0.4.1: Face checks work on torch 2.16, and Smart Halation glows in each highlight's color
 
+Face Identity Check and QA Gate now work on torch 2.16. Smart Halation tints its glow with each highlight's own color by default; set glow_color to red-orange to keep the old look.
+
 ### Before you update
 
 - **Smart Halation** now tints its glow with each highlight's own color by default. Saved workflows that don't set the new `glow_color` input, including copies of example 03 saved before 0.4.1, switch to the new look. To keep the old red-orange glow, set `glow_color` to `red-orange` or reload example 03, which now selects it.
@@ -63,6 +67,8 @@ What changed in each Photo Finish release, newest first. Each release's [GitHub 
 - **Perspective Correct** no longer pulls an automatic crop inward on low-contrast rotated prints, where texture inside the photo could be mistaken for its edge.
 
 ## 0.4.0: Batch review, auto corner detection, and Color Only masks
+
+Batch review: example 12 reviews the photos example 07 held back, and Load Photo From Folder can skip finished photos or load only held ones. Perspective Correct can find a print's corners automatically, and Color Only accepts hand-drawn repair and protect masks. Color Only now fades scan texture into outpainted margins by default; set edge_transition to 0 for the old look.
 
 ### Before you update
 
@@ -91,6 +97,8 @@ What changed in each Photo Finish release, newest first. Each release's [GitHub 
 - **Perspective Correct** no longer keeps showing the previous photo in its straightened preview after you pick a new image.
 
 ## 0.3.1: Older API prompts validate again
+
+Fibo Edit Prompt and Color Only accept API prompts saved before their newer inputs existed, which ComfyUI had refused with "Required input is missing". QA Gate adds ok_above and check_above to match Face Identity Check's face score thresholds. Nothing to change before updating.
 
 ### Before you update
 
