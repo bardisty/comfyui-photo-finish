@@ -91,6 +91,8 @@ Leave `version` in `pyproject.toml` alone in feature and bug-fix PRs. Releases h
 
 A release PR, titled `release: vX.Y.Z`, bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. The GitHub release's notes are that section, with GitHub's list of merged pull requests folded under it. The Comfy Registry gets only the section's summary paragraph, followed by a link to the GitHub release. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only. The registry doesn't follow: after a version is published, its registry changelog can only be changed through the registry API.
 
+The Comfy Registry scans every published file for text its malware rules match, comments and Markdown included, and flags the version on any match, whatever the code does. A flagged version stays flagged. `tests/test_registry_scan.py` fails on the patterns known to flag a release, so reword the line it names, and don't quote the pattern in the CHANGELOG either.
+
 Write the section for people updating the pack: what they'll notice and what they have to do. Work from the bodies of the pull requests merged since the last release, `git diff --stat vPREVIOUS..HEAD`, and the example workflows that changed. Check the code when a pull request body and the code disagree. Don't copy pull request titles; GitHub's list already has them.
 
 ```markdown
