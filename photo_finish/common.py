@@ -23,7 +23,7 @@ def _run(image, fn):
 
 
 def _report(node, lines):
-    """The report text. Nodes also return it as ui text (_ui), which js/run_info.js shows on the node itself."""
+    """Nodes also return it as ui text (_ui), which js/run_info.js shows on the node itself."""
     return "\n".join(lines)
 
 

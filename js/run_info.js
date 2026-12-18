@@ -1,9 +1,7 @@
-// Shows each Photo Finish node's report (what it measured and changed, where Web Export wrote its files) in a box on
-// the node, the same text preview that Preview Any uses. The box is added when a node is created, four lines tall, so
-// a node never changes size when it runs or loads. A longer report scrolls, with a visible scrollbar, and on nodes
-// without an image preview the box grows when you make the node taller. The node remembers it has the box (a property
-// saved with the workflow), so nodes saved before the box existed load at their old size, without it. The box's text
-// is never saved; a cached run re-sends it. Adapted from MiniMax H3 Pro's web/run_info.js.
+// The report box is added when a node is created, four lines tall, so a node never changes size when it runs or loads.
+// The node remembers it has the box (a property saved with the workflow), so nodes saved before the box existed load
+// at their old size, without it. The box's text is never saved; a cached run re-sends it. Adapted from MiniMax H3
+// Pro's web/run_info.js.
 import { app } from "../../scripts/app.js";
 
 const PREFIX = "PhotoFinish";
@@ -37,7 +35,6 @@ function areaOf(node) {
     ?? document.querySelector(`[data-node-id="${node.id}"] .widget-text-preview textarea`);
 }
 
-// a report longer than the box gets a scrollbar you can see, in the theme's text color
 function markOverflow(node, tries = 0) {
   const area = areaOf(node);
   if (!area) {

@@ -1,7 +1,4 @@
-"""Scene-color prompt: instructions for a vision model, and the cleanup of what it writes.
-
-The goal is short color phrases for the setting only ("blue sky, green lawn"). Anything about
-people, animals, clothing or painted surfaces is dropped, because a black-and-white photo
+"""Anything about people, animals, clothing or painted surfaces is dropped, because a black-and-white photo
 doesn't show those colors, and naming them invites hallucinations in the sampler.
 """
 import re
@@ -39,8 +36,6 @@ VERIFY = {
     "snow": (r"\bsnow\b", "Is there snow visible in this photo? Answer yes or no."),
 }
 
-# Phrases containing any of these are dropped: subjects, what they wear or hold, and surfaces
-# whose color a black-and-white photo can't tell.
 BANNED = re.compile(r"\b(" + "|".join([
     r"people|persons?|man|men|woman|women|boys?|girls?|child|children|kids?|bab(y|ies)|toddlers?|family|crowd",
     r"he|she|they|his|her|their|faces?|skin|hair|eyes?|lips|smiles?|hands?|arms?|legs?|feet",
@@ -50,8 +45,7 @@ BANNED = re.compile(r"\b(" + "|".join([
     r"cars?|trucks?|vehicles?|signs?|houses?|buildings?|walls?|siding|doors?|windows?|roofs?|porch|curtains?",
     r"furniture|chairs?|sofas?|couch|tables?|rugs?|carpets?|wallpaper|lamps?|paint(ed)?|flowers?|blossoms?",
 ]) + r")\b")
-# Every word of a kept phrase must come from here: colors, setting elements, natural materials
-# and plain modifiers. A ban list can't name every dog breed or toy; an allow-list can refuse them.
+# A ban list can't name every dog breed or toy; an allow-list can refuse them.
 VOCAB = set("""
 blue green gray grey brown white black red yellow orange pink tan beige olive silver golden rust
 light dark pale clear murky muddy greenish bluish brownish grayish greyish reddish yellowish warm cool
@@ -92,7 +86,6 @@ def parse(text):
 
 
 def screen(phrases, max_phrases=6, max_words=8):
-    """Split phrases into (kept, dropped-with-reason) by the deterministic rules."""
     kept, dropped = [], []
     for p in phrases:
         banned = {m.group(0) for m in BANNED.finditer(p)}

@@ -1,5 +1,5 @@
 """js/corner_pin.js re-implements perspective.py so that its live preview has the size the server will produce;
-the crop downstream depends on the two agreeing. These tests feed both the same corners and compare.
+the crop downstream depends on the two agreeing.
 
 Needs bun or node on PATH; skipped otherwise, except on CI, where a missing runtime fails.
 """
@@ -31,7 +31,6 @@ for await (const line of createInterface({ input: process.stdin })) {
 
 @pytest.fixture(scope="module")
 def js(tmp_path_factory):
-    """A long-running JS process that answers one JSON request per line with the editor's own functions."""
     assert RUNTIME, "neither bun nor node is on PATH, so the editor can't be checked against the server"
     source = (ROOT / "js" / "corner_pin.js").read_text(encoding="utf-8")
     end = source.index("function renderPreview(")   # everything above it is pure; below it needs a browser
@@ -53,8 +52,8 @@ def js(tmp_path_factory):
     proc.wait(timeout=10)
 
 
-# what the editor stores: four points, rounded to 5 decimals (serialize() in corner_pin.js), often dragged a
-# little outside the frame
+# what the editor stores: four points, rounded to 5 decimals (serialize() in corner_pin.js); the editor keeps them in
+# 0..1, but corners edited by hand or sent through the API can lie a little outside the frame
 COORD = st.floats(-0.2, 1.2).map(lambda v: round(v, 5))
 CORNERS = st.lists(st.lists(COORD, min_size=2, max_size=2), min_size=4, max_size=4)
 

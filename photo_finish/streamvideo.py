@@ -51,7 +51,6 @@ class Writer:
 
 
 def _source(video):
-    """The file behind a VIDEO when there is one (decoded lazily), else None."""
     get = getattr(video, "get_stream_source", None)
     if get is None:
         return None

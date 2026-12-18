@@ -4,11 +4,6 @@ Bria's pipeline turns an edit into a structured caption describing the FINAL ima
 short imperative instruction (TextEncodeFibo2 passes a JSON prompt with an "edit_instruction"
 key through as exactly that). A plain-text prompt reaches Fibo as the instruction alone, with
 nothing describing the result, so any area that the text doesn't name gets no guidance.
-
-A vision model writes the caption. For close portraits it describes the person's clothing
-and gear in detail; for groups and distant people it leaves people undescribed (they're
-only mentioned generically), since detailed descriptions of small figures invite invented
-people. A deterministic cleanup enforces the schema and drops damage words and edit verbs.
 """
 import json
 import re
@@ -225,7 +220,7 @@ def parse(text):
 def _clean_text(s, bw=False):
     """Remove the parts of a text about damage, print defects or the edit; returns '' if nothing is left.
 
-    Only the offending clause goes, not its whole sentence: a field is often a single sentence, and
+    For a print defect only the offending clause goes, not its whole sentence: a field is often a single sentence, and
     dropping it would leave Fibo with nothing there at all (no background description, say), which
     it fills by inventing one."""
     if not isinstance(s, str):
@@ -240,8 +235,6 @@ def _clean_text(s, bw=False):
     return " ".join(kept).strip()
 
 
-# print-quality words go with any softening word before them ("softly out of focus"), and the rest of the
-# sentence stays
 QUALITY = re.compile(r"(?:\b(?:slightly|softly|somewhat|a bit|very|heavily|gently|mildly|lightly|rather|quite|subtly)\s+)?"
                      r"\b(?:blurr\w*|out[- ]of[- ]focus|unsharp|soft[- ]focus|low[- ]contrast|washed[- ]out|"
                      r"over-?exposed|under-?exposed|vignett\w*|light leaks?|nostalgi\w*|faded|fading|grainy|grain|"
@@ -264,7 +257,7 @@ def _strip_quality_words(sentence):
     t = re.sub(r"\s+", " ", t)
     t = re.sub(r"\s+([,;])", r"\1", t)
     t = re.sub(r"([,;])(\s*[,;])+", r"\1", t).strip(" ,;")
-    while True:                                    # 'Joyful and' -> 'Joyful'
+    while True:
         u = re.sub(r"(?:,|\s+(?:and|or|but|with|while))\s*$", "", t, flags=re.I).strip(" ,;")
         if u == t:
             break
@@ -335,7 +328,6 @@ def drop_mentions(caption, pattern):
 
 
 def build(caption, instruction):
-    """The prompt string for TextEncodeFibo2: the caption's keys plus edit_instruction."""
     return json.dumps({**caption, "edit_instruction": instruction}, ensure_ascii=False)
 
 

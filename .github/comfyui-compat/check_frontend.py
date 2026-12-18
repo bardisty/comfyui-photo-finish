@@ -44,8 +44,8 @@ class Run:
         self.cfg_dir = Path(args.config).parent
         self.shots = Path(args.shots) if args.shots else None
         self.fails = []
-        self.errors = []  # (mode, text) from the page
-        self.warnings = []  # (mode, text), shown when a report goes missing
+        self.errors = []
+        self.warnings = []  # shown when a report goes missing
 
     def fail(self, mode, msg):
         self.fails.append(f"[{mode}] {msg}")

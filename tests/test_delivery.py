@@ -1,4 +1,3 @@
-"""Web Export's manifest: the schema version and the details (QA Gate's qa output) it keeps."""
 import json
 
 import pytest
@@ -47,7 +46,7 @@ def test_color_only_details_parse_to_its_record_or_nothing():
 
 @pytest.mark.parametrize("text", [
     "damage taken from the colorized image: 7.2% of the photo",                   # Color Only's report
-    json.dumps({k: v for k, v in COLOR_ONLY.items() if k != "match"}),            # not all of Color Only's keys
+    json.dumps({k: v for k, v in COLOR_ONLY.items() if k != "match"}),
     "[1, 2]", "null", "{not json"])
 def test_anything_else_on_color_only_is_left_out_with_a_report_line(text):
     record, note = delivery.parse_color_only(text)

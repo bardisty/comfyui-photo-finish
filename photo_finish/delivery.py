@@ -56,7 +56,7 @@ def resolve(output_dir, prefix):
     parts = [p for p in raw.split("/") if p.strip() not in ("", ".")]
     if not parts:
         parts = ["photo_finish", "web", "photo"]
-    elif raw.rstrip().endswith("/"):                 # a folder: the files get the default name
+    elif raw.rstrip().endswith("/"):
         parts.append("photo")
     out = os.path.abspath(output_dir)
     folder = os.path.abspath(os.path.join(out, *parts[:-1]))
@@ -70,7 +70,6 @@ def resolve(output_dir, prefix):
 
 
 def photo_slug(name):
-    """Output Names' photo name: lowercased, accents dropped (é -> e), anything else a dash. Empty when nothing is left."""
     folded = unicodedata.normalize("NFKD", (name or "").strip().lower()).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", folded).strip("-")[:60]
 
@@ -136,7 +135,7 @@ def parse_details(text):
         return None, None
     value = _load(text)
     if _is_qa(value):
-        return {k: value[k] for k in DETAIL_KEYS if k in value}, None   # QA Gate's fields only, nothing else that came along
+        return {k: value[k] for k in DETAIL_KEYS if k in value}, None
     if _is_color_only(value):   # the output is called details too
         return None, "details left out of the manifest: that's Color Only's details output, so connect it to color_only"
     return None, (f"details left out of the manifest: {text.strip()[:40]!r} isn't QA Gate's qa output "
@@ -145,8 +144,7 @@ def parse_details(text):
 
 def parse_color_only(text, qa=None):
     """Web Export's color_only input: (Color Only's details record or None, a report line or None). Like details,
-    anything else is left out with a report line rather than refused. Nothing connected, or a switch that passes
-    nothing on because Color Only's result isn't the one exported, gives (None, None). qa is QA Gate's record from
+    anything else is left out with a report line rather than refused. qa is QA Gate's record from
     details, if any: when the gate passed on an image loaded with Load image… (state override), the exported image
     is the loaded one wherever the gate comes after Color Only, as in the examples, though Color Only's record still
     arrives from the run, so the record is left out too."""

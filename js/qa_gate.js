@@ -1,6 +1,5 @@
-// Panel for "QA Gate" and "QA Video Gate" (which plays the clip instead): the incoming image (slider against the original), face scores, the text being
-// checked, and two buttons. The widget's value is the approved fingerprint: Approve copies the
-// fingerprint the server reported into it and queues the workflow again; the gate passes when they match.
+// The widget's value is the approved fingerprint: Approve copies the fingerprint the server reported into it and
+// queues the workflow again; the gate passes when they match.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 
@@ -18,14 +17,13 @@ const STATES = {
 };
 
 const viewUrl = (f) => f && api.apiURL(`/view?filename=${encodeURIComponent(f.filename)}&subfolder=${encodeURIComponent(f.subfolder ?? "")}&type=${f.type ?? "temp"}`);
-// short tags for the faces that couldn't be scored
 const FACE_TAGS = { "face not found in the result": "missing", "face in the result that isn't in the original": "added" };
 // the gate sends its thresholds (ok_above, check_above); panel data from before they were sent uses the defaults
 const faceColor = (s, t) => (s == null ? "#ddd" : s >= (t?.ok_above ?? 0.8) ? "#3cc85a"
   : s >= (t?.check_above ?? 0.65) ? "#f0c828" : "#eb3c32");
 
-// The seed widget New seed & run can change on `src`, or null. Photo Finish's own seeds (Smart Grain) are skipped:
-// a new take means a new sampler seed, not new grain. A seed driven by a link isn't settable from here.
+// Photo Finish's own seeds (Smart Grain) are skipped: a new take means a new sampler seed, not new grain. A seed
+// driven by a link isn't settable from here.
 function seedWidget(src) {
   if (String(src.comfyClass ?? src.type ?? "").startsWith("PhotoFinish")) return null;
   const w = src.widgets?.find((x) => x.name === "seed" || x.name === "noise_seed");
@@ -33,13 +31,6 @@ function seedWidget(src) {
   return w && !(wi >= 0 && src.isInputConnected?.(wi)) ? w : null;
 }
 
-// Every node upstream of the gate with a settable seed, nearest first (breadth-first). The image (or video) input is
-// walked first, so the sampler that made the image comes before a prompt writer wired to `text`: a prompt node is
-// only one hop from `text`, while the sampler sits behind a VAE Decode, and the nearest seed overall would be the
-// prompt's. Each entry says whether it was reached from the image, for the Auto choice.
-// Whether the gate's original changes by itself from run to run: a widget upstream of it with a control after
-// generate that isn't fixed, such as Load Photo From Folder's index in a batch. Only then is a loaded image tied to the
-// photo it replaces, so the batch's next photo can't pass with it; elsewhere it loads unbound, as before 0.4.0.
 function originalMoves(node) {
   const graph = node.graph;
   const start = (node.inputs ?? []).findIndex((x) => x.name === "original");
@@ -68,6 +59,9 @@ function originalMoves(node) {
   return false;
 }
 
+// The image (or video) input is walked first, so the sampler that made the image comes before a prompt writer wired
+// to `text`: a prompt node is only one hop from `text`, while the sampler sits behind a VAE Decode, and the nearest
+// seed overall would be the prompt's.
 function seededUpstream(node) {
   // a node still being built has no graph yet, and asking it for links then throws
   const graph = node.graph;
@@ -95,33 +89,32 @@ function seededUpstream(node) {
     }
   };
   if (media >= 0) walk([[node, media]], true);
-  walk([[node, null]], false);                        // then text and anything else (seen nodes aren't repeated)
+  walk([[node, null]], false);
   return found;
 }
 
 const nodeName = (n) => n.title || n.type;
 
-// Runs queued or running, from the server's status messages. The gate's own run counts as one, so more than one means
-// the queue carries on after it, as in a batch.
+// The gate's own run counts as one, so more than one means the queue carries on after it, as in a batch.
 let queueRemaining = 0;
 api.addEventListener("status", (e) => { queueRemaining = e.detail?.exec_info?.queue_remaining ?? 0; });
 
 const rootOf = (g) => g?.rootGraph ?? g;
 
-// Whether the node is in the workflow open now. Each workflow tab keeps its own graph, and its nodes and panels live on
-// in the background (onRemoved isn't called), ready for when the tab comes back.
+// Each workflow tab keeps its own graph, and its nodes and panels live on in the background (onRemoved isn't called),
+// ready for when the tab comes back.
 function inOpenWorkflow(node) {
   const g = node.graph;
   return !!g && rootOf(g) === rootOf(app.rootGraph ?? app.graph);
 }
 
-// The workflow each run was queued from, by its id. The server's `executed` message names only a node id, and examples
-// 06, 09 and 11 all give their gate id 29, so without this a gate in a background tab would take in another workflow's
-// run. The frontend's node.onExecuted does check the workflow, but only reaches a node whose workflow is open: a gate
-// whose run finished while you were on another tab would come back showing nothing. The id is the one of the workflow
-// the prompt was built from, which comes with it, not the tab open as it's sent, which can change while it's built.
+// The server's `executed` message names only a node id, and examples 06, 09 and 11 all give their gate id 29, so
+// without this a gate in a background tab would take in another workflow's run. The frontend's node.onExecuted does
+// check the workflow, but only reaches a node whose workflow is open: a gate whose run finished while you were on
+// another tab would come back showing nothing. The id is the one of the workflow the prompt was built from, which
+// comes with it, not the tab open as it's sent, which can change while it's built.
 const queuedFrom = new Map();
-let lastSent;                                         // the newest prompt's id once sent, or null if the server refused it
+let lastSent;
 const queuePrompt = api.queuePrompt;
 api.queuePrompt = function (number, data) {
   const from = data?.workflow?.id ?? rootOf(app.rootGraph ?? app.graph)?.id ?? null;
@@ -138,10 +131,10 @@ api.queuePrompt = function (number, data) {
   return sent;
 };
 
-// The id of the workflow a run came from, for a run this page didn't queue (one queued before a reload) or one whose
-// result beat the queue's reply. The frontend sends the workflow with each prompt, and the server keeps it with the
-// run, in the queue while it runs and in the history once it's done. null when neither has it or it carries no
-// workflow, as a prompt sent through the API may not.
+// For a run this page didn't queue (one queued before a reload) or one whose result beat the queue's reply. The
+// frontend sends the workflow with each prompt, and the server keeps it with the run, in the queue while it runs and
+// in the history once it's done. null when neither has it or it carries no workflow, as a prompt sent through the API
+// may not.
 async function runWorkflowId(promptId) {
   if (!promptId) return null;
   try {
@@ -157,8 +150,8 @@ async function runWorkflowId(promptId) {
   }
 }
 
-// Whether a run's result is for this gate: the run came from the gate's workflow. A run nothing can place is left
-// alone, not given to the workflow open now, which can be another one whose gate has the same id.
+// A run nothing can place is left alone, not given to the workflow open now, which can be another one whose gate has
+// the same id.
 async function ownsRun(node, promptId) {
   const from = queuedFrom.get(promptId) ?? await runWorkflowId(promptId);
   return from != null && from === rootOf(node.graph)?.id;
@@ -167,9 +160,8 @@ async function ownsRun(node, promptId) {
 // Below this zoom the panel is too small to read; the classic canvas stops drawing it at about the same zoom.
 const READABLE = 0.6;
 
-// Whether you can read the gate's banner, so it shows that the run stopped without a toast: the gate's workflow is the
-// one on the canvas, the gate is expanded, the zoom is high enough to read, and the banner lies inside the canvas. Not
-// the whole node, which at 100% is taller than many windows' canvas.
+// Whether you can read the gate's banner, so it shows that the run stopped without a toast. Not the whole node, which
+// at 100% is taller than many windows' canvas.
 function onScreen(node, banner) {
   const c = app.canvas;
   if (!c?.canvas || c.graph !== node.graph || node.flags?.collapsed || c.low_quality || !(c.ds?.scale >= READABLE)) return false;
@@ -210,12 +202,10 @@ function idleAutoText(node) {
   return `Run the workflow. An image passes on its own when every face scores ${t.toFixed(2)} or more; others are held here for your check.`;
 }
 
-// node property: what New seed & run changes. Unset is Auto, "all" is every seed upstream, a number is that node's id.
+// node property, saved with the workflow: unset is Auto, "all" is every seed upstream, a number is that node's id
 const PROP = "photo_finish_new_seed_on";
 const ALL = "all";
 
-// The nodes New seed & run changes: the one picked in the panel, every seed upstream ("Everything upstream", a whole
-// new take: new prompt and new sampler noise), or Auto (the nearest seed behind the image).
 function seedTarget(node) {
   const all = seededUpstream(node);
   const auto = all.find((c) => c.fromMedia) ?? all[0] ?? null;
@@ -235,9 +225,7 @@ async function queue() {
 
 // Queue the run the gate is showing again, not the next one. A widget with a control after generate (Load Photo From
 // Folder's index, a randomized seed) has already moved on since that run was queued, so it would bring in the next
-// photo or a new take. Put each one back to the value the reviewed run used, from the server's history, hold it
-// fixed for this one queue, then restore the moved-on values for the next ordinary Run. Widgets in `except` (the
-// seeds New seed & run just changed) keep their new values.
+// photo or a new take. Widgets in `except` (the seeds New seed & run just changed) keep their new values.
 // What came of it: "queued"; "switched" when another workflow tab was open by the time the history loaded (the queue
 // goes to the workflow open now, so nothing is queued); "refused" when the server didn't take the prompt, which the
 // frontend reports itself without throwing.
@@ -296,17 +284,17 @@ function button(label, primary) {
 function createPanel(node, inputName) {
   const isVideo = (node.comfyClass ?? node.constructor?.comfyClass) === VIDEO_NODE;
   let approved = "";
-  let override = "";                                  // input-folder path of an image loaded with "Load image…"
+  let override = "";
   let overrideFor = "";                               // the original it was loaded for, so the next photo can't use it
   let lastOriginalKey = "";                           // the original of the last result shown: clear keeps it
-  let picking = null;                                 // what Load image… was opened for: the run shown then, its original
+  let picking = null;
   let info = null;
   let state = "idle";
   let split = 0.5;
   let focusFace = null;
   let imgs = { result: null, original: null };
   let cleared = false;                                // "clear" dropped the last result: don't restore it
-  let promptId = null;                                // the run whose result the panel shows
+  let promptId = null;
 
   const root = document.createElement("div");
   // its own dark card, so the text, the face colors and the buttons read the same on ComfyUI's light theme
@@ -347,7 +335,6 @@ function createPanel(node, inputName) {
                               border: "1px solid #444", borderRadius: "6px", padding: "6px", fontSize: "11px", fontFamily: "inherit" });
   text.addEventListener("pointerdown", (e) => e.stopPropagation());
   text.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true });
-  // which node New seed & run changes: Auto (the sampler behind the image) or any other seeded node upstream
   const seedRow = document.createElement("label");
   Object.assign(seedRow.style, { display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#aaa" });
   seedRow.append("New seed on");
@@ -364,7 +351,6 @@ function createPanel(node, inputName) {
     let t;
     try { t = seedTarget(node); } catch { return; } // never let the list break the panel; the next refresh retries
     const { all, auto, picked, everything, stale } = t;
-    // nothing upstream has a seed to change (a loaded photo, a held take): no picker and no New seed & run
     seedRow.style.display = all.length ? "flex" : "none";
     retryBtn.style.display = all.length ? "" : "none";
     if (!all.length) { seedSig = ""; return; }
@@ -483,7 +469,7 @@ function createPanel(node, inputName) {
       if (split > 0.08) tag("before", 6 * dpr, "left");
       if (split < 0.92) tag("after", w - 6 * dpr, "right");
     }
-    if (box) return; // no annotations over the close-up
+    if (box) return;
     for (const [i, f] of (info?.faces ?? []).entries()) {
       const [a, b, c, d] = f.box;
       ctx.strokeStyle = faceColor(f.s, info);
@@ -518,7 +504,7 @@ function createPanel(node, inputName) {
   // stopped while you were in another tab says so when you come back.
   let toastId = null;
   let toastTitle = "";
-  let unannounced = false;                            // waiting, but its workflow wasn't open to say so
+  let unannounced = false;
   function dismissToast() {
     if (toastId != null) app.extensionManager?.toast?.dismiss?.(toastId);
     toastId = null;
@@ -657,7 +643,7 @@ function createPanel(node, inputName) {
     e.stopPropagation();
     // In a batch, where original moves on by itself, a loaded image is tied to the photo the panel shows, so the gate
     // needs to have shown one. Elsewhere the replay runs the graph as it is now (another scan, moved corners), so a
-    // key from the last result could be the wrong photo: the image goes unbound, as before 0.4.0.
+    // key from the last result could be the wrong photo: the image goes unbound.
     const moves = connected(node, "original") && originalMoves(node);
     if (moves && !lastOriginalKey) {
       note.textContent = "Run the workflow first: in a batch, a loaded image is tied to the photo it replaces.";
@@ -673,7 +659,7 @@ function createPanel(node, inputName) {
     picker.value = "";
     if (!file || !pick) return;
     // In a batch the image is tied to the photo shown when you clicked: if the next photo arrived while you picked or
-    // uploaded, this file was for the last one. Outside a batch it isn't tied to a photo, so it's used as in 0.3.1.
+    // uploaded, this file was for the last one. Outside a batch it isn't tied to a photo.
     const moved = (name) => {
       if (!pick.key || promptId === pick.prompt) return false;
       note.textContent = `A new photo came in while you picked, so ${name} wasn't used. Load it again for this photo.`;
@@ -778,7 +764,7 @@ function createPanel(node, inputName) {
     }
     render();
   }
-  let heard = 0, newest = 0;                          // this gate's results, numbered as they arrive, and the newest shown
+  let heard = 0, newest = 0;
   const onExecuted = async (e) => {
     const d = e.detail;
     const q = d?.output?.qa?.[0];

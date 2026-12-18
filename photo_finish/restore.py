@@ -298,7 +298,7 @@ class FiboEditPrompt(io.ComfyNode):
         portrait_system = caption.strip_label(portrait_instructions)
         scene_system = caption.strip_label(scene_instructions)
         instruction, instruction_edited = caption.instruction_for(instruction, bw)
-        if bw:   # the built-in prompts switch to black and white; edited ones are the user's and stay as written
+        if bw:
             edited = [name for name, text, default in (("portrait instructions", portrait_system, caption.PORTRAIT),
                                                        ("scene instructions", scene_system, caption.SCENE)) if text != default]
             edited += ["instruction"] if instruction_edited else []
@@ -333,7 +333,7 @@ class FiboEditPrompt(io.ComfyNode):
         small = small.to(comfy.model_management.intermediate_device())
 
         def ask(question, system="", max_length=1400, schema=None):
-            if bot is not None:                           # yes/no checks run at low effort
+            if bot is not None:
                 yes_no = max_length <= 16
                 return bot.ask(system, question, img[None], schema, effort="low" if yes_no else None,
                                megapixels=min(claude_megapixels, 1.0) if yes_no else claude_megapixels)

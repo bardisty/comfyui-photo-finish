@@ -30,7 +30,6 @@ const timeout = (ms) => AbortSignal.timeout?.(ms);
 // anywhere in the values, where Load Photo From Folder's output_folder can still hold the sample folder's name.
 const POSITION = { LoadImage: { image: 0 }, PhotoFinishLoadPhotoFromFolder: { folder: 0 } };
 
-// the widget's value as saved in the workflow, by name where the workflow has names
 function savedValue(node, widget) {
   const named = node.widgets_values_named;
   if (named && typeof named === "object" && widget in named) return named[widget];
@@ -77,7 +76,6 @@ async function refreshInputLists() {
   }
 }
 
-// "the sample a.jpg into ComfyUI/input/", "8 sample files into ComfyUI/input/photo_finish_examples/shoebox/"
 function describe(files) {
   const byFolder = new Map();
   for (const { name, subfolder } of files) byFolder.set(subfolder, [...(byFolder.get(subfolder) ?? []), name]);
@@ -101,7 +99,7 @@ async function prepareSamples(graph, samples) {
     if (!node || !files.length || (subfolder && !isRelative(subfolder))) continue;
     if (!subfolder && files.length > 1) continue; // one widget, one file
     const expected = subfolder || baseName(files[0]);
-    if (savedValue(node, s.widget) !== expected) continue; // it loads something else now
+    if (savedValue(node, s.widget) !== expected) continue;
     for (const file of files) {
       const entry = { name: baseName(file), subfolder, order: queued.size };
       const key = `${subfolder}/${entry.name}`;

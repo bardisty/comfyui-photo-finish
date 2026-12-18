@@ -1,4 +1,4 @@
-// Fibo Edit Prompt's Claude settings (model, effort, custom model ID and send size) apply only when provider is claude.
+// Fibo Edit Prompt's Claude settings apply only when provider is claude.
 // Hide them otherwise, so a local run doesn't look as if Claude were in use, and claude_megapixels isn't mistaken for
 // the local model's size. Only the display changes: the inputs keep their place in the schema, and a hidden widget is
 // still saved with the workflow and sent with the prompt, so workflows and API prompts saved before this load and run

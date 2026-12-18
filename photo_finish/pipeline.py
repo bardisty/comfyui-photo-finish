@@ -112,8 +112,6 @@ class LoadPhotoFromFolder(io.ComfyNode):
 
     @classmethod
     def _saved(cls, path, names, index, output_folder):
-        """Where Output Names puts this photo's results, and what's saved there. A name with no letters or digits gets
-        Output Names' code from the image, so the image is read for it."""
         import folder_paths
 
         root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
@@ -165,7 +163,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
             where, photo_dir, saved = cls._saved(path, names, index, output_folder)
             pid = where.rsplit("/", 1)[1]
             twins = [n for n in names if n != names[index] and delivery.photo_slug(os.path.splitext(n)[0]) == pid]
-            if twins:   # Family.jpg and family.png both become family, so they share one folder of results
+            if twins:
                 lines.append(f"{', '.join(twins)} also saves to {where}/: rename one, or whichever finishes first counts for both")
             skip = delivery.batch_skip(only, saved)
             if skip:
@@ -276,7 +274,7 @@ class QAGate(io.ComfyNode):
     @classmethod
     def fingerprint_inputs(cls, approval, **kwargs):
         approved, override, _ = cls._parse(approval)
-        if override:                                      # re-run when the loaded file changes on disk
+        if override:
             import folder_paths
             path = folder_paths.get_annotated_filepath(override)
             return f"{approval}|{os.path.getmtime(path) if path and os.path.isfile(path) else 'missing'}"
@@ -444,7 +442,7 @@ class WebExport(io.ComfyNode):
         ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]
         bh, bw = before.shape[1:3]
         ah, aw = after.shape[1:3]
-        w, h = delivery.fit(bw, bh, min(long_side, max(aw, ah)))  # the before's true proportions
+        w, h = delivery.fit(bw, bh, min(long_side, max(aw, ah)))
         files = {}
         for name, img in (("before", before), ("after", after)):
             files[name] = f"{stem}_{name}.{ext}"
@@ -529,7 +527,7 @@ class RunIf(io.ComfyNode):
 
     @classmethod
     def check_lazy_status(cls, condition, value=None):
-        return ["value"] if condition and value is None else []   # off: the branch never runs
+        return ["value"] if condition and value is None else []
 
     @classmethod
     def execute(cls, condition, value=None) -> io.NodeOutput:

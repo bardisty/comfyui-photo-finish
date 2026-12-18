@@ -1,8 +1,5 @@
-"""Corner-pin perspective correction. Pure torch, no ComfyUI imports.
-
-Corners are normalized (0..1) image coordinates. The output keeps the photo's resolution, and
-its aspect ratio is either recovered from the perspective itself or set to a print size.
-"""
+"""Corner-pin perspective correction. Pure torch, no ComfyUI imports. Corners are normalized (0..1) image coordinates,
+as js/corner_pin.js stores them."""
 import json
 import math
 
@@ -190,8 +187,7 @@ def warp(img, corners, aspect="auto (recover from perspective)", margin=0.0, mas
     return out, info
 
 
-# Automatic corners: find the print against a flat background (a flatbed lid, a table), or the photo inside its card
-# mount. Classical and deliberately cautious: anything it isn't sure of falls back to the saved corners.
+# Automatic corners are classical and deliberately cautious: anything they aren't sure of falls back to the saved corners.
 
 CORNERS_MODES = ["manual", "auto: print", "auto: photo inside mount"]
 ANALYSIS = 512      # long side the region is found at; _refine() then moves each side onto the full-res edge
@@ -210,7 +206,6 @@ def _erode(m):
 
 
 def _grow(seed, allowed):
-    """seed spread through 8-connected allowed pixels, to convergence."""
     while True:
         prev = seed
         for _ in range(16):
@@ -369,8 +364,7 @@ def _find(small, inset=0.0, mount=False):
 def find_print(img, inside_mount=False):
     """Corners of the print in img [H, W, 3]: {"corners": normalized TL TR BR BL or None, "confidence", "reason"}.
 
-    The background is the color of the frame's border ring; the print is the largest region that differs from it,
-    fitted with a quad. With inside_mount, the same search runs again inside the card (the whole frame if no card
+    With inside_mount, the same search runs again inside the card (the whole frame if no card
     stands out) with the mount as the background. corners is None when nothing could be trusted.
     """
     img = img[..., :3].float()
