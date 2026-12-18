@@ -12,6 +12,9 @@ Intro text.
 
 ## 0.7.0: Elements with alpha
 
+Write Video writes elements with alpha.
+Reload example 01 to use it.
+
 ### Before you update
 
 - Reload example 01.
@@ -25,6 +28,8 @@ Intro text.
 ```
 
 ## 0.6.1
+
+Fixes a crash. Nothing to do before updating.
 
 ### Before you update
 
@@ -46,7 +51,7 @@ GENERATED = """## What's Changed
 def test_finds_the_section_and_its_title():
     section = rn.find_section(CHANGELOG, "0.7.0")
     assert section.title == "Elements with alpha"
-    assert section.body.startswith("### Before you update\n\n- Reload example 01.")
+    assert section.body.startswith("Write Video writes elements with alpha.\nReload example 01 to use it.\n\n### Before")
     assert "### New" in section.body
     assert "0.6.1" not in section.body
 
@@ -75,13 +80,44 @@ def test_problems():
     assert rn.problems(rn.find_section(CHANGELOG, "0.6.1"), "0.6.1") == []
     assert "no section for 0.8.0" in rn.problems(rn.find_section(CHANGELOG, "0.8.0"), "0.8.0")[0]
     assert "no \"### Before you update\"" in rn.problems(rn.find_section(CHANGELOG, "0.6.0"), "0.6.0")[0]
-    empty = rn.Section("", "### Before you update\n\n### New\n\n- Something.")
+    empty = rn.Section("", "A summary.\n\n### Before you update\n\n### New\n\n- Something.")
     assert "is empty" in rn.problems(empty, "1.0.0")[0]
+
+
+def test_summary_is_the_text_before_the_first_subheading():
+    assert rn.summary(rn.find_section(CHANGELOG, "0.7.0")) == "Write Video writes elements with alpha.\nReload example 01 to use it."
+    assert rn.summary(rn.Section("", "### Before you update\n\n- Nothing to do.")) == ""
+
+
+def test_summary_problems():
+    def found(text):
+        return rn.problems(rn.Section("", f"{text}\n\n### Before you update\n\n- Nothing to do."), "1.0.0")
+
+    assert "has no summary" in found("")[0]
+    assert "more than one paragraph" in found("One thing.\n\nAnother thing.")[0]
+    for markdown in ["**QA Gate** holds it.", "Set `only` to all.", "See [the docs](https://x).", "- A list item.",
+                     "Fixed.\n1. A numbered item.", "<b>Bold</b> text.", "> A quote."]:
+        assert "has Markdown in it" in found(markdown)[0], markdown
+    for plain in ["QA Gate holds it; set only to all.", "Costs 5 * 3 credits - or fewer.", "Uses 1.5 GB less memory."]:
+        assert found(plain) == [], plain
+    assert found("x" * rn.SUMMARY_LIMIT) == []
+    assert "Keep it under" in found("x" * (rn.SUMMARY_LIMIT + 1))[0]
+    # a summary problem and a missing heading are both reported
+    both = rn.problems(rn.Section("", "**Bold**.\n\n### New\n\n- Something."), "1.0.0")
+    assert len(both) == 2 and "Markdown" in both[0] and "no \"### Before you update\"" in both[1]
+
+
+def test_registry_changelog_is_the_summary_on_one_line_then_a_link():
+    assert rn.registry_changelog(rn.find_section(CHANGELOG, "0.7.0"), "0.7.0", "o/r") == (
+        "Write Video writes elements with alpha. Reload example 01 to use it. "
+        "Full notes: https://github.com/o/r/releases/tag/v0.7.0"
+    )
 
 
 def test_the_pull_request_list_is_folded_under_the_notes():
     notes = rn.release_notes(rn.find_section(CHANGELOG, "0.6.1"), GENERATED)
     assert notes == (
+        "Fixes a crash. Nothing to do before updating.\n\n"
         "### Before you update\n\n- Nothing to do.\n\n"
         "<details>\n<summary>Pull requests in this release</summary>\n\n"
         "* fix: one thing by @someone in https://github.com/o/r/pull/1\n"
@@ -110,11 +146,17 @@ def test_main_check_and_notes(tmp_path, capsys):
     args = ["--generated", str(generated), "--out", str(out), "--title-out", str(title)]
     assert rn.main(["notes", "--version", "0.7.0", "--changelog", str(changelog), *args]) == 0
     assert title.read_text(encoding="utf-8") == "v0.7.0: Elements with alpha"
-    assert out.read_text(encoding="utf-8").startswith("### Before you update")
+    assert out.read_text(encoding="utf-8").startswith("Write Video writes elements with alpha.")
     # no usable section: nothing is written and the release step fails
     assert rn.main(["notes", "--version", "0.6.0", "--changelog", str(changelog), *args[:2],
                     "--out", str(tmp_path / "x.md"), "--title-out", str(tmp_path / "x.txt")]) == 1
     assert not (tmp_path / "x.md").exists()
+
+    registry = tmp_path / "registry.txt"
+    assert rn.main(["registry", "--version", "0.6.1", "--changelog", str(changelog), "--repo", "o/r",
+                    "--out", str(registry)]) == 0
+    assert registry.read_text(encoding="utf-8") == (
+        "Fixes a crash. Nothing to do before updating. Full notes: https://github.com/o/r/releases/tag/v0.6.1")
 
 
 def test_the_version_reads_the_same_without_tomllib(monkeypatch, tmp_path):
