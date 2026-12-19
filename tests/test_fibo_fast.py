@@ -147,11 +147,24 @@ def test_unknown_mode_raises():
         fibo_fast.apply_fibo_fast(object(), "turbo_ultra")
 
 
+@pytest.mark.parametrize("mode", [mode for mode in fibo_fast.MODES if mode != "off (stock)"])
+def test_preset_report_describes_relative_schedule(mode):
+    cfg = fibo_fast.MODES[mode]
+    report = "\n".join(fibo_fast._preset_report(mode, "attention: dense"))
+    assert "KSampler" in report
+    assert "50-step" not in report
+    assert "12+ steps" in report and "8+ steps" in report
+    for start, end, stride in cfg.taylor_zones_pct:
+        assert f"{start:.0%}–{end:.0%} (compute 1 in {stride})" in report
+    assert f"{cfg.uncond_start_pct:.0%} to {cfg.uncond_end_pct:.0%}" in report
+
+
 def test_off_mode_is_pure_passthrough():
     sentinel = object()
     model_out, lines = fibo_fast.apply_fibo_fast(sentinel, "off (stock)")
     assert model_out is sentinel
     assert any("off" in line for line in lines)
+    assert "50-step" not in "\n".join(lines)
 
 
 def test_extrapolate_velocity_falls_back_on_oversized_jump():

@@ -187,12 +187,14 @@ API keys are never saved into workflows or image metadata.
 
 ### Fibo Fast Sampling
 
-Place **Fibo Fast Sampling** between **Load Diffusion Model** and **KSampler**. On an RTX 5080, the default `balanced` preset cuts a 50-step, 3.4 MP render from about 6 minutes 15 seconds to 2 minutes 20 seconds with no visible quality loss on the test images.
+Place **Fibo Fast Sampling** between **Load Diffusion Model** and **KSampler**. Set the step count in **KSampler**. The node reports preset ranges as percentages and calculates the step indices when sampling starts. CFG optimizations start at 8 steps and velocity forecasting starts at 12.
+
+The speed estimates below come from a 50-step benchmark on an RTX 5080. The default `balanced` preset cut a 3.4 MP render from about 6 minutes 15 seconds to 2 minutes 20 seconds with no visible quality loss on the test images.
 
 | Preset | Approximate speedup | When to use it |
 | --- | --- | --- |
 | `balanced` (default) | 2.6× | Start here for most restorations. |
-| `strict` | 2.0× | Stay closer to the stock 50-step result. |
+| `strict` | 2.0× | Stay closer to the stock result at your chosen step count. |
 | `fast` | 3.5× | Try variations quickly when sparse attention is available. |
 | `off` | 1.0× | Pass the model through unchanged for a baseline comparison. |
 
