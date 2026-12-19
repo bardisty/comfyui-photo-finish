@@ -2,6 +2,26 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
+## 0.6.0: Smarter automatic cropping for scanned photos
+
+Perspective Correct now crops scans automatically on new nodes, even when only two sides have trim. Saved workflows keep their corner settings. The Fibo examples add a megapixel limit you can adjust, and the faded slide and batch review examples have new numbers.
+
+### Before you update
+
+- **Perspective Correct** starts in `auto: print` on new nodes. Choose `manual` to keep the border or set the crop yourself. Older workflows and API prompts that omit `corners_mode` still use `manual`. If you already use an auto mode, check the orange corners after running. Scans that previously fell back to your handles may now crop automatically.
+- **Examples 01, 10 and 12** have moved. The faded slide moves from 10 to 01, and the workflow for approving held photos moves from 12 to 10. Update any links to those workflow files. The old wedding print is no longer bundled. If you saved the old example 01, keep `wedding_party_1920s.jpg` in `ComfyUI/input/` or choose another photo in **Load Image**. You can also [download the wedding print from v0.5.0](https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/v0.5.0/examples/media/wedding_party_1920s.jpg).
+- **Examples 02, 06, 07, 09 and 11** need to be opened again from the template browser to get the new **Change: Fibo's max megapixels** control. Saved copies keep their existing limit.
+
+### New
+
+- **Perspective Correct** checks each side of a scan separately when it can't find a uniform background. Both auto modes can remove narrow or stained margins and a thin dark rim. A clear edge on one side helps the node find a faint one on an adjacent side, such as white paper against a pale sky. Sides without a detected edge stay at the frame boundary.
+- **Fibo examples** let you adjust the 3.3 MP limit from the Parameters panel. If Fibo invents details, try 2 MP. With **Use Color Only** on, the finished photo keeps the scan's resolution.
+- **Comfy Registry** now shows a short summary of each release with a link to the full notes on GitHub.
+
+### Fixed
+
+- **Perspective Correct** now uses the same orientation in the preview and the output when a fixed aspect ratio is selected and the crop's average width and height are equal.
+
 ## 0.5.0: Examples with bundled sample photos, QA Gate notifications, and Color Only details in the manifest
 
 Examples now ship with their sample photos and copy them into ComfyUI/input when you open them. QA Gate shows a notification when a run stops at a gate you can't see, no longer picks up runs from other workflow tabs, and Color Only can add its details to Web Export's manifest. Several examples changed their sample folders and output names.
