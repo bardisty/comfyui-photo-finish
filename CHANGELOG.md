@@ -2,6 +2,26 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
+## 0.6.1: More reliable face repairs and batch reviews
+
+Color Only now checks each face independently, so repairing one face can't trigger a full replacement of a nearby face. QA Gate shows which face fell short of the approval score. If two photos in a batch used to share an output folder, rerun them to save their results separately.
+
+### Before you update
+
+- **Load Photo From Folder** leaves old results in place. If files such as `Family.jpg` and `family.png` shared a folder, the loader ignores that folder while the names conflict. It also assigns new output names when several filenames in a batch have no letters or digits left after conversion to ASCII, as with `写真.jpg` and `家族.png`. Rerun affected photos and keep the same input files together when resuming or reviewing the batch.
+
+### New
+
+- **Example 08** has a [new walkthrough](https://github.com/bardisty/comfyui-photo-finish/blob/v0.6.1/README.md#try-example-08) that shows how to check a face for redrawn features even when its similarity score is high. Try it with the included scan and restoration without downloading Fibo 2.
+
+### Fixed
+
+- **Color Only** decides which faces need full replacement before expanding any repairs. Detecting the same faces in a different order now gives the same result.
+- **Face Identity Check and QA Gate** show extra digits near score thresholds. You can now tell `0.799` from `0.801` at a cutoff of `0.80`. When a score holds a photo for review, QA Gate names the lowest-scoring face and shows the score it needed. Approval rules are unchanged.
+- **Load Photo From Folder** adds a short suffix to each conflicting `photo_name` so one photo's results can't cause the loader to skip another photo or show the wrong held take.
+- **Perspective Correct** shows the orange crop outline after a successful detection even when Load Image displays a thumbnail. The crop itself is unchanged.
+- **Fibo Fast Sampling** reports ranges as percentages of KSampler's steps and shows the minimum step counts for CFG optimizations and velocity forecasting. The old report used a 50-step example. Sampling behavior is unchanged.
+
 ## 0.6.0: Smarter automatic cropping for scanned photos
 
 Perspective Correct now crops scans automatically on new nodes, even when only two sides have trim. Saved workflows keep their corner settings. The Fibo examples add a megapixel limit you can adjust, and the faded slide and batch review examples have new numbers.
