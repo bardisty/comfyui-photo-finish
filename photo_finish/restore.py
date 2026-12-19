@@ -575,7 +575,7 @@ class FiboFastSampling(io.ComfyNode):
             node_id="PhotoFinishFiboFastSampling",
             display_name="Fibo Fast Sampling",
             search_aliases=["fibo fast", "fibo accelerate", "fast sampling", "taylorseer", "cfg cache", "speedup", "photo finish"],
-            description="Speeds up 50-step Fibo 2.0 sampling by about 2.5x with no visible loss of quality. Forecasts flow velocity across the smooth middle steps, reuses the CFG guidance difference on alternating passes, and skips the negative pass in the final low-noise refinement steps. Place between Load Diffusion Model and KSampler.",
+            description="Speeds up Fibo 2.0 sampling and adapts to the step count set in KSampler. Place between Load Diffusion Model and KSampler.",
             category=CATEGORY + "/restoration",
             inputs=[
                 io.Model.Input("model", tooltip="Fibo 2.0 diffusion model from Load Diffusion Model."),
@@ -583,7 +583,11 @@ class FiboFastSampling(io.ComfyNode):
                     "mode",
                     options=list(fibo_fast.MODES),
                     default=fibo_fast.DEFAULT_MODE,
-                    tooltip="balanced (~2.6x, lossless): dense attention with zoned velocity forecasting and CFG caching (39 passes instead of 100 on 50 steps; >45 dB fidelity). strict (~2.0x, lossless): more conservative 50-pass schedule (~49-50 dB). fast (~3.5x, sparse attention): adds Fibo gist-sink sparse attention after 20% of steps (falls back to dense if unavailable). off: pass-through.",
+                    tooltip=(
+                        "Balanced uses velocity forecasting and CFG caching. Strict computes more steps directly. "
+                        "Fast adds sparse attention when available. Off leaves sampling unchanged. "
+                        "Speed estimates come from a 50-step benchmark. You can choose other step counts in KSampler."
+                    ),
                 ),
             ],
             outputs=[

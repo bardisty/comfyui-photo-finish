@@ -82,6 +82,8 @@ MODES: dict[str, ModeConfig] = {
 DEFAULT_MODE = "balanced (~2.6x, lossless)"
 
 MAX_EXTRAP_RATIO = 3.5
+MIN_FORECAST_STEPS = 12
+MIN_CFG_STEPS = 8
 
 
 @dataclass(frozen=True)
@@ -111,8 +113,8 @@ def build_plan(mode: str, total_steps: int) -> StepPlan:
     if not cfg.taylor_zones_pct and cfg.uncond_stride <= 1 and cfg.cfg_off_sigma <= 0.0:
         return StepPlan(mode, n, (), n, -1, 1, 0.0)
 
-    # Very short schedules (< 12 steps) shouldn't drop full steps; keep early and final steps intact.
-    if n < 12:
+    # Keep early and final steps intact on short schedules.
+    if n < MIN_FORECAST_STEPS:
         taylor_zones: tuple[tuple[int, int, int], ...] = ()
     else:
         zones = []
@@ -125,14 +127,14 @@ def build_plan(mode: str, total_steps: int) -> StepPlan:
                 prev_end = e
         taylor_zones = tuple(zones)
 
-    if n < 8 or cfg.uncond_stride <= 1:
+    if n < MIN_CFG_STEPS or cfg.uncond_stride <= 1:
         uncond_start, uncond_end, uncond_stride = n, -1, 1
     else:
         uncond_start = max(2, round(cfg.uncond_start_pct * n))
         uncond_end = min(n - 2, round(cfg.uncond_end_pct * n))
         uncond_stride = cfg.uncond_stride if uncond_start <= uncond_end else 1
 
-    cfg_off_sigma = cfg.cfg_off_sigma if n >= 8 else 0.0
+    cfg_off_sigma = cfg.cfg_off_sigma if n >= MIN_CFG_STEPS else 0.0
     return StepPlan(mode, n, taylor_zones, uncond_start, uncond_end, uncond_stride, cfg_off_sigma)
 
 
@@ -487,13 +489,30 @@ def _apply_fibo_gist_sink_sparse(model, cfg: ModeConfig) -> tuple[object, str]:
     return model, f"attention: Fibo gist-sink sol-attn (tau {cfg.sparse_tau:g}, after {int(cfg.sparse_start_percent * 100)}%)"
 
 
+def _preset_report(mode: str, attn_line: str) -> list[str]:
+    """Describe the preset before the downstream sampler supplies its sigma schedule."""
+    cfg = MODES[mode]
+    zones = ", ".join(
+        f"{start:.0%}–{end:.0%} (compute 1 in {stride})"
+        for start, end, stride in cfg.taylor_zones_pct
+    )
+    return [
+        f"mode: {mode}",
+        "schedule: adapts to KSampler's step count",
+        f"velocity forecast ({MIN_FORECAST_STEPS}+ steps): {zones}",
+        f"CFG ({MIN_CFG_STEPS}+ steps): run the negative pass every {cfg.uncond_stride} computed steps "
+        f"from {cfg.uncond_start_pct:.0%} to {cfg.uncond_end_pct:.0%}, skip below sigma {cfg.cfg_off_sigma:.2f}",
+        attn_line,
+    ]
+
+
 def apply_fibo_fast(model, mode: str = DEFAULT_MODE) -> tuple[object, list[str]]:
     """Return `(patched_model, report_lines)` with Fibo Fast Sampling attached."""
     if mode not in MODES:
         raise ValueError(f"Unknown Fibo Fast Sampling mode: {mode!r}")
     cfg = MODES[mode]
     if mode == "off (stock)":
-        return model, ["mode: off (stock 50-step sampling unchanged)"]
+        return model, ["mode: off (sampling unchanged)"]
 
     import comfy.model_patcher
     import comfy.patcher_extension
@@ -552,12 +571,4 @@ def apply_fibo_fast(model, mode: str = DEFAULT_MODE) -> tuple[object, list[str]]
     if cfg.use_sparse:
         m, attn_line = _apply_fibo_gist_sink_sparse(m, cfg)
 
-    p50 = build_plan(mode, 50)
-    zone_desc = ", ".join(f"{a}-{b} (1/{st})" for a, b, st in p50.taylor_zones)
-    lines = [
-        f"mode: {mode}",
-        f"velocity forecast: steps {zone_desc} (50-step scale)",
-        f"CFG: uncond 1/{p50.uncond_stride} in steps {p50.uncond_start}-{p50.uncond_end}, off below sigma {p50.cfg_off_sigma:.2f}",
-        attn_line,
-    ]
-    return m, lines
+    return m, _preset_report(mode, attn_line)
