@@ -18,6 +18,8 @@ const STATES = {
 
 const viewUrl = (f) => f && api.apiURL(`/view?filename=${encodeURIComponent(f.filename)}&subfolder=${encodeURIComponent(f.subfolder ?? "")}&type=${f.type ?? "temp"}`);
 const FACE_TAGS = { "face not found in the result": "missing", "face in the result that isn't in the original": "added" };
+// Use the same precision as the report. Older panel data has only the raw score.
+const faceScore = (f) => f.label ?? String(f.s);
 // the gate sends its thresholds (ok_above, check_above); panel data from before they were sent uses the defaults
 const faceColor = (s, t) => (s == null ? "#ddd" : s >= (t?.ok_above ?? 0.8) ? "#3cc85a"
   : s >= (t?.check_above ?? 0.65) ? "#f0c828" : "#eb3c32");
@@ -217,7 +219,8 @@ function idleAutoText(node) {
   const t = Number(w?.value) || 0;
   if (!w || t <= 0 || linked("auto_approve_faces")) return null;
   if (!linked("original")) return "auto_approve_faces needs original connected to score faces, so every image stops here for your check.";
-  return `Run the workflow. An image passes on its own when every face scores ${t.toFixed(2)} or more; others are held here for your check.`;
+  const limit = Number(t.toFixed(2)) === t ? t.toFixed(2) : String(t);
+  return `Run the workflow. An image passes on its own when every face scores ${limit} or more; others are held here for your check.`;
 }
 
 // node property, saved with the workflow: unset is Auto, "all" is every seed upstream, a number is that node's id
@@ -497,8 +500,8 @@ function createPanel(node, inputName) {
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
       // a small face gets just its number, so labels don't run into each other (the Faces line has the scores)
-      const small = (c - a) * w < 44 * dpr;
-      const label = `${i + 1}${f.s != null && !small ? ": " + f.s.toFixed(2) : ""}`;
+      const full = `${i + 1}: ${faceScore(f)}`;
+      const label = f.s != null && ctx.measureText(full).width <= (c - a) * w ? full : String(i + 1);
       const ly = Math.max(b * h - 2 * dpr, 14 * dpr); // inside the photo, even for a face at the top edge
       ctx.lineWidth = 3 * dpr;                        // a dark outline, so the label reads on any photo
       ctx.strokeStyle = "rgba(0,0,0,0.85)";
@@ -582,7 +585,7 @@ function createPanel(node, inputName) {
       };
       addView("Full photo", null, "#eee");
       fs.forEach((f, i) => {
-        const score = f.s != null ? f.s.toFixed(2) : FACE_TAGS[f.note] ?? f.note;
+        const score = f.s != null ? faceScore(f) : FACE_TAGS[f.note] ?? f.note;
         addView(`${i + 1}: ${score}`, i, faceColor(f.s, info));
       });
     }

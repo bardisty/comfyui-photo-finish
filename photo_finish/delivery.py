@@ -4,6 +4,7 @@ import os
 import re
 import unicodedata
 from datetime import datetime, timezone
+from functools import lru_cache
 
 import numpy as np
 import torch
@@ -72,6 +73,36 @@ def resolve(output_dir, prefix):
 def photo_slug(name):
     folded = unicodedata.normalize("NFKD", (name or "").strip().lower()).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", folded).strip("-")[:60]
+
+
+@lru_cache(maxsize=1)
+def batch_photo_names(names):
+    """Output Names inputs for a tuple of source filenames. Reuse them until the directory listing changes."""
+    stems = {name: os.path.splitext(name)[0] for name in names}
+    groups = {}
+    for name, stem in stems.items():
+        groups.setdefault(photo_slug(stem), []).append(name)
+
+    # Reserve all ordinary names first. A single empty slug normally uses photo_id's image-based name.
+    used = set(groups)
+    auto_reserved = "" in used and any(re.fullmatch(r"photo-[0-9a-f]{8}", slug) for slug in used)
+    for slug, group in sorted(groups.items()):
+        if len(group) == 1 and (slug or not auto_reserved):
+            continue
+        # Never assign an ambiguous old folder to either photo. Include case and extension in the
+        # suffix, and leave room for it within photo_slug's 60 characters.
+        prefix = slug[:49].rstrip("-") or "photo"
+        for name in sorted(group):
+            attempt = 0
+            while True:
+                key = f"{name}\0{attempt}".encode("utf-8", "surrogatepass")
+                candidate = prefix + "-" + hashlib.sha1(key).hexdigest()[:10]
+                if candidate not in used:
+                    break
+                attempt += 1
+            used.add(candidate)
+            stems[name] = candidate
+    return tuple(stems[name] for name in names)
 
 
 def output_subfolder(folder, label):

@@ -155,9 +155,8 @@ def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=
     mask = _box(torch.maximum(m_low, m_full)[None], max(1, round(s)))[0].clamp(0, 1)
     if repair is not None:
         mask = torch.maximum(mask, repair)
-    # Faces are judged in order, each on the mask with the earlier lost faces' ellipses in it, so a face taken whole
-    # can tip a damaged neighbor over too (as in 0.3.1). Protected pixels count as intact when judging; protection
-    # itself is applied once, at the end.
+    # Judge every face before expanding any repair into a neighboring box. Count protected pixels
+    # as intact here and apply protection once to the final mask.
     lost = []
     for f in faces:
         x0, y0, x1, y1 = (int(v) for v in f["box"])
@@ -165,8 +164,10 @@ def damage_mask(orig, L_full, L_low, L_c, sensitivity=1.0, repair=None, protect=
         if protect is not None:
             box = box * (1 - protect[max(0, y0):y1, max(0, x0):x1])
         if (box > 0.5).float().mean() > LOST_FACE:
-            _soft_ellipse(mask, (x0 + x1) / 2, (y0 + y1) / 2, 0.62 * (x1 - x0), 0.62 * (y1 - y0))
             lost.append(f)
+    for f in lost:
+        x0, y0, x1, y1 = (int(v) for v in f["box"])
+        _soft_ellipse(mask, (x0 + x1) / 2, (y0 + y1) / 2, 0.62 * (x1 - x0), 0.62 * (y1 - y0))
     if protect is not None:
         mask = mask * (1 - protect)
     return mask, lost

@@ -11,15 +11,43 @@ def verdict(s, ok_above, check_above):
             ("check", (240, 200, 40)) if s >= check_above else ("likely changed", (235, 60, 50)))
 
 
-def face_summary(faces, small, min_face, ok_above, check_above):
+def _near_threshold(score, digits, thresholds):
+    """Would rounding make a score indistinguishable from a cutoff at this precision?"""
+    rounded = round(score, digits)
+    return rounded != score and any(rounded == round(t, digits) for t in thresholds)
+
+
+def _threshold_text(t):
+    return f"{t:.2f}" if round(t, 2) == t else str(t)
+
+
+def score_text(score, ok_above, check_above, auto_approve_faces=0.0):
+    """Keep ordinary labels short, but show which side of a cutoff the unrounded score falls on."""
+    if score is None:
+        return None
+    thresholds = (ok_above, check_above)
+    if auto_approve_faces > 0:
+        thresholds += (auto_approve_faces,)
+    if score in thresholds:
+        return _threshold_text(score)
+    for digits in (2, 3, 4):
+        if not _near_threshold(score, digits, thresholds):
+            return f"{score:.{digits}f}"
+    closest = min(thresholds, key=lambda t: abs(score - t))
+    return ("<" if score < closest else ">") + _threshold_text(closest)
+
+
+def face_summary(faces, small, min_face, ok_above, check_above, auto_approve_faces=0.0):
     """Report lines and the lowest similarity (0 when a face vanished or was added, 1 when there's nothing to judge)."""
+    thresholds = (ok_above, check_above, auto_approve_faces)
     lines, sims = [], []
     for n, f in enumerate(faces, 1):
         s = f["similarity"]
-        if s is not None:
+        if s is None:
+            lines.append(f"face {n}: {f['note']}")
+        else:
             sims.append(s)
-        v = f["note"] if s is None else verdict(s, ok_above, check_above)[0]
-        lines.append(f"face {n}: {f'{s:.2f} ' if s is not None else ''}{v}")
+            lines.append(f"face {n}: {score_text(s, *thresholds)} {verdict(s, ok_above, check_above)[0]}")
     if small:
         lines.append(f"{small} face{'s' if small > 1 else ''} too small to judge (under {min_face}px)")
     if not faces:
@@ -27,14 +55,17 @@ def face_summary(faces, small, min_face, ok_above, check_above):
     missing = sum(f["note"] == MISSING for f in faces)
     extra = sum(f["note"] == ADDED for f in faces)
     matched = min(sims) if sims else 1.0
+    label = score_text(matched, *thresholds)
     lowest = 0.0 if missing or extra else matched  # a missing or invented face is a change, whatever the others score
     if missing:
         lines.insert(0, f"{missing} face{'s' if missing > 1 else ''} from the original not found in the result"
-                        + (f"; the others' lowest similarity is {matched:.2f}" if sims else ""))
+                        + (f"; the others' lowest similarity is {label}" if sims else ""))
     elif sims:
-        lines.insert(0, f"lowest similarity {matched:.2f}: " + ((f"check the added face{'s' if extra > 1 else ''}" if extra else "all same person")
-                                                             if matched >= ok_above else
-                                                             "check the flagged faces" if matched >= check_above else "a face likely changed"))
+        if matched >= ok_above:
+            summary = f"check the added face{'s' if extra > 1 else ''}" if extra else "all same person"
+        else:
+            summary = "check the flagged faces" if matched >= check_above else "a face likely changed"
+        lines.insert(0, f"lowest similarity {label}: {summary}")
     if extra:
         lines.insert(1 if (missing or sims) else 0, f"{extra} face{'s' if extra > 1 else ''} in the result that the original doesn't have")
     return lines, lowest
@@ -47,7 +78,8 @@ def override_applies(bound, original_key):
     return not bound or original_key is None or bound == original_key
 
 
-def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0, lowest=1.0):
+def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0, lowest=1.0,
+         ok_above=OK_ABOVE, check_above=CHECK_ABOVE):
     """QA Gate's decision for one image.
 
     key is the image's fingerprint and approval the one saved when it was approved; override is a loaded image's
@@ -59,28 +91,34 @@ def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0
     if faces is None:
         lowest, unmatched, small = None, False, 0
     else:
-        judged = any(f["similarity"] is not None for f in faces)
-        lowest = lowest if (judged or lowest == 0.0) else None
+        # A missing or added face sets lowest to zero. Keep the lowest actual score for the report.
+        worst = min(((f["similarity"], n) for n, f in enumerate(faces, 1) if f["similarity"] is not None), default=None)
+        lowest = lowest if (worst or lowest == 0.0) else None
         # a face the original doesn't have is a change too, whatever the others score
         unmatched = any(f["similarity"] is None and f["note"] in (MISSING, ADDED) for f in faces)
     auto = bool(auto_approve_faces > 0 and lowest is not None and lowest >= auto_approve_faces
                 and not unmatched and not small)   # a face too small to judge wasn't checked, so it can't pass
     state = "override" if override else "approved" if approval == key else "auto" if auto else "waiting"
     name = os.path.basename(override.replace("\\", "/"))   # a file name, whichever separator the path used
+    limit = _threshold_text(auto_approve_faces)
     head = [{"override": f"using the loaded image {name}",
-             "approved": "approved", "auto": f"auto-approved: every face scores {auto_approve_faces:.2f} or more",
+             "approved": "approved", "auto": f"auto-approved: every face scores {limit} or more",
              "waiting": "waiting for approval: everything after this node is on hold"}[state]]
     why = []
     if auto_approve_faces > 0 and state == "waiting":
         if faces is None:
             why = ["auto_approve_faces needs original connected to score faces"]
         else:
-            # lowest is 0 when a face is missing or added; the score reason is about the faces that have a score
-            scored = [f["similarity"] for f in faces if f["similarity"] is not None]
-            why = (["a face is missing or added"] if unmatched else []) \
-                + ([f"a face scores under {auto_approve_faces:.2f}"] if scored and min(scored) < auto_approve_faces else []) \
-                + ([f"{small} face{'s are' if small > 1 else ' is'} too small to judge, so check by eye (or lower min_face)"] if small else []) \
-                or ["no face could be judged"]
+            if unmatched:
+                why.append("a face is missing or added")
+            if worst and worst[0] < auto_approve_faces:
+                score, n = worst
+                label = score_text(score, ok_above, check_above, auto_approve_faces)
+                why.append(f"face {n} scored {label} (needs {limit})")
+            if small:
+                why.append(f"{small} face{'s are' if small > 1 else ' is'} too small to judge, so check by eye (or lower min_face)")
+            if not why:
+                why.append("no face could be judged")
         head.append("held for you: " + "; ".join(why))
     return {"state": state, "approved": state != "waiting", "lowest": lowest, "head": head, "why": why}
 
@@ -94,18 +132,23 @@ def details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above
     """How the gate decided, as JSON-ready data for QA Gate's qa output and Web Export's manifest.
 
     d is gate()'s result, the rest what QAGate.execute passed it; faces is None when original isn't connected, and size
-    the result's (width, height) for the face boxes. Scores are rounded to 3 decimals; an override keeps only its file
-    name, so no path or image data gets into a published manifest.
+    the result's (width, height) for the face boxes. Keep extra precision near thresholds. An override keeps only its
+    file name, so no path or image data gets into a published manifest.
     """
-    r = lambda v: None if v is None else round(float(v), 3)
+    def score(s):
+        if s is None:
+            return None
+        s = float(s)
+        return s if _near_threshold(s, 3, (auto_approve_faces, ok_above, check_above)) else round(s, 3)
+
     out = {"state": "held" if d["state"] == "waiting" else d["state"],
-           "auto_approve_faces": r(auto_approve_faces), "ok_above": r(ok_above), "check_above": r(check_above),
-           "lowest": r(d["lowest"]), "faces": None, "faces_too_small": None, "min_face": int(min_face),
+           "auto_approve_faces": float(auto_approve_faces), "ok_above": float(ok_above), "check_above": float(check_above),
+           "lowest": score(d["lowest"]), "faces": None, "faces_too_small": None, "min_face": int(min_face),
            "held_because": list(d["why"]), "override": os.path.basename(override.replace("\\", "/")) or None}
     if faces is not None:
         w, h = size or (1, 1)
-        out["faces"] = [{"score": r(f["similarity"]),
+        out["faces"] = [{"score": score(f["similarity"]),
                          "verdict": f["note"] if f["similarity"] is None else verdict(f["similarity"], ok_above, check_above)[0],
-                         "box": [r(v / s) for v, s in zip(f["box"], (w, h, w, h))]} for f in faces]
+                         "box": [round(float(v / s), 3) for v, s in zip(f["box"], (w, h, w, h))]} for f in faces]
         out["faces_too_small"] = int(small)
     return out

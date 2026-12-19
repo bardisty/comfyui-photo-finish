@@ -522,10 +522,11 @@ class FaceIdentityCheck(io.ComfyNode):
             box = [v * k for v in f["box"]]
             draw.rectangle(box, outline=colr, width=max(2, round(im.width / 400)))
             tag = {"face not found in the result": "missing", "face in the result that isn't in the original": "added"}
-            label = f"{n}: {s:.2f}" if s is not None else f"{n}: {tag.get(f['note'], '?')}"
+            label = f"{n}: {qa.score_text(s, ok_above, check_above) if s is not None else tag.get(f['note'], '?')}"
             below = f["note"] == "face in the result that isn't in the original"
+            tx = max(2, min(box[0], im.width - draw.textlength(label, font=font) - 2))
             ty = min(im.height - font.size - 4, box[3] + 4) if below else max(0, box[1] - font.size - 4)
-            draw.text((box[0], ty), label, fill=colr, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
+            draw.text((tx, ty), label, fill=colr, font=font, stroke_width=2, stroke_fill=(0, 0, 0))
         lines, lowest = qa.face_summary(faces, small, min_face, ok_above, check_above)
         lines += _shape_note(original, result)
         # the summary in a band above the photo (never over a face), short and large enough to read on the node
@@ -534,8 +535,10 @@ class FaceIdentityCheck(io.ComfyNode):
         sims = [f["similarity"] for f in faces if f["similarity"] is not None]
         heads = [f"{n} face{'s' if n > 1 else ''} {what}" for n, what in ((missing, "missing"), (added, "added")) if n]
         if sims:
-            heads.append(f"{'others' if heads else 'lowest'} {min(sims):.2f}: {qa.verdict(min(sims), ok_above, check_above)[0]}"
-                         .replace("others ", "others' lowest "))
+            score = min(sims)
+            label = qa.score_text(score, ok_above, check_above)
+            prefix = "others' lowest" if heads else "lowest"
+            heads.append(f"{prefix} {label}: {qa.verdict(score, ok_above, check_above)[0]}")
         if not faces:
             heads.append("no faces large enough" if small else "no faces found")
         if _shape_note(original, result):

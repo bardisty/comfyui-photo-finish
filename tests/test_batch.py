@@ -67,11 +67,37 @@ def test_a_held_photo_approved_later_counts_as_finished(batch):
     assert delivery.batch_skip(HELD, s) == delivery.batch_skip(NOT_FINISHED, s) == "already finished"
 
 
-def test_names_that_differ_only_in_case_share_one_folder(batch):
-    # Family.jpg and family.png both become "family": the second sees the first's results, which the node reports
+def test_colliding_photos_resume_and_review_separately(batch):
+    # Neither photo can safely claim results from the old shared folder.
     touch(batch / "family", "family_2_after_00001_.png")
-    assert delivery.photo_slug("Family") == delivery.photo_slug("family") == "family"
-    assert delivery.batch_skip(NOT_FINISHED, status(batch, "Family")) == "already finished"
+    a, b = delivery.batch_photo_names(("Family.jpg", "family.png"))
+    assert a != b and a.startswith("family-") and b.startswith("family-")
+    touch(batch / a, f"{a}_2_review_00001_.png")
+    assert delivery.batch_skip(NOT_FINISHED, status(batch, b)) is None
+    assert delivery.batch_skip(HELD, status(batch, b)) == "not held for review"
+    touch(batch / b, f"{b}_2_after_00001_.png")
+    assert delivery.batch_skip(HELD, status(batch, a)) is None
+    assert delivery.batch_skip(HELD, status(batch, b)) == "already finished"
+
+
+def test_batch_names_are_stable_and_only_disambiguate_collisions():
+    names = ("José 1952.jpg", "jose_1952.png", "A" * 60 + "1.jpg", "A" * 60 + "2.jpg",
+             "!!!.jpg", "写真.png", "Scan.jpg", "Scan.png", "SCAN.JPG")
+    resolved = delivery.batch_photo_names(names)
+    assert len(set(resolved)) == len(names)
+    assert all(n and n == delivery.photo_slug(n) for n in resolved)
+    assert delivery.batch_photo_names(("Other name.png",) + names[::-1]) == ("Other name",) + resolved[::-1]
+    assert delivery.batch_photo_names(("José 1952.jpg", "写真.png")) == ("José 1952", "写真")
+
+
+def test_generated_batch_name_cannot_take_another_photos_folder():
+    pair = ("Family.jpg", "family.png")
+    reserved, _ = delivery.batch_photo_names(pair)
+    a, b, c = delivery.batch_photo_names(pair + (reserved + ".tiff",))
+    assert c == reserved and len({a, b, c}) == 3
+    # An image-based fallback could itself be the name of another photo.
+    a, b = delivery.batch_photo_names(("!!!.jpg", "photo-1234abcd.png"))
+    assert delivery.photo_slug(a) and a != b == "photo-1234abcd"
 
 
 def test_accented_and_spaced_names_match_output_names(batch):

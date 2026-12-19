@@ -9,7 +9,7 @@ def face(s=None, note=""):
 
 def run(faces, small=0, auto=0.8, approval="", override="", min_face=96):
     """QA Gate's path: the face summary feeds the gate, as in QAGate.execute."""
-    lowest = qa.face_summary(faces, small, min_face, qa.OK_ABOVE, qa.CHECK_ABOVE)[1] if faces is not None else 1.0
+    lowest = qa.face_summary(faces, small, min_face, qa.OK_ABOVE, qa.CHECK_ABOVE, auto)[1] if faces is not None else 1.0
     return qa.gate("key", approval, override, auto, faces, small, lowest)
 
 
@@ -41,7 +41,35 @@ def test_every_face_at_or_above_the_threshold_auto_approves():
 def test_one_low_face_holds_and_says_why():
     d = run([face(0.95), face(0.79)])
     assert d["state"] == "waiting" and not d["approved"]
-    assert d["head"][1] == "held for you: a face scores under 0.80"
+    assert d["head"][1] == "held for you: face 2 scored 0.79 (needs 0.80)"
+
+
+def test_scores_either_side_of_the_cutoff_read_differently():
+    faces = [face(0.801), face(0.799)]
+    lines, lowest = qa.face_summary(faces, 0, 96, 0.8, 0.65)
+    assert lines == ["lowest similarity 0.799: check the flagged faces",
+                     "face 1: 0.801 same person", "face 2: 0.799 check"]
+    assert lowest == 0.799
+    assert run(faces)["why"] == ["face 2 scored 0.799 (needs 0.80)"]
+    assert run(faces[:1])["state"] == "auto"
+    assert qa.score_text(0.6499, 0.8, 0.65) == "0.6499"
+    assert qa.score_text(0.001, 0.8, 0.65, 0.0) == "0.00"  # automatic approval is off
+
+
+def test_approval_has_its_own_threshold_even_for_a_green_face():
+    faces = [face(0.8249)]
+    lines, _ = qa.face_summary(faces, 0, 96, 0.8, 0.65, 0.825)
+    assert lines[-1] == "face 1: 0.8249 same person"
+    assert run(faces, auto=0.825)["why"] == ["face 1 scored 0.8249 (needs 0.825)"]
+    assert run([face(0.825)], auto=0.825)["head"] == ["auto-approved: every face scores 0.825 or more"]
+
+
+def test_even_tiny_differences_survive_display_and_export():
+    for s, label, state in [(0.7999999, "<0.80", "held"), (0.80, "0.80", "auto"), (0.8000001, ">0.80", "auto")]:
+        assert qa.score_text(s, 0.8, 0.65) == label
+        out = details([face(s)])
+        assert out["state"] == state
+        assert out["faces"][0]["score"] == out["lowest"] == s
 
 
 def test_a_missing_face_holds_even_when_the_rest_pass():
@@ -129,7 +157,7 @@ def test_details_of_a_held_photo_say_why_with_missing_and_added_faces():
     assert out["state"] == "held" and out["lowest"] == 0.0
     assert [(f["score"], f["verdict"]) for f in out["faces"]] == [(0.7, "check"), (None, qa.MISSING), (None, qa.ADDED)]
     assert out["faces_too_small"] == 1
-    assert out["held_because"] == ["a face is missing or added", "a face scores under 0.80",
+    assert out["held_because"] == ["a face is missing or added", "face 1 scored 0.70 (needs 0.80)",
                                    "1 face is too small to judge, so check by eye (or lower min_face)"]
 
 
@@ -152,12 +180,19 @@ def test_details_without_original_have_no_faces():
 
 
 @given(st.lists(FACE, max_size=6), st.integers(0, 2), st.floats(0.0, 1.0, allow_nan=False))
-def test_details_are_plain_json_with_three_decimal_scores(faces, small, threshold):
+def test_details_are_plain_json_and_round_without_crossing_a_threshold(faces, small, threshold):
     import json
     out = details(faces, small=small, auto=threshold)
     assert json.loads(json.dumps(out)) == out
-    for f in out["faces"]:
-        assert f["score"] is None or f["score"] == round(f["score"], 3)
+    assert out["auto_approve_faces"] == threshold
+    for f, source in zip(out["faces"], faces):
+        s = source["similarity"]
+        if s is None:
+            assert f["score"] is None
+            continue
+        assert f["score"] in (s, round(s, 3))
+        for limit in (qa.OK_ABOVE, qa.CHECK_ABOVE, threshold):
+            assert (f["score"] >= limit) == (s >= limit)
     assert out["state"] in ("auto", "held") and (out["state"] == "held") == bool(out["held_because"] or threshold == 0)
 
 
