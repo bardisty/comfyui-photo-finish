@@ -17,7 +17,7 @@ class PerspectiveCorrect(io.ComfyNode):
             node_id="PhotoFinishPerspectiveCorrect",
             display_name="Perspective Correct",
             search_aliases=["perspective", "corner pin", "keystone", "warp", "deskew", "rectify", "scan", "crop print", "photo finish"],
-            description="Straightens a photo shot at an angle. Drag the four handles onto the print's corners; the output is the print, flat and square-on, at full resolution. Auto aspect recovers the print's real proportions from the perspective and snaps to a standard print size when it's close. Connect it directly to a Load Image node so the editor can show the photo before you run. For scans, corners_mode can find the print's corners by itself, against a flat background or inside a card mount.",
+            description="Finds the print's corners when you run the workflow and straightens the photo at full resolution. Set corners_mode to manual to choose the crop with the four handles. Connect Load Image directly to see the photo before you run. Auto aspect estimates the print's proportions from perspective and snaps to a standard print size when close.",
             category=CATEGORY + "/restoration",
             inputs=[
                 io.Image.Input("image", tooltip="The photo to straighten. Connect Load Image directly to see it in the editor before you run; any other node shows it after one run."),
@@ -28,10 +28,10 @@ class PerspectiveCorrect(io.ComfyNode):
                                tooltip="auto (recover from perspective) solves for the print's true shape. A fixed size forces that ratio; orientation follows the corners."),
                 io.Float.Input("margin", default=0.0, min=0.0, max=0.2, step=0.005, advanced=True,
                                tooltip="Extra border to keep outside the corners, as a fraction of each side. Useful when the next node crops precisely."),
-                # last, so UI workflows saved before it keep their widget values in place, and optional, so API
-                # prompts saved before it still validate (execute treats a missing mode as manual)
-                io.Combo.Input("corners_mode", options=perspective.CORNERS_MODES, default="manual", optional=True,
-                               tooltip="manual uses the handles. auto: print finds a print's corners against a flat background, such as a flatbed scan; auto: photo inside mount finds the photo on a card mount (a cabinet card) instead of the card. Each image of a batch is found separately. When nothing is found clearly, the handles are used and the report says so. For flatbed scans, set aspect_ratio to auto (average edge lengths): a scan has no perspective to recover."),
+                # New nodes auto-detect. Keep this last among the widgets and optional so old workflows
+                # and API prompts without a mode still use manual corners (corner_pin.js and execute).
+                io.Combo.Input("corners_mode", options=perspective.CORNERS_MODES, default="auto: print", optional=True,
+                               tooltip="auto: print finds the print against a flat background or trims scan margins. auto: photo inside mount looks for the photo on a cabinet card. Both modes check each image separately and fall back to the handles if detection fails. Choose manual to always use the handles. For flatbed scans, set aspect_ratio to auto (average edge lengths)."),
                 io.Mask.Input("mask", optional=True,
                               tooltip="A mask drawn on the image (for example with the mask editor on Load Image), such as Color Only's repair_mask. It comes out of the mask output straightened with the image, so it still lines up."),
                 io.Mask.Input("mask_2", optional=True,

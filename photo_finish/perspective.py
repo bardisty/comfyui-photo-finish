@@ -141,7 +141,8 @@ def geometry(corners, W, H, aspect="auto (recover from perspective)", margin=0.0
     elif spec == "edges":
         ratio, method = w_edges / h_edges, "average edge lengths"
     else:
-        landscape = w_edges >= h_edges
+        # Python and JS hypot can round equal edge lengths differently. Break ties in landscape.
+        landscape = w_edges >= h_edges * (1 - 1e-12)
         ratio, method = (spec if landscape else 1 / spec), f"fixed {aspect}"
 
     # the output keeps the resolution, with as many pixels as the quad's longest edges span
@@ -307,8 +308,8 @@ def _fit_quad(region):
     return q, float((inside & region).sum()) / max(1.0, float((inside | region).sum()))
 
 
-def _refine(img, quad, bg, reach):
-    """Move each side of quad (pixels of img [H, W, 3]) onto the strongest step away from bg within reach pixels:
+def _refine(img, quad, backgrounds, reach):
+    """Move each side of quad (pixels of img [H, W, 3]) onto the strongest step away from its background:
     found at ANALYSIS px, the sides are off by a pixel there, several at full size. Each side then moves in as far as
     the edge bends inward along 95% of it, so a wavy or bowed print leaves no sliver of background along the crop.
     """
@@ -316,7 +317,10 @@ def _refine(img, quad, bg, reach):
     s = torch.arange(reach, -reach - 1e-9, -0.25, dtype=torch.float64)        # outside to inside
     t = torch.linspace(0.03, 0.97, 96, dtype=torch.float64)
     lines = []
-    for k in range(4):
+    for k, bg in enumerate(backgrounds):
+        if bg is None:  # keep the frame edge or the line fitted to a faint margin
+            lines.append(None)
+            continue
         a, b = torch.tensor(quad[k], dtype=torch.float64), torch.tensor(quad[(k + 1) % 4], dtype=torch.float64)
         u = (b - a) / (b - a).norm()
         out = torch.stack([u[1], -u[0]])
@@ -361,6 +365,93 @@ def _find(small, inset=0.0, mount=False):
     return q, fit, bg, None
 
 
+def _trim_side(gray, faint=False):
+    """Look inward from the top of a tightly scanned print. Return edge samples, background and support."""
+    h, w = gray.shape
+    cut = round(0.16 * w)  # skip corners, where the other margins cross this one
+    band = gray[:round(0.2 * h), cut:w - cut]
+    border = float(band[:2].median())
+    if 0.25 < border < 0.75 or (band[:2] - border).abs().median() > 0.04:
+        return None
+    if faint:
+        # Pale sky can differ from the paper by just a few gray levels. Average along the
+        # edge to suppress grain and require a continuous strip of light paper up to it.
+        if border < 0.85:
+            return None
+        band = F.avg_pool1d(band[:, None], 11, stride=1, padding=5, count_include_pad=False)[:, 0]
+
+    # First clear step out of the paper (or black rim), then its local peak. A scanner shadow
+    # can precede the actual edge by several pixels. Searching deeper picks up detail in the photo.
+    dark = border < 0.5
+    step = band[2:] - band[:-2] if dark else band[:-2] - band[2:]
+    diff = (band[:-2] - border).abs()
+    if faint:
+        ok, start = ((step > 0.012) & (diff.cummax(0).values < 0.04)).max(0)
+    else:
+        ok, start = ((step > 0.055) & (diff < 0.1)).max(0)
+    depth = torch.arange(len(step))[:, None]
+    peak = step.masked_fill((depth < start) | (depth > start + 6), -1).argmax(0)
+    if not dark and not faint:
+        # A thin black line between white paper and the picture has a second, opposite edge.
+        rim = (depth > peak) & (depth <= peak + 0.025 * min(h, w)) & (band[:-2] < 0.32) & (step < -0.12)
+        returns, inner = rim.max(0)
+        if (ok & returns).float().mean() >= 0.75:
+            ok, peak, dark = ok & returns, inner, True
+
+    x = torch.arange(len(peak)).double() + cut + 0.5
+    y = peak.double() + 1.5
+    # Estimate the tilt from the median depth in each half, ignoring scratches and stains.
+    left, right = ok & (x < w / 2), ok & (x >= w / 2)
+    if not left.any() or not right.any():
+        return None
+    slope = (y[right].median() - y[left].median()) / (x[right].median() - x[left].median())
+    offset = y - x * slope
+    good = ok & ((offset - offset[ok].median()).abs() <= 2)
+    support = float(good.float().mean())
+    if abs(slope) > 0.06 or support < (0.80 if faint else 0.70):
+        return None
+    pts = torch.stack([x[good], y[good]], 1)
+    if faint:
+        # Single-pixel gradients at full resolution are mostly grain here. Keep the averaged
+        # line and move half an analysis pixel inside it to allow for rounding.
+        pts[:, 1] += 0.5
+        return pts, None, support
+    return pts, torch.full((3,), 0.0 if dark else 1.0), support
+
+
+def _scan_trim(small):
+    """Fallback for near-full-frame scans where there is no single background ring."""
+    h, w, _ = small.shape
+    if min(w, h) < 32:
+        return None
+    gray = small.mean(-1)
+    frame = torch.tensor(FULL, dtype=torch.float64) * torch.tensor([w, h])
+    sides = [_trim_side(torch.rot90(gray, k)) for k in range(4)]
+    lines, backgrounds, scores = [], [], []
+    for k, side in enumerate(sides):
+        a, b = frame[k], frame[(k + 1) % 4]
+        # Only a clear edge on an adjacent side can corroborate a faint one.
+        if side is None and (sides[k - 1] or sides[(k + 1) % 4]):
+            side = _trim_side(torch.rot90(gray, k), faint=True)
+        if side is None:
+            lines.append((a, b - a))
+            backgrounds.append(None)
+            continue
+        pts, bg, score = side
+        along = (b - a) / (b - a).norm()
+        inward = torch.stack([-along[1], along[0]])
+        lines.append(_line(a + pts[:, :1] * along + pts[:, 1:] * inward))
+        backgrounds.append(bg)
+        scores.append(score)
+    if len(scores) < 2:
+        return None
+    q = _corners(lines)
+    # A line meeting the frame at zero can intersect a few ulps outside it.
+    if q is None or any(not (-1e-6 <= x <= w + 1e-6 and -1e-6 <= y <= h + 1e-6) for x, y in q):
+        return None
+    return q, sum(scores) / len(scores), backgrounds
+
+
 def find_print(img, inside_mount=False):
     """Corners of the print in img [H, W, 3]: {"corners": normalized TL TR BR BL or None, "confidence", "reason"}.
 
@@ -375,31 +466,38 @@ def find_print(img, inside_mount=False):
     h, w, _ = small.shape
     reach = 1.5 * max(H / h, W / w) + 2
     q, fit, bg, why = _find(small)
-    card = None
-    if q is not None:
-        card = _refine(img, [[x * W / w, y * H / h] for x, y in q], bg, reach)
-        card = [[x / W, y / H] for x, y in card]
-    if not inside_mount:
-        if card is None:
-            return {"corners": None, "confidence": fit, "reason": why}
-        return {"corners": _rounded(card), "confidence": fit, "reason": "print found"}
-
-    rect, _ = warp(small, card or FULL, "auto (average edge lengths)")
-    q, inner_fit, bg, inner_why = _find(rect, 0.02, mount=card is not None)
+    search_card = inside_mount and q is not None
+    reason = "print found"
+    if inside_mount and q is None:  # no separate card, try the frame itself as the mount
+        q, fit, bg, why = _find(small, 0.02)
+        reason = "photo found inside the mount (the frame is the card)"
+        why = f"no card or photo found: {why}"
+    backgrounds = [bg] * 4
     if q is None:
-        if card is None:
-            return {"corners": None, "confidence": inner_fit, "reason": f"no card or photo found: {inner_why}"}
+        trim = _scan_trim(small)
+        if trim is None:
+            return {"corners": None, "confidence": fit, "reason": why}
+        q, fit, backgrounds = trim
+        reason = "print found along the scan margins"
+    card = _refine(img, [[x * W / w, y * H / h] for x, y in q], backgrounds, reach)
+    card = [[x / W, y / H] for x, y in card]
+    if not search_card:
+        return {"corners": _rounded(card), "confidence": fit, "reason": reason}
+
+    rect, _ = warp(small, card, "auto (average edge lengths)")
+    q, inner_fit, bg, inner_why = _find(rect, 0.02, mount=True)
+    if q is None:
         return {"corners": _rounded(card), "confidence": fit,
                 "reason": f"card found, but no photo inside it ({inner_why}), used the card's corners"}
     rh, rw, _ = rect.shape
-    Hm = homography(FULL, card or FULL)
+    Hm = homography(FULL, card)
     q = [Hm @ torch.tensor([x / rw, y / rh, 1.0], dtype=torch.float64) for x, y in q]
     q = [[float(p[0] / p[2]) * W, float(p[1] / p[2]) * H] for p in q]
     if not is_convex(q):
         return {"corners": None, "confidence": 0.0, "reason": "no card or photo found: the outline folds over"}
-    photo = _refine(img, q, bg, reach)
+    photo = _refine(img, q, [bg] * 4, reach)
     return {"corners": _rounded([[x / W, y / H] for x, y in photo]), "confidence": inner_fit,
-            "reason": "photo found inside the mount" + ("" if card else " (the frame is the card)")}
+            "reason": "photo found inside the mount"}
 
 
 def source_file(prompt, node_id):
