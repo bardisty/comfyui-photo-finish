@@ -501,21 +501,26 @@ def test_protection_applies_once_when_a_face_is_taken_whole():
     assert torch.allclose(mask[8:20, 8:20], kept[8:20, 8:20], atol=1e-5)   # 0.6 in both, not 0.36 once a face is lost
 
 
-def test_a_face_taken_whole_can_tip_its_damaged_neighbor_over_as_before():
-    # faces are judged in order, each on the mask with the earlier lost faces' ellipses in it (as in 0.3.1)
+def test_a_whole_face_repair_does_not_decide_its_neighbors_repair():
     h, w = 128, 160
     original = bw_photo(h, w, 5)
     colorized = tint(original, 0.02, 0.02)
     a = {"box": (20.0, 40.0, 60.0, 80.0), "eyes": ((32.0, 55.0), (48.0, 55.0)), "score": 1.0}
     b = {"box": (62.0, 40.0, 102.0, 80.0), "eyes": ((74.0, 55.0), (90.0, 55.0)), "score": 1.0}
     near_half_of_b = rect(h, w, 40, 84, 80, 102)               # under half of b's box, on the side away from a
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(faceid, "detect", lambda img, **kw: [a, b])
-        _, _, info = T.color_only(original, colorized, remove_damage=1.0, repair_mask=near_half_of_b)
-        assert info["faces_taken_whole"] == 0
-        _, _, info = T.color_only(original, colorized, remove_damage=1.0,
-                                  repair_mask=torch.maximum(near_half_of_b, rect(h, w, 40, 20, 80, 60)))
-        assert info["faces_taken_whole"] == 2                    # a's ellipse reaches into b, so b goes too
+    repair = torch.maximum(near_half_of_b, rect(h, w, 40, 20, 80, 60))
+
+    def run(faces):
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(faceid, "detect", lambda img, **kw: faces)
+            return T.color_only(original, colorized, remove_damage=1.0, repair_mask=repair)
+
+    out, mask, info = run([a, b])
+    reverse, other_mask, other_info = run([b, a])
+    assert info["faces_taken_whole"] == other_info["faces_taken_whole"] == 1
+    assert mask[60, 40] == 1 and mask[60, 80] == 0
+    assert torch.equal(mask, other_mask)
+    assert torch.equal(out, reverse)
 
 
 def test_a_protect_mask_over_every_padded_side_cancels_the_fade_and_says_so():

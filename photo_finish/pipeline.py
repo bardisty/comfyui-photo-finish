@@ -76,7 +76,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 io.String.Input("output_folder", default="photo_finish", optional=True,
                                 tooltip="Where only looks for saved results: Output Names' folder, inside ComfyUI's output folder. Connect photo_name to Output Names so the names match, and the image too: a file name with no letters or digits, such as 写真.jpg, is named from the image."),
             ],
-            outputs=[io.Image.Output(), io.String.Output(display_name="photo_name", tooltip="The file name without its extension, for Output Names."),
+            outputs=[io.Image.Output(), io.String.Output(display_name="photo_name", tooltip="The file name without its extension, for Output Names. A suffix keeps photos that would share an output folder separate."),
                      io.String.Output(display_name="notes", tooltip="The text file with the same name, or empty."),
                      io.String.Output(display_name="report"),
                      io.Image.Output(display_name="held_take", tooltip="With only on held for review: the newest result QA Gate held back (_2_review), for QA Gate's image, so nothing is sampled again. Otherwise nothing runs from it.")],
@@ -92,10 +92,10 @@ class LoadPhotoFromFolder(io.ComfyNode):
         path = path if os.path.isabs(path) else os.path.join(base, path)
         if not os.path.isdir(path):
             raise FileNotFoundError(f"Load Photo From Folder: no folder at {path}")
-        names = sorted((n for n in os.listdir(path) if n.lower().endswith(cls.EXTENSIONS)), key=str.lower)
+        names = sorted((n for n in os.listdir(path) if n.lower().endswith(cls.EXTENSIONS)), key=lambda n: (n.lower(), n))
         if not names:
             raise FileNotFoundError(f"Load Photo From Folder: no photos in {path}")
-        return path, names
+        return path, names, delivery.batch_photo_names(tuple(names))
 
     @staticmethod
     def _read(f):
@@ -111,12 +111,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
         return torch.from_numpy(a)[None]
 
     @classmethod
-    def _saved(cls, path, names, index, output_folder):
+    def _saved(cls, f, photo_name, output_folder):
         import folder_paths
 
         root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
-        stem = os.path.splitext(names[index])[0]
-        pid = delivery.photo_slug(stem) or photo_id(stem, cls._read(os.path.join(path, names[index])))
+        pid = delivery.photo_slug(photo_name) or photo_id(photo_name, cls._read(f))
         photo_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"), pid)
         return f"{root}/{pid}", photo_dir, delivery.saved_results(photo_dir, pid)
 
@@ -125,14 +124,14 @@ class LoadPhotoFromFolder(io.ComfyNode):
         # ComfyUI passes this only the inputs set on the node: output_folder is missing when it comes through a link, as
         # from example 07's and 10's "Change: batch output folder", or from an API prompt saved before it existed
         try:
-            path, names = cls._files(folder)
+            path, names, photo_names = cls._files(folder)
         except FileNotFoundError:
             return f"{folder}|{index}|missing"
         if index >= len(names):
             return f"{folder}|{index}|done"
         f = os.path.join(path, names[index])
         notes = os.path.splitext(f)[0] + ".txt"
-        key = f"{f}|{os.path.getmtime(f)}|{os.path.getmtime(notes) if os.path.isfile(notes) else ''}"
+        key = f"{f}|{photo_names[index]}|{os.path.getmtime(f)}|{os.path.getmtime(notes) if os.path.isfile(notes) else ''}"
         if only == "every photo":
             return key
         if only == "not finished":
@@ -143,7 +142,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
         if output_folder is None:   # can't see the saved results, so always run: it only reads the held take from disk
             return float("nan")
         try:   # a new held take or an approval re-runs it, so the cache never serves an older take or a finished photo
-            where, photo_dir, saved = cls._saved(path, names, index, output_folder)
+            where, photo_dir, saved = cls._saved(f, photo_names[index], output_folder)
         except ValueError:
             return f"{key}|{only}|{output_folder}"
         return "|".join([key, only, where] + [f"{n}:{os.path.getmtime(os.path.join(photo_dir, n))}"
@@ -153,18 +152,17 @@ class LoadPhotoFromFolder(io.ComfyNode):
     def execute(cls, folder, index, only="every photo", output_folder="photo_finish") -> io.NodeOutput:
         from comfy_execution.graph_utils import ExecutionBlocker
 
-        path, names = cls._files(folder)
+        path, names, photo_names = cls._files(folder)
         if index >= len(names):
             done = "the only photo is done" if len(names) == 1 else f"all {len(names)} photos are done (they're 0 to {len(names) - 1})"
             raise ValueError(f"Load Photo From Folder: {done}, and index is {index}. Set index back to 0 to start again.")
         head, stem = f"photo {index + 1} of {len(names)}: {names[index]}", os.path.splitext(names[index])[0]
+        f, photo_name = os.path.join(path, names[index]), photo_names[index]
         held, lines = ExecutionBlocker(None), []
+        if photo_name != stem:
+            lines.append(f"using {photo_name} to keep this photo's results separate")
         if only != "every photo":
-            where, photo_dir, saved = cls._saved(path, names, index, output_folder)
-            pid = where.rsplit("/", 1)[1]
-            twins = [n for n in names if n != names[index] and delivery.photo_slug(os.path.splitext(n)[0]) == pid]
-            if twins:
-                lines.append(f"{', '.join(twins)} also saves to {where}/: rename one, or whichever finishes first counts for both")
+            where, photo_dir, saved = cls._saved(f, photo_name, output_folder)
             skip = delivery.batch_skip(only, saved)
             if skip:
                 found = saved["after"] or saved["review"]
@@ -180,13 +178,13 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 held = cls._read(os.path.join(photo_dir, saved["review"][-1]))
                 n = len(saved["review"])
                 lines.insert(0, f"held take: {where}/{saved['review'][-1]}" + (f" (the newest of {n})" if n > 1 else ""))
-        image = cls._read(os.path.join(path, names[index]))
+        image = cls._read(f)
         notes_path = os.path.join(path, stem + ".txt")
         notes = open(notes_path, encoding="utf-8-sig", errors="replace").read().strip() if os.path.isfile(notes_path) else ""
         lines = [f"{head} ({image.shape[2]}x{image.shape[1]})",
                  f"notes: {stem}.txt" if notes else "no notes file"] + lines
         rep_text = _report(cls, lines)
-        return io.NodeOutput(image, stem, notes, rep_text, held, ui=_ui(rep_text))
+        return io.NodeOutput(image, photo_name, notes, rep_text, held, ui=_ui(rep_text))
 
 
 def _preview_ref(image, cls, long_side=2560, size=None):
@@ -306,10 +304,11 @@ class QAGate(io.ComfyNode):
                                           image[0, ..., :3].to(device, torch.float32), min_face)
             H, W = image.shape[1:3]
             info["faces"] = [{"box": [f["box"][0] / W, f["box"][1] / H, f["box"][2] / W, f["box"][3] / H],
-                              "s": f["similarity"], "note": f["note"]} for f in faces]
-            lines, lowest = qa.face_summary(faces, small, min_face, ok_above, check_above)
+                              "s": f["similarity"], "note": f["note"],
+                              "label": qa.score_text(f["similarity"], ok_above, check_above, auto_approve_faces)} for f in faces]
+            lines, lowest = qa.face_summary(faces, small, min_face, ok_above, check_above, auto_approve_faces)
             lines += _shape_note(original, image)
-        d = qa.gate(key, approval, override, auto_approve_faces, faces, small, lowest)
+        d = qa.gate(key, approval, override, auto_approve_faces, faces, small, lowest, ok_above, check_above)
         # sent while held too, like take, so a batch can keep it beside the held result
         details = json.dumps(qa.details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override,
                                         (image.shape[2], image.shape[1])), ensure_ascii=False)

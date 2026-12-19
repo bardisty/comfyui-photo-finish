@@ -233,7 +233,7 @@ The `details` output records what the result took from the restoration, such as 
 <details>
 <summary>Repair a missed scratch or protect original detail</summary>
 
-The detector requires stronger evidence near eyes to protect catchlights. When most of a face is missing, it takes the whole face from the restoration. Paint masks on the image connected to `original` to refine the result.
+The detector requires stronger evidence near eyes to protect catchlights. When most of a face is missing, it takes the whole face from the restoration. It checks each face before expanding any repairs, so a nearby repair can't trigger a whole-face replacement. Paint masks on the image connected to `original` to refine the result.
 
 | Mask | Where to paint |
 | --- | --- |
@@ -280,6 +280,8 @@ Connect the cropped scan to `original` and the finished photo to `result`. The n
 
 Adjust `ok_above` and `check_above` to move the thresholds. The default `min_face` is 96 pixels in the original. Harmless changes such as JPEG compression scored `0.82` to `1.0` in testing.
 
+Face Identity Check and QA Gate compare the full scores. Labels show extra digits near a threshold so you can tell `0.799` from `0.801`. A label like `<0.80` means the score falls just below the threshold even though it rounds to `0.80`.
+
 **Read the report alongside the score.** A missing or newly added face sets `lowest_similarity` to `0`. With nothing to judge it returns `1`. [QA Gate](#qa-gate) still holds unscored photos in an automatic batch.
 
 #### Face model downloads
@@ -298,7 +300,7 @@ Adjust `ok_above` and `check_above` to move the thresholds. The default `min_fac
 
 Load one photo per run, in alphabetical order. The loader increments `index` after each run. Queue one run per file. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
 
-To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Examples 07 and 10 feed both from one string node, so they can't drift apart. Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image supplies the name.
+To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Examples 07 and 10 feed both from one string node, so they can't drift apart. Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image normally supplies the name.
 
 | `only` | Which photos run |
 | --- | --- |
@@ -306,7 +308,11 @@ To resume a batch or review held photos, set `output_folder` to the `folder` use
 | `not finished` | Photos with neither `<photo>_2_after` nor `<photo>_2_review`. Reset `index` to `0` and queue the full count to resume [example 07](examples.md#07-restore-a-shoebox-of-photos). |
 | `held for review` | Photos with `<photo>_2_review` and no `<photo>_2_after`. Connect `held_take` to QA Gate's `image` to review the newest take without sampling again, as in [example 10](examples.md#10-approve-held-photos-from-a-batch). |
 
-The index counts every photo, including skipped files, so the count stays stable as other photos finish. The report explains skips, for example `photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`. Names that differ only in case or punctuation can share a results folder. The report warns about collisions such as `Family.jpg` and `family.png`.
+The index counts every photo, including skipped files, so the count stays stable as other photos finish. The report explains skips, for example `photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`.
+
+When two filenames would share an output folder, such as `Family.jpg` and `family.png`, the loader adds a short suffix to each `photo_name` and shows it in the report. It does the same when several names have no usable letters or digits. The suffix comes from the full filename, so changing the order of the batch keeps each photo paired with its results. Notes still use the original filename.
+
+The loader leaves old results in the shared folder and ignores them while the names conflict. Run those photos again to save separate results. Keep the same input files together when resuming a batch. Adding or removing a conflicting filename can change which folders the loader checks.
 
 <details>
 <summary>Why a finished photo can run again</summary>
@@ -361,7 +367,7 @@ The workflow saves your **New seed on** selection. **Auto** picks the nearest up
 Connect `original` and set `auto_approve_faces` to a minimum score. The default `0` always asks. [Example 07](examples.md#07-restore-a-shoebox-of-photos) uses `0.80`.
 
 - The gate approves when at least one face can be judged, all faces meet the threshold and none is missing, added or too small.
-- Otherwise `held` is true, including when no faces are detected. Connect it to [Run If](#run-if)'s `condition` and route `take` through `value` to save a review copy.
+- Otherwise `held` is true, including when no faces are detected. If a score falls short, the report identifies the lowest-scoring face and shows the score it needed. Connect `held` to [Run If](#run-if)'s `condition` and route `take` through `value` to save a review copy.
 - `ok_above` and `check_above` set the green, yellow and red boundaries at `0.80` and `0.65` by default. Match them to [Face Identity Check](#face-identity-check) if you change its settings. These colors are independent of automatic approval.
 
 <details>
@@ -382,7 +388,7 @@ The gate emits `qa` even when a photo is held. You can save it with the held tak
 | --- | --- |
 | `state` | `approved` by hand, `auto` by threshold, `override` for a loaded image or `held` for review. |
 | `auto_approve_faces`, `ok_above`, `check_above`, `min_face` | Approval, display and size thresholds for this run. |
-| `faces` | Each face's `score` to three decimals, `verdict` and `box` as fractions of width and height. A missing or added face has a `null` score. |
+| `faces` | Each face's `score` (three decimals, with extra precision near thresholds), `verdict` and `box` as fractions of width and height. A missing or added face has a `null` score. |
 | `lowest` | Lowest score, `0` for a missing or added face, or `null` when none was judged. |
 | `held_because` | Reasons for holding a photo. Empty after approval or when `auto_approve_faces` is `0`. |
 
