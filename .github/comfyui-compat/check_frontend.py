@@ -191,6 +191,32 @@ class Run:
         if results != expected:
             self.fail(mode, f"Perspective Correct modes {results}, expected {expected}")
 
+    def check_detected_corners(self, page, mode):
+        # Load Image may display a 1024 px thumbnail. The editor still needs to match
+        # the run's full-size image and draw the detected outline on the source.
+        prompt = {
+            "1": {"class_type": "LoadImage", "inputs": {"image": "albuquerque_pennies_1974.jpg"}},
+            "2": {"class_type": "PhotoFinishPerspectiveCorrect",
+                  "inputs": {"image": ["1", 0], "corners": "", "aspect_ratio": "auto (average edge lengths)",
+                             "margin": 0, "corners_mode": "auto: print"}},
+            "3": {"class_type": "PreviewImage", "inputs": {"images": ["2", 0]}},
+        }
+        page.evaluate("async p => await window.app.loadApiJson(p, 'auto-corners')", prompt)
+        hint_matches = """prefix => {
+          const node = window.app.rootGraph.getNodeById(2);
+          const editor = node.widgets.find(w => w.name === "corners").element;
+          return editor.querySelector("span")?.textContent.startsWith(prefix);
+        }"""
+        page.wait_for_function(hint_matches, arg="Auto corners:", timeout=15000)
+        entry = self.queue_current(page, mode, "auto-corners", 120)
+        if not entry:
+            return
+        detected = entry["outputs"]["2"]["corner_pin_detected"][0]
+        if not detected["corners"]:
+            self.fail(mode, "Perspective Correct found no corners on the sample slide")
+            return
+        page.wait_for_function(hint_matches, arg="Orange:", timeout=15000)
+
     def check_examples_load(self, page, mode):
         prefix = self.cfg.get("node_prefix", "\0")
         for wf in sorted((self.pack / self.cfg.get("examples_dir", "examples")).glob("*.json")):
@@ -336,7 +362,7 @@ class Run:
                 except Exception as e:  # noqa: BLE001
                     self.fail(mode, f"ComfyUI did not finish loading in the browser: {e}")
                     continue
-                for step in (self.check_extensions, self.check_nodes, self.check_corner_modes,
+                for step in (self.check_extensions, self.check_nodes, self.check_corner_modes, self.check_detected_corners,
                              self.check_examples_load, self.run_graphs):
                     try:
                         step(page, mode)

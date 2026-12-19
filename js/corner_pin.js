@@ -215,12 +215,16 @@ function runSourceUrl(node) {
 function sourceUrl(node) {
   const src = sourceNode(node);
   if (!src) return null;
-  if (src.imgs?.[0]?.src) return src.imgs[0].src;
-  const out = app.nodeOutputs?.[String(src.id)]?.images?.[0];
-  if (out) {
-    return api.apiURL(`/view?filename=${encodeURIComponent(out.filename)}&type=${out.type}&subfolder=${encodeURIComponent(out.subfolder ?? "")}`);
-  }
+  // Load Image can show a 1024 px thumbnail in imgs. The editor needs the selected file
+  // at its original size both to match the detected corners and to render the preview.
   const w = fileWidget(src);
+  if (src.type !== "LoadImage" || !w) {
+    if (src.imgs?.[0]?.src) return src.imgs[0].src;
+    const out = app.nodeOutputs?.[String(src.id)]?.images?.[0];
+    if (out) {
+      return api.apiURL(`/view?filename=${encodeURIComponent(out.filename)}&type=${out.type}&subfolder=${encodeURIComponent(out.subfolder ?? "")}`);
+    }
+  }
   if (w) {
     let name = w.value.replace(/\s*\[(input|output|temp)\]$/, "");
     const type = (w.value.match(/\[(input|output|temp)\]$/) ?? [, "input"])[1];
