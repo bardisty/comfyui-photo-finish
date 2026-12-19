@@ -242,6 +242,23 @@
       "name": "margin"
      },
      "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "corners_mode",
+     "locked": null,
+     "name": "corners_mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "corners_mode"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -288,12 +305,14 @@
    "widgets_values": [
     "[[0.0587,0.1465],[0.8567,0.164],[0.77,0.883],[0.132,0.897]]",
     "auto (recover from perspective)",
-    0
+    0,
+    "manual"
    ],
    "widgets_values_named": {
     "corners": "[[0.0587,0.1465],[0.8567,0.164],[0.77,0.883],[0.132,0.897]]",
     "aspect_ratio": "auto (recover from perspective)",
-    "margin": 0
+    "margin": 0,
+    "corners_mode": "manual"
    },
    "color": "#223544",
    "bgcolor": "#2c4557",

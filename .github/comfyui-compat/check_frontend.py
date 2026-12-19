@@ -155,6 +155,42 @@ class Run:
                 self.fail(mode, f"{r['type']}: {p}")
         print(f"[{mode}] {len(result)} nodes added and given a report")
 
+    def check_corner_modes(self, page, mode):
+        # A new node starts in auto. A workflow or API prompt saved before corners_mode
+        # existed must still use its handles, including when opened and saved again.
+        results = page.evaluate(
+            """async () => {
+              const type = "PhotoFinishPerspectiveCorrect";
+              const {app, LiteGraph} = window;
+              const read = node => node.widgets.find(w => w.name === "corners_mode")?.value;
+              const current = () => read(app.rootGraph.nodes.find(n => n.type === type));
+              app.rootGraph.clear();
+              const node = LiteGraph.createNode(type);
+              app.rootGraph.add(node);
+              const results = {created: read(node)};
+              const workflow = structuredClone(app.rootGraph.serialize());
+              const saved = workflow.nodes.find(n => n.type === type);
+              await app.loadGraphData(structuredClone(workflow), true, true, "saved-auto");
+              results.saved = current();
+              saved.inputs = saved.inputs.filter(i => i.name !== "corners_mode");
+              saved.widgets_values.length = 3;
+              if (saved.widgets_values_named) delete saved.widgets_values_named.corners_mode;
+              await app.loadGraphData(workflow, true, true, "legacy-corners");
+              results.legacy = current();
+              const inputs = {corners: "", aspect_ratio: "auto (average edge lengths)", margin: 0};
+              await app.loadApiJson({"1": {class_type: type, inputs}}, "legacy-api");
+              results.api = current();
+              inputs.corners_mode = "auto: photo inside mount";
+              await app.loadApiJson({"1": {class_type: type, inputs}}, "explicit-api");
+              results.mount = current();
+              results.afterLoad = read(LiteGraph.createNode(type));
+              return results;
+            }""")
+        expected = {"created": "auto: print", "saved": "auto: print", "legacy": "manual",
+                    "api": "manual", "mount": "auto: photo inside mount", "afterLoad": "auto: print"}
+        if results != expected:
+            self.fail(mode, f"Perspective Correct modes {results}, expected {expected}")
+
     def check_examples_load(self, page, mode):
         prefix = self.cfg.get("node_prefix", "\0")
         for wf in sorted((self.pack / self.cfg.get("examples_dir", "examples")).glob("*.json")):
@@ -300,7 +336,8 @@ class Run:
                 except Exception as e:  # noqa: BLE001
                     self.fail(mode, f"ComfyUI did not finish loading in the browser: {e}")
                     continue
-                for step in (self.check_extensions, self.check_nodes, self.check_examples_load, self.run_graphs):
+                for step in (self.check_extensions, self.check_nodes, self.check_corner_modes,
+                             self.check_examples_load, self.run_graphs):
                     try:
                         step(page, mode)
                     except Exception as e:  # noqa: BLE001

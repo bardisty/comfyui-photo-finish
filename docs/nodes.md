@@ -98,7 +98,9 @@ Add grain mainly in the midtones. The node measures fine noise in the flattest a
 
 ### Perspective Correct
 
-Connect **Load Image** directly to preview the print and drag the four handles before running. With another input node, run once to see the photo. **Reset** returns the handles to the full frame.
+New nodes use `auto: print` and find the corners when you run the workflow. Saved workflows keep their selected mode. Older workflows and API prompts that omit `corners_mode` use `manual`.
+
+Connect **Load Image** directly to see the photo before running. With another input node, run once to see it. To choose the crop yourself, switch to `manual` and drag the four handles. **Reset** returns the handles to the full frame.
 
 The handles stay where they are when Load Image picks another photo, so a re-scan with the same framing keeps its corners. In `manual` mode, an amber line under the editor says when the corners were set on a different file. It goes when you drag a handle or press **Reset**. A workflow saved with 0.4.1 or earlier has no record of the file, so the line can only appear once you've dragged a handle, moved one with the arrow keys or pressed **Reset** on the photo the corners belong to.
 
@@ -108,8 +110,8 @@ The handles stay where they are when Load Image picks another photo, so a re-sca
 
 | `corners_mode` | When to use it | How to set up the crop |
 | --- | --- | --- |
-| `manual` (default) | [Framed phone photos](examples.md#04-straighten-a-phone-photo-of-a-framed-print) or prints whose borders you want to keep | Put the handles on the corners you want. A wall and frame rarely give a flat background. |
-| `auto: print` | A loose print on a scanner lid or plain table | Keep a flat background visible all around. A plain margin matching the frame edge counts as background and can be cropped away. |
+| `manual` | [Framed phone photos](examples.md#04-straighten-a-phone-photo-of-a-framed-print) or prints whose borders you want to keep | Put the handles on the corners you want. A wall and frame rarely give a flat background. |
+| `auto: print` (default) | A loose print on a scanner lid or plain table, or a scan with white trim | For angled prints, keep a flat background visible all around. For tightly cropped scans, the node can remove thin or stained margins even when only two sides have trim. |
 | `auto: photo inside mount` | [Cabinet cards](examples.md#02-restore-and-colorize-a-cabinet-card) | Finds the card first, then the photo against its mount. On an already cropped card, the full frame counts as the card. If the photo is unclear, the crop uses the card corners. |
 
 **For a phone shot**, leave `aspect_ratio` on `auto (recover from perspective)`. It estimates the original proportions and snaps to `1:1`, `5:4`, `4:3`, `7:5`, `3.5x5` or `3:2` within 2.5%. A fixed ratio follows the orientation of the corners.
@@ -120,6 +122,8 @@ The handles stay where they are when Load Image picks another photo, so a re-sca
 <summary>Detected corners, fallback behavior and batch sizes</summary>
 
 On every run, the node reads the background color at the frame border for each image, outlines the region that differs and fits the four sides at full resolution. It crops just inside the edges so small waves in the paper don't leave strips of background.
+
+If neither a print nor a card stands out against a uniform background, both auto modes check each side of the scan separately. The node needs at least two straight edges. A clear edge on one side lets it pick up a fainter one on an adjacent side, such as white trim against a pale sky. It keeps the full extent of any side without a detected edge. The report says `print found along the scan margins`.
 
 After the run, orange handles marked *detected* show the crop above the straightened preview. Detection leaves your saved handles editable and unchanged. The next photo gets its own detection.
 

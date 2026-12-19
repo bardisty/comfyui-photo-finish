@@ -145,7 +145,8 @@ function outputGeometry(corners, W, H, aspectLabel, aspectLabels, margin) {
   } else if (spec === "edges") {
     ratio = wEdges / hEdges;
   } else {
-    ratio = wEdges >= hEdges ? spec : 1 / spec;
+    // Match geometry() even when Math.hypot rounds equal edge lengths differently.
+    ratio = wEdges >= hEdges * (1 - 1e-12) ? spec : 1 / spec;
   }
   const area = Math.max(dist(tl, tr), dist(bl, br)) * Math.max(dist(tl, bl), dist(tr, br));
   const w = Math.max(8, pyRound(Math.sqrt(area * ratio) * (1 + 2 * margin)));
@@ -680,14 +681,35 @@ function createEditor(node, inputName) {
   return widget;
 }
 
+// API JSON imports create fresh nodes and then apply only the supplied inputs, without
+// calling onConfigure. Start those nodes in manual mode until an explicit mode arrives.
+let loadingGraph = false;
+function useManualCorners(node) {
+  const mode = node.widgets?.find((w) => w.name === "corners_mode");
+  if (mode) mode.value = "manual";
+}
+
 app.registerExtension({
   name: "PhotoFinish.CornerPin",
+  beforeLoadGraph() { loadingGraph = true; },
+  afterLoadGraph() { loadingGraph = false; },
+  onGraphLoadError() { loadingGraph = false; },
   // The server declares corners as a plain string, so a page without this script still shows the corners as text,
   // with every widget in its slot. With the script, the string becomes the draggable editor.
   beforeRegisterNodeDef(nodeType, nodeData) {
     if (nodeData?.name !== NODE) return;
     const spec = nodeData.input?.required?.corners;
     if (spec) spec[0] = "PHOTOFINISH_CORNER_PIN";
+    // Older workflows and pasted nodes saved just corners, aspect_ratio and margin.
+    const onConfigure = nodeType.prototype.onConfigure;
+    nodeType.prototype.onConfigure = function (data) {
+      const result = onConfigure?.apply(this, arguments);
+      const values = data?.widgets_values;
+      const mode = data?.widgets_values_named?.corners_mode
+        ?? (Array.isArray(values) ? values[3] : values?.corners_mode);
+      if (mode == null) useManualCorners(this);
+      return result;
+    };
   },
   getCustomWidgets() {
     return {
@@ -698,6 +720,7 @@ app.registerExtension({
   },
   nodeCreated(node) {
     if (node.constructor?.comfyClass !== NODE) return;
+    if (loadingGraph) useManualCorners(node);
     // tall enough for the four output rows, the editor and the straightened preview under it, so the preview arriving
     // doesn't squash the editor
     const [w, h] = node.size;

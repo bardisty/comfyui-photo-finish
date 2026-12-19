@@ -80,6 +80,17 @@ def test_preview_size_matches_the_server(js, corners, W, H, aspect, margin):
     assert got["quad"] == quad
 
 
+@pytest.mark.parametrize("W,H", [(2323, 4265), (2322, 4267)])
+def test_equal_average_edges_choose_landscape_in_both_runtimes(js, W, H):
+    # A symmetric kite. The two sizes used to round toward portrait in Bun and Python respectively.
+    corners = [[0.9, 0.0], [0.9, 0.9], [1.0, 0.7], [0.8, 0.7]]
+    aspect = "5:4 (4x5, 8x10)"
+    got = js(op="geometry", corners=corners, W=W, H=H, aspect=aspect, labels=list(P.ASPECTS), margin=0)
+    _, w, h, *_ = P.geometry(P.order_corners(corners), W, H, aspect)
+    assert w > h
+    assert (got["w"], got["h"]) == (w, h)
+
+
 JSONISH = st.recursive(st.none() | st.booleans() | st.integers() | st.floats() | st.text(max_size=3),
                        lambda inner: st.lists(inner, max_size=5), max_leaves=12)
 

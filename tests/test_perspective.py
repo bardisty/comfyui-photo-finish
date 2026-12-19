@@ -245,6 +245,54 @@ def test_find_print_keeps_a_bowed_edge_inside_the_crop():
         assert abs(cy * 600 - 82) < 0.5
 
 
+@pytest.mark.parametrize("inside_mount", [False, True])
+@pytest.mark.parametrize("stained", [False, True], ids=["thin cream trim", "stained white trim"])
+def test_find_print_with_an_unreliable_background_ring(inside_mount, stained):
+    W, H = 600, 800
+    if stained:
+        quad = [[35, 40], [565, 44], [566, 760], [34, 758]]
+        img = scene(W, H, quad, [0.97] * 3)
+        img[:48, 240:274] *= 0.8  # a stain connects the photo to the edge of the scan
+    else:
+        quad = [[19, 15], [595, 14], [593, 790], [18, 791]]
+        img = scene(W, H, quad, [0.96, 0.91, 0.82])
+    found = P.find_print(img, inside_mount)
+    assert found["corners"] is not None, found["reason"]
+    assert corner_error(found["corners"], quad, W, H) < 1.5
+
+
+@pytest.mark.parametrize("inside_mount", [False, True])
+def test_find_print_with_pale_sky_against_white_trim(inside_mount):
+    W, H = 640, 420
+    img = torch.full((H, W, 3), 0.96)
+    img[120:, 40:] = texture(H - 120, W - 40, 4, 0.15, 0.65)
+    # Only the left and top margins remain. The sky fades toward the right.
+    x = torch.arange(W - 40)
+    sky = torch.arange(120)[:, None] >= 36 - x / 240
+    img[:120, 40:] -= (sky * (0.04 - 0.026 * x / (W - 40)))[..., None]
+    img += 0.008 * torch.randn(img.shape, generator=torch.Generator().manual_seed(2))
+    found = P.find_print(img, inside_mount)
+    assert found["corners"] is not None, found["reason"]
+    assert corner_error(found["corners"], [[40, 36], [W, 34], [W, H], [40, H]], W, H) < 1.5
+
+
+@pytest.mark.parametrize("inside_mount", [False, True])
+@pytest.mark.parametrize("turns", range(4))
+def test_find_print_keeps_unbordered_sides_and_skips_a_dark_rim(inside_mount, turns):
+    W, H = 420, 600
+    img = torch.full((H, W, 3), 0.12)
+    img[:76] = 0.97
+    img[82:, :W - 7] = texture(H - 82, W - 7, 17, 0.45, 0.85)
+    img[:76, 96] = 0.5  # hair on the scanner
+    found = P.find_print(torch.rot90(img, turns), inside_mount)
+    assert found["corners"] is not None, found["reason"]
+    quad = [[0, 82], [W - 7, 82], [W - 7, H], [0, H]]
+    for _ in range(turns):
+        quad = P.order_corners([[y, W - x] for x, y in quad])
+        W, H = H, W
+    assert corner_error(found["corners"], quad, W, H) < 1.0
+
+
 @given(st.floats(-0.25, 0.25), st.floats(0.0, 0.08), st.floats(0.5, 0.95), SEED)
 @example(angle=0.109375, keystone=0.0, lightness=0.6875, seed=1000000)  # texture mimics the top edge
 @settings(max_examples=12)
@@ -302,6 +350,18 @@ def test_an_empty_or_noisy_image_falls_back(img):
 
 def test_a_photo_cropped_to_its_edges_falls_back():
     assert no_print(texture(900, 700, 3)) == "no flat background around the edges"
+
+
+def test_one_straight_transition_does_not_establish_a_print():
+    img = texture(500, 400, 2)
+    img[:60] = 0.95  # a bright sky above a horizon
+    no_print(img)
+
+
+def test_faint_edges_alone_do_not_establish_a_print():
+    img = torch.full((420, 640, 3), 0.96)
+    img[36:, 40:] = 0.93
+    no_print(img)
 
 
 def test_a_print_running_off_the_frame_falls_back():
