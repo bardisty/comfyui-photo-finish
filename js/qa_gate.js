@@ -134,7 +134,7 @@ function inOpenWorkflow(node) {
 const queuedFrom = new Map();
 // A decision belongs only to the prompt sent by the button. Never serialize it
 // into the workflow, where reopening it could approve or skip a take again.
-const reviewRequests = new Map();
+const pendingReviews = new Map();
 // Only a gate button may replay an existing batch load. Keep the key in the
 // submitted prompt and its history, out of the workflow and its widgets.
 const batchReplays = new Map();
@@ -168,7 +168,7 @@ api.queuePrompt = function (number, data) {
   const from = data?.workflow?.id ?? rootOf(app.rootGraph ?? app.graph)?.id ?? null;
   tagBatchLoads(data?.output, batchReplays.get(from));
   batchReplays.delete(from);
-  const request = reviewRequests.get(from);
+  const request = pendingReviews.get(from);
   if (request && !request.sent && inOpenWorkflow(request.node)) {
     const gate = data.output?.[String(request.node.id)];
     if (gate?.class_type === NODE && gate.inputs?.review) {
@@ -831,7 +831,7 @@ function createPanel(node, inputName) {
     if (pending || !info?.review || state !== "waiting" || !inOpenWorkflow(node)) return;
     const from = rootOf(node.graph)?.id;
     const source = reviewSource();
-    if (source == null || from == null || reviewRequests.has(from)) {
+    if (source == null || from == null || pendingReviews.has(from)) {
       note.textContent = "Check the review connection and press Run to refresh the queue.";
       return;
     }
@@ -844,12 +844,12 @@ function createPanel(node, inputName) {
     state = "running";
     note.textContent = "";
     render();
-    reviewRequests.set(from, job);
+    pendingReviews.set(from, job);
     try {
       await queue();
       job.id = (await job.reply)?.prompt_id;
     } catch { /* restore the panel below */ }
-    finally { reviewRequests.delete(from); }
+    finally { pendingReviews.delete(from); }
     if (pending !== job) return;
     if (!job.id) {
       pending = null;
