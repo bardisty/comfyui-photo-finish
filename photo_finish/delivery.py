@@ -133,6 +133,17 @@ def _readable_result(path, size, modified_ns, changed_ns, inode):
         return False
 
 
+def readable_result(path, info=None):
+    """Validate only the files being used as evidence of a completed save."""
+    if info is None:
+        try:
+            info = os.stat(path, follow_symlinks=False)
+        except FileNotFoundError:
+            return False
+    return stat.S_ISREG(info.st_mode) and _readable_result(
+        path, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
+
+
 def saved_results(photo_dir, pid):
     """{"after": [...], "review": [...]}: the photo's saved file names in photo_dir, oldest first by save counter."""
     found = {"after": [], "review": []}
@@ -150,16 +161,21 @@ def saved_results(photo_dir, pid):
         if not stat.S_ISREG(info.st_mode):
             continue
         # Keep even a damaged review take in the list. Never substitute an older take for it.
-        if kind == "after" and not _readable_result(path, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino):
+        if kind == "after" and not readable_result(path, info):
             continue
         found[kind].append((int(m[2] or 0), info.st_mtime_ns, n))
     return {k: [n for *_, n in sorted(v)] for k, v in found.items()}
 
 
-def batch_skip(only, saved):
-    """Why the batch filter `only` passes over a photo with these saved results, or None to load it."""
-    if only == "not finished":   # a held photo counts too, so a re-run doesn't sample it again
-        return "already finished" if saved["after"] else "held for review" if saved["review"] else None
+def batch_skip(only, saved, photo_dir):
+    """Why the batch filter passes over this photo, or None to load it."""
+    if only == "not finished":
+        if saved["after"]:
+            return "already finished"
+        # Example 10 only offers the newest take. If that one is damaged,
+        # resume must generate a new one even when an older take still opens.
+        if saved["review"] and readable_result(os.path.join(photo_dir, saved["review"][-1])):
+            return "held for review"
     if only == "held for review":
         return "already finished" if saved["after"] else None if saved["review"] else "not held for review"
     return None

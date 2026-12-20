@@ -180,7 +180,11 @@ In this run, three portraits passed at `0.96` or better. One face in the Wallin 
 
 To review every whole-face repair, turn on **hold_reconstructed_faces** in the Parameters panel. Leave **Use Color Only** and **remove_damage** on so the gate can check for reconstructions. The option is off by default.
 
-**For your own folder**, queue one run per photo. This workflow sets the loader's `only` filter to `not finished`. To resume a stopped batch or add new photos, reset `index` to `0` and queue the full count. The loader skips finished and held photos. **Change: batch output folder** sets where they're saved, for both the loader's check and [Output Names](nodes.md#output-names). See [cache settings](nodes.md#load-photo-from-folder) if a finished photo runs again.
+**For your own folder**, queue one run per photo. Set **Change: batch output folder** once for both the loader and [Output Names](nodes.md#output-names).
+
+**To resume a batch**, leave `only` on `not finished`, reset `index` to `0` and queue the full count. Each run checks the saved files, even in the same ComfyUI session. The loader skips finished photos and readable held takes. If the newest held take is damaged, the loader names it in the report and the workflow generates a new take. The damaged file stays in place.
+
+Open a fresh copy of Example 07 to get the updated save order. Web Export now finishes before Save Image writes `_2_after`. If an older workflow saved `_2_after` without the web files, move that photo's `_2_after` files to a backup folder. Approve its held take in [Example 10](#10-approve-held-photos-from-a-batch) if it has one, or resume Example 07 to restore it again.
 
 | What you scanned | [Perspective Correct](nodes.md#perspective-correct) after the loader |
 | --- | --- |
