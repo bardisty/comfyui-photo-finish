@@ -2,6 +2,7 @@ import os
 import time
 
 import pytest
+from PIL import Image
 from hypothesis import given, strategies as st
 
 from photo_finish import delivery
@@ -12,8 +13,7 @@ EVERY, NOT_FINISHED, HELD = delivery.BATCH_ONLY
 def touch(folder, *names):
     os.makedirs(folder, exist_ok=True)
     for n in names:
-        with open(os.path.join(folder, n), "wb") as f:
-            f.write(b"x")
+        Image.new("RGB", (2, 2)).save(os.path.join(folder, n), format="PNG")
         time.sleep(0.01)   # distinct mtimes, newest last
 
 

@@ -731,11 +731,21 @@ function createPanel(node, inputName) {
     const job = pending;
     if (!job?.id) return;
     const outcome = job.ends.get(job.id);
-    if (!outcome || (outcome === "execution_success" && promptId !== job.id)) return;
+    if (!outcome) return;
     pending = null;
-    if (outcome !== "execution_success") {
+    const result = job.results.get(job.id);
+    if (outcome !== "execution_success" || !result) {
       apply(job.shown);
-      note.textContent = "Review stopped. Check the outputs and press Run to refresh the queue.";
+      note.textContent = outcome === "execution_success"
+        ? "No review result. Check the loader mode and press Run to refresh the queue."
+        : "Review stopped. Check the outputs and press Run to refresh the queue.";
+      return;
+    }
+    promptId = job.id;
+    apply(result);
+    if (state === "waiting") {
+      if (info.key !== job.shown.key) note.textContent = "The photo or take changed. Review this one before deciding.";
+      announce();
       return;
     }
     if (info?.key !== job.shown.key || !["approved", "override", "skipped"].includes(state)) return;
@@ -758,6 +768,14 @@ function createPanel(node, inputName) {
   };
   const endEvents = ["execution_success", "execution_error", "execution_interrupted"];
   for (const type of endEvents) api.addEventListener(type, onEnd);
+  const onDisconnect = () => {
+    if (!pending) return;
+    const shown = pending.shown;
+    pending = null;
+    apply(shown);
+    note.textContent = "Connection lost. Press Run to check which photos were saved.";
+  };
+  api.addEventListener("reconnecting", onDisconnect);
 
   async function decide(action, replacement) {
     if (pending || !info?.review || state !== "waiting" || !inOpenWorkflow(node)) return;
@@ -767,7 +785,11 @@ function createPanel(node, inputName) {
       note.textContent = "Check the review connection and press Run to refresh the queue.";
       return;
     }
-    const job = { node, source, shown: info, ends: new Map(), decision: { review: info.key, action, replacement } };
+    // Ignore earlier runs still looking up their workflow. While deciding, collect events
+    // by prompt ID even if the WebSocket beats the HTTP reply that identifies our run.
+    newest = ++heard;
+    const job = { node, source, shown: info, ends: new Map(), results: new Map(),
+      decision: { review: info.key, action, replacement } };
     pending = job;
     state = "running";
     note.textContent = "";
@@ -778,6 +800,7 @@ function createPanel(node, inputName) {
       job.id = (await job.reply)?.prompt_id;
     } catch { /* restore the panel below */ }
     finally { reviewRequests.delete(from); }
+    if (pending !== job) return;
     if (!job.id) {
       pending = null;
       apply(job.shown);
@@ -974,6 +997,8 @@ function createPanel(node, inputName) {
   let heard = 0, newest = 0;
   // With no take, the loader blocks every downstream output, including this gate.
   const done = (message) => ({ state: "complete", report: [message] });
+  // A cached or late approval alone says nothing about the outcome of the save.
+  const provisional = (q) => q?.review && ["approved", "override", "skipped"].includes(q.state);
   const onExecuted = async (e) => {
     const d = e.detail;
     const id = String(d?.display_node ?? d?.node);
@@ -981,19 +1006,18 @@ function createPanel(node, inputName) {
     const q = end && id === String(reviewSource()) ? done(end)
       : id === String(node.id) ? d?.output?.qa?.[0] : null;
     if (!q) return;
+    if (pending) {
+      if (!pending.id || pending.id === d.prompt_id) pending.results.set(d.prompt_id, q);
+      return; // a gate result is provisional until this exact run succeeds
+    }
+    if (provisional(q)) return;
     const n = ++heard;
     // a run placed by asking the server can be placed after a newer one placed at once: keep the newer one
     if (!(await ownsRun(node, d.prompt_id)) || n < newest) return;
     newest = n;
     cleared = false;
     promptId = d.prompt_id ?? promptId;
-    // A fresh Run can recover a panel whose last job lost its connection to the server.
-    if (pending?.id && pending.id !== promptId) pending = null;
     apply(q);
-    if (pending && q.state === "waiting" && q.key !== pending.shown.key) {
-      note.textContent = "The photo or take changed. Review this one before deciding.";
-    }
-    finishDecision();
     if (q.state === "waiting") announce();            // a live run only: a result restored after a reload stays quiet
   };
   api.addEventListener("executed", onExecuted);
@@ -1010,12 +1034,13 @@ function createPanel(node, inputName) {
     if (info || cleared || !open) return;
     const end = app.nodeOutputs?.[String(reviewSource())]?.review_done?.[0];
     const q = end ? done(end) : app.nodeOutputs?.[String(node.id)]?.qa?.[0];
-    if (q) apply(q);
+    if (q && !provisional(q)) apply(q);
   }, 1000);
   new ResizeObserver(draw).observe(viewer);
   const onRemoved = node.onRemoved;
   node.onRemoved = function () {
     api.removeEventListener("executed", onExecuted);
+    api.removeEventListener("reconnecting", onDisconnect);
     for (const type of endEvents) api.removeEventListener(type, onEnd);
     clearInterval(restore);
     dismissToast();

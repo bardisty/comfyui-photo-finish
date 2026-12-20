@@ -1,8 +1,8 @@
 {
  "id": "89cd0d3c-7517-5bed-863b-254b47ee7d8e",
  "revision": 0,
- "last_node_id": 9,
- "last_link_id": 19,
+ "last_node_id": 10,
+ "last_link_id": 21,
  "nodes": [
   {
    "id": 1,
@@ -1039,15 +1039,15 @@
    "id": 5,
    "type": "SaveImage",
    "pos": [
-    2725,
-    105
+    3250,
+    315
    ],
    "size": [
     425,
     400
    ],
    "flags": {},
-   "order": 7,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1064,7 +1064,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 5
+     "link": 21
     },
     {
      "color_off": null,
@@ -1119,14 +1119,14 @@
    "type": "PhotoFinishWebExport",
    "pos": [
     2725,
-    605
+    105
    ],
    "size": [
     425,
-    375
+    420
    ],
    "flags": {},
-   "order": 8,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
    "inputs": [
@@ -1353,6 +1353,23 @@
      "type": "STRING",
      "pos": null,
      "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "exported",
+     "locked": null,
+     "name": "exported",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "pos": null,
+     "links": [
+      20
+     ]
     }
    ],
    "properties": {
@@ -1449,6 +1466,86 @@
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
+  },
+  {
+   "id": 10,
+   "type": "PhotoFinishRunIf",
+   "pos": [
+    3250,
+    105
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 8,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "value",
+     "locked": null,
+     "name": "value",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "*",
+     "pos": null,
+     "link": 5
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "condition",
+     "locked": null,
+     "name": "condition",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "condition"
+     },
+     "link": 20
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "value",
+     "locked": null,
+     "name": "value",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "links": [
+      21
+     ]
+    }
+   ],
+   "title": "Wait for Web Export",
+   "properties": {
+    "Node name for S&R": "PhotoFinishRunIf",
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    true
+   ],
+   "widgets_values_named": {
+    "condition": true
+   }
   }
  ],
  "links": [
@@ -1488,7 +1585,7 @@
    5,
    4,
    0,
-   5,
+   10,
    0,
    "IMAGE"
   ],
@@ -1603,6 +1700,22 @@
    9,
    2,
    "BOOLEAN"
+  ],
+  [
+   20,
+   6,
+   2,
+   10,
+   1,
+   "BOOLEAN"
+  ],
+  [
+   21,
+   10,
+   0,
+   5,
+   0,
+   "IMAGE"
   ]
  ],
  "groups": [
@@ -1648,7 +1761,7 @@
    "bounding": [
     2675,
     0,
-    525,
+    1050,
     1050
    ],
    "color": "#b06634",

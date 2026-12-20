@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 
 import pytest
+import torch
+from PIL import Image
 
 from photo_finish import delivery, review
 
@@ -16,7 +18,7 @@ def batch(tmp_path):
         directory = root / pid
         directory.mkdir(parents=True, exist_ok=True)
         file = directory / f"{pid}_2_{kind}_{counter:05}_.png"
-        file.write_bytes(b"same pixels")
+        Image.new("RGB", (32, 32), "tan").save(file)
         return file
 
     def load(folder="scans", sources=names):
@@ -133,3 +135,33 @@ def test_decision_never_follows_a_changed_take_scan_or_batch(batch, action):
     assert review.decision(raw, load()[0].key("image", "scan")) == ("", "")
     for invalid in (key, "{", "[]", '{"override":"old.png"}', json.dumps(dict(action="replace", review=key))):
         assert review.decision(invalid, key) == ("", "")
+
+
+def test_incomplete_after_never_finishes_a_review(batch):
+    save, load = batch
+    save("a")
+    after = save("a", "after")
+    data = after.read_bytes()
+    assert load() == (None, 1)
+    for invalid in (b"", b"not a photo", data[:len(data) // 2]):
+        after.write_bytes(invalid)
+        assert load()[0].filename == "A.jpg"
+    after.unlink()
+    after.mkdir()
+    assert load()[0].filename == "A.jpg"
+    after.rmdir()
+    after.write_bytes(data)
+    assert load() == (None, 1)
+
+
+def test_review_checks_every_pixel_and_the_text_on_the_same_take(batch):
+    save, load = batch
+    save("a")
+    current, _ = load()
+    image = torch.full((1, 256, 256, 3), 0.49)
+    edited = image.clone()
+    edited[0, 0, 0] = 0
+    assert delivery.qa_key(image) == delivery.qa_key(edited)
+    key = current.key(delivery.saved_image_key(image), "scan", "first")
+    assert current.key(delivery.saved_image_key(edited), "scan", "first") != key
+    assert current.key(delivery.saved_image_key(image), "scan", "changed") != key

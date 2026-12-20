@@ -3,6 +3,7 @@ import json
 import math
 import os
 import re
+import stat
 import unicodedata
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -121,14 +122,37 @@ BATCH_ONLY = ["every photo", "not finished", "held for review"]
 _SAVED = re.compile(r"_2_(after|review)(?:_(\d+))?_?\.(?:png|jpe?g|webp|avif|tiff?|bmp)", re.IGNORECASE)
 
 
+@lru_cache(maxsize=4096)
+def _readable_result(path, size, modified_ns, changed_ns, inode):
+    """Cache only a verdict. A queue checks the same finished photos on every decision."""
+    try:
+        with Image.open(path) as image:
+            image.load()  # opening just the header also succeeds on truncated files
+        return True
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return False
+
+
 def saved_results(photo_dir, pid):
     """{"after": [...], "review": [...]}: the photo's saved file names in photo_dir, oldest first by save counter."""
     found = {"after": [], "review": []}
     names = os.listdir(photo_dir) if os.path.isdir(photo_dir) else []
     for n in names:
         m = _SAVED.fullmatch(n[len(pid):]) if n.lower().startswith(pid + "_2_") else None
-        if m:
-            found[m[1].lower()].append((int(m[2] or 0), os.path.getmtime(os.path.join(photo_dir, n)), n))
+        if not m:
+            continue
+        path = os.path.join(photo_dir, n)
+        try:
+            info = os.stat(path, follow_symlinks=False)
+        except FileNotFoundError:
+            continue
+        kind = m[1].lower()
+        if not stat.S_ISREG(info.st_mode):
+            continue
+        # Keep even a damaged review take in the list. Never substitute an older take for it.
+        if kind == "after" and not _readable_result(path, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino):
+            continue
+        found[kind].append((int(m[2] or 0), info.st_mtime_ns, n))
     return {k: [n for *_, n in sorted(v)] for k, v in found.items()}
 
 

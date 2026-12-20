@@ -258,7 +258,7 @@ Both the scan and the restored portrait from [example 02](#02-restore-and-colori
 
 **Seconds per photo** on RTX 5080 &emsp; [Face models](nodes.md#face-model-downloads) only
 
-Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Example 10 from the template browser to get automatic crop matching in the [review queue](nodes.md#review-a-batch). It goes straight to photos with a `_2_review` take and no `_2_after` file. The loader matches the newest take to the `_1_before` scan that Example 07 saved after cropping. [QA Gate](nodes.md#qa-gate) and Web Export use that same crop.
+Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Example 10 from the template browser for automatic crop matching and the updated save order. The [review queue](nodes.md#review-a-batch) goes straight to photos with a `_2_review` take and no readable `_2_after` image. The loader matches the newest take to the `_1_before` scan that Example 07 saved after cropping. [QA Gate](nodes.md#qa-gate) and Web Export use that same crop.
 
 <p align="center">
   <img src="../examples/10_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
@@ -266,7 +266,7 @@ Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Ex
 
 1. Set the queue batch count back to `1` and press **Run** once. QA Gate shows the original filename, its position among the held photos and how many still need a decision.
 2. Read the saved reason for review, then click a face score or **Reconstructed** button to compare the result with the scan. Older PNGs and files saved without metadata may lack the reason or repair markers. QA Gate still scores the faces again.
-3. Choose **Approve & continue** to save the take or **Load image…** to save a replacement for this photo. After the workflow saves `_2_after` and the web files, the next held photo opens automatically.
+3. Choose **Approve & continue** to save the take or **Load image…** to save a replacement for this photo. The workflow writes the web files first, then saves `_2_after` and opens the next held photo. If either step fails, fix the error and press **Run** to review the same photo again.
 4. Choose **Skip for now** to move a photo to the back of the queue. With one photo left, this pauses review. Press **Run** to resume, even after restarting ComfyUI.
 
 **For your own batch**, set `folder` and **Change: batch output folder** to the input and output folders from Example 07. Keep the saved `_1_before` PNGs alongside the held takes. The loader checks the pixels, so the file counters can differ.
