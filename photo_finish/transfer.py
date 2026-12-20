@@ -405,14 +405,20 @@ def color_only(original, colorized, detail_size=0.5, original_detail=1.0, remove
         tone = describe_print_tone(curve, counts)
     out = oklab_to_srgb(torch.cat([L[..., None], ab], -1))
     share = lambda m: None if m is None else float((m > 0.5).float().mean())
-    return out, mask, {"damaged": share(mask), "faces_taken_whole": len(lost), "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
+    # The detector saw the matched crop, which is also the output frame. Keep the actual
+    # selections, since neither the final feathered mask nor the order of a later detection identifies them.
+    boxes = [[round(min(1.0, max(0.0, v / side)), 6) for v, side in zip(f["box"], (Ww, Hh, Ww, Hh))]
+             for f in lost]
+    return out, mask, {"damaged": share(mask), "faces_taken_whole": len(lost), "reconstructed_faces": boxes,
+                 "region": (X0, Y0, X1 - X0, Y1 - Y0), "shift_px": (dx, dy), "scale": (sx + sy) / 2,
                  "fit": fit, "match": scored[fit], "padding": bool(pad),
                  "repair": share(repair), "protected": share(protect), "mask_notes": notes, "print_tone": tone,
                  "edge": edge}
 
 
 # the keys details() writes; Web Export keeps only these from its color_only input
-DETAIL_KEYS = ("color", "damaged", "faces_taken_whole", "repair", "protected", "padding", "fit", "match")
+LEGACY_DETAIL_KEYS = ("color", "damaged", "faces_taken_whole", "repair", "protected", "padding", "fit", "match")
+DETAIL_KEYS = (*LEGACY_DETAIL_KEYS, "reconstructed_faces")
 
 
 def details(info, color, remove_damage):
@@ -426,4 +432,5 @@ def details(info, color, remove_damage):
     return {"color": color, "damaged": r(info["damaged"]),
             "faces_taken_whole": int(info["faces_taken_whole"]) if remove_damage > 0 else None,
             "repair": r(info["repair"]), "protected": r(info["protected"]), "padding": bool(info["padding"]),
-            "fit": info["fit"], "match": r(info["match"])}
+            "fit": info["fit"], "match": r(info["match"]),
+            "reconstructed_faces": info["reconstructed_faces"] if remove_damage > 0 else None}

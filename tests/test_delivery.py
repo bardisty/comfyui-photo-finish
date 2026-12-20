@@ -44,6 +44,49 @@ def test_color_only_details_parse_to_its_record_or_nothing():
     assert delivery.parse_color_only(json.dumps(dict(COLOR_ONLY, path="/somewhere"))) == (COLOR_ONLY, None)
 
 
+def test_color_only_exports_locations_and_rejects_invalid_boxes():
+    boxes = [[0.1, 0.2, 0.45, 0.95]]
+    valid = dict(COLOR_ONLY, reconstructed_faces=boxes)
+    assert delivery.parse_color_only(json.dumps(valid)) == (valid, None)
+    assert delivery.parse_color_only(json.dumps(valid), {"state": "override"})[0] is None
+    for bad in ([], boxes * 2, [1], [[0, 0, 1]], [[0, 0, 2, 1]], [[0, 0, 0, 1]],
+                [[0, True, 1, 1]], [[0, 0, float("nan"), 1]], [["private", 0, 1, 1]]):
+        assert delivery.parse_color_only(json.dumps(dict(COLOR_ONLY, reconstructed_faces=bad))) == (COLOR_ONLY, None)
+    for bad in (False, -1, "0"):
+        assert delivery.parse_color_only(json.dumps(dict(COLOR_ONLY, faces_taken_whole=bad)))[0] is None
+    zero = dict(COLOR_ONLY, faces_taken_whole=0)
+    for ok in (zero, dict(zero, reconstructed_faces=[])):
+        assert delivery.parse_color_only(json.dumps(ok)) == (ok, None)
+    for bad in (dict(zero, reconstructed_faces=boxes), dict(zero, fit="unknown"), dict(zero, repair="private"),
+                dict(zero, match=float("inf"))):
+        assert delivery.parse_color_only(json.dumps(bad))[0] is None
+
+
+def test_only_the_matching_held_png_can_recover_its_record(tmp_path):
+    import numpy as np
+    import torch
+    from PIL import Image, PngImagePlugin
+
+    image = torch.linspace(0, 1, 180).reshape(1, 5, 12, 3)
+    record = dict(COLOR_ONLY, reconstructed_faces=[[0.1, 0.2, 0.45, 0.95]])
+    metadata = {}
+    delivery.remember_held_details(metadata, image, record)
+    delivery.remember_held_details(metadata, 1 - image, dict(COLOR_ONLY, fit="cover crop"))
+    info = PngImagePlugin.PngInfo()
+    for key, value in metadata.items():
+        info.add_text(key, json.dumps(value))
+    path = tmp_path / "held.png"
+    Image.fromarray((255 * image[0].numpy()).astype(np.uint8)).save(path, pnginfo=info)
+    with Image.open(path) as im:
+        assert json.loads(delivery.held_details(im)) == record
+        im.putpixel((0, 0), (255, 255, 255))
+        assert delivery.held_details(im) == ""
+        im.info["photo_finish_color_only"] = "[" * 2000 + "]" * 2000
+        assert delivery.held_details(im) == ""
+        im.info.clear()
+        assert delivery.held_details(im) == ""
+
+
 @pytest.mark.parametrize("text", [
     "damage taken from the colorized image: 7.2% of the photo",                   # Color Only's report
     json.dumps({k: v for k, v in COLOR_ONLY.items() if k != "match"}),

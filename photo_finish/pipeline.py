@@ -79,7 +79,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
             outputs=[io.Image.Output(), io.String.Output(display_name="photo_name", tooltip="The file name without its extension, for Output Names. A suffix keeps photos that would share an output folder separate."),
                      io.String.Output(display_name="notes", tooltip="The text file with the same name, or empty."),
                      io.String.Output(display_name="report"),
-                     io.Image.Output(display_name="held_take", tooltip="With only on held for review: the newest result QA Gate held back (_2_review), for QA Gate's image, so nothing is sampled again. Otherwise nothing runs from it.")],
+                     io.Image.Output(display_name="held_take", tooltip="With only on held for review: the newest result QA Gate held back (_2_review), for QA Gate's image, so nothing is sampled again. Otherwise nothing runs from it."),
+                     io.String.Output(display_name="held_color_only", tooltip="Color Only's details from the held PNG, if present. Connect to color_only on QA Gate and Web Export when reviewing saved takes.")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,
         )
@@ -98,17 +99,19 @@ class LoadPhotoFromFolder(io.ComfyNode):
         return path, names, delivery.batch_photo_names(tuple(names))
 
     @staticmethod
-    def _read(f):
+    def _read(f, with_details=False):
         import numpy as np
         from PIL import ImageOps
 
-        im = ImageOps.exif_transpose(Image.open(f))
+        with Image.open(f) as source:
+            im = ImageOps.exif_transpose(source)
         if im.mode.startswith("I"):                          # 16-bit scans
             a = np.asarray(im, dtype=np.float32) / 65535
             a = np.repeat(a[..., None], 3, -1) if a.ndim == 2 else a[..., :3]
         else:
             a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
-        return torch.from_numpy(a)[None]
+        image = torch.from_numpy(a)[None]
+        return (image, delivery.held_details(im)) if with_details else image
 
     @classmethod
     def _saved(cls, f, photo_name, output_folder):
@@ -158,7 +161,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
             raise ValueError(f"Load Photo From Folder: {done}, and index is {index}. Set index back to 0 to start again.")
         head, stem = f"photo {index + 1} of {len(names)}: {names[index]}", os.path.splitext(names[index])[0]
         f, photo_name = os.path.join(path, names[index]), photo_names[index]
-        held, lines = ExecutionBlocker(None), []
+        held, held_color_only, lines = ExecutionBlocker(None), "", []
         if photo_name != stem:
             lines.append(f"using {photo_name} to keep this photo's results separate")
         if only != "every photo":
@@ -173,9 +176,9 @@ class LoadPhotoFromFolder(io.ComfyNode):
                                 "already finished": "; set only to every photo to run it again" if only == "not finished" else ""
                                 }.get(skip, "")]
                 rep_text = _report(cls, lines)
-                return io.NodeOutput(*[ExecutionBlocker(None)] * 5, ui=_ui(rep_text))
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 6, ui=_ui(rep_text))
             if only == "held for review":
-                held = cls._read(os.path.join(photo_dir, saved["review"][-1]))
+                held, held_color_only = cls._read(os.path.join(photo_dir, saved["review"][-1]), with_details=True)
                 n = len(saved["review"])
                 lines.insert(0, f"held take: {where}/{saved['review'][-1]}" + (f" (the newest of {n})" if n > 1 else ""))
         image = cls._read(f)
@@ -184,7 +187,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
         lines = [f"{head} ({image.shape[2]}x{image.shape[1]})",
                  f"notes: {stem}.txt" if notes else "no notes file"] + lines
         rep_text = _report(cls, lines)
-        return io.NodeOutput(image, photo_name, notes, rep_text, held, ui=_ui(rep_text))
+        return io.NodeOutput(image, photo_name, notes, rep_text, held, held_color_only, ui=_ui(rep_text))
 
 
 def _preview_ref(image, cls, long_side=2560, size=None):
@@ -220,13 +223,17 @@ class QAGate(io.ComfyNode):
                                tooltip="Face scores at or above this show green (same person). Match Face Identity Check's ok_above if you changed it there. Doesn't change auto_approve_faces."),
                 io.Float.Input("check_above", default=qa.CHECK_ABOVE, min=0.0, max=1.0, step=0.01, advanced=True, optional=True,
                                tooltip="Face scores from this up to ok_above show yellow (worth a look); below it, red (likely changed)."),
+                io.String.Input("color_only", optional=True, force_input=True, lazy=True,
+                                tooltip="Connect Color Only's details for this image to mark reconstructed faces. For a saved review PNG, connect Load Photo From Folder's held_color_only."),
+                io.Boolean.Input("hold_reconstructed_faces", default=False, optional=True, advanced=True,
+                                 tooltip="Require manual review even for high scores when Color Only replaced a whole face. With this on, automatic approval needs Color Only's details and remove_damage enabled."),
             ],
             outputs=[io.Image.Output(display_name="image"), io.String.Output(display_name="text"),
                      io.Image.Output(display_name="take", tooltip="The incoming image whether approved or not, e.g. to save every take. Skipped while an image is loaded."),
                      io.Boolean.Output(display_name="generated", tooltip="True when the image came from upstream, false when it was loaded. Feed it to Run If to skip upstream-only extras, like a prompt preview, when an image is loaded."),
                      io.Boolean.Output(display_name="held", tooltip="True while the gate holds the image back. In a batch, feed it to Run If with take to save held results for review."),
                      io.String.Output(display_name="qa", tooltip="How the image was approved, as JSON: approved, auto, override or held, each face's score, and why it was held. Connect it to Web Export's details to keep it in the manifest.")],
-            hidden=[io.Hidden.unique_id],
+            hidden=[io.Hidden.unique_id, io.Hidden.extra_pnginfo],
             has_intermediate_output=True,   # re-send the panel's data on cached runs, or it stays empty
         )
 
@@ -267,7 +274,12 @@ class QAGate(io.ComfyNode):
     @classmethod
     def check_lazy_status(cls, approval, image=None, original=None, **kwargs):
         _, override, _ = cls._live(approval, original)
-        return [] if override or image is not None else ["image"]
+        if override:
+            return []
+        needed = ["image"] if image is None else []
+        if "color_only" in kwargs and kwargs["color_only"] is None:
+            needed.append("color_only")
+        return needed
 
     @classmethod
     def fingerprint_inputs(cls, approval, **kwargs):
@@ -280,7 +292,8 @@ class QAGate(io.ComfyNode):
 
     @classmethod
     def execute(cls, approval, image=None, original=None, text=None, auto_approve_faces=0.0, min_face=96,
-                ok_above=qa.OK_ABOVE, check_above=qa.CHECK_ABOVE) -> io.NodeOutput:
+                ok_above=qa.OK_ABOVE, check_above=qa.CHECK_ABOVE, color_only=None,
+                hold_reconstructed_faces=False) -> io.NodeOutput:
         from comfy_execution.graph_utils import ExecutionBlocker
 
         approval, override, set_aside = cls._live(approval, original)
@@ -297,18 +310,34 @@ class QAGate(io.ComfyNode):
                 # js/qa_gate.js binds a loaded image to this original, and clears one the gate set aside
                 "original_key": None if original is None else delivery.qa_key(original), "override_set_aside": set_aside}
         faces, small, lowest, lines = None, 0, 1.0, []
+        # A loaded replacement has no connection to the upstream repairs.
+        record = None if override else delivery.parse_color_only(color_only)[0]
+        boxes = (record or {}).get("reconstructed_faces")
+        H, W = image.shape[1:3]
         if original is not None:
             info["original"] = _preview_ref(original, cls, size=(pw, ph))[0]
             device = comfy.model_management.get_torch_device()
             faces, small = faceid.compare(original[0, ..., :3].to(device, torch.float32),
                                           image[0, ..., :3].to(device, torch.float32), min_face)
-            H, W = image.shape[1:3]
-            info["faces"] = [{"box": [f["box"][0] / W, f["box"][1] / H, f["box"][2] / W, f["box"][3] / H],
-                              "s": f["similarity"], "note": f["note"],
-                              "label": qa.score_text(f["similarity"], ok_above, check_above, auto_approve_faces)} for f in faces]
             lines, lowest = qa.face_summary(faces, small, min_face, ok_above, check_above, auto_approve_faces)
             lines += _shape_note(original, image)
-        d = qa.gate(key, approval, override, auto_approve_faces, faces, small, lowest, ok_above, check_above)
+        unscored = faceid.mark_reconstructions(faces or [], boxes, (W, H)) if boxes is not None else []
+        info["faces"] = [{"box": [v / s for v, s in zip(f["box"], (W, H, W, H))],
+                          "s": f["similarity"], "note": f["note"], "reconstructed": f.get("reconstructed", False),
+                          "label": qa.score_text(f["similarity"], ok_above, check_above, auto_approve_faces)} for f in faces or []]
+        # A small or unmatched region still needs a zoom button. It must never count as a scored face.
+        info["faces"].extend({"box": b, "s": None, "note": "unscored", "reconstructed": True} for b in unscored)
+        if boxes:
+            ids = [str(i) for i, f in enumerate(info["faces"], 1) if f["reconstructed"]]
+            lines.insert(0, f"Color Only reconstructed face{'s' if len(ids) > 1 else ''} {', '.join(ids)}. Select to inspect.")
+        elif record and record["faces_taken_whole"]:
+            lines.insert(0, "Color Only reconstructed faces, but the details have no locations. Check the photo by eye.")
+        elif color_only and not record and not override:
+            lines.insert(0, "Couldn't read color_only. Connect Color Only's details for this image.")
+        d = qa.gate(key, approval, override, auto_approve_faces, faces, small, lowest, ok_above, check_above,
+                    record, hold_reconstructed_faces)
+        if not d["approved"]:
+            delivery.remember_held_details(getattr(cls.hidden, "extra_pnginfo", None), image, record)
         # sent while held too, like take, so a batch can keep it beside the held result
         details = json.dumps(qa.details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override,
                                         (image.shape[2], image.shape[1])), ensure_ascii=False)

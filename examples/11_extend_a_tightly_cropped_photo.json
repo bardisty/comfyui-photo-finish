@@ -2,7 +2,7 @@
  "id": "f9bddd5c-9751-4b24-8943-873aa0263f0a",
  "revision": 0,
  "last_node_id": 39,
- "last_link_id": 66,
+ "last_link_id": 67,
  "nodes": [
   {
    "id": 1,
@@ -3899,6 +3899,21 @@
      "type": "STRING",
      "pos": null,
      "link": 65
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "color_only",
+     "locked": null,
+     "name": "color_only",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": 67
     }
    ],
    "outputs": [
@@ -4600,7 +4615,8 @@
      "type": "STRING",
      "pos": null,
      "links": [
-      62
+      62,
+      67
      ]
     }
    ],
@@ -5331,6 +5347,14 @@
    8,
    4,
    "FLOAT"
+  ],
+  [
+   67,
+   37,
+   0,
+   29,
+   6,
+   "STRING"
   ]
  ],
  "groups": [

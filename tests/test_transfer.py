@@ -265,14 +265,28 @@ def test_details_say_what_was_taken_from_the_colorized_image():
     d = T.details(info, "print tone", 1.5)
     assert tuple(d) == T.DETAIL_KEYS and json.loads(json.dumps(d)) == d
     assert d["color"] == "print tone" and d["faces_taken_whole"] == 1 and not d["padding"] and d["fit"] == "stretch"
+    assert d["reconstructed_faces"] == [[0.25, 0.25, 0.75, 0.75]]
     for k in ("damaged", "repair", "protected", "match"):
         assert d[k] == round(info[k], 3) and 0 < d[k] <= 1
     # remove_damage off: no face was judged, so the count is unknown rather than 0
     _, _, info = T.color_only(original, colorized, repair_mask=repair)
     d = T.details(info, "colorized", 0.0)
     assert d["faces_taken_whole"] is None and d["damaged"] == d["repair"] > 0 and d["protected"] is None
+    assert d["reconstructed_faces"] is None
     _, _, info = T.color_only(original, colorized)
     assert T.details(info, "none", 0.0)["damaged"] is None
+
+
+def test_reconstructed_locations_follow_the_output_crop_and_protection(monkeypatch):
+    original = bw_photo(128, 160, 5)
+    colorized = tint(original[:, 16:144], 0.02, 0.02)
+    face = {"box": (-2.0, 32.0, 48.0, 96.0), "eyes": ((10.0, 55.0), (34.0, 55.0)), "score": 1.0}
+    monkeypatch.setattr(faceid, "detect", lambda img, **kw: [face])
+    repair = rect(128, 160, 32, 16, 96, 64)
+    for protect, expected in [(None, [[0.0, 0.25, 0.375, 0.75]]), (repair, [])]:
+        out, _, info = T.color_only(original, colorized, remove_damage=1, repair_mask=repair, protect_mask=protect)
+        assert out.shape[:2] == (128, 128)
+        assert T.details(info, "colorized", 1)["reconstructed_faces"] == expected
 
 
 def sepia(img, a0, a1, b0, b1):

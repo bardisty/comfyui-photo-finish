@@ -2,7 +2,7 @@
  "id": "17df49e2-2837-42fb-9456-891ef4a87eb3",
  "revision": 0,
  "last_node_id": 39,
- "last_link_id": 63,
+ "last_link_id": 64,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 07",
    "properties": {},
    "widgets_values": [
-    "## Restore a shoebox of photos\nRestore a batch of flat scans, one photo per run. **QA Gate** holds low-scoring results for review.\n\n### Run the example\n1. Opening the example copies the four [shoebox scans](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox) and their text files to `ComfyUI/input/photo_finish_examples/shoebox/`.\n2. Check **Models and prompt setup** below. Set the queue batch count to `4` for these four photos and press **Run** once.\n3. The folder index advances after each run. The next run after the last file stops with a message. **only** is `not finished`, so to resume a stopped batch, set `index` to 0 and run the count again: saved and held photos are skipped.\n\n| Result | Where to look |\n| --- | --- |\n| **All faces ≥ 0.80** | `_2_after` and the approved web files in `web/` under the photo’s own folder. |\n| **Held for review** | Check `_2_review` beside the scan. A damaged face can score low even after a good repair. The batch continues. Approve it later in **Example 10** without sampling again. |\n\nKeep **Use Color Only** on for the scan’s original detail. Turn it off to score Fibo’s redrawn faces. Expect more holds, especially on damaged scans like the Wallin portrait. If Fibo invents details, lower **max megapixels** (try 2).\n\n### Use your own folder\nPut your scans in a folder inside `ComfyUI/input/`, such as `shoebox`, and set `folder` to its name. **Perspective Correct** on `auto: print` crops each print off a flatbed scan’s background and leaves a scan cropped to the photo as it is. A print’s own plain white border counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`. Each photo can have a matching text file, such as `family.jpg` and `family.txt`, with visual details and the year if known. Set `index` to 0 to start again. **Change: batch output folder** sets where the batch saves, and Example 10 reads it. **Approve & continue** and **New seed & run** work on the photo **QA Gate** shows. Photos held earlier count as saved with **only** on `not finished`: approve them in **Example 10**, or set **only** to `every photo` to retake one.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Lu Yuye and classmates by Peng Ruilin, two women in Miaoli by Zhang A-xiang, a J. C. Knowles family photo and the Wallin family from Example 06.*"
+    "## Restore a shoebox of photos\nRestore a batch of flat scans, one photo per run. **QA Gate** holds low-scoring results for review.\n\n### Run the example\n1. Opening the example copies the four [shoebox scans](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox) and their text files to `ComfyUI/input/photo_finish_examples/shoebox/`.\n2. Check **Models and prompt setup** below. Set the queue batch count to `4` for these four photos and press **Run** once.\n3. The folder index advances after each run. The next run after the last file stops with a message. **only** is `not finished`, so to resume a stopped batch, set `index` to 0 and run the count again: saved and held photos are skipped.\n\n| Result | Where to look |\n| --- | --- |\n| **Auto-approved** | `_2_after` and the approved web files in `web/` under the photo’s own folder. |\n| **Held for review** | Approve `_2_review` in **Example 10** without sampling again. Enable `hold_reconstructed_faces` to review whole-face repairs even above 0.80. |\n\nKeep **Use Color Only** on for the scan’s original detail. Turn it off to score Fibo’s redrawn faces. Expect more holds, especially on damaged scans like the Wallin portrait. If Fibo invents details, lower **max megapixels** (try 2).\n\n### Use your own folder\nPut your scans in a folder inside `ComfyUI/input/`, such as `shoebox`, and set `folder` to its name. **Perspective Correct** on `auto: print` crops each print off a flatbed scan’s background and leaves a scan cropped to the photo as it is. A print’s own plain white border counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`. Each photo can have a matching text file, such as `family.jpg` and `family.txt`, with visual details and the year if known. Set `index` to 0 to start again. **Change: batch output folder** sets where the batch saves, and Example 10 reads it. **Approve & continue** and **New seed & run** work on the photo **QA Gate** shows. Photos held earlier count as saved with **only** on `not finished`: approve them in **Example 10**, or set **only** to `every photo` to retake one.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Lu Yuye and classmates by Peng Ruilin, two women in Miaoli by Zhang A-xiang, a J. C. Knowles family photo and the Wallin family from Example 06.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore a shoebox of photos\nRestore a batch of flat scans, one photo per run. **QA Gate** holds low-scoring results for review.\n\n### Run the example\n1. Opening the example copies the four [shoebox scans](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox) and their text files to `ComfyUI/input/photo_finish_examples/shoebox/`.\n2. Check **Models and prompt setup** below. Set the queue batch count to `4` for these four photos and press **Run** once.\n3. The folder index advances after each run. The next run after the last file stops with a message. **only** is `not finished`, so to resume a stopped batch, set `index` to 0 and run the count again: saved and held photos are skipped.\n\n| Result | Where to look |\n| --- | --- |\n| **All faces ≥ 0.80** | `_2_after` and the approved web files in `web/` under the photo’s own folder. |\n| **Held for review** | Check `_2_review` beside the scan. A damaged face can score low even after a good repair. The batch continues. Approve it later in **Example 10** without sampling again. |\n\nKeep **Use Color Only** on for the scan’s original detail. Turn it off to score Fibo’s redrawn faces. Expect more holds, especially on damaged scans like the Wallin portrait. If Fibo invents details, lower **max megapixels** (try 2).\n\n### Use your own folder\nPut your scans in a folder inside `ComfyUI/input/`, such as `shoebox`, and set `folder` to its name. **Perspective Correct** on `auto: print` crops each print off a flatbed scan’s background and leaves a scan cropped to the photo as it is. A print’s own plain white border counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`. Each photo can have a matching text file, such as `family.jpg` and `family.txt`, with visual details and the year if known. Set `index` to 0 to start again. **Change: batch output folder** sets where the batch saves, and Example 10 reads it. **Approve & continue** and **New seed & run** work on the photo **QA Gate** shows. Photos held earlier count as saved with **only** on `not finished`: approve them in **Example 10**, or set **only** to `every photo` to retake one.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Lu Yuye and classmates by Peng Ruilin, two women in Miaoli by Zhang A-xiang, a J. C. Knowles family photo and the Wallin family from Example 06.*"
+    "text": "## Restore a shoebox of photos\nRestore a batch of flat scans, one photo per run. **QA Gate** holds low-scoring results for review.\n\n### Run the example\n1. Opening the example copies the four [shoebox scans](https://github.com/bardisty/comfyui-photo-finish/tree/main/examples/media/shoebox) and their text files to `ComfyUI/input/photo_finish_examples/shoebox/`.\n2. Check **Models and prompt setup** below. Set the queue batch count to `4` for these four photos and press **Run** once.\n3. The folder index advances after each run. The next run after the last file stops with a message. **only** is `not finished`, so to resume a stopped batch, set `index` to 0 and run the count again: saved and held photos are skipped.\n\n| Result | Where to look |\n| --- | --- |\n| **Auto-approved** | `_2_after` and the approved web files in `web/` under the photo’s own folder. |\n| **Held for review** | Approve `_2_review` in **Example 10** without sampling again. Enable `hold_reconstructed_faces` to review whole-face repairs even above 0.80. |\n\nKeep **Use Color Only** on for the scan’s original detail. Turn it off to score Fibo’s redrawn faces. Expect more holds, especially on damaged scans like the Wallin portrait. If Fibo invents details, lower **max megapixels** (try 2).\n\n### Use your own folder\nPut your scans in a folder inside `ComfyUI/input/`, such as `shoebox`, and set `folder` to its name. **Perspective Correct** on `auto: print` crops each print off a flatbed scan’s background and leaves a scan cropped to the photo as it is. A print’s own plain white border counts as background and is cropped too; set `corners_mode` to `manual` to keep it. For cabinet cards, set it to `auto: photo inside mount`. Each photo can have a matching text file, such as `family.jpg` and `family.txt`, with visual details and the year if known. Set `index` to 0 to start again. **Change: batch output folder** sets where the batch saves, and Example 10 reads it. **Approve & continue** and **New seed & run** work on the photo **QA Gate** shows. Photos held earlier count as saved with **only** on `not finished`: approve them in **Example 10**, or set **only** to `every photo` to retake one.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Lu Yuye and classmates by Peng Ruilin, two women in Miaoli by Zhang A-xiang, a J. C. Knowles family photo and the Wallin family from Example 06.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -3892,6 +3892,72 @@
       "name": "min_face"
      },
      "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "color_only",
+     "locked": null,
+     "name": "color_only",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": 64
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "ok_above",
+     "locked": null,
+     "name": "ok_above",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT",
+     "widget": {
+      "name": "ok_above"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "check_above",
+     "locked": null,
+     "name": "check_above",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT",
+     "widget": {
+      "name": "check_above"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "hold_reconstructed_faces",
+     "locked": null,
+     "name": "hold_reconstructed_faces",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "hold_reconstructed_faces"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -4003,12 +4069,18 @@
    "widgets_values": [
     "",
     0.8,
-    96
+    96,
+    0.8,
+    0.65,
+    false
    ],
    "widgets_values_named": {
     "approval": "",
     "auto_approve_faces": 0.8,
-    "min_face": 96
+    "min_face": 96,
+    "ok_above": 0.8,
+    "check_above": 0.65,
+    "hold_reconstructed_faces": false
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -4762,7 +4834,8 @@
      "type": "STRING",
      "pos": null,
      "links": [
-      57
+      57,
+      64
      ]
     }
    ],
@@ -5438,6 +5511,14 @@
    9,
    2,
    "FLOAT"
+  ],
+  [
+   64,
+   36,
+   0,
+   27,
+   6,
+   "STRING"
   ]
  ],
  "groups": [
@@ -5596,6 +5677,10 @@
     {
      "nodeLocatorId": "27",
      "widgetName": "auto_approve_faces"
+    },
+    {
+     "nodeLocatorId": "27",
+     "widgetName": "hold_reconstructed_faces"
     }
    ]
   },

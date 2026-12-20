@@ -2,7 +2,7 @@
  "id": "63948da8-1a06-490b-9394-14a539bfa67e",
  "revision": 0,
  "last_node_id": 38,
- "last_link_id": 59,
+ "last_link_id": 60,
  "nodes": [
   {
    "id": 1,
@@ -3423,10 +3423,10 @@
    "outputs": [],
    "title": "Review before saving",
    "widgets_values": [
-    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect the young woman in front. Flaking destroyed most of her face, so Color Only uses Fibo’s reconstruction. Check the report.\n3. Raise `damage_sensitivity` for remaining damage. Lower it if a face changes.\n\nPress **Approve & continue** to save the approved result."
+    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Click a dashed box or **Reconstructed** label to check a whole-face repair. Look closely at the young woman in front.\n3. Raise `damage_sensitivity` for remaining damage. Lower it if a face changes.\n\nPress **Approve & continue** to save the approved result."
    ],
    "widgets_values_named": {
-    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect the young woman in front. Flaking destroyed most of her face, so Color Only uses Fibo’s reconstruction. Check the report.\n3. Raise `damage_sensitivity` for remaining damage. Lower it if a face changes.\n\nPress **Approve & continue** to save the approved result."
+    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Click a dashed box or **Reconstructed** label to check a whole-face repair. Look closely at the young woman in front.\n3. Raise `damage_sensitivity` for remaining damage. Lower it if a face changes.\n\nPress **Approve & continue** to save the approved result."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -3546,6 +3546,21 @@
      "type": "STRING",
      "pos": null,
      "link": 58
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "color_only",
+     "locked": null,
+     "name": "color_only",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "STRING",
+     "pos": null,
+     "link": 60
     }
    ],
    "outputs": [
@@ -4247,7 +4262,8 @@
      "type": "STRING",
      "pos": null,
      "links": [
-      55
+      55,
+      60
      ]
     }
    ],
@@ -4775,6 +4791,14 @@
    8,
    4,
    "FLOAT"
+  ],
+  [
+   60,
+   36,
+   0,
+   29,
+   6,
+   "STRING"
   ]
  ],
  "groups": [

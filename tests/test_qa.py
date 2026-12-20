@@ -7,10 +7,58 @@ def face(s=None, note=""):
     return {"box": (0, 0, 10, 10), "similarity": s, "note": note}
 
 
-def run(faces, small=0, auto=0.8, approval="", override="", min_face=96):
+def run(faces, small=0, auto=0.8, approval="", override="", min_face=96, **kwargs):
     """QA Gate's path: the face summary feeds the gate, as in QAGate.execute."""
     lowest = qa.face_summary(faces, small, min_face, qa.OK_ABOVE, qa.CHECK_ABOVE, auto)[1] if faces is not None else 1.0
-    return qa.gate("key", approval, override, auto, faces, small, lowest)
+    return qa.gate("key", approval, override, auto, faces, small, lowest, **kwargs)
+
+
+def test_reconstructions_follow_location_after_resize_and_reordering():
+    from photo_finish import faceid, delivery
+    import json
+
+    faces = [face(0.91), face(0.99)]
+    faces[0]["box"] = (120, 30, 180, 90)
+    faces[1]["box"] = (20, 10, 80, 90)
+    small = [0.45, 0.25, 0.5, 0.35]
+    boxes = [small, [0.11, 0.09, 0.39, 0.91]]
+    assert faceid.mark_reconstructions(faces, boxes, (200, 100)) == [small]
+    decision = run(faces, color_only={"faces_taken_whole": 2}, hold_reconstructed_faces=True)
+    record = qa.details(decision, faces, 0, 96, 0.8, 0.8, 0.65, size=(200, 100))
+    exported, note = delivery.parse_details(json.dumps(record))
+    assert not note and exported["hold_reconstructed_faces"]
+    assert [f["reconstructed"] for f in exported["faces"]] == [False, True]
+    assert [f["score"] for f in exported["faces"]] == [0.91, 0.99]
+    assert exported["held_because"] == ["Color Only reconstructed 2 faces"]
+
+
+def test_reconstruction_marks_the_best_overlap_only():
+    from photo_finish import faceid
+    faces = [face(0.87), face(0.96)]
+    faces[0]["box"] = (3, 0, 13, 10)
+    assert not faceid.mark_reconstructions(faces, [[0, 0, 0.5, 1]], (20, 10))
+    assert [f["reconstructed"] for f in faces] == [False, True]
+
+
+def test_reconstruction_hold_is_optional_and_respects_manual_choices():
+    record = {"faces_taken_whole": 1}   # older count-only record, or a face too small to match
+    assert run([face(0.99)], color_only=record)["state"] == "auto"
+    options = dict(color_only=record, hold_reconstructed_faces=True)
+    held = run([face(0.99)], **options)
+    assert not held["approved"] and held["lowest"] == 0.99
+    assert held["why"] == ["Color Only reconstructed 1 face"]
+    assert run([face(0.99)], approval="key", **options)["state"] == "approved"
+    assert run([face(0.99)], override="other.png", **options)["state"] == "override"
+    assert run([face(0.99)], auto=0, **options)["why"] == []
+    assert len(run([face(0.49), face(note=qa.MISSING)], small=1, **options)["why"]) == 4
+
+
+def test_reconstruction_hold_needs_an_explicit_zero_to_auto_approve():
+    for record in (None, {"faces_taken_whole": None}):
+        d = run([face(0.98)], color_only=record, hold_reconstructed_faces=True)
+        assert not d["approved"] and "remove_damage" in d["why"][0]
+    d = run([face(0.98)], color_only={"faces_taken_whole": 0}, hold_reconstructed_faces=True)
+    assert d["state"] == "auto"
 
 
 def test_no_faces_has_nothing_to_judge():

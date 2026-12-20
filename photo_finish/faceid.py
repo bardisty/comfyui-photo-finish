@@ -352,6 +352,29 @@ def _iou(a, b):
     return inter / union if union > 0 else 0.0
 
 
+def mark_reconstructions(faces, boxes, size):
+    """Mark QA faces by overlap in the result frame. Return regions without a QA match for separate inspection.
+
+    Color Only detects faces on the cropped scan. QA may detect them in another order, or skip small faces.
+    Match the strongest overlaps first and only use each box once, as a score belongs to a single face.
+    """
+    w, h = size
+    candidates = []
+    for i, face in enumerate(faces):
+        normalized = [v / side for v, side in zip(face["box"], (w, h, w, h))]
+        for j, box in enumerate(boxes):
+            overlap = _iou(normalized, box)
+            if overlap > 0.3:  # same cutoff as compare()
+                candidates.append((overlap, i, j))
+        face["reconstructed"] = False
+    matched = set()
+    for _, i, j in sorted(candidates, reverse=True):
+        if j not in matched and not faces[i]["reconstructed"]:
+            faces[i]["reconstructed"] = True
+            matched.add(j)
+    return [box for j, box in enumerate(boxes) if j not in matched]
+
+
 def compare(original, result, min_face=48):
     """Match faces between original and result by position, compare each pair.
 

@@ -228,7 +228,7 @@ Connect the full-resolution scan to `original` and the restoration to `colorized
 
 In [example 02](examples.md#02-restore-and-colorize-a-cabinet-card), automatic alignment finds the restoration's frame in the scan. It handles downscaling, stretching and center crops. Guided filtering in OKLab upsamples the color while keeping it inside edges.
 
-The `details` output records what the result took from the restoration, such as a face taken whole, as JSON. Connect it to [Web Export](#web-export)'s `color_only` input to save it in the manifest.
+The `details` output records what the result took from the restoration, including where it replaced whole faces. Connect it to `color_only` on [QA Gate](#qa-gate) to inspect those faces and on [Web Export](#web-export) to save the details in the manifest.
 
 <details>
 <summary>Repair a missed scratch or protect original detail</summary>
@@ -310,6 +310,8 @@ To resume a batch or review held photos, set `output_folder` to the `folder` use
 
 The index counts every photo, including skipped files, so the count stays stable as other photos finish. The report explains skips, for example `photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`.
 
+When reviewing a batch, connect `held_color_only` to `color_only` on QA Gate and Web Export. It reads the repair record from the newest held PNG and checks that it belongs to those pixels. Older files, edited takes and saves without PNG metadata can still be reviewed without markers.
+
 When two filenames would share an output folder, such as `Family.jpg` and `family.png`, the loader adds a short suffix to each `photo_name` and shows it in the report. It does the same when several names have no usable letters or digits. The suffix comes from the full filename, so changing the order of the batch keeps each photo paired with its results. Notes still use the original filename.
 
 The loader leaves old results in the shared folder and ignores them while the names conflict. Run those photos again to save separate results. Keep the same input files together when resuming a batch. Adding or removing a conflicting filename can change which folders the loader checks.
@@ -348,10 +350,6 @@ Pause to review an image and optional text. Connect `original` for a before-and-
 
 When a run stops at a gate whose banner you can't read on screen, a notification names the gate: the banner is out of view, the canvas is zoomed out below 60% (as when a long workflow is fitted to the window), or the gate is collapsed. **Go to gate** expands the gate, brings it into view and zooms in far enough to read it. A run that stops while another workflow tab is open is announced when you come back to its tab. There's no notification while more runs from the same workflow are queued, such as the rest of a batch.
 
-<p align="center">
-  <img src="images/node_qa_gate.webp" width="508" alt="QA Gate node before a run, its image input wired from a sampler, with its inputs and outputs including qa, the empty review panel, the New seed on picker set to Auto: KSampler, and the auto_approve_faces, min_face, ok_above and check_above settings">
-</p>
-
 | Control | What happens |
 | --- | --- |
 | **Approve & continue** | Replays the workflow so the nodes after the gate run. Upstream work comes from the cache where ComfyUI can reuse it. Changing the reviewed image or text requires fresh approval. |
@@ -362,13 +360,43 @@ Each of these queues one run for the photo the gate shows, whatever the batch co
 
 The workflow saves your **New seed on** selection. **Auto** picks the nearest upstream seed on the image branch, usually the sampler. Pick a specific node to change only its seed, such as the prompt writer's. **Everything upstream** changes all available upstream seeds for a new prompt and image. It appears when more than one seed is available.
 
+#### Inspect reconstructed faces
+
+Connect [Color Only](#color-only)'s `details` to QA Gate's `color_only` input and turn on `remove_damage` in Color Only. Keep the same crop between the two nodes. If you switch between Color Only and another image, switch the details with it. Examples 06, 07, 09 and 11 already do this. Reopen the templates or add the connection to a saved workflow.
+
+**Find the repair.** In [Example 06](examples.md#06-restore-a-damaged-family-photo), look for **6 R** on the woman seated in front. The dashed purple outline means Color Only used the restoration for her entire face. The red score of `0.33` shows low resemblance to the scan. A reconstructed face can also score green or be too small to score.
+
+<p align="center">
+  <a href="images/qa_gate_reconstructed.webp"><img src="images/qa_gate_reconstructed.webp" width="534" alt="Wallin family portrait in QA Gate with five green face scores. Face 6 has a dashed purple outline around its red score box and a Reconstructed button below the photo."></a>
+</p>
+
+**Compare the face.** Click the dashed box or its **Reconstructed** button. Drag the divider or use the arrow keys to see how much of the face survives in the scan. Choose **Full photo** to return to the group.
+
+<p align="center">
+  <a href="images/qa_gate_reconstructed_detail.webp"><img src="images/qa_gate_reconstructed_detail.webp" width="534" alt="Face 6 selected in QA Gate. The left half shows where the print flaked away across the eye and cheek. The right half shows Fibo's reconstruction."></a><br>
+  <em>On the left, flaking obscures the eye and cheek. On the right, Fibo filled them in. The surviving print can't tell us exactly how those features looked.</em>
+</p>
+
+When QA Gate holds a take, it adds the connected Color Only record to ComfyUI's shared PNG metadata for that run. **Save Image** includes it unless metadata is disabled. [Example 10](examples.md#10-approve-held-photos-from-a-batch) reads it back for the matching take. **Load image…** clears the markers for the replacement.
+
 #### Automatic batch review
 
 Connect `original` and set `auto_approve_faces` to a minimum score. The default `0` always asks. [Example 07](examples.md#07-restore-a-shoebox-of-photos) uses `0.80`.
 
-- The gate approves when at least one face can be judged, all faces meet the threshold and none is missing, added or too small.
+- By default the gate approves when at least one face can be judged, all faces meet the threshold and none is missing, added or too small.
+- Turn on `hold_reconstructed_faces` to require manual review of any whole-face repair, even above the threshold. With this option on, automatic approval requires an explicit zero from Color Only. Missing details or disabled `remove_damage` also stop the run for review. **Approve & continue** still works.
 - Otherwise `held` is true, including when no faces are detected. If a score falls short, the report identifies the lowest-scoring face and shows the score it needed. Connect `held` to [Run If](#run-if)'s `condition` and route `take` through `value` to save a review copy.
 - `ok_above` and `check_above` set the green, yellow and red boundaries at `0.80` and `0.65` by default. Match them to [Face Identity Check](#face-identity-check) if you change its settings. These colors are independent of automatic approval.
+
+<details>
+<summary>See QA Gate with manual review of reconstructed faces enabled</summary>
+
+<p align="center">
+  <a href="images/node_qa_gate.webp"><img src="images/node_qa_gate.webp" width="508" alt="QA Gate with color_only connected and advanced inputs expanded. The auto_approve_faces threshold is 0.80 and hold_reconstructed_faces is on."></a><br>
+  <em>With these settings, automatic approval requires every face to score at least 0.80 and Color Only to report zero reconstructed faces. The hold is off by default.</em>
+</p>
+
+</details>
 
 <details>
 <summary>How long a loaded replacement stays active</summary>
@@ -388,7 +416,8 @@ The gate emits `qa` even when a photo is held. You can save it with the held tak
 | --- | --- |
 | `state` | `approved` by hand, `auto` by threshold, `override` for a loaded image or `held` for review. |
 | `auto_approve_faces`, `ok_above`, `check_above`, `min_face` | Approval, display and size thresholds for this run. |
-| `faces` | Each face's `score` (three decimals, with extra precision near thresholds), `verdict` and `box` as fractions of width and height. A missing or added face has a `null` score. |
+| `faces` | Each face's `score` (three decimals, with extra precision near thresholds), `verdict` and `box` as fractions of width and height. A missing or added face has a `null` score. When locations are available, `reconstructed` says whether the face matched a whole-face repair. |
+| `hold_reconstructed_faces` | Present and `true` when manual review of reconstructed faces is enabled. |
 | `lowest` | Lowest score, `0` for a missing or added face, or `null` when none was judged. |
 | `held_because` | Reasons for holding a photo. Empty after approval or when `auto_approve_faces` is `0`. |
 
@@ -419,13 +448,14 @@ Connect the cropped scan to `before`, the finished photo to `after` and [Output 
 
 Connect QA Gate's `qa` output to `details` to include the approval record. Web Export accepts a JSON object with `state` set to `approved`, `auto`, `override` or `held` and keeps only QA Gate's top-level fields. It omits invalid input, such as text passed through a bypassed gate, and explains why in the report.
 
-Connect [Color Only](#color-only)'s `details` output to `color_only` to record how much of the photo came from the restoration and how many faces were rebuilt by it rather than kept from the scan. It counts those faces but doesn't say which they are. Web Export keeps only these fields. It leaves out input that isn't Color Only's record, and Color Only's record when `details` says QA Gate passed on an image loaded with **Load image…** (state `override`). With the gate after Color Only, as in the examples, the exported image is then the loaded one, not Color Only's result. The report says why.
+Connect [Color Only](#color-only)'s `details` output to `color_only` to record how much of the photo came from the restoration and which faces it rebuilt. Web Export keeps only the fields below. It omits invalid records and ignores the upstream record when QA Gate passes on a replacement from **Load image…** (state `override`).
 
 | Field | Meaning |
 | --- | --- |
 | `color` | `colorized`, `none` (neutral black and white) or `print tone`, from Color Only's `color` input. |
 | `damaged` | Share of the photo, from `0` to `1`, where the restoration's detail replaced the scan's: found damage and `repair_mask`, minus `protect_mask`. `null` when `remove_damage` is off and `repair_mask` isn't connected. |
 | `faces_taken_whole` | How many faces were mostly lost to damage and taken whole from the restoration. `null` when `remove_damage` is off, because no face was checked. |
+| `reconstructed_faces` | One `[left, top, right, bottom]` box per whole-face repair, as fractions of the result width and height. Includes unscored faces. Empty when none were reconstructed, `null` when detection was off and absent in older records. |
 | `repair`, `protected` | Share of the photo that `repair_mask` and `protect_mask` cover, or `null` when not connected. |
 | `padding` | `true` when the original had padded margins, which the restoration filled. |
 | `fit`, `match` | How the restoration's frame was found in the scan (`stretch`, `cover crop` or `center crop`), and how well it lines up. Below `0.2` it barely does. |
@@ -454,8 +484,8 @@ The face list is shortened to two entries. `held_because` is empty because the p
     "check_above": 0.65,
     "lowest": 0.531,
     "faces": [
-      {"score": 0.962, "verdict": "same person", "box": [0.196, 0.304, 0.28, 0.384]},
-      {"score": 0.531, "verdict": "likely changed", "box": [0.45, 0.385, 0.536, 0.467]}
+      {"score": 0.962, "verdict": "same person", "reconstructed": false, "box": [0.196, 0.304, 0.28, 0.384]},
+      {"score": 0.531, "verdict": "likely changed", "reconstructed": true, "box": [0.45, 0.385, 0.536, 0.467]}
     ],
     "faces_too_small": 0,
     "min_face": 96,
@@ -466,6 +496,7 @@ The face list is shortened to two entries. `held_because` is empty because the p
     "color": "colorized",
     "damaged": 0.318,
     "faces_taken_whole": 1,
+    "reconstructed_faces": [[0.449525, 0.384756, 0.535984, 0.466599]],
     "repair": null,
     "protected": null,
     "padding": false,

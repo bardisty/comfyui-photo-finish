@@ -210,9 +210,14 @@ With `remove_damage` on, Color Only uses the restoration's detail where it detec
 
 ![The father's face in the scan, the repair mask in red, Fibo's redraw and the final blend with the scan's surviving detail](docs/images/family_damage.jpg)
 
-**What if most of a face is missing?** Flaking erased much of the seated young woman's face. Color Only used Fibo's entire reconstruction there. [QA Gate](docs/nodes.md#qa-gate) flagged her score of `0.34` for review. A face score measures resemblance to the scan. It can't establish what a missing feature looked like.
+**What if most of a face is missing?** Flaking erased much of the seated young woman's face. Color Only used Fibo's reconstruction for her entire face. In [QA Gate](docs/nodes.md#inspect-reconstructed-faces), the dashed purple box and **R** mark that repair. The score measures resemblance to the scan. It can't establish what a missing feature looked like.
 
-Click a score in QA Gate to inspect that face. If a scratch remains or a repair covers detail you want to keep, [paint a repair or protection mask](docs/examples.md#06-restore-a-damaged-family-photo).
+<p align="center">
+  <a href="docs/nodes.md#inspect-reconstructed-faces"><img src="docs/images/qa_gate_reconstructed.webp" width="534" alt="QA Gate shows six faces in the Wallin portrait. A dashed purple box marks the woman seated in front, and her button reads 6: 0.33 Reconstructed."></a><br>
+  <em>Face 6 scored 0.33 in this run. In QA Gate, click the dashed box or <strong>Reconstructed</strong> button to <a href="docs/nodes.md#inspect-reconstructed-faces">compare her face with the scan</a>.</em>
+</p>
+
+For batches, turn on [`hold_reconstructed_faces`](docs/nodes.md#automatic-batch-review) to review whole-face repairs even when every score is green. If a scratch remains or a repair covers detail you want to keep, [paint a repair or protection mask](docs/examples.md#06-restore-a-damaged-family-photo).
 
 ### Compare Qwen and Claude
 
