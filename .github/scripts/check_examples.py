@@ -9,7 +9,7 @@ import json
 import pathlib
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+WORKFLOWS = pathlib.Path(__file__).resolve().parents[2] / "example_workflows"
 PACKS = {"PhotoFinish": "photo-finish", "MiniMaxH3Pro": "minimax-h3-pro"}
 MODEL_EXTS = (".safetensors", ".ckpt", ".pt", ".pth", ".gguf")
 BLUE = ("#223544", "#2c4557")
@@ -44,10 +44,10 @@ def check_samples(name, wf, nodes, problems):
         covered.add((str(node["id"]), s.get("widget")))
         files, sub = s.get("files") or [], s.get("subfolder")
         for f in files:
-            if is_relative(f) and f.startswith("media/") and (ROOT / "examples" / f).is_file():
+            if is_relative(f) and f.startswith("media/") and (WORKFLOWS / f).is_file():
                 listed.add(f)
             else:
-                problems.append("%s: node %s's sample %r is not a file in examples/media/" % (name, node["id"], f))
+                problems.append("%s: node %s's sample %r is not a file in example_workflows/media/" % (name, node["id"], f))
         if sub is not None:
             folders = {f.rpartition("/")[0] for f in files}
             if not is_relative(sub):
@@ -56,9 +56,9 @@ def check_samples(name, wf, nodes, problems):
                 problems.append("%s: node %s's samples come from %d folders, not one" % (name, node["id"], len(folders)))
             else:
                 folder = folders.pop()
-                held = sorted("%s/%s" % (folder, f.name) for f in (ROOT / "examples" / folder).iterdir() if f.is_file())
+                held = sorted("%s/%s" % (folder, f.name) for f in (WORKFLOWS / folder).iterdir() if f.is_file())
                 if sorted(files) != held:
-                    problems.append("%s: node %s lists %s, but examples/%s/ holds %s" % (name, node["id"], sorted(files), folder, held))
+                    problems.append("%s: node %s lists %s, but example_workflows/%s/ holds %s" % (name, node["id"], sorted(files), folder, held))
             expected = sub
         else:
             if len(files) != 1:
@@ -77,9 +77,9 @@ def check_samples(name, wf, nodes, problems):
 
 problems = []
 used_media = set()
-examples = sorted((ROOT / "examples").glob("*.json"))
+examples = sorted(WORKFLOWS.glob("*.json"))
 if not examples:
-    problems.append("no example workflows in examples/")
+    problems.append("no example workflows in example_workflows/")
 for path in examples:
     try:
         wf = json.loads(path.read_text(encoding="utf-8"))
@@ -143,10 +143,10 @@ for path in examples:
             problems.append("%s: favorited input %r needs a blue settings node" % (path.name, fav))
     used_media |= check_samples(path.name, wf, nodes, problems)
 
-for f in sorted((ROOT / "examples" / "media").rglob("*")):
-    rel = f.relative_to(ROOT / "examples").as_posix()
+for f in sorted((WORKFLOWS / "media").rglob("*")):
+    rel = f.relative_to(WORKFLOWS).as_posix()
     if f.is_file() and rel not in used_media:
-        problems.append("examples/%s ships with the pack, but no example lists it in extra.photo_finish_samples" % rel)
+        problems.append("example_workflows/%s ships with the pack, but no example lists it in extra.photo_finish_samples" % rel)
 
 print("\n".join(problems) or "%d example workflows OK" % len(examples))
 sys.exit(1 if problems else 0)

@@ -1,8 +1,8 @@
 {
- "id": "63948da8-1a06-490b-9394-14a539bfa67e",
+ "id": "066a878d-6a03-4c30-a299-8b4b60c28955",
  "revision": 0,
- "last_node_id": 38,
- "last_link_id": 60,
+ "last_node_id": 33,
+ "last_link_id": 45,
  "nodes": [
   {
    "id": 1,
@@ -19,15 +19,15 @@
    "order": 0,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Photo Finish / Example 09",
+   "title": "Photo Finish / Example 02",
+   "properties": {},
    "widgets_values": [
-    "## Restore a damaged photo without colorizing it\nRepair the same print as Example 06 in black and white. The prompt describes tones and **Color Only** uses `color` set to `none`.\n\n### Run the example\n1. Opening the example copies [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. If it invents details, lower **max megapixels** (try 2) or change the seed. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nSet the crop, output name and web caption. In **Known facts**, describe people, objects and light or dark tones. Skip color cues.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
+    "## Restore and colorize a cabinet card\nRestore the cabinet card and keep fine detail from the full-size scan.\n\n### Run the example\n1. Opening the example copies [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/example_workflows/media/mother_and_children_1903.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Use the preset crop just inside the card mount.\n3. Check **Known facts** before running. They guide the local prompt writer.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. Compare the cropped scan, raw Fibo result and finished photo in `photo_finish_examples/mother-and-children-1903/`.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nDrag the four corners inside the mount. Update **Output Names** and replace the sample facts. If Fibo invents people or objects, lower **max megapixels** (try 2) or change the seed.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Koene & Co., Batavia, 28 September 1903. Rijksmuseum, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Restore a damaged photo without colorizing it\nRepair the same print as Example 06 in black and white. The prompt describes tones and **Color Only** uses `color` set to `none`.\n\n### Run the example\n1. Opening the example copies [wallin_family_1907.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/shoebox/wallin_family_1907.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. Use **Known facts** for people, objects and poses. A year helps with period clothing.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. If it invents details, lower **max megapixels** (try 2) or change the seed. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nSet the crop, output name and web caption. In **Known facts**, describe people, objects and light or dark tones. Skip color cues.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Anders Wallin with Anna, Hilda, Berta and Gerda. The inset shows their mother, Sofia. Carl Jette, Sweden, circa 1907. Wikimedia Commons, public domain.*"
+    "text": "## Restore and colorize a cabinet card\nRestore the cabinet card and keep fine detail from the full-size scan.\n\n### Run the example\n1. Opening the example copies [mother_and_children_1903.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/example_workflows/media/mother_and_children_1903.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Use the preset crop just inside the card mount.\n3. Check **Known facts** before running. They guide the local prompt writer.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. Compare the cropped scan, raw Fibo result and finished photo in `photo_finish_examples/mother-and-children-1903/`.\n\n### Preserve original detail\n**Use Color Only** keeps faces and texture from the scan. With `remove_damage` enabled, repaired areas come from Fibo. Turn the switch off to use Fibo’s redraw.\n\n### Use your own photo\nDrag the four corners inside the mount. Update **Output Names** and replace the sample facts. If Fibo invents people or objects, lower **max megapixels** (try 2) or change the seed.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Koene & Co., Batavia, 28 September 1903. Rijksmuseum, public domain.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -47,10 +47,10 @@
    "order": 1,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {},
    "inputs": [],
    "outputs": [],
    "title": "Models and prompt setup",
+   "properties": {},
    "widgets_values": [
     "Use ComfyUI’s missing-models dialog or download into `ComfyUI/models/`, about 25 GB in all.\n\n| Folder | Model downloads |\n| --- | --- |\n| **`diffusion_models/`** | [Fibo 2 Dev INT8](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors) |\n| **`text_encoders/`** | [Qwen3-VL 4B for Fibo](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors) / [Qwen3.5 9B for local prompts](https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors) |\n| **`vae/`** | [FLUX.2 VAE](https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors) |\n\n**Local by default**  For Claude, set `provider` on **Fibo Edit Prompt** to `claude` and put your key in `ComfyUI/user/anthropic_api_key.txt`. This sends photos to Anthropic and may incur charges. Then select **Vision model** and press Ctrl+B to bypass it, so you can skip the 7.3 GB Qwen3.5 9B download.\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n**Run time**  About 3 min on an RTX 5080."
    ],
@@ -69,16 +69,12 @@
    ],
    "size": [
     400,
-    400
+    375
    ],
    "flags": {},
    "order": 2,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "LoadImage",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -150,12 +146,16 @@
     }
    ],
    "title": "Change: the scan",
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
-    "wallin_family_1907.jpg",
+    "mother_and_children_1903.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "wallin_family_1907.jpg",
+    "image": "mother_and_children_1903.jpg",
     "upload": "image"
    },
    "color": "#223544",
@@ -173,13 +173,9 @@
     775
    ],
    "flags": {},
-   "order": 13,
+   "order": 11,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishPerspectiveCorrect",
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -282,11 +278,11 @@
      "links": [
       6,
       7,
-      12,
-      15,
+      11,
+      14,
       34,
-      38,
-      41
+      39,
+      42
      ]
     },
     {
@@ -305,21 +301,26 @@
      "links": null
     }
    ],
-   "title": "Change: Perspective Correct (drag the corners)",
+   "properties": {
+    "Node name for S&R": "PhotoFinishPerspectiveCorrect",
+    "cnr_id": "photo-finish",
+    "corner_pin_set_on": "mother_and_children_1903.jpg"
+   },
    "widgets_values": [
-    "[[0,0],[1,0],[1,1],[0,1]]",
+    "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "auto (average edge lengths)",
     0,
     "manual"
    ],
    "widgets_values_named": {
-    "corners": "[[0,0],[1,0],[1,1],[0,1]]",
+    "corners": "[[0.1035,0.0562],[0.9163,0.0658],[0.8989,0.8539],[0.0869,0.8462]]",
     "aspect_ratio": "auto (average edge lengths)",
     "margin": 0,
     "corners_mode": "manual"
    },
    "color": "#223544",
-   "bgcolor": "#2c4557"
+   "bgcolor": "#2c4557",
+   "title": "Change: Perspective Correct (drag the corners)"
   },
   {
    "id": 5,
@@ -333,15 +334,25 @@
     375
    ],
    "flags": {},
-   "order": 15,
+   "order": 12,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishOutputNames",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 6
+    },
     {
      "color_off": null,
      "color_on": null,
@@ -375,21 +386,6 @@
       "name": "folder"
      },
      "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image",
-     "locked": null,
-     "name": "image",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 6
     }
    ],
    "outputs": [
@@ -517,9 +513,7 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "links": [
-      11
-     ]
+     "links": null
     },
     {
      "color_off": null,
@@ -552,17 +546,22 @@
      "links": null
     }
    ],
-   "title": "Change: Output Names (the photo's name)",
+   "properties": {
+    "Node name for S&R": "PhotoFinishOutputNames",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
    "widgets_values": [
-    "wallin-family-1907-bw",
+    "mother-and-children-1903",
     "photo_finish_examples"
    ],
    "widgets_values_named": {
-    "photo_name": "wallin-family-1907-bw",
+    "photo_name": "mother-and-children-1903",
     "folder": "photo_finish_examples"
    },
    "color": "#223544",
-   "bgcolor": "#2c4557"
+   "bgcolor": "#2c4557",
+   "title": "Change: Output Names (the photo's name)"
   },
   {
    "id": 6,
@@ -576,12 +575,9 @@
     350
    ],
    "flags": {},
-   "order": 17,
+   "order": 14,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -634,6 +630,9 @@
     }
    ],
    "title": "Save: before (the cropped scan)",
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "ComfyUI"
    ],
@@ -655,13 +654,9 @@
     100
    ],
    "flags": {},
-   "order": 16,
+   "order": 13,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "GetImageSize",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -676,7 +671,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 12
+     "link": 11
     }
    ],
    "outputs": [
@@ -694,7 +689,7 @@
      "type": "INT",
      "pos": null,
      "links": [
-      13
+      12
      ]
     },
     {
@@ -711,7 +706,7 @@
      "type": "INT",
      "pos": null,
      "links": [
-      14
+      13
      ]
     },
     {
@@ -730,10 +725,14 @@
      "links": null
     }
    ],
-   "title": "Scan size"
+   "title": "Scan size",
+   "properties": {
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
+   }
   },
   {
-   "id": 38,
+   "id": 33,
    "type": "PrimitiveFloat",
    "pos": [
     2900,
@@ -744,13 +743,9 @@
     75
    ],
    "flags": {},
-   "order": 8,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PrimitiveFloat",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -785,11 +780,15 @@
      "type": "FLOAT",
      "pos": null,
      "links": [
-      59
+      45
      ]
     }
    ],
    "title": "Change: Fibo's max megapixels",
+   "properties": {
+    "Node name for S&R": "PrimitiveFloat",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     3.3
    ],
@@ -811,14 +810,70 @@
     190
    ],
    "flags": {},
-   "order": 18,
+   "order": 15,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "ComfyMathExpression",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "a",
+     "locked": null,
+     "name": "values.a",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT,INT,BOOLEAN",
+     "pos": null,
+     "link": 12
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "b",
+     "locked": null,
+     "name": "values.b",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT,INT,BOOLEAN",
+     "pos": null,
+     "link": 13
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "c",
+     "locked": null,
+     "name": "values.c",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT,INT,BOOLEAN",
+     "pos": null,
+     "link": 45
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "d",
+     "locked": null,
+     "name": "values.d",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "FLOAT,INT,BOOLEAN",
+     "pos": null,
+     "link": null
+    },
     {
      "color_off": null,
      "color_on": null,
@@ -834,81 +889,6 @@
      "widget": {
       "name": "expression"
      },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": null,
-     "locked": null,
-     "name": "values",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "COMFY_AUTOGROW_V3",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "a",
-     "locked": null,
-     "name": "values.a",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "FLOAT,INT,BOOLEAN",
-     "pos": null,
-     "link": 13
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "b",
-     "locked": null,
-     "name": "values.b",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "FLOAT,INT,BOOLEAN",
-     "pos": null,
-     "link": 14
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "c",
-     "locked": null,
-     "name": "values.c",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "FLOAT,INT,BOOLEAN",
-     "pos": null,
-     "link": 59
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "d",
-     "locked": null,
-     "name": "values.d",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "FLOAT,INT,BOOLEAN",
-     "pos": null,
      "link": null
     }
    ],
@@ -927,7 +907,7 @@
      "type": "FLOAT",
      "pos": null,
      "links": [
-      16
+      15
      ]
     },
     {
@@ -962,6 +942,10 @@
     }
    ],
    "title": "Fibo size: the scan's MP, capped",
+   "properties": {
+    "Node name for S&R": "ComfyMathExpression",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "min(a * b / 1000000, c)"
    ],
@@ -981,13 +965,9 @@
     125
    ],
    "flags": {},
-   "order": 19,
+   "order": 16,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "ImageScaleToTotalPixels",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -1002,7 +982,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 15
+     "link": 14
     },
     {
      "color_off": null,
@@ -1036,7 +1016,7 @@
      "widget": {
       "name": "megapixels"
      },
-     "link": 16
+     "link": 15
     },
     {
      "color_off": null,
@@ -1071,13 +1051,17 @@
      "type": "IMAGE",
      "pos": null,
      "links": [
-      17,
+      16,
       18,
       23
      ]
     }
    ],
    "title": "Scale for Fibo (multiples of 16)",
+   "properties": {
+    "Node name for S&R": "ImageScaleToTotalPixels",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "area",
     3.3,
@@ -1101,13 +1085,9 @@
     100
    ],
    "flags": {},
-   "order": 20,
+   "order": 17,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "GetImageSize",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -1122,7 +1102,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 17
+     "link": 16
     }
    ],
    "outputs": [
@@ -1176,14 +1156,18 @@
      "links": null
     }
    ],
-   "title": "Fibo size"
+   "title": "Fibo size",
+   "properties": {
+    "Node name for S&R": "GetImageSize",
+    "cnr_id": "comfy-core"
+   }
   },
   {
    "id": 11,
    "type": "PrimitiveStringMultiline",
    "pos": [
     4725,
-    155
+    330
    ],
    "size": [
     400,
@@ -1193,10 +1177,6 @@
    "order": 3,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PrimitiveStringMultiline",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -1236,11 +1216,15 @@
     }
    ],
    "title": "Change: known facts (people, clothing, objects)",
+   "properties": {
+    "Node name for S&R": "PrimitiveStringMultiline",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
-    "Studio portrait, circa 1907. Four Caucasian women and one Caucasian man. The woman seated in front wears a white dress."
+    "Studio portrait, 1903. One woman and two children. The girl on the left wears a white dress and a pearl necklace. The boy on the right wears a sailor suit with a white collar, his arms crossed."
    ],
    "widgets_values_named": {
-    "value": "Studio portrait, circa 1907. Four Caucasian women and one Caucasian man. The woman seated in front wears a white dress."
+    "value": "Studio portrait, 1903. One woman and two children. The girl on the left wears a white dress and a pearl necklace. The boy on the right wears a sailor suit with a white collar, his arms crossed."
    },
    "color": "#223544",
    "bgcolor": "#2c4557"
@@ -1250,7 +1234,7 @@
    "type": "CLIPLoader",
    "pos": [
     4725,
-    455
+    105
    ],
    "size": [
     400,
@@ -1260,17 +1244,6 @@
    "order": 4,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "CLIPLoader",
-    "models": [
-     {
-      "name": "qwen3.5_9b_w4a8_gptq.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
-      "directory": "text_encoders"
-     }
-    ],
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -1339,11 +1312,22 @@
      "type": "CLIP",
      "pos": null,
      "links": [
-      51
+      17
      ]
     }
    ],
    "title": "Vision model (Qwen3.5 9B)",
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3.5_9b_w4a8_gptq.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+      "directory": "text_encoders"
+     }
+    ],
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "qwen3.5_9b_w4a8_gptq.safetensors",
     "stable_diffusion",
@@ -1362,21 +1346,16 @@
    "type": "PhotoFinishFiboEditPrompt",
    "pos": [
     5250,
-    105
+    180
    ],
    "size": [
     425,
     825
    ],
    "flags": {},
-   "order": 21,
+   "order": 18,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishFiboEditPrompt",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -1392,6 +1371,21 @@
      "type": "IMAGE",
      "pos": null,
      "link": 18
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "clip",
+     "locked": null,
+     "name": "clip",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "CLIP",
+     "pos": null,
+     "link": 17
     },
     {
      "color_off": null,
@@ -1613,38 +1607,6 @@
       "name": "claude_megapixels"
      },
      "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "output",
-     "locked": null,
-     "name": "output",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "COMBO",
-     "widget": {
-      "name": "output"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "clip",
-     "locked": null,
-     "name": "clip",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "CLIP",
-     "pos": null,
-     "link": 51
     }
    ],
    "outputs": [
@@ -1682,10 +1644,14 @@
      "links": null
     }
    ],
-   "title": "Change: Fibo Edit Prompt (provider)",
+   "properties": {
+    "Node name for S&R": "PhotoFinishFiboEditPrompt",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
    "widgets_values": [
     "",
-    "Restore the photograph and keep it black and white: remove every scratch, crease, stain, speck of dust and sign of fading, and render it as a clean, sharp black-and-white photograph with every tone as light or as dark as in the original.",
+    "Restore and colorize the photograph: remove every scratch, crease, stain, speck of dust and sign of fading, and render it as a clean, natural full-color photograph.",
     "auto",
     true,
     true,
@@ -1696,12 +1662,11 @@
     "claude-opus-5-5",
     "medium",
     "",
-    2,
-    "black and white"
+    2.0
    ],
    "widgets_values_named": {
     "known_facts": "",
-    "instruction": "Restore the photograph and keep it black and white: remove every scratch, crease, stain, speck of dust and sign of fading, and render it as a clean, sharp black-and-white photograph with every tone as light or as dark as in the original.",
+    "instruction": "Restore and colorize the photograph: remove every scratch, crease, stain, speck of dust and sign of fading, and render it as a clean, natural full-color photograph.",
     "subject_detail": "auto",
     "verify": true,
     "detect_borders": true,
@@ -1712,31 +1677,27 @@
     "claude_model": "claude-opus-5-5",
     "claude_effort": "medium",
     "claude_model_custom": "",
-    "claude_megapixels": 2,
-    "output": "black and white"
+    "claude_megapixels": 2.0
    },
    "color": "#223544",
-   "bgcolor": "#2c4557"
+   "bgcolor": "#2c4557",
+   "title": "Change: Fibo Edit Prompt (provider)"
   },
   {
    "id": 14,
    "type": "PreviewAny",
    "pos": [
     5800,
-    105
+    180
    ],
    "size": [
     400,
     375
    ],
    "flags": {},
-   "order": 22,
+   "order": 19,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PreviewAny",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -1772,6 +1733,10 @@
     }
    ],
    "title": "Prompt (JSON caption + instruction)",
+   "properties": {
+    "Node name for S&R": "PreviewAny",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [],
    "widgets_values_named": {},
    "color": "#21382b",
@@ -1792,17 +1757,6 @@
    "order": 5,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "UNETLoader",
-    "models": [
-     {
-      "name": "fibo2_dev_int8_convrot.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors",
-      "directory": "diffusion_models"
-     }
-    ],
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -1859,6 +1813,17 @@
     }
    ],
    "title": "Fibo 2 Dev",
+   "properties": {
+    "Node name for S&R": "UNETLoader",
+    "models": [
+     {
+      "name": "fibo2_dev_int8_convrot.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/diffusion_models/fibo2_dev_int8_convrot.safetensors",
+      "directory": "diffusion_models"
+     }
+    ],
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "fibo2_dev_int8_convrot.safetensors",
     "default"
@@ -1871,7 +1836,7 @@
    "bgcolor": "#000"
   },
   {
-   "id": 33,
+   "id": 32,
    "type": "PhotoFinishFiboFastSampling",
    "pos": [
     6875,
@@ -1882,14 +1847,9 @@
     175
    ],
    "flags": {},
-   "order": 14,
+   "order": 7,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishFiboFastSampling",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -1939,7 +1899,7 @@
      "type": "MODEL",
      "pos": null,
      "links": [
-      45
+      44
      ]
     },
     {
@@ -1958,6 +1918,11 @@
      "links": null
     }
    ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishFiboFastSampling",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
    "widgets_values": [
     "balanced (~2.6x, lossless)"
    ],
@@ -1977,20 +1942,9 @@
     125
    ],
    "flags": {},
-   "order": 6,
+   "order": 8,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "CLIPLoader",
-    "models": [
-     {
-      "name": "qwen3vl_4b_bf16.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
-      "directory": "text_encoders"
-     }
-    ],
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -2064,6 +2018,17 @@
     }
    ],
    "title": "Fibo 2 text encoder",
+   "properties": {
+    "Node name for S&R": "CLIPLoader",
+    "models": [
+     {
+      "name": "qwen3vl_4b_bf16.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/text_encoders/qwen3vl_4b_bf16.safetensors",
+      "directory": "text_encoders"
+     }
+    ],
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "qwen3vl_4b_bf16.safetensors",
     "fibo2",
@@ -2089,20 +2054,9 @@
     75
    ],
    "flags": {},
-   "order": 7,
+   "order": 9,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "VAELoader",
-    "models": [
-     {
-      "name": "flux2-vae.safetensors",
-      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors",
-      "directory": "vae"
-     }
-    ],
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -2142,6 +2096,17 @@
      ]
     }
    ],
+   "properties": {
+    "Node name for S&R": "VAELoader",
+    "models": [
+     {
+      "name": "flux2-vae.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Fibo-2.0/resolve/main/vae/flux2-vae.safetensors",
+      "directory": "vae"
+     }
+    ],
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "flux2-vae.safetensors"
    ],
@@ -2160,16 +2125,12 @@
    ],
    "size": [
     400,
-    294
+    325
    ],
    "flags": {},
-   "order": 23,
+   "order": 20,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "TextEncodeFibo2",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -2185,6 +2146,81 @@
      "type": "CLIP",
      "pos": null,
      "link": 21
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_1",
+     "locked": null,
+     "name": "images.image_1",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 23
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_2",
+     "locked": null,
+     "name": "images.image_2",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_3",
+     "locked": null,
+     "name": "images.image_3",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image_4",
+     "locked": null,
+     "name": "images.image_4",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vae",
+     "locked": null,
+     "name": "vae",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "VAE",
+     "pos": null,
+     "link": 24
     },
     {
      "color_off": null,
@@ -2218,51 +2254,6 @@
      "widget": {
       "name": "negative_prompt"
      },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": null,
-     "locked": null,
-     "name": "images",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "COMFY_AUTOGROW_V3",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image_1",
-     "locked": null,
-     "name": "images.image_1",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 23
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image_2",
-     "locked": null,
-     "name": "images.image_2",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
      "link": null
     },
     {
@@ -2315,21 +2306,6 @@
       "name": "batch_size"
      },
      "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "vae",
-     "locked": null,
-     "name": "vae",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "VAE",
-     "pos": null,
-     "link": 24
     }
    ],
    "outputs": [
@@ -2386,16 +2362,20 @@
     }
    ],
    "title": "Encode (negative prompt here)",
+   "properties": {
+    "Node name for S&R": "TextEncodeFibo2",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "",
-    "stains, foxing, scratches, creases, dust, hairs, color, colorized, color tint, sepia, washed-out tones, crushed blacks",
+    "stains, foxing, scratches, creases, dust, hairs, monochrome, sepia, gray cast, washed-out colors, crushed blacks",
     0,
     0,
     1
    ],
    "widgets_values_named": {
     "prompt": "",
-    "negative_prompt": "stains, foxing, scratches, creases, dust, hairs, color, colorized, color tint, sepia, washed-out tones, crushed blacks",
+    "negative_prompt": "stains, foxing, scratches, creases, dust, hairs, monochrome, sepia, gray cast, washed-out colors, crushed blacks",
     "width": 0,
     "height": 0,
     "batch_size": 1
@@ -2413,13 +2393,9 @@
     275
    ],
    "flags": {},
-   "order": 24,
+   "order": 21,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "KSampler",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -2434,7 +2410,52 @@
      "shape": null,
      "type": "MODEL",
      "pos": null,
-     "link": 45
+     "link": 44
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "positive",
+     "locked": null,
+     "name": "positive",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "CONDITIONING",
+     "pos": null,
+     "link": 28
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "negative",
+     "locked": null,
+     "name": "negative",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "CONDITIONING",
+     "pos": null,
+     "link": 29
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "latent_image",
+     "locked": null,
+     "name": "latent_image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "LATENT",
+     "pos": null,
+     "link": 30
     },
     {
      "color_off": null,
@@ -2526,51 +2547,6 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "positive",
-     "locked": null,
-     "name": "positive",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "CONDITIONING",
-     "pos": null,
-     "link": 28
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "negative",
-     "locked": null,
-     "name": "negative",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "CONDITIONING",
-     "pos": null,
-     "link": 29
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "latent_image",
-     "locked": null,
-     "name": "latent_image",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "LATENT",
-     "pos": null,
-     "link": 30
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
      "localized_name": "denoise",
      "locked": null,
      "name": "denoise",
@@ -2604,8 +2580,12 @@
     }
    ],
    "title": "Fibo sample",
+   "properties": {
+    "Node name for S&R": "KSampler",
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
-    19071907,
+    31915620417,
     "fixed",
     50,
     5,
@@ -2614,7 +2594,7 @@
     1
    ],
    "widgets_values_named": {
-    "seed": 19071907,
+    "seed": 31915620417,
     "control_after_generate": "fixed",
     "steps": 50,
     "cfg": 5,
@@ -2637,13 +2617,9 @@
     50
    ],
    "flags": {},
-   "order": 25,
+   "order": 22,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "VAEDecode",
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -2693,10 +2669,14 @@
      "links": [
       33,
       35,
-      48
+      37
      ]
     }
-   ]
+   ],
+   "properties": {
+    "Node name for S&R": "VAEDecode",
+    "cnr_id": "comfy-core"
+   }
   },
   {
    "id": 21,
@@ -2710,12 +2690,9 @@
     350
    ],
    "flags": {},
-   "order": 26,
+   "order": 23,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -2768,6 +2745,9 @@
     }
    ],
    "title": "Save: Fibo result",
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "ComfyUI"
    ],
@@ -2781,7 +2761,7 @@
    "id": 22,
    "type": "PhotoFinishColorOnly",
    "pos": [
-    2900,
+    4725,
     1305
    ],
    "size": [
@@ -2789,14 +2769,9 @@
     275
    ],
    "flags": {},
-   "order": 27,
+   "order": 24,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishColorOnly",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -2895,21 +2870,314 @@
       "name": "damage_sensitivity"
      },
      "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "links": [
+      38
+     ]
     },
     {
      "color_off": null,
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "color",
+     "localized_name": "report",
      "locked": null,
-     "name": "color",
+     "name": "report",
      "nameLocked": null,
      "removable": null,
      "shape": null,
-     "type": "COMBO",
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "damage",
+     "locked": null,
+     "name": "damage",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "MASK",
+     "pos": null,
+     "links": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "details",
+     "locked": null,
+     "name": "details",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishColorOnly",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    1,
+    1,
+    true,
+    1
+   ],
+   "widgets_values_named": {
+    "detail_size": 1,
+    "original_detail": 1,
+    "remove_damage": true,
+    "damage_sensitivity": 1
+   }
+  },
+  {
+   "id": 23,
+   "type": "PrimitiveBoolean",
+   "pos": [
+    4725,
+    1680
+   ],
+   "size": [
+    350,
+    75
+   ],
+   "flags": {},
+   "order": 10,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": "use Color Only",
+     "localized_name": "value",
+     "locked": null,
+     "name": "value",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
      "widget": {
-      "name": "color"
+      "name": "value"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "BOOLEAN",
+     "locked": null,
+     "name": "BOOLEAN",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "pos": null,
+     "links": [
+      36
+     ]
+    }
+   ],
+   "title": "Change: use Color Only (keep the scan's detail)",
+   "properties": {
+    "Node name for S&R": "PrimitiveBoolean",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "widgets_values_named": {
+    "value": true
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
+   "id": 24,
+   "type": "ComfySwitchNode",
+   "pos": [
+    5200,
+    1455
+   ],
+   "size": [
+    350,
+    100
+   ],
+   "flags": {},
+   "order": 25,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "on_false",
+     "locked": null,
+     "name": "on_false",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 37
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "on_true",
+     "locked": null,
+     "name": "on_true",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 38
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "switch",
+     "locked": null,
+     "name": "switch",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "switch"
+     },
+     "link": 36
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "output",
+     "locked": null,
+     "name": "output",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "links": [
+      1
+     ]
+    }
+   ],
+   "title": "Fibo or Color Only",
+   "properties": {
+    "Node name for S&R": "ComfySwitchNode",
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    true
+   ],
+   "widgets_values_named": {
+    "switch": true
+   }
+  },
+  {
+   "id": 25,
+   "type": "PhotoFinishSmartColorBalance",
+   "pos": [
+    5750,
+    1305
+   ],
+   "size": [
+    325,
+    200
+   ],
+   "flags": {},
+   "order": 26,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 1
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "strength",
+     "locked": null,
+     "name": "strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_gain",
+     "locked": null,
+     "name": "max_gain",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_gain"
      },
      "link": null
     }
@@ -2929,7 +3197,7 @@
      "type": "IMAGE",
      "pos": null,
      "links": [
-      47
+      2
      ]
     },
     {
@@ -2945,125 +3213,28 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "links": [
-      56
-     ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "damage",
-     "locked": null,
-     "name": "damage",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "MASK",
-     "pos": null,
-     "links": [
-      36
-     ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "details",
-     "locked": null,
-     "name": "details",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "links": [
-      53
-     ]
-    }
-   ],
-   "title": "Change: Color Only (damage_sensitivity)",
-   "widgets_values": [
-    1,
-    1,
-    true,
-    1.5,
-    "none (black and white)"
-   ],
-   "widgets_values_named": {
-    "detail_size": 1,
-    "original_detail": 1,
-    "remove_damage": true,
-    "damage_sensitivity": 1.5,
-    "color": "none (black and white)"
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
-  },
-  {
-   "id": 23,
-   "type": "MaskPreview",
-   "pos": [
-    3375,
-    1830
-   ],
-   "size": [
-    350,
-    400
-   ],
-   "flags": {},
-   "order": 31,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "MaskPreview",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "mask",
-     "locked": null,
-     "name": "mask",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "MASK",
-     "pos": null,
-     "link": 36
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "mask",
-     "locked": null,
-     "name": "mask",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "MASK",
-     "pos": null,
      "links": null
     }
    ],
-   "title": "Damage taken from Fibo (white)",
-   "color": "#21382b",
-   "bgcolor": "#2c4c3a"
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartColorBalance",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    0.7,
+    1.25
+   ],
+   "widgets_values_named": {
+    "strength": 0.7,
+    "max_gain": 1.25
+   }
   },
   {
-   "id": 25,
+   "id": 26,
    "type": "PhotoFinishSmartTone",
    "pos": [
-    3925,
+    6200,
     1305
    ],
    "size": [
@@ -3071,14 +3242,9 @@
     250
    ],
    "flags": {},
-   "order": 9,
+   "order": 27,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishSmartTone",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -3093,7 +3259,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 49
+     "link": 2
     },
     {
      "color_off": null,
@@ -3179,7 +3345,7 @@
      "type": "IMAGE",
      "pos": null,
      "links": [
-      50
+      3
      ]
     },
     {
@@ -3198,6 +3364,11 @@
      "links": null
     }
    ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartTone",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
    "widgets_values": [
     0.6,
     0.06,
@@ -3213,9 +3384,9 @@
   },
   {
    "id": 27,
-   "type": "PhotoFinishSmartGrain",
+   "type": "PhotoFinishSmartSaturation",
    "pos": [
-    4375,
+    6650,
     1305
    ],
    "size": [
@@ -3223,14 +3394,9 @@
     325
    ],
    "flags": {},
-   "order": 10,
+   "order": 28,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishSmartGrain",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -3245,7 +3411,231 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 50
+     "link": 3
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "reference",
+     "locked": null,
+     "name": "reference",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "IMAGE",
+     "pos": null,
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "target",
+     "locked": null,
+     "name": "target",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "target"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "strength",
+     "locked": null,
+     "name": "strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_boost",
+     "locked": null,
+     "name": "max_boost",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_boost"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_cut",
+     "locked": null,
+     "name": "max_cut",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_cut"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "vibrance",
+     "locked": null,
+     "name": "vibrance",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "vibrance"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "skin_protect",
+     "locked": null,
+     "name": "skin_protect",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "skin_protect"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mono_threshold",
+     "locked": null,
+     "name": "mono_threshold",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "mono_threshold"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "links": [
+      4
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    }
+   ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartSaturation",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    0.12,
+    0.85,
+    1.25,
+    0.5,
+    0.5,
+    0.6,
+    0.035
+   ],
+   "widgets_values_named": {
+    "target": 0.12,
+    "strength": 0.85,
+    "max_boost": 1.25,
+    "max_cut": 0.5,
+    "vibrance": 0.5,
+    "skin_protect": 0.6,
+    "mono_threshold": 0.035
+   }
+  },
+  {
+   "id": 28,
+   "type": "PhotoFinishSmartGrain",
+   "pos": [
+    7100,
+    1305
+   ],
+   "size": [
+    325,
+    325
+   ],
+   "flags": {},
+   "order": 29,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 4
     },
     {
      "color_off": null,
@@ -3365,7 +3755,9 @@
      "type": "IMAGE",
      "pos": null,
      "links": [
-      37
+      40,
+      41,
+      43
      ]
     },
     {
@@ -3384,12 +3776,17 @@
      "links": null
     }
    ],
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartGrain",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
    "widgets_values": [
     "medium format (6x7)",
     "200",
     1,
-    0,
-    19071908,
+    0.08,
+    31915620418,
     "fixed",
     true
    ],
@@ -3397,108 +3794,57 @@
     "film_format": "medium format (6x7)",
     "iso": "200",
     "amount": 1,
-    "color_amount": 0,
-    "seed": 19071908,
+    "color_amount": 0.08,
+    "seed": 31915620418,
     "control_after_generate": "fixed",
     "account_for_existing": true
    }
   },
   {
-   "id": 28,
-   "type": "MarkdownNote",
-   "pos": [
-    4900,
-    1305
-   ],
-   "size": [
-    575,
-    175
-   ],
-   "flags": {},
-   "order": 11,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {},
-   "inputs": [],
-   "outputs": [],
-   "title": "Review before saving",
-   "widgets_values": [
-    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Click a dashed box or **Reconstructed** label to check a whole-face repair. Look closely at the young woman in front.\n3. Raise `damage_sensitivity` for remaining damage. Lower it if a face changes.\n\nPress **Approve & continue** to save the approved result."
-   ],
-   "widgets_values_named": {
-    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Click a dashed box or **Reconstructed** label to check a whole-face repair. Look closely at the young woman in front.\n3. Raise `damage_sensitivity` for remaining damage. Lower it if a face changes.\n\nPress **Approve & continue** to save the approved result."
-   },
-   "color": "#302219",
-   "bgcolor": "#3c3023"
-  },
-  {
    "id": 29,
-   "type": "PhotoFinishQAGate",
+   "type": "PhotoFinishFaceIdentityCheck",
    "pos": [
-    5600,
+    7625,
     1305
    ],
    "size": [
-    575,
-    800
+    425,
+    575
    ],
    "flags": {},
    "order": 30,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishQAGate",
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
     {
      "color_off": null,
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "image",
+     "localized_name": "original",
      "locked": null,
-     "name": "image",
+     "name": "original",
      "nameLocked": null,
      "removable": null,
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 37
+     "link": 39
     },
     {
      "color_off": null,
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "approval",
+     "localized_name": "result",
      "locked": null,
-     "name": "approval",
+     "name": "result",
      "nameLocked": null,
      "removable": null,
      "shape": null,
-     "type": "PHOTOFINISH_QA",
-     "widget": {
-      "name": "approval"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "auto_approve_faces",
-     "locked": null,
-     "name": "auto_approve_faces",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "FLOAT",
-     "widget": {
-      "name": "auto_approve_faces"
-     },
-     "link": null
+     "type": "IMAGE",
+     "pos": null,
+     "link": 40
     },
     {
      "color_off": null,
@@ -3522,45 +3868,34 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "original",
+     "localized_name": "ok_above",
      "locked": null,
-     "name": "original",
+     "name": "ok_above",
      "nameLocked": null,
      "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 38
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "ok_above"
+     },
+     "link": null
     },
     {
      "color_off": null,
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "text",
+     "localized_name": "check_above",
      "locked": null,
-     "name": "text",
+     "name": "check_above",
      "nameLocked": null,
      "removable": null,
-     "shape": 7,
-     "type": "STRING",
-     "pos": null,
-     "link": 58
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "color_only",
-     "locked": null,
-     "name": "color_only",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "STRING",
-     "pos": null,
-     "link": 60
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "check_above"
+     },
+     "link": null
     }
    ],
    "outputs": [
@@ -3569,42 +3904,9 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "image",
+     "localized_name": "annotated",
      "locked": null,
-     "name": "image",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "IMAGE",
-     "pos": null,
-     "links": [
-      40,
-      42
-     ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "text",
-     "locked": null,
-     "name": "text",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "links": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "take",
-     "locked": null,
-     "name": "take",
+     "name": "annotated",
      "nameLocked": null,
      "removable": null,
      "shape": null,
@@ -3617,13 +3919,13 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "generated",
+     "localized_name": "lowest_similarity",
      "locked": null,
-     "name": "generated",
+     "name": "lowest_similarity",
      "nameLocked": null,
      "removable": null,
      "shape": null,
-     "type": "BOOLEAN",
+     "type": "FLOAT",
      "pos": null,
      "links": null
     },
@@ -3632,64 +3934,48 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "held",
+     "localized_name": "report",
      "locked": null,
-     "name": "held",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "BOOLEAN",
-     "pos": null,
-     "links": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "qa",
-     "locked": null,
-     "name": "qa",
+     "name": "report",
      "nameLocked": null,
      "removable": null,
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "links": [
-      52
-     ]
+     "links": null
     }
    ],
-   "title": "QA Gate: approve the restoration",
+   "title": "Face Identity Check (green = same person)",
+   "properties": {
+    "Node name for S&R": "PhotoFinishFaceIdentityCheck",
+    "cnr_id": "photo-finish"
+   },
    "widgets_values": [
-    "",
-    0,
-    96
+    96,
+    0.8,
+    0.65
    ],
    "widgets_values_named": {
-    "approval": "",
-    "auto_approve_faces": 0,
-    "min_face": 96
+    "min_face": 96,
+    "ok_above": 0.8,
+    "check_above": 0.65
    }
   },
   {
    "id": 30,
    "type": "SaveImage",
    "pos": [
-    6375,
-    1305
+    7625,
+    1980
    ],
    "size": [
     425,
-    400
+    375
    ],
    "flags": {},
-   "order": 32,
+   "order": 31,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "cnr_id": "comfy-core"
-   },
    "inputs": [
     {
      "color_off": null,
@@ -3704,7 +3990,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 40
+     "link": 41
     },
     {
      "color_off": null,
@@ -3742,6 +4028,9 @@
     }
    ],
    "title": "Save: after",
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "widgets_values": [
     "ComfyUI"
    ],
@@ -3753,51 +4042,31 @@
   },
   {
    "id": 31,
-   "type": "PhotoFinishWebExport",
+   "type": "ImageCompare",
    "pos": [
-    6375,
-    1805
+    7625,
+    2455
    ],
    "size": [
     425,
-    400
+    425
    ],
    "flags": {},
-   "order": 33,
+   "order": 32,
    "mode": 0,
    "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PhotoFinishWebExport",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "inputs": [
     {
      "color_off": null,
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "before",
+     "localized_name": "image_a",
      "locked": null,
-     "name": "before",
+     "name": "image_a",
      "nameLocked": null,
      "removable": null,
-     "shape": null,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 41
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "after",
-     "locked": null,
-     "name": "after",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
+     "shape": 7,
      "type": "IMAGE",
      "pos": null,
      "link": 42
@@ -3807,580 +4076,92 @@
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "prefix",
+     "localized_name": "image_b",
      "locked": null,
-     "name": "prefix",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "widget": {
-      "name": "prefix"
-     },
-     "link": 11
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "caption",
-     "locked": null,
-     "name": "caption",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "widget": {
-      "name": "caption"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "long_side",
-     "locked": null,
-     "name": "long_side",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "INT",
-     "widget": {
-      "name": "long_side"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image_format",
-     "locked": null,
-     "name": "image_format",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "COMBO",
-     "widget": {
-      "name": "image_format"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "quality",
-     "locked": null,
-     "name": "quality",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "INT",
-     "widget": {
-      "name": "quality"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "video_long_side",
-     "locked": null,
-     "name": "video_long_side",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "INT",
-     "widget": {
-      "name": "video_long_side"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "video_crf",
-     "locked": null,
-     "name": "video_crf",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "INT",
-     "widget": {
-      "name": "video_crf"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "video",
-     "locked": null,
-     "name": "video",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "VIDEO",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "details",
-     "locked": null,
-     "name": "details",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "STRING",
-     "link": 52
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "color_only",
-     "locked": null,
-     "name": "color_only",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "STRING",
-     "link": 55
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "manifest",
-     "locked": null,
-     "name": "manifest",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "links": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "report",
-     "locked": null,
-     "name": "report",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "links": null
-    }
-   ],
-   "title": "Save: Web Export (edit caption)",
-   "widgets_values": [
-    "photo_finish/web/photo",
-    "Anders Wallin and his daughters, Sweden, around 1907",
-    2048,
-    "webp",
-    85,
-    1920,
-    24
-   ],
-   "widgets_values_named": {
-    "prefix": "photo_finish/web/photo",
-    "caption": "Anders Wallin and his daughters, Sweden, around 1907",
-    "long_side": 2048,
-    "image_format": "webp",
-    "quality": 85,
-    "video_long_side": 1920,
-    "video_crf": 24
-   },
-   "color": "#52282b",
-   "bgcolor": "#71373b"
-  },
-  {
-   "id": 34,
-   "type": "PrimitiveBoolean",
-   "pos": [
-    2900,
-    1675
-   ],
-   "size": [
-    355.460546875,
-    75
-   ],
-   "flags": {},
-   "order": 12,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "PrimitiveBoolean",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": "use Color Only",
-     "localized_name": "value",
-     "locked": null,
-     "name": "value",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "value"
-     },
-     "link": null
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "BOOLEAN",
-     "locked": null,
-     "name": "BOOLEAN",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "BOOLEAN",
-     "pos": null,
-     "links": [
-      46,
-      54,
-      57
-     ]
-    }
-   ],
-   "title": "Change: use Color Only (keep the scan's detail)",
-   "widgets_values": [
-    true
-   ],
-   "widgets_values_named": {
-    "value": true
-   },
-   "color": "#223544",
-   "bgcolor": "#2c4557"
-  },
-  {
-   "id": 35,
-   "type": "ComfySwitchNode",
-   "pos": [
-    3375,
-    1305
-   ],
-   "size": [
-    350,
-    100
-   ],
-   "flags": {},
-   "order": 28,
-   "mode": 0,
-   "showAdvanced": null,
-   "properties": {
-    "Node name for S&R": "ComfySwitchNode",
-    "cnr_id": "comfy-core"
-   },
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "switch",
-     "locked": null,
-     "name": "switch",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "switch"
-     },
-     "link": 46
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "on_false",
-     "locked": null,
-     "name": "on_false",
+     "name": "image_b",
      "nameLocked": null,
      "removable": null,
      "shape": 7,
      "type": "IMAGE",
      "pos": null,
-     "link": 48
+     "link": 43
     },
     {
      "color_off": null,
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "on_true",
+     "localized_name": "compare_view",
      "locked": null,
-     "name": "on_true",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 47
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "output",
-     "locked": null,
-     "name": "output",
+     "name": "compare_view",
      "nameLocked": null,
      "removable": null,
      "shape": null,
-     "type": "IMAGE",
-     "pos": null,
-     "links": [
-      49
-     ]
-    }
-   ],
-   "title": "Fibo or Color Only",
-   "widgets_values": [
-    true
-   ],
-   "widgets_values_named": {
-    "switch": true
-   }
-  },
-  {
-   "id": 36,
-   "type": "ComfySwitchNode",
-   "pos": [
-    3375,
-    1480
-   ],
-   "size": [
-    350,
-    100
-   ],
-   "flags": {},
-   "order": 29,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "on_false",
-     "locked": null,
-     "name": "on_false",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "STRING",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "on_true",
-     "locked": null,
-     "name": "on_true",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "STRING",
-     "pos": null,
-     "link": 53
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "switch",
-     "locked": null,
-     "name": "switch",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "BOOLEAN",
+     "type": "IMAGECOMPARE",
      "widget": {
-      "name": "switch"
+      "name": "compare_view"
      },
-     "link": 54
+     "link": null
     }
    ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "output",
-     "locked": null,
-     "name": "output",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "links": [
-      55,
-      60
-     ]
-    }
-   ],
-   "title": "Color Only's details, when used",
+   "outputs": [],
+   "title": "Compare (needs Nodes 2.0): before vs after",
    "properties": {
-    "Node name for S&R": "ComfySwitchNode",
+    "Node name for S&R": "ImageCompare",
     "cnr_id": "comfy-core"
    },
-   "widgets_values": [
-    true
-   ],
-   "widgets_values_named": {
-    "switch": true
-   }
-  },
-  {
-   "id": 37,
-   "type": "ComfySwitchNode",
-   "pos": [
-    3375,
-    1655
-   ],
-   "size": [
-    350,
-    100
-   ],
-   "flags": {},
-   "order": 34,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "on_false",
-     "locked": null,
-     "name": "on_false",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "STRING",
-     "pos": null,
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "on_true",
-     "locked": null,
-     "name": "on_true",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "STRING",
-     "pos": null,
-     "link": 56
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "switch",
-     "locked": null,
-     "name": "switch",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "BOOLEAN",
-     "widget": {
-      "name": "switch"
-     },
-     "link": 57
-    }
-   ],
-   "outputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "output",
-     "locked": null,
-     "name": "output",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "links": [
-      58
-     ]
-    }
-   ],
-   "title": "Color Only's report, when used",
-   "properties": {
-    "Node name for S&R": "ComfySwitchNode",
-    "cnr_id": "comfy-core"
-   },
-   "widgets_values": [
-    true
-   ],
-   "widgets_values_named": {
-    "switch": true
-   }
+   "widgets_values": [],
+   "widgets_values_named": {},
+   "color": "#21382b",
+   "bgcolor": "#2c4c3a"
   }
  ],
  "links": [
+  [
+   1,
+   24,
+   0,
+   25,
+   0,
+   "IMAGE"
+  ],
+  [
+   2,
+   25,
+   0,
+   26,
+   0,
+   "IMAGE"
+  ],
+  [
+   3,
+   26,
+   0,
+   27,
+   0,
+   "IMAGE"
+  ],
+  [
+   4,
+   27,
+   0,
+   28,
+   0,
+   "IMAGE"
+  ],
   [
    5,
    3,
    0,
    4,
+   0,
+   "IMAGE"
+  ],
+  [
+   6,
+   4,
+   0,
+   5,
    0,
    "IMAGE"
   ],
@@ -4417,7 +4198,7 @@
    "STRING"
   ],
   [
-   12,
+   11,
    4,
    0,
    7,
@@ -4425,7 +4206,7 @@
    "IMAGE"
   ],
   [
-   15,
+   14,
    4,
    0,
    9,
@@ -4433,7 +4214,7 @@
    "IMAGE"
   ],
   [
-   16,
+   15,
    8,
    0,
    9,
@@ -4441,12 +4222,20 @@
    "FLOAT"
   ],
   [
-   17,
+   16,
    9,
    0,
    10,
    0,
    "IMAGE"
+  ],
+  [
+   17,
+   12,
+   0,
+   13,
+   1,
+   "CLIP"
   ],
   [
    18,
@@ -4455,6 +4244,14 @@
    13,
    0,
    "IMAGE"
+  ],
+  [
+   19,
+   11,
+   0,
+   13,
+   2,
+   "STRING"
   ],
   [
    20,
@@ -4468,9 +4265,33 @@
    27,
    15,
    0,
-   33,
+   32,
    0,
    "MODEL"
+  ],
+  [
+   28,
+   18,
+   0,
+   19,
+   1,
+   "CONDITIONING"
+  ],
+  [
+   29,
+   18,
+   1,
+   19,
+   2,
+   "CONDITIONING"
+  ],
+  [
+   30,
+   18,
+   2,
+   19,
+   3,
+   "LATENT"
   ],
   [
    31,
@@ -4514,15 +4335,31 @@
   ],
   [
    36,
-   22,
-   2,
    23,
    0,
-   "MASK"
+   24,
+   2,
+   "BOOLEAN"
   ],
   [
    37,
-   27,
+   20,
+   0,
+   24,
+   0,
+   "IMAGE"
+  ],
+  [
+   38,
+   22,
+   0,
+   24,
+   1,
+   "IMAGE"
+  ],
+  [
+   39,
+   4,
    0,
    29,
    0,
@@ -4530,131 +4367,51 @@
   ],
   [
    40,
+   28,
+   0,
    29,
-   0,
-   30,
-   0,
+   1,
    "IMAGE"
   ],
   [
    41,
-   4,
+   28,
    0,
-   31,
+   30,
    0,
    "IMAGE"
   ],
   [
    42,
-   29,
-   0,
-   31,
-   1,
-   "IMAGE"
-  ],
-  [
-   45,
-   33,
-   0,
-   19,
-   0,
-   "MODEL"
-  ],
-  [
-   13,
-   7,
-   0,
-   8,
-   2,
-   "INT"
-  ],
-  [
-   14,
-   7,
-   1,
-   8,
-   3,
-   "INT"
-  ],
-  [
-   6,
    4,
    0,
-   5,
-   2,
+   31,
+   0,
    "IMAGE"
   ],
   [
-   19,
-   11,
-   0,
-   13,
-   1,
-   "STRING"
-  ],
-  [
+   43,
    28,
-   18,
    0,
-   19,
-   6,
-   "CONDITIONING"
-  ],
-  [
-   29,
-   18,
-   1,
-   19,
-   7,
-   "CONDITIONING"
-  ],
-  [
-   30,
-   18,
-   2,
-   19,
-   8,
-   "LATENT"
-  ],
-  [
-   38,
-   4,
-   0,
-   29,
-   4,
-   "IMAGE"
-  ],
-  [
-   11,
-   5,
-   7,
    31,
-   2,
-   "STRING"
-  ],
-  [
-   48,
-   20,
-   0,
-   35,
    1,
    "IMAGE"
   ],
   [
-   47,
-   22,
+   12,
+   7,
    0,
-   35,
-   2,
-   "IMAGE"
+   8,
+   0,
+   "INT"
   ],
   [
-   46,
-   34,
-   0,
-   35,
-   0,
-   "BOOLEAN"
+   13,
+   7,
+   1,
+   8,
+   1,
+   "INT"
   ],
   [
    21,
@@ -4665,27 +4422,35 @@
    "CLIP"
   ],
   [
-   22,
-   13,
-   0,
-   18,
-   1,
-   "STRING"
-  ],
-  [
    23,
    9,
    0,
    18,
-   4,
+   1,
    "IMAGE"
+  ],
+  [
+   24,
+   17,
+   0,
+   18,
+   5,
+   "VAE"
+  ],
+  [
+   22,
+   13,
+   0,
+   18,
+   6,
+   "STRING"
   ],
   [
    25,
    10,
    0,
    18,
-   6,
+   8,
    "INT"
   ],
   [
@@ -4693,112 +4458,24 @@
    10,
    1,
    18,
-   7,
+   9,
    "INT"
   ],
   [
-   24,
-   17,
+   44,
+   32,
    0,
-   18,
-   9,
-   "VAE"
-  ],
-  [
-   49,
-   35,
+   19,
    0,
-   25,
-   0,
-   "IMAGE"
+   "MODEL"
   ],
   [
-   50,
-   25,
-   0,
-   27,
-   0,
-   "IMAGE"
-  ],
-  [
-   51,
-   12,
-   0,
-   13,
-   15,
-   "CLIP"
-  ],
-  [
-   52,
-   29,
-   5,
-   31,
-   10,
-   "STRING"
-  ],
-  [
-   53,
-   22,
-   3,
-   36,
-   1,
-   "STRING"
-  ],
-  [
-   54,
-   34,
-   0,
-   36,
-   2,
-   "BOOLEAN"
-  ],
-  [
-   55,
-   36,
-   0,
-   31,
-   11,
-   "STRING"
-  ],
-  [
-   56,
-   22,
-   1,
-   37,
-   1,
-   "STRING"
-  ],
-  [
-   57,
-   34,
-   0,
-   37,
-   2,
-   "BOOLEAN"
-  ],
-  [
-   58,
-   37,
-   0,
-   29,
-   5,
-   "STRING"
-  ],
-  [
-   59,
-   38,
+   45,
+   33,
    0,
    8,
-   4,
+   2,
    "FLOAT"
-  ],
-  [
-   60,
-   36,
-   0,
-   29,
-   6,
-   "STRING"
   ]
  ],
  "groups": [
@@ -4816,7 +4493,7 @@
   },
   {
    "id": 2,
-   "title": "1. The scan",
+   "title": "1. Crop the photo off its card",
    "bounding": [
     775,
     0,
@@ -4845,14 +4522,14 @@
     4675,
     0,
     1575,
-    1025
+    1100
    ],
    "color": "#a1309b",
    "flags": {}
   },
   {
    "id": 5,
-   "title": "4. Repair in black and white (Fibo 2 Dev)",
+   "title": "4. Restore & colorize (Fibo 2)",
    "bounding": [
     6350,
     0,
@@ -4864,12 +4541,12 @@
   },
   {
    "id": 6,
-   "title": "5. Keep the scan's detail, minus the damage",
+   "title": "5. Fibo, or Color Only for the scan's detail",
    "bounding": [
-    2850,
+    4675,
     1200,
     925,
-    1100
+    650
    ],
    "color": "#8A8",
    "flags": {}
@@ -4878,9 +4555,9 @@
    "id": 7,
    "title": "6. Finish",
    "bounding": [
-    3875,
+    5700,
     1200,
-    875,
+    1775,
     525
    ],
    "color": "#8A8",
@@ -4888,24 +4565,12 @@
   },
   {
    "id": 8,
-   "title": "7. Approve",
+   "title": "7. Check faces, save & compare",
    "bounding": [
-    4850,
-    1200,
-    1375,
-    1000
-   ],
-   "color": "#b06634",
-   "flags": {}
-  },
-  {
-   "id": 9,
-   "title": "8. Save & publish",
-   "bounding": [
-    6325,
+    7575,
     1200,
     525,
-    1100
+    1775
    ],
    "color": "#b06634",
    "flags": {}
@@ -4931,36 +4596,20 @@
      "widgetName": "value"
     },
     {
+     "nodeLocatorId": "23",
+     "widgetName": "value"
+    },
+    {
      "nodeLocatorId": "13",
      "widgetName": "provider"
     },
     {
-     "nodeLocatorId": "13",
-     "widgetName": "output"
-    },
-    {
-     "nodeLocatorId": "38",
+     "nodeLocatorId": "33",
      "widgetName": "value"
-    },
-    {
-     "nodeLocatorId": "34",
-     "widgetName": "value"
-    },
-    {
-     "nodeLocatorId": "22",
-     "widgetName": "damage_sensitivity"
     },
     {
      "nodeLocatorId": "5",
      "widgetName": "photo_name"
-    },
-    {
-     "nodeLocatorId": "31",
-     "widgetName": "caption"
-    },
-    {
-     "nodeLocatorId": "22",
-     "widgetName": "color"
     }
    ]
   },
@@ -4969,7 +4618,7 @@
     "nodeId": 3,
     "widget": "image",
     "files": [
-     "media/shoebox/wallin_family_1907.jpg"
+     "media/mother_and_children_1903.jpg"
     ]
    }
   ]

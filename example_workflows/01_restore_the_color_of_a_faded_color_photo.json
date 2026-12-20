@@ -1,5 +1,5 @@
 {
- "id": "bb1e4d65-3117-4933-966b-e122deae28b5",
+ "id": "f642adfd-d443-49b6-bcf9-9d872573b9dc",
  "revision": 0,
  "last_node_id": 10,
  "last_link_id": 9,
@@ -13,21 +13,21 @@
    ],
    "size": [
     525,
-    525
+    550
    ],
    "flags": {},
    "order": 0,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {},
    "inputs": [],
    "outputs": [],
-   "title": "Photo Finish / Example 03",
-   "properties": {},
+   "title": "Photo Finish / Example 01",
    "widgets_values": [
-    "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Opening the example copies [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render, update **Output Names** and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
+    "## Restore the color of a faded color photo\nRecover a 1974 slide whose shadows and highlights faded at different rates. No models required.\n\n### Run the example\n1. Opening the example copies [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/example_workflows/media/albuquerque_pennies_1974.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Compare shadows and highlights for remaining magenta. Check skin tones before adding more saturation.\n\n### Use your own photo\nLoad your scan and update **Output Names**. Choose `faded color print` for aging dyes. Use `white balance` for an overall lighting cast. For black-and-white or sepia prints, also use `white balance`, or bypass **Smart Color Balance** to keep the warm tone. Match the grain to your film.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Albuquerque, June 1974. Charles O’Rear, EPA DOCUMERICA, US National Archives. No known copyright restrictions.*"
    ],
    "widgets_values_named": {
-    "text": "## Finish a generated image\nGive a clean render deeper shadows, glowing highlights and fine film texture. No models required.\n\n### Run the example\n1. Opening the example copies [generated_cafe_at_dusk.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/examples/media/generated_cafe_at_dusk.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Check the headlights and string lights for a subtle glow. Inspect grain at full size.\n\n### Use your own image\nReplace the café render, update **Output Names** and adjust **Smart Grain** to suit the camera look. The other nodes measure the new image automatically.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Sample rendered with ComfyUI’s Z-Image Turbo template.*"
+    "text": "## Restore the color of a faded color photo\nRecover a 1974 slide whose shadows and highlights faded at different rates. No models required.\n\n### Run the example\n1. Opening the example copies [albuquerque_pennies_1974.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/example_workflows/media/albuquerque_pennies_1974.jpg) to `ComfyUI/input/`.\n2. Run with the defaults. Compare shadows and highlights for remaining magenta. Check skin tones before adding more saturation.\n\n### Use your own photo\nLoad your scan and update **Output Names**. Choose `faded color print` for aging dyes. Use `white balance` for an overall lighting cast. For black-and-white or sepia prints, also use `white balance`, or bypass **Smart Color Balance** to keep the warm tone. Match the grain to your film.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n**Compare** needs Nodes 2.0 (Settings > Comfy > Nodes 2.0 > Modern Node Design). On the classic canvas, check **Save Image**.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Albuquerque, June 1974. Charles O’Rear, EPA DOCUMERICA, US National Archives. No known copyright restrictions.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,25 +37,25 @@
    "type": "MarkdownNote",
    "pos": [
     50,
-    700
+    725
    ],
    "size": [
     525,
-    250
+    275
    ],
    "flags": {},
    "order": 1,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {},
    "inputs": [],
    "outputs": [],
    "title": "Finishing order",
-   "properties": {},
    "widgets_values": [
-    "| Node | What to check |\n| --- | --- |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Halation** | Use `red-orange` for a faint film glow around bright edges. |\n| **Smart Grain** | 35mm ISO 400. Account for existing texture after resizing. |\n\nLeaving **Smart Color Balance** out preserves the warm dusk light."
+    "| Node | What to check |\n| --- | --- |\n| **Smart Color Balance** | Align channel endpoints, then correct the remaining cast at strength 0.85. |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. The 1.25× gain limit keeps this slide slightly muted. |\n| **Smart Grain** | 35mm ISO 100. Account for existing texture after resizing. |\n\nEach node reports its measurements. Grain goes last."
    ],
    "widgets_values_named": {
-    "text": "| Node | What to check |\n| --- | --- |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. Nearly monochrome photos stay neutral. |\n| **Smart Halation** | Use `red-orange` for a faint film glow around bright edges. |\n| **Smart Grain** | 35mm ISO 400. Account for existing texture after resizing. |\n\nLeaving **Smart Color Balance** out preserves the warm dusk light."
+    "text": "| Node | What to check |\n| --- | --- |\n| **Smart Color Balance** | Align channel endpoints, then correct the remaining cast at strength 0.85. |\n| **Smart Tone** | Move black and white toward 0.06 and 0.95 OKLab lightness at strength 0.6. |\n| **Smart Saturation** | Target 0.12 at strength 0.85. The 1.25× gain limit keeps this slide slightly muted. |\n| **Smart Grain** | 35mm ISO 100. Account for existing texture after resizing. |\n\nEach node reports its measurements. Grain goes last."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -68,13 +68,17 @@
     105
    ],
    "size": [
-    550,
-    425
+    350,
+    475
    ],
    "flags": {},
    "order": 2,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "LoadImage",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
      "color_off": null,
@@ -147,17 +151,13 @@
      "links": null
     }
    ],
-   "title": "Change: the render",
-   "properties": {
-    "Node name for S&R": "LoadImage",
-    "cnr_id": "comfy-core"
-   },
+   "title": "Change: the faded photo",
    "widgets_values": [
-    "generated_cafe_at_dusk.jpg",
+    "albuquerque_pennies_1974.jpg",
     "image"
    ],
    "widgets_values_named": {
-    "image": "generated_cafe_at_dusk.jpg",
+    "image": "albuquerque_pennies_1974.jpg",
     "upload": "image"
    },
    "color": "#223544",
@@ -165,19 +165,24 @@
   },
   {
    "id": 4,
-   "type": "PhotoFinishSmartTone",
+   "type": "PhotoFinishSmartColorBalance",
    "pos": [
-    2000,
+    1800,
     105
    ],
    "size": [
     325,
-    250
+    200
    ],
    "flags": {},
    "order": 4,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartColorBalance",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
    "inputs": [
     {
      "color_off": null,
@@ -193,6 +198,142 @@
      "type": "IMAGE",
      "pos": null,
      "link": 1
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "strength",
+     "locked": null,
+     "name": "strength",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "strength"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "max_gain",
+     "locked": null,
+     "name": "max_gain",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "FLOAT",
+     "widget": {
+      "name": "max_gain"
+     },
+     "link": null
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "mode",
+     "locked": null,
+     "name": "mode",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "COMBO",
+     "widget": {
+      "name": "mode"
+     },
+     "link": null
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "IMAGE",
+     "locked": null,
+     "name": "IMAGE",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "links": [
+      2
+     ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "report",
+     "locked": null,
+     "name": "report",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "pos": null,
+     "links": null
+    }
+   ],
+   "title": "Change: Smart Color Balance (mode, strength)",
+   "widgets_values": [
+    0.85,
+    1.25,
+    "faded color print"
+   ],
+   "widgets_values_named": {
+    "strength": 0.85,
+    "max_gain": 1.25,
+    "mode": "faded color print"
+   },
+   "color": "#223544",
+   "bgcolor": "#2c4557"
+  },
+  {
+   "id": 5,
+   "type": "PhotoFinishSmartTone",
+   "pos": [
+    2250,
+    105
+   ],
+   "size": [
+    325,
+    250
+   ],
+   "flags": {},
+   "order": 5,
+   "mode": 0,
+   "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartTone",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "image",
+     "locked": null,
+     "name": "image",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 2
     },
     {
      "color_off": null,
@@ -278,7 +419,7 @@
      "type": "IMAGE",
      "pos": null,
      "links": [
-      2
+      3
      ]
     },
     {
@@ -297,11 +438,6 @@
      "links": null
     }
    ],
-   "properties": {
-    "Node name for S&R": "PhotoFinishSmartTone",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "widgets_values": [
     0.6,
     0.06,
@@ -316,10 +452,10 @@
    }
   },
   {
-   "id": 5,
+   "id": 6,
    "type": "PhotoFinishSmartSaturation",
    "pos": [
-    2450,
+    2700,
     105
    ],
    "size": [
@@ -327,9 +463,14 @@
     325
    ],
    "flags": {},
-   "order": 5,
+   "order": 6,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartSaturation",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
    "inputs": [
     {
      "color_off": null,
@@ -344,22 +485,7 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "link": 2
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "reference",
-     "locked": null,
-     "name": "reference",
-     "nameLocked": null,
-     "removable": null,
-     "shape": 7,
-     "type": "IMAGE",
-     "pos": null,
-     "link": null
+     "link": 3
     },
     {
      "color_off": null,
@@ -479,180 +605,20 @@
       "name": "mono_threshold"
      },
      "link": null
-    }
-   ],
-   "outputs": [
+    },
     {
      "color_off": null,
      "color_on": null,
      "dir": null,
      "label": null,
-     "localized_name": "IMAGE",
+     "localized_name": "reference",
      "locked": null,
-     "name": "IMAGE",
+     "name": "reference",
      "nameLocked": null,
      "removable": null,
-     "shape": null,
+     "shape": 7,
      "type": "IMAGE",
      "pos": null,
-     "links": [
-      3
-     ]
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "report",
-     "locked": null,
-     "name": "report",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "STRING",
-     "pos": null,
-     "links": null
-    }
-   ],
-   "properties": {
-    "Node name for S&R": "PhotoFinishSmartSaturation",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
-   "widgets_values": [
-    0.12,
-    0.85,
-    1.25,
-    0.5,
-    0.5,
-    0.6,
-    0.035
-   ],
-   "widgets_values_named": {
-    "target": 0.12,
-    "strength": 0.85,
-    "max_boost": 1.25,
-    "max_cut": 0.5,
-    "vibrance": 0.5,
-    "skin_protect": 0.6,
-    "mono_threshold": 0.035
-   }
-  },
-  {
-   "id": 6,
-   "type": "PhotoFinishSmartHalation",
-   "pos": [
-    2900,
-    105
-   ],
-   "size": [
-    325,
-    250
-   ],
-   "flags": {},
-   "order": 6,
-   "mode": 0,
-   "showAdvanced": null,
-   "inputs": [
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "image",
-     "locked": null,
-     "name": "image",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "IMAGE",
-     "pos": null,
-     "link": 3
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "strength",
-     "locked": null,
-     "name": "strength",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "FLOAT",
-     "widget": {
-      "name": "strength"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "radius",
-     "locked": null,
-     "name": "radius",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "FLOAT",
-     "widget": {
-      "name": "radius"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "threshold",
-     "locked": null,
-     "name": "threshold",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "FLOAT",
-     "widget": {
-      "name": "threshold"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "floor",
-     "locked": null,
-     "name": "floor",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "FLOAT",
-     "widget": {
-      "name": "floor"
-     },
-     "link": null
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "glow_color",
-     "locked": null,
-     "name": "glow_color",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "COMBO",
-     "widget": {
-      "name": "glow_color"
-     },
      "link": null
     }
    ],
@@ -690,31 +656,30 @@
      "links": null
     }
    ],
-   "properties": {
-    "Node name for S&R": "PhotoFinishSmartHalation",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
    "widgets_values": [
-    0.35,
-    0.8,
-    0.97,
-    0.45,
-    "red-orange"
+    0.12,
+    0.85,
+    1.25,
+    0.5,
+    0.5,
+    0.6,
+    0.035
    ],
    "widgets_values_named": {
-    "strength": 0.35,
-    "radius": 0.8,
-    "threshold": 0.97,
-    "floor": 0.45,
-    "glow_color": "red-orange"
+    "target": 0.12,
+    "strength": 0.85,
+    "max_boost": 1.25,
+    "max_cut": 0.5,
+    "vibrance": 0.5,
+    "skin_protect": 0.6,
+    "mono_threshold": 0.035
    }
   },
   {
    "id": 7,
    "type": "PhotoFinishSmartGrain",
    "pos": [
-    3350,
+    3150,
     105
    ],
    "size": [
@@ -725,6 +690,11 @@
    "order": 7,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "PhotoFinishSmartGrain",
+    "photofinish_report_box": true,
+    "cnr_id": "photo-finish"
+   },
    "inputs": [
     {
      "color_off": null,
@@ -879,14 +849,10 @@
      "links": null
     }
    ],
-   "properties": {
-    "Node name for S&R": "PhotoFinishSmartGrain",
-    "photofinish_report_box": true,
-    "cnr_id": "photo-finish"
-   },
+   "title": "Change: Smart Grain (film format and ISO)",
    "widgets_values": [
     "35mm",
-    "400",
+    "100",
     1,
     0.08,
     31920417,
@@ -895,7 +861,7 @@
    ],
    "widgets_values_named": {
     "film_format": "35mm",
-    "iso": "400",
+    "iso": "100",
     "amount": 1,
     "color_amount": 0.08,
     "seed": 31920417,
@@ -903,24 +869,26 @@
     "account_for_existing": true
    },
    "color": "#223544",
-   "bgcolor": "#2c4557",
-   "title": "Change: Smart Grain (film format and ISO)"
+   "bgcolor": "#2c4557"
   },
   {
    "id": 8,
    "type": "SaveImage",
    "pos": [
-    3875,
+    3675,
     105
    ],
    "size": [
-    650,
-    525
+    425,
+    575
    ],
    "flags": {},
    "order": 8,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
     {
      "color_off": null,
@@ -972,10 +940,7 @@
      "links": null
     }
    ],
-   "title": "Save the finished image",
-   "properties": {
-    "cnr_id": "comfy-core"
-   },
+   "title": "Save the restored photo",
    "widgets_values": [
     "ComfyUI"
    ],
@@ -989,18 +954,39 @@
    "id": 9,
    "type": "ImageCompare",
    "pos": [
-    3875,
-    730
+    3675,
+    780
    ],
    "size": [
-    650,
-    525
+    425,
+    575
    ],
    "flags": {},
    "order": 9,
    "mode": 0,
    "showAdvanced": null,
+   "properties": {
+    "Node name for S&R": "ImageCompare",
+    "cnr_id": "comfy-core"
+   },
    "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "compare_view",
+     "locked": null,
+     "name": "compare_view",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGECOMPARE",
+     "widget": {
+      "name": "compare_view"
+     },
+     "link": null
+    },
     {
      "color_off": null,
      "color_on": null,
@@ -1030,31 +1016,10 @@
      "type": "IMAGE",
      "pos": null,
      "link": 7
-    },
-    {
-     "color_off": null,
-     "color_on": null,
-     "dir": null,
-     "label": null,
-     "localized_name": "compare_view",
-     "locked": null,
-     "name": "compare_view",
-     "nameLocked": null,
-     "removable": null,
-     "shape": null,
-     "type": "IMAGECOMPARE",
-     "widget": {
-      "name": "compare_view"
-     },
-     "link": null
     }
    ],
    "outputs": [],
-   "title": "Compare (needs Nodes 2.0): the render vs finished",
-   "properties": {
-    "Node name for S&R": "ImageCompare",
-    "cnr_id": "comfy-core"
-   },
+   "title": "Compare (needs Nodes 2.0): the scan vs restored",
    "widgets_values": [],
    "widgets_values_named": {},
    "color": "#21382b",
@@ -1064,7 +1029,7 @@
    "id": 10,
    "type": "PhotoFinishOutputNames",
    "pos": [
-    1450,
+    1250,
     180
    ],
    "size": [
@@ -1286,11 +1251,11 @@
     "cnr_id": "photo-finish"
    },
    "widgets_values": [
-    "generated-cafe-at-dusk",
+    "albuquerque-pennies-1974",
     "photo_finish_examples"
    ],
    "widgets_values_named": {
-    "photo_name": "generated-cafe-at-dusk",
+    "photo_name": "albuquerque-pennies-1974",
     "folder": "photo_finish_examples"
    },
    "color": "#223544",
@@ -1344,7 +1309,7 @@
    3,
    0,
    9,
-   0,
+   1,
    "IMAGE"
   ],
   [
@@ -1352,7 +1317,7 @@
    7,
    0,
    9,
-   1,
+   2,
    "IMAGE"
   ],
   [
@@ -1380,28 +1345,28 @@
     0,
     0,
     625,
-    1000
+    1050
    ],
    "color": "#b58b2a",
    "flags": {}
   },
   {
    "id": 2,
-   "title": "1. The render",
+   "title": "1. The faded photo",
    "bounding": [
     725,
     0,
-    1125,
-    650
+    925,
+    675
    ],
    "color": "#3f789e",
    "flags": {}
   },
   {
    "id": 3,
-   "title": "2. Finish (no models)",
+   "title": "2. Restore the color (no models)",
    "bounding": [
-    1950,
+    1750,
     0,
     1775,
     525
@@ -1413,10 +1378,10 @@
    "id": 4,
    "title": "3. Save & compare",
    "bounding": [
-    3825,
+    3625,
     0,
-    750,
-    1350
+    525,
+    1450
    ],
    "color": "#b06634",
    "flags": {}
@@ -1438,6 +1403,14 @@
      "widgetName": "image"
     },
     {
+     "nodeLocatorId": "4",
+     "widgetName": "mode"
+    },
+    {
+     "nodeLocatorId": "4",
+     "widgetName": "strength"
+    },
+    {
      "nodeLocatorId": "7",
      "widgetName": "film_format"
     },
@@ -1456,7 +1429,7 @@
     "nodeId": 3,
     "widget": "image",
     "files": [
-     "media/generated_cafe_at_dusk.jpg"
+     "media/albuquerque_pennies_1974.jpg"
     ]
    }
   ]

@@ -37,6 +37,7 @@ class Run:
         self.pack = Path(args.pack_dir).resolve()
         self.name = args.pack_name or self.pack.name
         self.cfg = cfg
+        self.examples_dir = self.pack / cfg.get("examples_dir", "example_workflows")
         self.fe = cfg.get("frontend", {})
         self.cfg_dir = Path(args.config).parent
         self.shots = Path(args.shots) if args.shots else None
@@ -228,7 +229,7 @@ class Run:
 
     def check_examples_load(self, page, mode):
         prefix = self.cfg.get("node_prefix", "\0")
-        for wf in sorted((self.pack / self.cfg.get("examples_dir", "examples")).glob("*.json")):
+        for wf in sorted(self.examples_dir.glob("*.json")):
             data = json.loads(wf.read_text())
             try:
                 missing = page.evaluate(
@@ -348,7 +349,7 @@ class Run:
                     self.shot(page, f"{mode}-{Path(item['file']).stem}")
                     print(f"[{mode}] {item['file']} ran through the frontend")
         for name in self.fe.get("run_examples", []):
-            wf = self.pack / self.cfg.get("examples_dir", "examples") / name
+            wf = self.examples_dir / name
             page.evaluate("async ({d, n}) => { await window.app.loadGraphData(d, true, true, n); }",
                           {"d": json.loads(wf.read_text()), "n": wf.stem})
             page.keyboard.press("Escape")

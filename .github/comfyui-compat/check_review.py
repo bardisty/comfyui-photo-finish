@@ -73,7 +73,7 @@ def check_review(run, page, mode):
     with Image.open(io.BytesIO(response.body())) as retried:
         for field in ("photo_finish_before", "photo_finish_held_because"):
             assert any(json.loads(retried.info[field]).values()), field
-    workflow = json.loads(next((run.pack / "examples").glob("10_*.json")).read_text(encoding="utf-8"))
+    workflow = json.loads(next(run.examples_dir.glob("10_*.json")).read_text(encoding="utf-8"))
     for node in workflow["nodes"]:
         if node["type"] in ("PhotoFinishLoadPhotoFromFolder", "PrimitiveString"):
             key = "folder" if node["type"] == "PhotoFinishLoadPhotoFromFolder" else "value"
