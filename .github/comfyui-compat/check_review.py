@@ -132,7 +132,24 @@ def check_review(run, page, mode):
     check_original(open_queue(), "white", fallback=False)  # reload the template with no saved decisions
     wait("Reviewing 2 of 3 — d.png")
     wait("The comparison matches the saved batch crop.")
-    # An interrupted save must leave this photo open. No real output is written here.
+    # Fail each writer after the gate has actually executed. Neither failure may finish d.
+    for node, field in (("6", "prefix"), ("5", "filename_prefix")):
+        def fail_write(route):
+            payload = route.request.post_data_json
+            payload["prompt"][node]["inputs"][field] = "../invalid"
+            route.continue_(post_data=json.dumps(payload))
+
+        page.route("**/api/prompt", fail_write, times=1)
+        button("Approve & continue").click()
+        wait("Review stopped. Check the outputs and press Run to refresh the queue.")
+        page.keyboard.press("Escape")
+        assert not page.request.get(run.url + "/view", params={"type": "output", "subfolder": batch + "/d",
+                                    "filename": "d_2_after_00001_.png"}).ok
+        assert open_queue()["4"]["qa"][0]["review"]["filename"] == "d.png"
+        wait("Reviewing 2 of 3 — d.png")
+
+    # A gate can finish before a downstream save. Its provisional approval must never
+    # replace the rollback when Save Image is interrupted in the same event turn.
     interrupted = str(uuid.uuid4())
     page.route("**/api/prompt", lambda route: route.fulfill(
         json={"prompt_id": interrupted, "number": 1, "node_errors": {}}), times=1)
@@ -140,6 +157,9 @@ def check_review(run, page, mode):
         button("Approve & continue").click()
     page.evaluate("""id => {
         const api = window.comfyAPI.api.api;
+        const gate = window.app.nodeOutputs["4"].qa[0];
+        api.dispatchEvent(new CustomEvent("executed", {detail: {prompt_id: id, node: "4",
+          output: {qa: [{...gate, state: "approved"}]}}}));
         api.dispatchEvent(new CustomEvent("execution_interrupted",
           {detail: {prompt_id: id, node_id: "5", node_type: "SaveImage", executed: ["4"]}}));
     }""", interrupted)

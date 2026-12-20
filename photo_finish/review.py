@@ -31,9 +31,9 @@ class Review:
     reasons: list = field(default_factory=list)
     crop_key: str | None = None
 
-    def key(self, image_key, original_key):
+    def key(self, image_key, original_key, text=None):
         # Even identical scans and results from two different files need separate decisions.
-        return _id(self.token, image_key, original_key)
+        return _id(self.token, image_key, original_key, text or "")
 
     def defer(self):
         """Rotate this take to the back. Ignore entries already approved, replaced or removed."""

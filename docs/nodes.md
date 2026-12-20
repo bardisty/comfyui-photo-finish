@@ -395,7 +395,7 @@ Open [Example 10](examples.md#10-approve-held-photos-from-a-batch) or set up [Lo
 
 **Reuse the batch crop.** In the original batch, send the same corrected scan to QA Gate's `original` and **Save Image** with [Output Names](#output-names)' `before` prefix. In the review workflow, connect `has_saved_crop` to an **If/Else Switch**, `review_original` to `on_true` and the input scan through **Perspective Correct** to `on_false`. Feed the switch output to both QA Gate's `original` and Web Export's `before`. Perspective Correct runs only when the loader can't verify a saved crop. In that case, check the alignment before approving.
 
-Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output-names)' `after` prefix. The queue uses the resulting `_2_after` files to identify finished photos. Set the batch count to `1` and press **Run**.
+Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output-names)' `after` prefix. The queue counts only readable `_2_after` images as finished. If you also use Web Export, pass the approved image through **Run If** with Web Export’s `exported` output connected to `condition`. This keeps the photo in the queue if export fails. Set the batch count to `1` and press **Run**.
 
 **Reviewing 2 of 7** means this is the second filename among the seven photos with a saved review take. Each keeps its number as you approve or skip photos. The remaining count includes the current photo. The original hold reason comes from the saved PNG and can differ from the fresh scores. When the reason is unavailable, QA Gate says so.
 
@@ -453,7 +453,7 @@ Connect the draft clip to `video` to review motion with audio. Use the same appr
 
 ### Web Export
 
-Connect the cropped scan to `before`, the finished photo to `after` and [Output Names](#output-names)' `web` output to `prefix`. The last path segment of `prefix` becomes `<name>`. The `manifest` output gives the path to the JSON file.
+Connect the cropped scan to `before`, the finished photo to `after` and [Output Names](#output-names)' `web` output to `prefix`. The last path segment of `prefix` becomes `<name>`. The `manifest` output gives the path to the JSON file. The `exported` output becomes true once Web Export has written all the files, including the manifest.
 
 | File | Contents |
 | --- | --- |

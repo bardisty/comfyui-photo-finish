@@ -344,7 +344,7 @@ class QAGate(io.ComfyNode):
         if review:
             # Re-resolve the queue when an action arrives. A newer take, a changed crop or
             # another reviewer's save must never transfer a decision to a different pair.
-            key = review.key(delivery.qa_key(image, text), original_key)
+            key = review.key(delivery.saved_image_key(image), original_key, text)
             action, override = review_queue.decision(approval, key)
             context = {"filename": review.filename, "position": review.position, "total": review.total,
                        "remaining": review.remaining, "reasons": review.reasons}
@@ -520,7 +520,8 @@ class WebExport(io.ComfyNode):
                                 tooltip="Color Only's details output: how much of the photo was repaired from the colorized image and how many faces were taken whole from it, saved in the manifest under color_only. When a switch picks between Color Only and the colorized image, as in the examples, pass this through a second switch on the same boolean, so the manifest describes Color Only only when its result is the one exported. Left out when details says QA Gate passed on an image loaded with Load image…, which replaces Color Only's result when the gate comes after it."),
             ],
             outputs=[io.String.Output(display_name="manifest", tooltip="The path of <name>.json, which lists the files."),
-                     io.String.Output(display_name="report", tooltip="Where the files went, their sizes and how many.")],
+                     io.String.Output(display_name="report", tooltip="Where the files went, their sizes and how many."),
+                     io.Boolean.Output(display_name="exported", tooltip="True after all files and the manifest are written. Connect to Run If to wait for the export before saving the finished photo.")],
             hidden=[io.Hidden.unique_id],
             is_output_node=True,
         )
@@ -598,7 +599,7 @@ class WebExport(io.ComfyNode):
         sizes = sum(os.path.getsize(os.path.join(folder, f)) for f in written) / 1e6
         lines.append(f"{len(written)} files written, {sizes:.1f} MB in total")
         rep_text = _report(cls, lines)
-        return io.NodeOutput(path, rep_text, ui=_ui(rep_text))
+        return io.NodeOutput(path, rep_text, True, ui=_ui(rep_text))
 
 
 class RunIf(io.ComfyNode):
