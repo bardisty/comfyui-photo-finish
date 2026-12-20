@@ -298,7 +298,7 @@ Face Identity Check and QA Gate compare the full scores. Labels show extra digit
 
 ### Load Photo From Folder
 
-Load one photo per run, in alphabetical order. The loader increments `index` after each run. Queue one run per file. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
+By default, load one photo per run in alphabetical order. The loader increments `index` after each run. Queue one run per file. To review saved takes, use the [review queue](#review-a-batch) and press **Run** once. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
 
 To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Examples 07 and 10 feed both from one string node, so they can't drift apart. Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image normally supplies the name.
 
@@ -306,9 +306,10 @@ To resume a batch or review held photos, set `output_folder` to the `folder` use
 | --- | --- |
 | `every photo` (default) | All photos, including previously saved results. |
 | `not finished` | Photos with neither `<photo>_2_after` nor `<photo>_2_review`. Reset `index` to `0` and queue the full count to resume [example 07](examples.md#07-restore-a-shoebox-of-photos). |
-| `held for review` | Photos with `<photo>_2_review` and no `<photo>_2_after`. Connect `held_take` to QA Gate's `image` to review the newest take without sampling again, as in [example 10](examples.md#10-approve-held-photos-from-a-batch). |
+| `held for review` | Check the photo at `index`. Load its newest `_2_review` take if it has no `_2_after` file. Older workflows keep this behavior. |
+| `review queue` | Go directly to the next held photo, ignoring `index`. Connect `review` to QA Gate's `review` input as in [Example 10](examples.md#10-approve-held-photos-from-a-batch). |
 
-The index counts every photo, including skipped files, so the count stays stable as other photos finish. The report explains skips, for example `photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`.
+Outside the review queue, the index counts every photo, including skipped files, so the count stays stable as other photos finish. The report explains skips, for example `photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`.
 
 When reviewing a batch, connect `held_color_only` to `color_only` on QA Gate and Web Export. It reads the repair record from the newest held PNG and checks that it belongs to those pixels. Older files, edited takes and saves without PNG metadata can still be reviewed without markers.
 
@@ -323,7 +324,7 @@ The loader leaves old results in the shared folder and ignores them while the na
 
 Afterward, use `held for review` to approve a held take or `every photo` to retake a saved one. If `--cache-lru` or `--cache-ram` with a low inactive threshold keeps earlier loader results, restarting ComfyUI before resuming prevents a same-session batch from rerunning finished photos.
 
-In `held for review` with `output_folder` connected from another node, as in example 10, the loader runs on every run: ComfyUI doesn't give it a connected value before the run, so it can't tell from its cache whether the photo was approved since. **Approve & continue** then repeats the steps between the loader and the gate, such as Perspective Correct and the face check, rather than taking them from the cache.
+The review queue checks the saved files on each run, including when you click **Approve & continue**. The indexed `held for review` mode does the same when another node supplies `output_folder`. Steps between the loader and the gate, such as Perspective Correct, may run again.
 
 </details>
 
@@ -356,7 +357,7 @@ When a run stops at a gate whose banner you can't read on screen, a notification
 | **New seed & run** | Changes the seed selected under **New seed on** and runs again. Both are hidden when nothing upstream has a seed to change, such as a gate fed by a loaded photo. |
 | **Load image…** | Uses an image from disk without rerunning upstream image generation. In a batch, run once first so the gate knows which photo the replacement belongs to. |
 
-Each of these queues one run for the photo the gate shows, whatever the batch count in the **Run** menu.
+Each button queues one run for the photo the gate shows, whatever the batch count in the **Run** menu. In the [review queue](#review-a-batch), a successful save also opens the next photo.
 
 The workflow saves your **New seed on** selection. **Auto** picks the nearest upstream seed on the image branch, usually the sampler. Pick a specific node to change only its seed, such as the prompt writer's. **Everything upstream** changes all available upstream seeds for a new prompt and image. It appears when more than one seed is available.
 
@@ -377,7 +378,26 @@ Connect [Color Only](#color-only)'s `details` to QA Gate's `color_only` input an
   <em>On the left, flaking obscures the eye and cheek. On the right, Fibo filled them in. The surviving print can't tell us exactly how those features looked.</em>
 </p>
 
-When QA Gate holds a take, it adds the connected Color Only record to ComfyUI's shared PNG metadata for that run. **Save Image** includes it unless metadata is disabled. [Example 10](examples.md#10-approve-held-photos-from-a-batch) reads it back for the matching take. **Load image…** clears the markers for the replacement.
+When QA Gate holds a take, it adds the reasons and any connected Color Only record to ComfyUI's shared PNG metadata for that run. **Save Image** includes them unless metadata is disabled. [Example 10](examples.md#10-approve-held-photos-from-a-batch) reads them back for the matching take. **Load image…** clears the markers for the replacement.
+
+#### Review a batch
+
+Open [Example 10](examples.md#10-approve-held-photos-from-a-batch) or set up [Load Photo From Folder](#load-photo-from-folder) with `only` set to `review queue`. Use the same input and output folders as the original batch. Leave the index control on `fixed`. The queue chooses the photo.
+
+| From the loader | To QA Gate |
+| --- | --- |
+| `held_take` | `image` |
+| `IMAGE` through the same crop as the batch | `original` |
+| `held_color_only` | `color_only` |
+| `review` | `review` |
+
+Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output-names)' `after` prefix. The queue uses the resulting `_2_after` files to identify finished photos. Set the batch count to `1` and press **Run**.
+
+**Reviewing 2 of 7** means this is the second filename among the seven photos with a saved review take. Each keeps its number as you approve or skip photos. The remaining count includes the current photo. The original hold reason comes from the saved PNG and can differ from the fresh scores. When the reason is unavailable, QA Gate says so.
+
+- **Approve & continue** saves the displayed take. **Load image…** saves a replacement for this photo only. The queue always asks for a decision, even if the new scores meet `auto_approve_faces`. Keep the workflow open to advance automatically after saving.
+- **Skip for now** moves this take behind the others without saving an approval. Skipping the last remaining photo pauses review. The loader stores the skip order in a small `.photo-finish-review-*.json` file in the batch output folder. Removing it resets the order and leaves approvals intact.
+- **Run** resumes from disk after a pause or restart. If the take changes while you're looking at it, the gate asks you to review the new one.
 
 #### Automatic batch review
 

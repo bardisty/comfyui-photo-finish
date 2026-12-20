@@ -20,6 +20,7 @@ import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from check_review import check_review
 
 MARK = "compat check: report line"
 
@@ -363,7 +364,7 @@ class Run:
                     self.fail(mode, f"ComfyUI did not finish loading in the browser: {e}")
                     continue
                 for step in (self.check_extensions, self.check_nodes, self.check_corner_modes, self.check_detected_corners,
-                             self.check_examples_load, self.run_graphs):
+                             self.check_examples_load, self.run_graphs, self.check_review_queue):
                     try:
                         step(page, mode)
                     except Exception as e:  # noqa: BLE001
@@ -383,6 +384,9 @@ class Run:
             print(f"{len(self.fails)} problem(s)")
             sys.exit(1)
         print("Frontend checks passed.")
+
+    def check_review_queue(self, page, mode):
+        check_review(self, page, mode)
 
 
 if __name__ == "__main__":

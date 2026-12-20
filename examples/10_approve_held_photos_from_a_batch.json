@@ -2,7 +2,7 @@
  "id": "89cd0d3c-7517-5bed-863b-254b47ee7d8e",
  "revision": 0,
  "last_node_id": 8,
- "last_link_id": 15,
+ "last_link_id": 16,
  "nodes": [
   {
    "id": 1,
@@ -24,10 +24,10 @@
    "title": "Photo Finish / Example 10",
    "properties": {},
    "widgets_values": [
-    "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Set the queue batch count back to `1` (Example 07 set it to `4`) and press **Run**. A photo that wasn’t held is skipped at once, and the loader says why. Press **Run** again until **QA Gate** shows a held take.\n3. Click a score or a **Reconstructed** label to compare that face with the scan. **Approve & continue** saves `_2_after` and the web files. **Load image…** passes on another take instead, such as an older `_2_review`. It counts for that photo only, and it's saved at once: the next photo is checked as it comes in. To choose again for a photo, first delete its `_2_after` file. Then click **Load image…** with the take you want while the panel still shows that photo, or, to go back to the held take, click **clear** beside the loaded image, set `index` back to the photo and run it.\n4. Press **Run** for the next photo. The run after the last file stops with a message.\n\nThe held take goes straight into **QA Gate**, so nothing is sampled again. QA Gate still loads its face models to score the faces. Each photo’s newest `_2_review` is the one shown. Once a photo has `_2_after`, it’s skipped.\n\n### Use your own batch\nSet `folder` to the batch’s input folder and **Change: batch output folder** to its output folder. Set **Perspective Correct**’s `corners_mode` to the one Example 07 used, so each scan is cropped the same way as its held take. Set `index` to 0 to start again.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
+    "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Set the queue batch count to `1` and press **Run** once. QA Gate opens the next held photo and shows the original filename, progress and any saved hold reasons.\n3. Click a face score or **Reconstructed** button to compare it with the scan. **Approve & continue** saves the result and web files, then opens the next held photo. **Load image…** saves a replacement for this photo only.\n4. **Skip for now** moves a photo to the back without approving it. With one photo left, it pauses review. Press **Run** to resume, even after restarting ComfyUI.\n\nThe queue uses the newest `_2_review` for each scan and skips photos with `_2_after`. It ignores `index`. A fresh face check runs without sampling the image again.\n\n### Use your own batch\nSet `folder` to the batch’s input folder and **Change: batch output folder** to its output folder. Set **Perspective Correct**’s `corners_mode` to the one Example 07 used, so each scan is cropped the same way as its held take. Keep **only** on **review queue**.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
    ],
    "widgets_values_named": {
-    "text": "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Set the queue batch count back to `1` (Example 07 set it to `4`) and press **Run**. A photo that wasn’t held is skipped at once, and the loader says why. Press **Run** again until **QA Gate** shows a held take.\n3. Click a score or a **Reconstructed** label to compare that face with the scan. **Approve & continue** saves `_2_after` and the web files. **Load image…** passes on another take instead, such as an older `_2_review`. It counts for that photo only, and it's saved at once: the next photo is checked as it comes in. To choose again for a photo, first delete its `_2_after` file. Then click **Load image…** with the take you want while the panel still shows that photo, or, to go back to the held take, click **clear** beside the loaded image, set `index` back to the photo and run it.\n4. Press **Run** for the next photo. The run after the last file stops with a message.\n\nThe held take goes straight into **QA Gate**, so nothing is sampled again. QA Gate still loads its face models to score the faces. Each photo’s newest `_2_review` is the one shown. Once a photo has `_2_after`, it’s skipped.\n\n### Use your own batch\nSet `folder` to the batch’s input folder and **Change: batch output folder** to its output folder. Set **Perspective Correct**’s `corners_mode` to the one Example 07 used, so each scan is cropped the same way as its held take. Set `index` to 0 to start again.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
+    "text": "## Approve held photos from a batch\nFinish the photos that **Example 07** held for review, without sampling them again. **Load Photo From Folder** loads each held take with its scan, and **QA Gate** waits for you.\n\n### Run the example\n1. Run **Example 07** first. A photo it held has a `_2_review` take under `output/photo_finish_examples/shoebox/`.\n2. Set the queue batch count to `1` and press **Run** once. QA Gate opens the next held photo and shows the original filename, progress and any saved hold reasons.\n3. Click a face score or **Reconstructed** button to compare it with the scan. **Approve & continue** saves the result and web files, then opens the next held photo. **Load image…** saves a replacement for this photo only.\n4. **Skip for now** moves a photo to the back without approving it. With one photo left, it pauses review. Press **Run** to resume, even after restarting ComfyUI.\n\nThe queue uses the newest `_2_review` for each scan and skips photos with `_2_after`. It ignores `index`. A fresh face check runs without sampling the image again.\n\n### Use your own batch\nSet `folder` to the batch’s input folder and **Change: batch output folder** to its output folder. Set **Perspective Correct**’s `corners_mode` to the one Example 07 used, so each scan is cropped the same way as its held take. Keep **only** on **review queue**.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🔴 Red** | Save files to the output folder. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n**First run**  FaceNet downloads about 110 MB for face checks.\n\n*The photos from Example 07.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -217,6 +217,23 @@
       14,
       15
      ]
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "review",
+     "locked": null,
+     "name": "review",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "PHOTOFINISH_REVIEW",
+     "pos": null,
+     "links": [
+      16
+     ]
     }
    ],
    "properties": {
@@ -227,20 +244,20 @@
    "widgets_values": [
     "photo_finish_examples/shoebox",
     0,
-    "increment",
-    "held for review",
+    "fixed",
+    "review queue",
     "photo_finish_examples/shoebox"
    ],
    "widgets_values_named": {
     "folder": "photo_finish_examples/shoebox",
     "index": 0,
-    "control_after_generate": "increment",
-    "only": "held for review",
+    "control_after_generate": "fixed",
+    "only": "review queue",
     "output_folder": "photo_finish_examples/shoebox"
    },
    "color": "#223544",
    "bgcolor": "#2c4557",
-   "title": "Change: Load Photo From Folder (folder, index)"
+   "title": "Change: Load Photo From Folder (folder)"
   },
   {
    "id": 7,
@@ -759,6 +776,21 @@
      "type": "STRING",
      "pos": null,
      "link": 14
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "review",
+     "locked": null,
+     "name": "review",
+     "nameLocked": null,
+     "removable": null,
+     "shape": 7,
+     "type": "PHOTOFINISH_REVIEW",
+     "pos": null,
+     "link": 16
     }
    ],
    "outputs": [
@@ -1410,6 +1442,14 @@
    6,
    11,
    "STRING"
+  ],
+  [
+   16,
+   2,
+   6,
+   4,
+   7,
+   "PHOTOFINISH_REVIEW"
   ]
  ],
  "groups": [
@@ -1476,10 +1516,6 @@
     {
      "nodeLocatorId": "2",
      "widgetName": "folder"
-    },
-    {
-     "nodeLocatorId": "2",
-     "widgetName": "index"
     },
     {
      "nodeLocatorId": "8",
