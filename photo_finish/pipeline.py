@@ -167,18 +167,15 @@ class LoadPhotoFromFolder(io.ComfyNode):
         from comfy_execution.graph_utils import ExecutionBlocker
 
         path, names, photo_names = cls._files(folder)
-        review = None
+        review = image = None
         if only == review_queue.MODE:
             import folder_paths
 
             root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
             output_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"))
-            review, total = review_queue.next_review(
-                path, names, output_dir, lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root))
+            review, image, loaded_take, message = review_queue.next_review(
+                path, names, output_dir, lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root), cls._read)
             if not review:
-                message = "No held photos found. Check the batch output folder."
-                if total:
-                    message = "Review complete. One photo approved." if total == 1 else f"Review complete. All {total} approved."
                 return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(message, {"review_done": [message]}))
             index = review.index
         if index >= len(names):
@@ -212,9 +209,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 n = len(saved["review"])
                 lines.insert(0, f"held take: {where}/{saved['review'][-1]}" + (f" (the newest of {n})" if n > 1 else ""))
         if take:
-            held, held_color_only, reasons, before = cls._read(take, with_details=True)
+            held, held_color_only, reasons, before = loaded_take if review else cls._read(take, with_details=True)
             crop, name = delivery.matching_crop(os.path.dirname(take), before)
             if review:
+                if review.warning:
+                    lines.append(review.warning)
                 review.reasons = reasons
                 review.crop_key = before if crop is not None else None
             if name:
@@ -222,7 +221,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
             else:
                 why = "no matching _1_before PNG" if before else "no crop fingerprint in this take"
                 lines.append(f"using the input scan: {why}")
-        image = cls._read(f)
+        if image is None:
+            image = cls._read(f)
         notes_path = os.path.join(path, stem + ".txt")
         notes = open(notes_path, encoding="utf-8-sig", errors="replace").read().strip() if os.path.isfile(notes_path) else ""
         lines = [f"{head} ({image.shape[2]}x{image.shape[1]})",
@@ -330,7 +330,10 @@ class QAGate(io.ComfyNode):
             import folder_paths
             path = folder_paths.get_annotated_filepath(override)
             return f"{approval}|{os.path.getmtime(path) if path and os.path.isfile(path) else 'missing'}"
-        return approval
+        # A held take writes its details into *this prompt's* PNG metadata. A cached
+        # gate would let Save Image retry with fresh, empty metadata. Keep upstream
+        # work and explicit approvals cacheable.
+        return approval if approved else float("nan")
 
     @classmethod
     def execute(cls, approval, image=None, original=None, text=None, auto_approve_faces=0.0, min_face=96,
@@ -405,6 +408,8 @@ class QAGate(io.ComfyNode):
                 lines.insert(0, "The comparison matches the saved batch crop.")
             else:
                 lines.insert(0, "No verified crop. Check the alignment before approving.")
+        if review and review.warning:
+            lines.insert(0, review.warning)
         # sent while held too, like take, so a batch can keep it beside the held result
         details = json.dumps(qa.details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override,
                                         (image.shape[2], image.shape[1])), ensure_ascii=False)

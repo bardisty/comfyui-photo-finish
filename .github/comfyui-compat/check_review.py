@@ -58,6 +58,18 @@ def check_review(run, page, mode):
     }
     page.evaluate("async p => await window.app.loadApiJson(p, 'save-held-take')", prompt)
     assert run.queue_current(page, mode, "save held take", 120)
+    # Change just the save prefix. The new prompt must carry the held details
+    # even though ComfyUI can reuse the inputs to QA Gate.
+    prompt["5"]["inputs"]["filename_prefix"] = f"{batch}/retry/e_2_review"
+    page.evaluate("async p => await window.app.loadApiJson(p, 'retry-save')", prompt)
+    entry = run.queue_current(page, mode, "retry held save", 120)
+    assert entry
+    saved = entry["outputs"]["5"]["images"][0]
+    response = page.request.get(run.url + "/view", params=saved)
+    assert response.ok
+    with Image.open(io.BytesIO(response.body())) as retried:
+        for field in ("photo_finish_before", "photo_finish_held_because"):
+            assert any(json.loads(retried.info[field]).values()), field
     workflow = json.loads(next((run.pack / "examples").glob("10_*.json")).read_text(encoding="utf-8"))
     for node in workflow["nodes"]:
         if node["type"] in ("PhotoFinishLoadPhotoFromFolder", "PrimitiveString"):
@@ -187,4 +199,14 @@ def check_review(run, page, mode):
         assert response.ok
         pixel = Image.open(io.BytesIO(response.body())).convert("RGB").getpixel((0, 0))
         assert all(abs(a - b) <= 2 for a, b in zip(pixel, ImageColor.getrgb(original))), (name, pixel)
+    # A broken newest take must not block a later photo or fall back to an old take.
+    upload(batch + "/c", "c_2_review_00001_.png", held, "output")
+    upload(batch + "/c", "c_2_review_00002_.png", held[:40], "output")
+    upload(batch, "f.png", scan, "input")
+    upload(batch + "/f", "f_2_review_00001_.png", held, "output")
+    assert open_queue()["4"]["qa"][0]["review"]["filename"] == "f.png"
+    warning = "Could not read c_2_review_00002_.png. Check the files and press Run to retry."
+    wait(warning)
+    button("Approve & continue").click()
+    wait("Review paused. " + warning)
     print(f"[{mode}] reviewed, skipped, resumed, approved and replaced held takes")

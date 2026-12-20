@@ -263,13 +263,17 @@ def saved_image_key(image):
 
 def remember_held_details(metadata, image, record, reasons=None, original=None):
     """Preserve the original decision even if the review gate uses different scoring settings."""
-    if not isinstance(metadata, dict) or not (record or reasons or original is not None):
+    if not isinstance(metadata, dict):
         return
     key = saved_image_key(image)
     before = saved_image_key(original) if original is not None else None
-    for field, value in ((_HELD_DETAILS, record), (_HELD_REASONS, reasons), (_HELD_BEFORE, before)):
-        if value and isinstance(metadata.setdefault(field, {}), dict):
-            metadata[field][key] = value
+    # Save Image shares these dictionaries between branches. A missing field is
+    # also a value: if two gates disagree, omit that field for these pixels from
+    # then on. Even a third identical gate must not resolve the ambiguity.
+    for field, value in ((_HELD_DETAILS, record), (_HELD_REASONS, reasons or None), (_HELD_BEFORE, before)):
+        records = metadata.setdefault(field, {})
+        if isinstance(records, dict):
+            records[key] = value if records.get(key, value) == value else None
 
 
 def held_review(im):
@@ -297,7 +301,7 @@ def saved_crops(photo_dir):
     """Only consider this photo's _1_before PNGs. Never read a path from PNG metadata."""
     if not os.path.isdir(photo_dir):
         return []
-    pid = os.path.basename(photo_dir)
+    pid = os.path.basename(os.path.normpath(photo_dir))
     pattern = re.compile(re.escape(pid) + r"_1_before(?:_(\d+))?_?\.png", re.IGNORECASE)
     with os.scandir(photo_dir) as entries:
         names = [(int(m[1] or 0), e.name) for e in entries
