@@ -183,13 +183,17 @@ def reserve_source(directory, pid, image, guard=None):
     return True
 
 
-def inspect_photo(directory, pid, scan, damaged=None):
+def inspect_photo(directory, pid, scan, damaged=None, *, review_only=False):
+    saved = delivery.saved_results(directory, pid, damaged, review_only=review_only)
+    # A cold review queue shouldn't decode the original of every finished photo.
+    # Keep the saved lists for the position count, including previously held photos.
+    if review_only and (not saved["review"] or saved["after"]):
+        return saved
     recorded = recorded_key(directory)
     if recorded is not None:
         check_source(recorded, scan_key(scan))
     elif damaged is not None:
         scan_key(scan)  # report unreadable input scans even when they have no results yet
-    saved = delivery.saved_results(directory, pid, damaged)
     if recorded is None and (saved["after"] or saved["review"] or damaged):
         saved["unverified"] = True
     return saved

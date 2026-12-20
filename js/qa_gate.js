@@ -135,8 +135,8 @@ const queuedFrom = new Map();
 // A decision belongs only to the prompt sent by the button. Never serialize it
 // into the workflow, where reopening it could approve or skip a take again.
 const pendingReviews = new Map();
-// Only a gate button may replay an existing batch load. Keep the key in the
-// submitted prompt and its history, out of the workflow and its widgets.
+// Keep an unfinished restoration cacheable across retries in this editor.
+// Only gate buttons may replay the load after a result has been saved.
 const batchReplays = new Map();
 const BATCH_LOADER = "PhotoFinishLoadPhotoFromFolder";
 
@@ -155,10 +155,29 @@ function replayKeys(prompt, gate) {
   return keys;
 }
 
-function tagBatchLoads(output, replay) {
+const batchAttempts = new Map();
+const newBatchKey = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
+api.addEventListener("execution_success", (event) => {
+  batchAttempts.delete(queuedFrom.get(event.detail?.prompt_id));
+});
+
+function tagBatchLoads(output, replay, from) {
   for (const [id, entry] of Object.entries(output ?? {})) {
     if (entry?.class_type !== BATCH_LOADER || entry.inputs?.only !== "not finished") continue;
-    entry.inputs.batch_run = replay?.get(id) ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
+    const key = replay?.get(id);
+    const folder = entry.inputs.output_folder;
+    if (Array.isArray(folder) && output[folder[0]]?.class_type !== "PrimitiveString") {
+      // Dynamic paths can't be checked before execution. Only a gate may reuse this key.
+      entry.inputs.batch_run = key ?? newBatchKey();
+      continue;
+    }
+    if (!batchAttempts.has(from)) {
+      batchAttempts.set(from, "resume-" + newBatchKey());
+      if (batchAttempts.size > 100) batchAttempts.delete(batchAttempts.keys().next().value);
+    }
+    entry.inputs.batch_run = key ?? batchAttempts.get(from);
+    // Metadata belongs to this submission and stays outside the cache signature.
+    entry._meta = { ...entry._meta, photo_finish_replay: !!key };
   }
 }
 
@@ -166,7 +185,7 @@ let lastSent;
 const queuePrompt = api.queuePrompt;
 api.queuePrompt = function (number, data) {
   const from = data?.workflow?.id ?? rootOf(app.rootGraph ?? app.graph)?.id ?? null;
-  tagBatchLoads(data?.output, batchReplays.get(from));
+  tagBatchLoads(data?.output, batchReplays.get(from), from);
   batchReplays.delete(from);
   const request = pendingReviews.get(from);
   if (request && !request.sent && inOpenWorkflow(request.node)) {

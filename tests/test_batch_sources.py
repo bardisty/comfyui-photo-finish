@@ -189,3 +189,43 @@ def test_competing_claim_is_never_overwritten(tmp_path, monkeypatch):
         batch.reserve_source(directory, "a", image)
     assert list(directory.iterdir()) == [marker]
     assert batch.recorded_key(directory) == "b" * 64
+
+
+def test_cold_review_queue_checks_only_pending_scans(tmp_path, monkeypatch):
+    root = tmp_path / "out"
+    names = ["a.png", "b.png", "c.png", "d.png"]
+    for name in names:
+        pid = name[0]
+        path = scan(tmp_path / name, "red")
+        batch.reserve_source(root / pid, pid, batch.read_scan(path))
+        if pid in "ab":
+            scan(root / pid / f"{pid}_2_after_00001_.png", "white")
+        if pid in "bc":
+            scan(root / pid / f"{pid}_2_review_00001_.png", "gray")
+
+    checked, decoded = [], []
+    scan_key = batch.scan_key
+    readable = delivery.readable_result
+
+    def track_result(path, info):
+        decoded.append(os.path.basename(path))
+        return readable(path, info)
+
+    def track(path):
+        checked.append(path.name)
+        return scan_key(path)
+
+    def saved_at(i):
+        pid = names[i][0]
+        return pid, root / pid, batch.inspect_photo(root / pid, pid, tmp_path / names[i], review_only=True)
+
+    monkeypatch.setattr(batch, "scan_key", track)
+    monkeypatch.setattr(delivery, "readable_result", track_result)
+    choices, total, _ = review.candidates(tmp_path, names, root, saved_at)
+    assert checked == ["c.png"]
+    assert decoded == ["b_2_after_00001_.png"]
+    assert total == 2 and [c.filename for c in choices] == ["c.png"]
+    # Batch Status still verifies the entire album, including completed photos.
+    scan(tmp_path / "a.png", "blue")
+    with pytest.raises(batch.SourceConflict):
+        batch.inspect_photo(root / "a", "a", tmp_path / "a.png", damaged=[])

@@ -1,4 +1,5 @@
 """Exercise Examples 07 and 07b in the editor without a sampler."""
+import copy
 import json
 import uuid
 
@@ -80,6 +81,7 @@ def check_batch(run, page, mode):
     for node in prompt.values():
         node.pop("is_changed", None)
     prompt["3"]["inputs"].pop("batch_run", None)
+    prompt["3"].get("_meta", {}).pop("photo_finish_replay", None)
     prompt["3"]["inputs"]["index"] = 1
     prompt["3"]["inputs"]["control_after_generate"] = "fixed"  # ignore extra editor fields as before
 
@@ -97,7 +99,10 @@ def check_batch(run, page, mode):
     prompt["31"]["inputs"]["prefix"] = prefix
     retried = submit()
     assert retried and retried["outputs"]["28"]["images"][0]["filename"] == "b_2_after_00001_.png"
+    sampler = next(k for k, n in prompt.items() if n["class_type"] == "ImageAddNoise")
+    assert any(m == "execution_cached" and sampler in d["nodes"] for m, d in retried["status"]["messages"])
     already_finished(submit())
+    retry_prompt = copy.deepcopy(prompt)
     # Leave c held, then point the same workflow at an album with unrelated b and c scans.
     upload_png(run, page, batch, "c.png", scan, "input")
     loader = prompt["3"]["inputs"]
@@ -162,4 +167,40 @@ def check_batch(run, page, mode):
     conflict = submit()
     assert any(m == "execution_error" and d["node_id"] == "6" and "source mismatch" in d["exception_message"]
                for m, d in conflict["status"]["messages"])
+    check_editor_retry(run, page, retry_prompt, batch + "_retry", scan, sampler)
     print(f"[{mode}] batch resume, approval replay, export retry, source checks and status passed")
+
+
+def check_editor_retry(run, page, prompt, batch, scan, sampler):
+    # Send the same graph through the editor's queue wrapper, keeping the seed
+    # and index fixed while a downstream export fails and is then corrected.
+    for name in ("a", "b"):
+        upload_png(run, page, batch, name + ".png", scan, "input")
+    prompt["3"]["inputs"]["folder"] = batch
+    prompt["38"]["inputs"]["value"] = batch
+    prefix = prompt["31"]["inputs"]["prefix"]
+
+    def queue(index, value):
+        prompt["3"]["inputs"]["index"] = index
+        prompt["31"]["inputs"]["prefix"] = value
+        pid = page.evaluate("""async output => {
+            const api = window.comfyAPI.api.api;
+            const result = await api.queuePrompt(0, {output, workflow: window.app.graph.serialize()});
+            return result.prompt_id;
+        }""", prompt)
+        return run.wait_for_entry(pid, 120)
+
+    for index in (0, 1):
+        failed = queue(index, "../invalid")
+        assert any(m == "execution_error" and d["node_id"] == "31" for m, d in failed["status"]["messages"])
+        if index == 1:
+            # Another job may have finished this photo before the retry.
+            upload_png(run, page, batch + "/b", "b_2_after_00001_.png", scan, "output")
+        retried = queue(index, prefix)
+        assert retried["status"]["status_str"] == "success"
+        if index == 0:
+            assert retried["outputs"]["28"]["images"][0]["filename"] == "a_2_after_00001_.png"
+            assert any(m == "execution_cached" and sampler in d["nodes"] for m, d in retried["status"]["messages"])
+        else:
+            assert "already finished" in str(retried["outputs"]["3"]["text"])
+            assert "28" not in retried["outputs"] and "31" not in retried["outputs"]

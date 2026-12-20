@@ -73,6 +73,20 @@ class OutputNames(io.ComfyNode):
                              f"{root}/{pid}/{pid}_2_review", ui=_ui(_report(cls, lines)))
 
 
+def _running_prompt():
+    """Read only this job. ComfyUI withholds the hidden prompt and linked values
+    from fingerprint_inputs, but the queue still has the submitted graph."""
+    try:
+        from comfy_execution.utils import get_executing_context
+        from server import PromptServer
+
+        context = get_executing_context()
+        running, _ = PromptServer.instance.prompt_queue.get_current_queue_volatile()
+        return next((item[2] for item in running if item[1] == context.prompt_id), {})
+    except (ImportError, AttributeError):
+        return {}
+
+
 class LoadPhotoFromFolder(io.ComfyNode):
     EXTENSIONS = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".bmp")
 
@@ -124,20 +138,18 @@ class LoadPhotoFromFolder(io.ComfyNode):
         return path, names, delivery.batch_photo_names(tuple(names))
 
     @classmethod
-    def _saved(cls, f, photo_name, output_folder, damaged=None):
+    def _saved(cls, f, photo_name, output_folder, damaged=None, *, review_only=False):
         import folder_paths
 
         root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
         pid = delivery.photo_slug(photo_name) or photo_id(photo_name, batch.read_scan(f))
         photo_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"), pid)
-        return f"{root}/{pid}", photo_dir, batch.inspect_photo(photo_dir, pid, f, damaged)
+        return f"{root}/{pid}", photo_dir, batch.inspect_photo(photo_dir, pid, f, damaged, review_only=review_only)
 
     @classmethod
     def fingerprint_inputs(cls, folder, index, only="every photo", output_folder=None, **kwargs):
-        # The editor gives each normal batch load a fresh cache key. Only an explicit
-        # QA Gate replay reuses one. API clients without a key must also recheck disk.
         batch_run = kwargs.get("batch_run")
-        if only != "every photo" and not (only == "not finished" and batch_run):
+        if only not in ("every photo", "not finished"):
             # Review also needs to see changed source records, even when the take hasn't changed.
             return float("nan")
         try:
@@ -147,9 +159,39 @@ class LoadPhotoFromFolder(io.ComfyNode):
         if index >= len(names):
             return f"{folder}|{index}|done"
         f = os.path.join(path, names[index])
+        if only == "not finished" and not cls._can_reuse_load(batch_run, output_folder, f, photo_names[index]):
+            return float("nan")
         notes = os.path.splitext(f)[0] + ".txt"
         stamp = batch.file_stamp(f)
         return f"{f}|{photo_names[index]}|{stamp}|{os.stat(notes).st_mtime_ns if os.path.isfile(notes) else ''}|{batch_run}"
+
+    @classmethod
+    def _can_reuse_load(cls, batch_run, output_folder, scan, photo_name):
+        # Existing API clients can still opt into an exact replay with their own
+        # unique batch_run. Editor runs recheck disk except on a gate button.
+        if batch_run and not str(batch_run).startswith("resume-"):
+            return True
+        prompt = _running_prompt() if batch_run or output_folder is None else {}
+        loader = prompt.get(str(cls.hidden.unique_id), {})
+        if batch_run and loader.get("_meta", {}).get("photo_finish_replay") is True:
+            return True
+        if output_folder is None:
+            # Example 07 shares one PrimitiveString between both nodes. If a
+            # dynamic link can't be resolved here, let execute check it normally.
+            link = loader.get("inputs", {}).get("output_folder", "photo_finish")
+            if isinstance(link, list):
+                source = prompt.get(str(link[0]), {})
+                if source.get("class_type") != "PrimitiveString" or link[1] != 0:
+                    return False
+                link = source["inputs"]["value"]
+            if not loader or not isinstance(link, str):
+                return False
+            output_folder = link
+        try:
+            _, directory, saved = cls._saved(scan, photo_name, output_folder)
+            return delivery.batch_skip("not finished", saved, directory) is None
+        except batch.READ_ERRORS:
+            return False  # execute reports a source conflict or an unreadable file
 
     @classmethod
     def execute(cls, folder, index, only="every photo", output_folder="photo_finish", **kwargs) -> io.NodeOutput:
@@ -163,7 +205,9 @@ class LoadPhotoFromFolder(io.ComfyNode):
             root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
             output_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"))
             review, image, loaded_take, message = review_queue.next_review(
-                path, names, output_dir, lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root), batch.read_scan)
+                path, names, output_dir,
+                lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root, review_only=True),
+                batch.read_scan)
             if not review:
                 return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(message, {"review_done": [message]}))
             index = review.index
