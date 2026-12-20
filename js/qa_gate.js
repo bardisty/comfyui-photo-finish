@@ -10,6 +10,8 @@ const STATES = {
   idleApproved: ["#2e6b3a", "Approved earlier. Run the workflow to carry on from here."],
   idleLoaded: ["#2e6b3a", "An image is loaded. Run the workflow to pass it on from here."],
   waiting: ["#8a6212", "Waiting for your approval. Everything after this node is on hold."],
+  skipped: ["#3a4a6b", "Skipped for now. Press Run to resume review."],
+  complete: ["#2e5d6b", "No more held photos."],
   approved: ["#2e6b3a", "Approved. The rest of the workflow runs from here."],
   auto: ["#2e5d6b", "Auto-approved: every face scored at least auto_approve_faces."],
   running: ["#3a4a6b", "Queued. Steps before this node come from the cache where they can, so mostly the new parts run."],
@@ -130,16 +132,28 @@ function inOpenWorkflow(node) {
 // another tab would come back showing nothing. The id is the one of the workflow the prompt was built from, which
 // comes with it, not the tab open as it's sent, which can change while it's built.
 const queuedFrom = new Map();
+// A decision belongs only to the prompt sent by the button. Never serialize it
+// into the workflow, where reopening it could approve or skip a take again.
+const reviewRequests = new Map();
 let lastSent;
 const queuePrompt = api.queuePrompt;
 api.queuePrompt = function (number, data) {
   const from = data?.workflow?.id ?? rootOf(app.rootGraph ?? app.graph)?.id ?? null;
+  const request = reviewRequests.get(from);
+  if (request && !request.sent && inOpenWorkflow(request.node)) {
+    const gate = data.output?.[String(request.node.id)];
+    if (gate?.class_type === NODE && gate.inputs?.review) {
+      gate.inputs.approval = JSON.stringify(request.decision);
+      request.sent = true;
+    }
+  }
   // Called from a later microtask, through a native bound function, so this file isn't on the stack when a queue
   // fails (ComfyUI stopped, say): the frontend's error dialog would name it as the likely cause of a failure in any
   // workflow. A wrapper function of ours (an arrow, apply) would be on that stack. Bound through
   // Function.prototype.bind.call because the Comfy Registry's malware scan reads the usual spelling as a socket
   // bind and flags the release; tests/test_registry_scan.py keeps that spelling out.
   const sent = Promise.resolve().then(Function.prototype.bind.call(queuePrompt, this, ...arguments));
+  if (request?.sent && !request.reply) request.reply = sent;
   sent.then((res) => {
     lastSent = res?.prompt_id ?? null;
     if (res?.prompt_id && from != null) {
@@ -335,6 +349,11 @@ function createPanel(node, inputName) {
   let imgs = { result: null, original: null };
   let cleared = false;                                // "clear" dropped the last result: don't restore it
   let promptId = null;
+  let pending = null;
+  const reviewSource = () => {
+    const i = node.inputs?.findIndex((x) => x.name === "review");
+    return i >= 0 && node.graph ? node.getInputLink?.(i)?.origin_id : null;
+  };
 
   const root = document.createElement("div");
   // its own dark card, so the text, the face colors and the buttons read the same on ComfyUI's light theme
@@ -342,7 +361,13 @@ function createPanel(node, inputName) {
                               boxSizing: "border-box", padding: "6px", fontSize: "12px", color: "#ddd",
                               background: "#1c1c1c", borderRadius: "8px" });
   const banner = document.createElement("div");
-  Object.assign(banner.style, { padding: "6px 8px", borderRadius: "6px", fontWeight: "600", lineHeight: "1.35" });
+  Object.assign(banner.style, { padding: "6px 8px", borderRadius: "6px", fontWeight: "600", lineHeight: "1.35",
+                                overflowWrap: "anywhere" });
+  banner.setAttribute("role", "status");
+  const reason = document.createElement("div");
+  Object.assign(reason.style, { display: "none", color: "#ffdb8b", lineHeight: "1.4", maxHeight: "4.2em",
+    overflowY: "auto", flexShrink: "0" });
+  reason.addEventListener("wheel", (e) => { if (reason.scrollHeight > reason.clientHeight) e.stopPropagation(); }, { passive: true });
   const viewer = document.createElement("div");
   Object.assign(viewer.style, { position: "relative", flex: "1 1 auto", minHeight: "180px", background: "#111", borderRadius: "6px", overflow: "hidden" });
   const canvas = document.createElement("canvas");
@@ -392,6 +417,10 @@ function createPanel(node, inputName) {
   // rebuilt from the graph as it is now, since links change; left alone while the list is open
   function refreshSeedPick(force = false) {
     if (!force && document.activeElement === seedPick) return;
+    if (info?.review || state === "complete") {
+      seedRow.style.display = retryBtn.style.display = "none";
+      return;
+    }
     let t;
     try { t = seedTarget(node); } catch { return; } // never let the list break the panel; the next refresh retries
     const { all, auto, picked, everything, stale } = t;
@@ -427,9 +456,10 @@ function createPanel(node, inputName) {
   Object.assign(row.style, { display: "flex", gap: "6px" });
   const approveBtn = button("Approve & continue", true);
   const retryBtn = button("New seed & run", false);
+  const skipBtn = button("Skip for now", false);
   const loadBtn = button("Load image…", false);
   row.append(approveBtn, retryBtn);
-  if (!isVideo) row.append(loadBtn);
+  if (!isVideo) row.append(skipBtn, loadBtn);
   const picker = document.createElement("input");
   picker.type = "file";
   picker.accept = "image/png,image/jpeg,image/webp";
@@ -447,7 +477,7 @@ function createPanel(node, inputName) {
   ovLine.append(ovName, ovClear);
   const note = document.createElement("div");
   Object.assign(note.style, { color: "#aaa", fontSize: "11px", minHeight: "14px" });
-  root.append(banner, viewer, faces, summary, text, seedRow, row, ovLine, note, picker);
+  root.append(banner, reason, viewer, faces, summary, text, seedRow, row, ovLine, note, picker);
 
   function draw() {
     if (isVideo) return;
@@ -481,7 +511,8 @@ function createPanel(node, inputName) {
       ctx.fillStyle = "#666";
       ctx.font = `${12 * dpr}px sans-serif`;
       ctx.textAlign = "center";
-      ctx.fillText(info ? "loading…" : "no image yet", canvas.width / 2, canvas.height / 2);
+      ctx.fillText(state === "complete" ? "Queue empty" : state === "skipped" ? "Review paused" :
+        info ? "loading…" : "no image yet", canvas.width / 2, canvas.height / 2);
       return;
     }
     ctx.drawImage(res, x, y, sw, sh, 0, 0, w, h);
@@ -588,8 +619,14 @@ function createPanel(node, inputName) {
     const [bg, base] = STATES[state === "idle" && override ? "idleLoaded" : state === "idle" && approved ? "idleApproved" : state];
     // the auto banner says the threshold that passed, from the report's first line ("auto-approved: every face scores 0.80 or more")
     const first = info?.report?.[0];
-    const msg = state === "auto" && first ? `${first[0].toUpperCase()}${first.slice(1)}.`
-      : state === "idle" && !override && !approved ? idleAutoText(node) ?? base : base;
+    const r = info?.review;
+    let msg = base;
+    if (state === "complete") msg = first;
+    else if (r && state === "waiting") msg = `Reviewing ${r.position} of ${r.total} — ${r.filename}`;
+    else if (r && state === "running") msg = pending?.decision.action === "skip" ? "Skipping this photo…" : "Saving your choice…";
+    else if (state === "idle" && reviewSource() != null) msg = "Press Run to open the next held photo.";
+    else if (state === "auto" && first) msg = `${first[0].toUpperCase()}${first.slice(1)}.`;
+    else if (state === "idle" && !override && !approved) msg = idleAutoText(node) ?? base;
     banner.style.background = bg;
     if (banner.textContent !== msg) banner.textContent = msg;
   }
@@ -605,6 +642,20 @@ function createPanel(node, inputName) {
     paintBanner();
     if (state !== "waiting") { dismissToast(); unannounced = false; }
     const fs = info?.faces ?? [];
+    const review = info?.review;
+    const inQueue = !!review || state === "complete";
+    reason.style.display = review && state === "waiting" ? "block" : "none";
+    reason.textContent = review?.reasons?.length ? `Held because ${review.reasons.join(" and ")}.`
+      : "The original hold reason wasn't saved. Check the photo and current scores.";
+    skipBtn.style.display = review && state === "waiting" ? "" : "none";
+    skipBtn.title = review?.remaining === 1 ? "Pause here. Press Run when you're ready to review the last photo."
+      : "Move this photo to the end of the queue without saving an approval.";
+    loadBtn.disabled = inQueue && state !== "waiting";
+    loadBtn.style.opacity = loadBtn.disabled ? "0.45" : "1";
+    if (state === "waiting" && review && !note.textContent) {
+      note.textContent = review.remaining === 1 ? "Last photo. Skip for now pauses review."
+        : `${review.remaining} left to review, including this photo.`;
+    }
     // Leave room for wrapped face buttons even at the widget's minimum height.
     if (!isVideo) viewer.style.minHeight = fs.length ? "min(180px, 32%)" : "180px";
     faces.innerHTML = "";
@@ -674,9 +725,75 @@ function createPanel(node, inputName) {
   const notQueued = (was, why, again) => putBack(was, `Nothing was queued: ${why === "switched"
     ? "another workflow was open by then" : "ComfyUI didn't take the run, as its message says"}. ${again}`);
 
+  // The gate runs before Save Image and Web Export. Only a successful end to
+  // this exact prompt can start the next review. A cached panel never does.
+  async function finishDecision() {
+    const job = pending;
+    if (!job?.id) return;
+    const outcome = job.ends.get(job.id);
+    if (!outcome || (outcome === "execution_success" && promptId !== job.id)) return;
+    pending = null;
+    if (outcome !== "execution_success") {
+      apply(job.shown);
+      note.textContent = "Review stopped. Check the outputs and press Run to refresh the queue.";
+      return;
+    }
+    if (info?.key !== job.shown.key || !["approved", "override", "skipped"].includes(state)) return;
+    if (state === "skipped" && info.review.remaining === 1) return;
+    if (!inOpenWorkflow(node) || reviewSource() !== job.source) {
+      note.textContent = "Press Run to continue reviewing this batch.";
+      return;
+    }
+    try {
+      lastSent = undefined;
+      await queue();
+      if (lastSent) return;
+    } catch { /* a manual Run can resume from disk */ }
+    note.textContent = "Couldn't open the next photo. Press Run to resume.";
+  }
+  const onEnd = (e) => {
+    if (!pending || (pending.id && e.detail?.prompt_id !== pending.id)) return;
+    pending.ends.set(e.detail?.prompt_id, e.type);
+    finishDecision();
+  };
+  const endEvents = ["execution_success", "execution_error", "execution_interrupted"];
+  for (const type of endEvents) api.addEventListener(type, onEnd);
+
+  async function decide(action, replacement) {
+    if (pending || !info?.review || state !== "waiting" || !inOpenWorkflow(node)) return;
+    const from = rootOf(node.graph)?.id;
+    const source = reviewSource();
+    if (source == null || from == null || reviewRequests.has(from)) {
+      note.textContent = "Check the review connection and press Run to refresh the queue.";
+      return;
+    }
+    const job = { node, source, shown: info, ends: new Map(), decision: { review: info.key, action, replacement } };
+    pending = job;
+    state = "running";
+    note.textContent = "";
+    render();
+    reviewRequests.set(from, job);
+    try {
+      await queue();
+      job.id = (await job.reply)?.prompt_id;
+    } catch { /* restore the panel below */ }
+    finally { reviewRequests.delete(from); }
+    if (!job.id) {
+      pending = null;
+      apply(job.shown);
+      note.textContent = "The decision wasn't queued. Check the workflow and try again.";
+      return;
+    }
+    finishDecision();
+  }
+  skipBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    decide("skip");
+  });
   approveBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (!info || state !== "waiting") return;
+    if (info.review) return decide("approve");
     const was = snapshot();
     approved = info.key;
     state = "running";
@@ -715,6 +832,10 @@ function createPanel(node, inputName) {
 
   loadBtn.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (reviewSource() != null && !info?.review) {
+      note.textContent = "Press Run to open a held photo before loading a replacement.";
+      return;
+    }
     // In a batch, where original moves on by itself, a loaded image is tied to the photo the panel shows, so the gate
     // needs to have shown one. Elsewhere the replay runs the graph as it is now (another scan, moved corners), so a
     // key from the last result could be the wrong photo: the image goes unbound.
@@ -723,7 +844,7 @@ function createPanel(node, inputName) {
       note.textContent = "Run the workflow first: in a batch, a loaded image is tied to the photo it replaces.";
       return;
     }
-    picking = { prompt: promptId, shown: info, key: moves ? lastOriginalKey : "" };
+    picking = { prompt: promptId, shown: info, key: info?.review ? info.key : moves ? lastOriginalKey : "" };
     picker.click();
   });
   picker.addEventListener("change", async () => {
@@ -735,7 +856,7 @@ function createPanel(node, inputName) {
     // In a batch the image is tied to the photo shown when you clicked: if the next photo arrived while you picked or
     // uploaded, this file was for the last one. Outside a batch it isn't tied to a photo.
     const moved = (name) => {
-      if (!pick.key || promptId === pick.prompt) return false;
+      if (!pick.key || (promptId === pick.prompt && (!pick.shown?.review || pick.shown === info))) return false;
       note.textContent = `A new photo came in while you picked, so ${name} wasn't used. Load it again for this photo.`;
       return true;
     };
@@ -751,6 +872,7 @@ function createPanel(node, inputName) {
       if (resp.status !== 200) throw new Error(`upload failed (${resp.status})`);
       const f = await resp.json();
       if (moved(f.name)) return;
+      if (pick.shown?.review) return decide("replace", f.subfolder ? `${f.subfolder}/${f.name}` : f.name);
       was = snapshot();
       override = f.subfolder ? `${f.subfolder}/${f.name}` : f.name;
       overrideFor = pick.key;
@@ -828,6 +950,10 @@ function createPanel(node, inputName) {
     const media = (x) => (x?.video ?? x?.result)?.filename;
     const changed = !info || media(info) !== media(q);
     if (changed) { focusFace = null; press = null; faces.scrollTop = 0; }
+    if (q.review || q.state === "complete") {
+      approved = override = overrideFor = "";
+      if (changed) split = 0.5;
+    }
     info = q;
     state = q.state;
     note.textContent = "";
@@ -846,17 +972,28 @@ function createPanel(node, inputName) {
     render();
   }
   let heard = 0, newest = 0;
+  // With no take, the loader blocks every downstream output, including this gate.
+  const done = (message) => ({ state: "complete", report: [message] });
   const onExecuted = async (e) => {
     const d = e.detail;
-    const q = d?.output?.qa?.[0];
-    if (String(d?.display_node ?? d?.node) !== String(node.id) || !q) return;
+    const id = String(d?.display_node ?? d?.node);
+    const end = d?.output?.review_done?.[0];
+    const q = end && id === String(reviewSource()) ? done(end)
+      : id === String(node.id) ? d?.output?.qa?.[0] : null;
+    if (!q) return;
     const n = ++heard;
     // a run placed by asking the server can be placed after a newer one placed at once: keep the newer one
     if (!(await ownsRun(node, d.prompt_id)) || n < newest) return;
     newest = n;
     cleared = false;
     promptId = d.prompt_id ?? promptId;
+    // A fresh Run can recover a panel whose last job lost its connection to the server.
+    if (pending?.id && pending.id !== promptId) pending = null;
     apply(q);
+    if (pending && q.state === "waiting" && q.key !== pending.shown.key) {
+      note.textContent = "The photo or take changed. Review this one before deciding.";
+    }
+    finishDecision();
     if (q.state === "waiting") announce();            // a live run only: a result restored after a reload stays quiet
   };
   api.addEventListener("executed", onExecuted);
@@ -871,13 +1008,15 @@ function createPanel(node, inputName) {
     else if (toastId != null && onScreen(node, banner)) dismissToast();  // you found the gate yourself
     else if (unannounced && open && state === "waiting") announce();
     if (info || cleared || !open) return;
-    const q = app.nodeOutputs?.[String(node.id)]?.qa?.[0];
+    const end = app.nodeOutputs?.[String(reviewSource())]?.review_done?.[0];
+    const q = end ? done(end) : app.nodeOutputs?.[String(node.id)]?.qa?.[0];
     if (q) apply(q);
   }, 1000);
   new ResizeObserver(draw).observe(viewer);
   const onRemoved = node.onRemoved;
   node.onRemoved = function () {
     api.removeEventListener("executed", onExecuted);
+    for (const type of endEvents) api.removeEventListener(type, onEnd);
     clearInterval(restore);
     dismissToast();
     return onRemoved?.apply(this, arguments);

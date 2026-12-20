@@ -70,7 +70,8 @@ def test_only_the_matching_held_png_can_recover_its_record(tmp_path):
     image = torch.linspace(0, 1, 180).reshape(1, 5, 12, 3)
     record = dict(COLOR_ONLY, reconstructed_faces=[[0.1, 0.2, 0.45, 0.95]])
     metadata = {}
-    delivery.remember_held_details(metadata, image, record)
+    reasons = ["face 6 scored 0.33 (needs 0.80)", "Color Only reconstructed 1 face"]
+    delivery.remember_held_details(metadata, image, record, reasons)
     delivery.remember_held_details(metadata, 1 - image, dict(COLOR_ONLY, fit="cover crop"))
     info = PngImagePlugin.PngInfo()
     for key, value in metadata.items():
@@ -79,12 +80,28 @@ def test_only_the_matching_held_png_can_recover_its_record(tmp_path):
     Image.fromarray((255 * image[0].numpy()).astype(np.uint8)).save(path, pnginfo=info)
     with Image.open(path) as im:
         assert json.loads(delivery.held_details(im)) == record
+        assert delivery.held_review(im)[1] == reasons
         im.putpixel((0, 0), (255, 255, 255))
-        assert delivery.held_details(im) == ""
+        assert delivery.held_review(im) == ("", [])
         im.info["photo_finish_color_only"] = "[" * 2000 + "]" * 2000
         assert delivery.held_details(im) == ""
         im.info.clear()
-        assert delivery.held_details(im) == ""
+        assert delivery.held_review(im) == ("", [])
+
+
+def test_held_reason_without_color_only_and_malformed_png_records():
+    import torch
+    from PIL import Image
+
+    im = Image.new("RGB", (8, 4))
+    metadata = {}
+    delivery.remember_held_details(metadata, torch.zeros((1, 4, 8, 3)), None, ["no face could be judged"])
+    field, records = next(iter(metadata.items()))
+    im.info[field] = json.dumps(records)
+    assert delivery.held_review(im) == ("", ["no face could be judged"])
+    for bad in ("text", [None], [""], ["x" * 513], [{"field": 1}]):
+        im.info[field] = json.dumps({next(iter(records)): bad})
+        assert delivery.held_review(im) == ("", [])
 
 
 @pytest.mark.parametrize("text", [

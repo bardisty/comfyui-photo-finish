@@ -166,7 +166,7 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. Each exampl
 <details>
 <summary>Which models and node packs do I need?</summary>
 
-**Face models only.** Example 08 includes both the scan and the restoration. Example 10 reopens the photos held for review by 07 without running Fibo again.
+**Face models only.** Example 08 includes both the scan and the restoration. Example 10 opens a queue of the photos held by 07. Approve a take or skip it for later without running Fibo again.
 
 **Restoration.** Examples 02, 06, 07, 09 and 11 use the face models and Fibo 2. ComfyUI's missing-models dialog links to [Fibo 2 Dev, its text encoder and VAE](https://huggingface.co/Comfy-Org/Fibo-2.0) and [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image), which writes the edit prompt locally.
 
@@ -269,12 +269,12 @@ Chain the nodes you need in the order below. Put **Smart Grain** last, after res
 
 <p align="center">
   <a href="docs/examples.md#07-restore-a-shoebox-of-photos"><img src="docs/images/shoebox.jpg" width="760" alt="Four scans above their restorations. Three passed automatically and one was held for review after a face scored 0.53."></a><br>
-  <em>In <a href="docs/examples.md#07-restore-a-shoebox-of-photos">example 07</a>, QA Gate saved three portraits and held the fourth. <a href="docs/examples.md#10-approve-held-photos-from-a-batch">Example 10</a> opens the saved result for review without running Fibo again.</em>
+  <em>In <a href="docs/examples.md#07-restore-a-shoebox-of-photos">example 07</a>, QA Gate saved three portraits and held the fourth. <a href="docs/examples.md#10-approve-held-photos-from-a-batch">Example 10</a> goes straight to the held portrait and shows why it stopped.</em>
 </p>
 
 | Node | What it does |
 | --- | --- |
-| [Load Photo From Folder](docs/nodes.md#load-photo-from-folder) | Loads one photo and its matching `.txt` notes per run. Resume a batch or revisit held photos. |
+| [Load Photo From Folder](docs/nodes.md#load-photo-from-folder) | Loads one photo and its matching `.txt` notes per run. Resume a batch or jump to the next held photo. |
 | [Output Names](docs/nodes.md#output-names) | Keeps each photo's intermediate files, review copies and final exports together with consistent filenames. |
 | [QA Gate](docs/nodes.md#qa-gate) | Pauses for a before-and-after comparison or auto-approves by face score. Records how each photo was approved. |
 | [QA Video Gate](docs/nodes.md#qa-video-gate) | Lets you watch a clip with audio and request another take before upscaling. |

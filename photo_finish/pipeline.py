@@ -9,7 +9,11 @@ import comfy.utils
 from comfy_api.latest import io, ui
 
 from . import delivery, faceid, qa
+from . import review as review_queue
 from .common import CATEGORY, _report, _ui, _shape_note, photo_id
+
+
+ReviewType = io.Custom("PHOTOFINISH_REVIEW")
 
 
 class OutputNames(io.ComfyNode):
@@ -69,18 +73,19 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 io.String.Input("folder", default="shoebox",
                                 tooltip="A folder inside ComfyUI's input folder (e.g. shoebox for ComfyUI/input/shoebox), or a full path. Blank: the input folder itself."),
                 io.Int.Input("index", default=0, min=0, max=100000, control_after_generate=io.ControlAfterGenerate.increment,
-                             tooltip="Which photo, counting from 0 in name order. Leave it on increment and queue one run per photo."),
+                             tooltip="Which photo, counting from 0 in name order. Leave it on increment and queue one run per photo. Review queue ignores index."),
                 # optional, so API prompts saved before them still validate
-                io.Combo.Input("only", options=delivery.BATCH_ONLY, default="every photo", optional=True,
-                               tooltip="every photo: load each photo. not finished: skip photos already saved as _2_after or _2_review, to resume a batch. held for review: load only photos saved as _2_review and not yet as _2_after, with the held take. index still counts every photo in the folder, so a skipped photo's run does nothing."),
+                io.Combo.Input("only", options=[*delivery.BATCH_ONLY, review_queue.MODE], default="every photo", optional=True,
+                               tooltip="every photo: load each photo. not finished: skip saved and held photos. held for review: check just the photo at index. review queue: go directly to the next held photo, ignoring index. Connect review to QA Gate to skip or advance after saving."),
                 io.String.Input("output_folder", default="photo_finish", optional=True,
                                 tooltip="Where only looks for saved results: Output Names' folder, inside ComfyUI's output folder. Connect photo_name to Output Names so the names match, and the image too: a file name with no letters or digits, such as 写真.jpg, is named from the image."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="photo_name", tooltip="The file name without its extension, for Output Names. A suffix keeps photos that would share an output folder separate."),
                      io.String.Output(display_name="notes", tooltip="The text file with the same name, or empty."),
                      io.String.Output(display_name="report"),
-                     io.Image.Output(display_name="held_take", tooltip="With only on held for review: the newest result QA Gate held back (_2_review), for QA Gate's image, so nothing is sampled again. Otherwise nothing runs from it."),
-                     io.String.Output(display_name="held_color_only", tooltip="Color Only's details from the held PNG, if present. Connect to color_only on QA Gate and Web Export when reviewing saved takes.")],
+                     io.Image.Output(display_name="held_take", tooltip="In held for review or review queue mode, the newest _2_review take. Connect to QA Gate's image to review without sampling again."),
+                     io.String.Output(display_name="held_color_only", tooltip="Color Only's details from the held PNG, if present. Connect to color_only on QA Gate and Web Export when reviewing saved takes."),
+                     ReviewType.Output(display_name="review", tooltip="In review queue mode, connect to QA Gate's review input along with held_take to image. Includes the filename, progress and original hold reasons.")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,
         )
@@ -111,7 +116,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
         else:
             a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
         image = torch.from_numpy(a)[None]
-        return (image, delivery.held_details(im)) if with_details else image
+        return (image, *delivery.held_review(im)) if with_details else image
 
     @classmethod
     def _saved(cls, f, photo_name, output_folder):
@@ -124,6 +129,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
 
     @classmethod
     def fingerprint_inputs(cls, folder, index, only="every photo", output_folder=None):
+        if only == review_queue.MODE:
+            return float("nan")  # saves and deferrals can change the next take between any two runs
         # ComfyUI passes this only the inputs set on the node: output_folder is missing when it comes through a link, as
         # from example 07's and 10's "Change: batch output folder", or from an API prompt saved before it existed
         try:
@@ -156,6 +163,20 @@ class LoadPhotoFromFolder(io.ComfyNode):
         from comfy_execution.graph_utils import ExecutionBlocker
 
         path, names, photo_names = cls._files(folder)
+        review = None
+        if only == review_queue.MODE:
+            import folder_paths
+
+            root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
+            output_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"))
+            review, total = review_queue.next_review(
+                path, names, output_dir, lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root))
+            if not review:
+                message = "No held photos found. Check the batch output folder."
+                if total:
+                    message = "Review complete. One photo approved." if total == 1 else f"Review complete. All {total} approved."
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 7, ui=_ui(message, {"review_done": [message]}))
+            index = review.index
         if index >= len(names):
             done = "the only photo is done" if len(names) == 1 else f"all {len(names)} photos are done (they're 0 to {len(names) - 1})"
             raise ValueError(f"Load Photo From Folder: {done}, and index is {index}. Set index back to 0 to start again.")
@@ -164,7 +185,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
         held, held_color_only, lines = ExecutionBlocker(None), "", []
         if photo_name != stem:
             lines.append(f"using {photo_name} to keep this photo's results separate")
-        if only != "every photo":
+        if review:
+            held, held_color_only, review.reasons = cls._read(review.take, with_details=True)
+            lines.append(f"Reviewing {review.position} of {review.total}, {review.remaining} remaining")
+            lines.append(f"held take: {os.path.basename(review.take)}")
+        elif only != "every photo":
             where, photo_dir, saved = cls._saved(f, photo_name, output_folder)
             skip = delivery.batch_skip(only, saved)
             if skip:
@@ -176,9 +201,9 @@ class LoadPhotoFromFolder(io.ComfyNode):
                                 "already finished": "; set only to every photo to run it again" if only == "not finished" else ""
                                 }.get(skip, "")]
                 rep_text = _report(cls, lines)
-                return io.NodeOutput(*[ExecutionBlocker(None)] * 6, ui=_ui(rep_text))
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 7, ui=_ui(rep_text))
             if only == "held for review":
-                held, held_color_only = cls._read(os.path.join(photo_dir, saved["review"][-1]), with_details=True)
+                held, held_color_only, _ = cls._read(os.path.join(photo_dir, saved["review"][-1]), with_details=True)
                 n = len(saved["review"])
                 lines.insert(0, f"held take: {where}/{saved['review'][-1]}" + (f" (the newest of {n})" if n > 1 else ""))
         image = cls._read(f)
@@ -187,7 +212,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
         lines = [f"{head} ({image.shape[2]}x{image.shape[1]})",
                  f"notes: {stem}.txt" if notes else "no notes file"] + lines
         rep_text = _report(cls, lines)
-        return io.NodeOutput(image, photo_name, notes, rep_text, held, held_color_only, ui=_ui(rep_text))
+        return io.NodeOutput(image, photo_name, notes, rep_text, held, held_color_only, review, ui=_ui(rep_text))
 
 
 def _preview_ref(image, cls, long_side=2560, size=None):
@@ -227,6 +252,8 @@ class QAGate(io.ComfyNode):
                                 tooltip="Connect Color Only's details for this image to mark reconstructed faces. For a saved review PNG, connect Load Photo From Folder's held_color_only."),
                 io.Boolean.Input("hold_reconstructed_faces", default=False, optional=True, advanced=True,
                                  tooltip="Require manual review even for high scores when Color Only replaced a whole face. With this on, automatic approval needs Color Only's details and remove_damage enabled."),
+                ReviewType.Input("review", optional=True,
+                                  tooltip="Connect Load Photo From Folder's review output in review queue mode. Each saved take needs a manual decision. Save the approved image to the matching _2_after prefix."),
             ],
             outputs=[io.Image.Output(display_name="image"), io.String.Output(display_name="text"),
                      io.Image.Output(display_name="take", tooltip="The incoming image whether approved or not, e.g. to save every take. Skipped while an image is loaded."),
@@ -254,8 +281,7 @@ class QAGate(io.ComfyNode):
         """(approved, override, set_aside): a loaded image applies only to the photo it was loaded for, so a batch's
         next photo (example 10) can't pass with the previous photo's image under its own name."""
         approved, override, bound = cls._parse(approval)
-        key = None if original is None else delivery.qa_key(original)
-        if override and not qa.override_applies(bound, key):
+        if override and not qa.override_applies(bound, None if original is None else delivery.qa_key(original)):
             return approved, "", override
         return approved, override, ""
 
@@ -273,8 +299,7 @@ class QAGate(io.ComfyNode):
 
     @classmethod
     def check_lazy_status(cls, approval, image=None, original=None, **kwargs):
-        _, override, _ = cls._live(approval, original)
-        if override:
+        if kwargs.get("review") is None and cls._live(approval, original)[1]:
             return []
         needed = ["image"] if image is None else []
         if "color_only" in kwargs and kwargs["color_only"] is None:
@@ -293,22 +318,40 @@ class QAGate(io.ComfyNode):
     @classmethod
     def execute(cls, approval, image=None, original=None, text=None, auto_approve_faces=0.0, min_face=96,
                 ok_above=qa.OK_ABOVE, check_above=qa.CHECK_ABOVE, color_only=None,
-                hold_reconstructed_faces=False) -> io.NodeOutput:
+                hold_reconstructed_faces=False, review=None) -> io.NodeOutput:
         from comfy_execution.graph_utils import ExecutionBlocker
 
-        approval, override, set_aside = cls._live(approval, original)
+        original_key = None if original is None else delivery.qa_key(original)
+        if review:
+            # Re-resolve the queue when an action arrives. A newer take, a changed crop or
+            # another reviewer's save must never transfer a decision to a different pair.
+            key = review.key(delivery.qa_key(image, text), original_key)
+            action, override = review_queue.decision(approval, key)
+            context = {"filename": review.filename, "position": review.position, "total": review.total,
+                       "remaining": review.remaining, "reasons": review.reasons}
+            if action == "skip":
+                review.defer()
+                skipped = {"state": "skipped", "review": context, "key": key}
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 6, ui={"qa": [skipped]})
+            approval, set_aside = (key if action == "approve" else ""), ""
+            auto_approve_faces = 0.0
+        else:
+            approval, override, set_aside = cls._live(approval, original)
         take = ExecutionBlocker(None) if override else image
         if override:
             image = cls._load(override)
         if image.shape[0] > 1:   # it shows and fingerprints one image, so it mustn't pass others unseen
             raise ValueError(f"QA Gate checks one image at a time and got a batch of {image.shape[0]}. Put Image From Batch "
                              "in front of it to pick one, or load one photo per run with Load Photo From Folder.")
-        key = delivery.qa_key(image, text)
+        if not review:
+            key = delivery.qa_key(image, text)
         res_ref, (pw, ph) = _preview_ref(image, cls)
         info = {"key": key, "result": res_ref, "original": None, "faces": [], "lowest": None, "text": text or "",
                 "override": override, "ok_above": ok_above, "check_above": check_above,
                 # js/qa_gate.js binds a loaded image to this original, and clears one the gate set aside
-                "original_key": None if original is None else delivery.qa_key(original), "override_set_aside": set_aside}
+                "original_key": original_key, "override_set_aside": set_aside}
+        if review:
+            info["review"] = context
         faces, small, lowest, lines = None, 0, 1.0, []
         # A loaded replacement has no connection to the upstream repairs.
         record = None if override else delivery.parse_color_only(color_only)[0]
@@ -336,8 +379,8 @@ class QAGate(io.ComfyNode):
             lines.insert(0, "Couldn't read color_only. Connect Color Only's details for this image.")
         d = qa.gate(key, approval, override, auto_approve_faces, faces, small, lowest, ok_above, check_above,
                     record, hold_reconstructed_faces)
-        if not d["approved"]:
-            delivery.remember_held_details(getattr(cls.hidden, "extra_pnginfo", None), image, record)
+        if not d["approved"] and not review:
+            delivery.remember_held_details(getattr(cls.hidden, "extra_pnginfo", None), image, record, d["why"])
         # sent while held too, like take, so a batch can keep it beside the held result
         details = json.dumps(qa.details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override,
                                         (image.shape[2], image.shape[1])), ensure_ascii=False)

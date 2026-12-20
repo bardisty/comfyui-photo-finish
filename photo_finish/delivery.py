@@ -220,6 +220,7 @@ def parse_color_only(text, qa=None):
 
 
 _HELD_DETAILS = "photo_finish_color_only"
+_HELD_REASONS = "photo_finish_held_because"
 
 
 def _png_key(rgb):
@@ -229,27 +230,39 @@ def _png_key(rgb):
     return digest.hexdigest()
 
 
-def remember_held_details(metadata, image, record):
-    """Carry Color Only's record from a held take to the batch review workflow via Save Image's PNG metadata."""
-    if not isinstance(metadata, dict) or not record:
+def remember_held_details(metadata, image, record, reasons=None):
+    """Preserve the original decision even if the review gate uses different scoring settings."""
+    if not isinstance(metadata, dict) or not (record or reasons):
         return
-    records = metadata.setdefault(_HELD_DETAILS, {})
-    if isinstance(records, dict):
-        # Match Save Image's conversion to 8-bit pixels, including truncation.
-        rgb = np.clip(255. * image[0, ..., :3].cpu().numpy(), 0, 255).astype(np.uint8)
-        records[_png_key(rgb)] = record
+    # Match Save Image's conversion to 8-bit pixels, including truncation.
+    rgb = np.clip(255. * image[0, ..., :3].cpu().numpy(), 0, 255).astype(np.uint8)
+    key = _png_key(rgb)
+    for field, value in ((_HELD_DETAILS, record), (_HELD_REASONS, reasons)):
+        if value and isinstance(metadata.setdefault(field, {}), dict):
+            metadata[field][key] = value
+
+
+def held_review(im):
+    """Return the matching repair JSON and hold reasons. Never guess why an older take stopped."""
+    records = {}
+    for field in (_HELD_DETAILS, _HELD_REASONS):
+        text = im.info.get(field)
+        value = _load(text) if isinstance(text, str) else None
+        if isinstance(value, dict):
+            records[field] = value
+    if not records:
+        return "", []
+    key = _png_key(np.asarray(im.convert("RGB")))
+    record = _color_only_record(records.get(_HELD_DETAILS, {}).get(key))
+    reasons = records.get(_HELD_REASONS, {}).get(key)
+    if not isinstance(reasons, list) or not all(isinstance(s, str) and 0 < len(s) <= 512 for s in reasons):
+        reasons = []
+    return json.dumps(record) if record else "", reasons[:10]
 
 
 def held_details(im):
     """A missing, edited or older review PNG can still be reviewed without reconstruction markers."""
-    text = im.info.get(_HELD_DETAILS)
-    if not isinstance(text, str):
-        return ""
-    records = _load(text)
-    if not isinstance(records, dict):
-        return ""
-    record = _color_only_record(records.get(_png_key(np.asarray(im.convert("RGB")))))
-    return json.dumps(record) if record else ""
+    return held_review(im)[0]
 
 
 def write_manifest(path, data):

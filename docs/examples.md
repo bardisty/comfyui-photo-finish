@@ -258,25 +258,23 @@ Both the scan and the restored portrait from [example 02](#02-restore-and-colori
 
 **Seconds per photo** on RTX 5080 &emsp; [Face models](nodes.md#face-model-downloads) only
 
-Run [example 07](#07-restore-a-shoebox-of-photos) first. Look for a `_2_review` take under `ComfyUI/output/photo_finish_examples/shoebox/`. [Load Photo From Folder](nodes.md#load-photo-from-folder) uses `held for review` to pair each held scan with its newest take. [QA Gate](nodes.md#qa-gate) scores the faces again without running the sampler.
+Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Example 10 from the template browser to get the [review queue](nodes.md#review-a-batch). It goes straight to the scans with a `_2_review` take and no `_2_after` file. [QA Gate](nodes.md#qa-gate) checks the newest take against its scan without running the sampler.
 
 <p align="center">
   <img src="../examples/10_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
 </p>
 
-1. Set the queue batch count to `1`, since example 07 left it at `4`, and press **Run** once per photo. The loader skips unheld photos and reports why. Keep going until QA Gate shows a held take.
-2. Click a face score or **Reconstructed** label to compare the result with the scan. Review PNGs saved by the updated example 07 carry the repair locations. Older takes and files saved with metadata disabled still get fresh scores, but have no repair markers.
-3. Choose **Approve & continue** to save `_2_after` and the web files, or **Load image…** to use another take. Both choices save immediately. A loaded image applies to this photo only. On the next scan the gate checks that photo's held take.
+1. Set the queue batch count back to `1` and press **Run** once. QA Gate shows the original filename, its position among the held photos and how many still need a decision.
+2. Read the saved reason for review, then click a face score or **Reconstructed** button to compare the result with the scan. Older PNGs and files saved without metadata may lack the reason or repair markers. QA Gate still scores the faces again.
+3. Choose **Approve & continue** to save the take or **Load image…** to save a replacement for this photo. After the workflow saves `_2_after` and the web files, the next held photo opens automatically.
+4. Choose **Skip for now** to move a photo to the back of the queue. With one photo left, this pauses review. Press **Run** to resume, even after restarting ComfyUI.
 
 **For your own batch**, set **Change: batch output folder** to the folder example 07 saved to, and match [Perspective Correct](nodes.md#perspective-correct)'s `corners_mode` to example 07 so the scan lines up with its take. For takes saved before example 07 included Perspective Correct, use `manual` with full-frame corners.
 
 <details>
 <summary>Change a choice after saving</summary>
 
-Both workflows skip photos with a `_2_after` file. To choose again, first remove that photo's `_2_after` file from the output folder. QA Gate remembers your last choice, so simply rerunning the photo repeats it.
-
-- **Choose a different take.** While the panel still shows that photo, click **Load image…** and select the take. This runs the photo again.
-- **Return to the held take.** Click **clear** beside the loaded image, set `index` back to that photo and run it.
+Move that photo's `_2_after` files to a backup folder and leave its `_2_review` files in place. Press **Run** to refresh the queue. When that photo comes up, approve the newest take or use **Load image…** to choose another one. Saving again replaces the web files.
 
 </details>
 
