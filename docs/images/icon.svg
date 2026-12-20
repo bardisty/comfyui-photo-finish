@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <title>Photo Finish</title>
+  <desc>A cream profile repeats in the space between the two halves of a portrait medallion.</desc>
   <rect width="400" height="400" rx="86" fill="#241b2a"/>
-  <g transform="rotate(-10 190 200)">
-    <rect x="61" y="79" width="232" height="238" rx="23" fill="#ff7248"/>
-  </g>
-  <rect x="87" y="96" width="236" height="237" rx="23" fill="#fff0d6" stroke="#241b2a" stroke-width="12"/>
-  <path fill="#241b2a" d="M116 126H294V276H116Z"/>
-  <circle cx="157" cy="168" r="21" fill="#ffbd63"/>
-  <path fill="#ff7248" d="M116 255L172 202L248 276H116Z"/>
-  <path fill="#ffbd63" d="M157 276L248 184L294 230V276Z"/>
-  <path fill="#fff0d6" stroke="#241b2a" stroke-width="12" stroke-linejoin="round" d="M292 33Q300 99 362 109Q300 119 292 185Q284 119 222 109Q284 99 292 33Z"/>
+  <path fill="#fff0d6" transform="translate(-42 0)" d="
+    M195 51.249 C225 74 232 113 218 147 C210 166 224 178 245 200
+    Q256 212 239 216 L218 221 Q232 236 214 240 Q225 245 217 252
+    C208 261 227 294 187 289 L166 286 Q161 331 216 353.818
+    A156 156 0 0 1 195 51.249 Z"/>
+  <path fill="#ff835d" transform="translate(26 0)" d="
+    M195 45.420 C225 74 232 113 218 147 C210 166 224 178 245 200
+    Q256 212 239 216 L218 221 Q232 236 214 240 Q225 245 217 252
+    C208 261 227 294 187 289 L166 286 Q161 331 216 350.240
+    A156 156 0 0 0 195 45.420 Z"/>
 </svg>
