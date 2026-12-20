@@ -501,12 +501,12 @@ class QAVideoGate(io.ComfyNode):
         marks, picked, i = {0, count // 2, max(count - 1, 0)}, [], 0
         writer = streamvideo.Writer(part, width - width % 2, height - height % 2, fps, crf=20, preset="veryfast", audio=sound)
         try:
-            for batch in streamvideo.frames(video, batch=16):
-                for f in batch:
+            for frames in streamvideo.frames(video, batch=16):
+                for f in frames:
                     if i in marks:
                         picked.append(delivery.qa_key(f[None]))
                     i += 1
-                writer.write(batch[:, :height - height % 2, :width - width % 2])
+                writer.write(frames[:, :height - height % 2, :width - width % 2])
         finally:
             writer.close()
         parts = picked + [str(i), f"{width}x{height}", f"{fps:.4f}"]
