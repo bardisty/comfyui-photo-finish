@@ -29,6 +29,7 @@ class Review:
     order_path: str
     deferred: list
     reasons: list = field(default_factory=list)
+    crop_key: str | None = None
 
     def key(self, image_key, original_key):
         # Even identical scans and results from two different files need separate decisions.

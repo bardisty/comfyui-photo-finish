@@ -258,7 +258,7 @@ Both the scan and the restored portrait from [example 02](#02-restore-and-colori
 
 **Seconds per photo** on RTX 5080 &emsp; [Face models](nodes.md#face-model-downloads) only
 
-Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Example 10 from the template browser to get the [review queue](nodes.md#review-a-batch). It goes straight to the scans with a `_2_review` take and no `_2_after` file. [QA Gate](nodes.md#qa-gate) checks the newest take against its scan without running the sampler.
+Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Example 10 from the template browser to get automatic crop matching in the [review queue](nodes.md#review-a-batch). It goes straight to photos with a `_2_review` take and no `_2_after` file. The loader matches the newest take to the `_1_before` scan that Example 07 saved after cropping. [QA Gate](nodes.md#qa-gate) and Web Export use that same crop.
 
 <p align="center">
   <img src="../examples/10_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
@@ -269,7 +269,9 @@ Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Ex
 3. Choose **Approve & continue** to save the take or **Load image…** to save a replacement for this photo. After the workflow saves `_2_after` and the web files, the next held photo opens automatically.
 4. Choose **Skip for now** to move a photo to the back of the queue. With one photo left, this pauses review. Press **Run** to resume, even after restarting ComfyUI.
 
-**For your own batch**, set **Change: batch output folder** to the folder example 07 saved to, and match [Perspective Correct](nodes.md#perspective-correct)'s `corners_mode` to example 07 so the scan lines up with its take. For takes saved before example 07 included Perspective Correct, use `manual` with full-frame corners.
+**For your own batch**, set `folder` and **Change: batch output folder** to the input and output folders from Example 07. Keep the saved `_1_before` PNGs alongside the held takes. The loader checks the pixels, so the file counters can differ.
+
+**If QA Gate reports no verified crop**, check the alignment with the slider. Older takes, files saved without metadata and missing or edited crops use [Perspective Correct](nodes.md#perspective-correct) on the input scan. Match its settings to Example 07 and press **Run** again if needed. For batches made without cropping, use `manual` with full-frame corners.
 
 <details>
 <summary>Change a choice after saving</summary>

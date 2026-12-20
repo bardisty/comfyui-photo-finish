@@ -7,16 +7,18 @@ import uuid
 from PIL import Image, ImageColor, PngImagePlugin
 
 
-def png(color, held=False):
+def png(color, before=None):
     im = Image.new("RGB", (240, 180), color)
     info = PngImagePlugin.PngInfo()
-    if held:
+    if before:
         # Simulate a tiny, unscored reconstruction. Include the original batch decision.
         key = hashlib.sha256(b"(180, 240, 3)" + im.tobytes()).hexdigest()
         record = dict(color="colorized", damaged=0.1, faces_taken_whole=1, repair=None, protected=None,
                       padding=False, fit="stretch", match=0.9, reconstructed_faces=[[0.3, 0.2, 0.5, 0.5]])
         info.add_text("photo_finish_color_only", json.dumps({key: record}))
         info.add_text("photo_finish_held_because", json.dumps({key: ["Color Only reconstructed 1 face"]}))
+        crop = Image.new("RGB", im.size, before)
+        info.add_text("photo_finish_before", json.dumps({key: hashlib.sha256(b"(180, 240, 3)" + crop.tobytes()).hexdigest()}))
     buf = io.BytesIO()
     im.save(buf, format="PNG", pnginfo=info)
     return buf.getvalue()
@@ -32,12 +34,30 @@ def check_review(run, page, mode):
         assert response.ok and response.json()["name"] == name
 
     # Identical images are deliberate. The approval of one must never apply to another.
-    scan, held = png("gray"), png("tan", held=True)
+    scan, held = png("gray"), png("tan", before="white")
     for name in ("a", "b", "c", "d", "e"):
         upload(batch, name + ".png", scan, "input")
-        if name in ("b", "d", "e"):
+        if name in ("b", "d"):
             upload(f"{batch}/{name}", name + "_2_review_00001_.png", held, "output")
     upload(batch + "/a", "a_2_after_00001_.png", scan, "output")
+    # b has only a mismatch. For d, the matching file is neither the newest nor the same counter.
+    upload(batch + "/b", "b_1_before_00001_.png", png("black"), "output")
+    upload(batch + "/d", "d_1_before_00003_.png", png("white"), "output")
+    upload(batch + "/d", "d_1_before_00004_.png", png("black"), "output")
+
+    # Make e through the real QA Gate and Save Image so the test also covers the metadata writer.
+    upload(batch + "_source", "before.png", png("black"), "input")
+    upload(batch + "_source", "take.png", png("tan"), "input")
+    prompt = {
+        "1": {"class_type": "LoadImage", "inputs": {"image": f"{batch}_source/before.png"}},
+        "2": {"class_type": "LoadImage", "inputs": {"image": f"{batch}_source/take.png"}},
+        "3": {"class_type": "PhotoFinishQAGate", "inputs": {"image": ["2", 0], "original": ["1", 0],
+              "approval": "", "auto_approve_faces": 0.8, "min_face": 96}},
+        "4": {"class_type": "SaveImage", "inputs": {"images": ["1", 0], "filename_prefix": f"{batch}/e/e_1_before"}},
+        "5": {"class_type": "SaveImage", "inputs": {"images": ["3", 2], "filename_prefix": f"{batch}/e/e_2_review"}},
+    }
+    page.evaluate("async p => await window.app.loadApiJson(p, 'save-held-take')", prompt)
+    assert run.queue_current(page, mode, "save held take", 120)
     workflow = json.loads(next((run.pack / "examples").glob("10_*.json")).read_text(encoding="utf-8"))
     for node in workflow["nodes"]:
         if node["type"] in ("PhotoFinishLoadPhotoFromFolder", "PrimitiveString"):
@@ -55,7 +75,15 @@ def check_review(run, page, mode):
           c.setDirty(true, true);
         }""", workflow)
         page.keyboard.press("Escape")
-        assert run.queue_current(page, mode, "review queue", 120)
+        entry = run.queue_current(page, mode, "review queue", 120)
+        assert entry
+        return entry["outputs"]
+
+    def check_original(outputs, color, fallback):
+        assert ("7" in outputs) == fallback, "Perspective Correct should run only for an unverified crop"
+        ref = outputs["4"]["qa"][0]["original"]
+        response = page.request.get(run.url + "/view", params=ref)
+        assert response.ok and Image.open(io.BytesIO(response.body())).getpixel((0, 0))[:3] == ImageColor.getrgb(color)
 
     def wait(text):
         page.get_by_text(text, exact=True).first.wait_for(timeout=60_000)
@@ -63,8 +91,9 @@ def check_review(run, page, mode):
     def button(text):
         return page.get_by_role("button", name=text, exact=True).first
 
-    open_queue()
+    check_original(open_queue(), "gray", fallback=True)
     wait("Reviewing 1 of 3 — b.png")
+    wait("No verified crop. Check the alignment before approving.")
     wait("Held because Color Only reconstructed 1 face.")
     marker = button("1: unscored Reconstructed")
     marker.click()
@@ -86,6 +115,11 @@ def check_review(run, page, mode):
     assert 68 <= int(slider.get_attribute("aria-valuenow")) <= 72 and marker.get_attribute("aria-pressed") == "false"
     page.mouse.click(x, y)
     assert marker.get_attribute("aria-pressed") == "true"
+    # A matching crop arrived after inspection. The changed comparison needs a new decision.
+    upload(batch + "/b", "b_1_before_00002_.png", png("white"), "output")
+    button("Approve & continue").click()
+    wait("The comparison matches the saved batch crop.")
+    wait("Reviewing 1 of 3 — b.png")
     # An identical newer file arrived after inspection. An old click must not save it.
     upload(batch + "/b", "b_2_review_00002_.png", png("tan"), "output")
     button("Approve & continue").click()
@@ -95,8 +129,9 @@ def check_review(run, page, mode):
     button("Skip for now").click()
     wait("Reviewing 2 of 3 — d.png")
     assert marker.get_attribute("aria-pressed") == "false"
-    open_queue()  # reload the template with no saved decisions
+    check_original(open_queue(), "white", fallback=False)  # reload the template with no saved decisions
     wait("Reviewing 2 of 3 — d.png")
+    wait("The comparison matches the saved batch crop.")
     # An interrupted save must leave this photo open. No real output is written here.
     interrupted = str(uuid.uuid4())
     page.route("**/api/prompt", lambda route: route.fulfill(
@@ -112,18 +147,24 @@ def check_review(run, page, mode):
     wait("Reviewing 2 of 3 — d.png")
     button("Approve & continue").click()
     wait("Reviewing 3 of 3 — e.png")
+    wait("The comparison matches the saved batch crop.")
     with page.expect_file_chooser() as picker:
         button("Load image…").click()
     picker.value.set_files({"name": batch + ".png", "mimeType": "image/png", "buffer": png("blue")})
     wait("Reviewing 1 of 3 — b.png")
     button("Skip for now").click()
     wait("Skipped for now. Press Run to resume review.")
-    open_queue()
+    check_original(open_queue(), "gray", fallback=True)
     wait("Reviewing 1 of 3 — b.png")
     button("Approve & continue").click()
     wait("Review complete. All 3 approved.")
-    for name, color in (("d", "tan"), ("e", "blue"), ("b", "tan")):
+    for name, color, original in (("d", "tan", "white"), ("e", "blue", "black"), ("b", "tan", "gray")):
         response = page.request.get(run.url + "/view", params={"type": "output", "subfolder": f"{batch}/{name}",
                                     "filename": f"{name}_2_after_00001_.png"})
         assert response.ok and Image.open(io.BytesIO(response.body())).getpixel((0, 0)) == ImageColor.getrgb(color)
+        response = page.request.get(run.url + "/view", params={"type": "output", "subfolder": f"{batch}/{name}/web",
+                                    "filename": f"{name}_before.webp"})
+        assert response.ok
+        pixel = Image.open(io.BytesIO(response.body())).convert("RGB").getpixel((0, 0))
+        assert all(abs(a - b) <= 2 for a, b in zip(pixel, ImageColor.getrgb(original))), (name, pixel)
     print(f"[{mode}] reviewed, skipped, resumed, approved and replaced held takes")

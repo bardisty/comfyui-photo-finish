@@ -313,6 +313,8 @@ Outside the review queue, the index counts every photo, including skipped files,
 
 When reviewing a batch, connect `held_color_only` to `color_only` on QA Gate and Web Export. It reads the repair record from the newest held PNG and checks that it belongs to those pixels. Older files, edited takes and saves without PNG metadata can still be reviewed without markers.
 
+In both review modes, `review_original` provides the matching `_1_before` crop when `has_saved_crop` is true. Otherwise it provides the input scan. The first `IMAGE` output always stays uncropped so [Output Names](#output-names) can identify the scan consistently.
+
 When two filenames would share an output folder, such as `Family.jpg` and `family.png`, the loader adds a short suffix to each `photo_name` and shows it in the report. It does the same when several names have no usable letters or digits. The suffix comes from the full filename, so changing the order of the batch keeps each photo paired with its results. Notes still use the original filename.
 
 The loader leaves old results in the shared folder and ignores them while the names conflict. Run those photos again to save separate results. Keep the same input files together when resuming a batch. Adding or removing a conflicting filename can change which folders the loader checks.
@@ -378,7 +380,7 @@ Connect [Color Only](#color-only)'s `details` to QA Gate's `color_only` input an
   <em>On the left, flaking obscures the eye and cheek. On the right, Fibo filled them in. The surviving print can't tell us exactly how those features looked.</em>
 </p>
 
-When QA Gate holds a take, it adds the reasons and any connected Color Only record to ComfyUI's shared PNG metadata for that run. **Save Image** includes them unless metadata is disabled. [Example 10](examples.md#10-approve-held-photos-from-a-batch) reads them back for the matching take. **Load image…** clears the markers for the replacement.
+When QA Gate holds a take, it adds the reasons, any connected Color Only record and a fingerprint of the `original` pixels to ComfyUI's shared PNG metadata. **Save Image** includes them unless metadata is disabled. [Example 10](examples.md#10-approve-held-photos-from-a-batch) checks that the record belongs to the held pixels, then looks for the matching `_1_before` PNG in that photo's folder. **Load image…** clears the markers for the replacement.
 
 #### Review a batch
 
@@ -387,9 +389,11 @@ Open [Example 10](examples.md#10-approve-held-photos-from-a-batch) or set up [Lo
 | From the loader | To QA Gate |
 | --- | --- |
 | `held_take` | `image` |
-| `IMAGE` through the same crop as the batch | `original` |
+| `review_original` through the switch below | `original` |
 | `held_color_only` | `color_only` |
 | `review` | `review` |
+
+**Reuse the batch crop.** In the original batch, send the same corrected scan to QA Gate's `original` and **Save Image** with [Output Names](#output-names)' `before` prefix. In the review workflow, connect `has_saved_crop` to an **If/Else Switch**, `review_original` to `on_true` and the input scan through **Perspective Correct** to `on_false`. Feed the switch output to both QA Gate's `original` and Web Export's `before`. Perspective Correct runs only when the loader can't verify a saved crop. In that case, check the alignment before approving.
 
 Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output-names)' `after` prefix. The queue uses the resulting `_2_after` files to identify finished photos. Set the batch count to `1` and press **Run**.
 

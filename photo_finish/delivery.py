@@ -9,7 +9,7 @@ from functools import lru_cache
 
 import numpy as np
 import torch
-from PIL import Image
+from PIL import Image, ImageOps
 
 from .qa import DETAIL_KEYS, OPTIONAL_DETAIL_KEYS
 from .transfer import LEGACY_DETAIL_KEYS as COLOR_ONLY_KEYS
@@ -221,6 +221,7 @@ def parse_color_only(text, qa=None):
 
 _HELD_DETAILS = "photo_finish_color_only"
 _HELD_REASONS = "photo_finish_held_because"
+_HELD_BEFORE = "photo_finish_before"
 
 
 def _png_key(rgb):
@@ -230,34 +231,68 @@ def _png_key(rgb):
     return digest.hexdigest()
 
 
-def remember_held_details(metadata, image, record, reasons=None):
+def saved_image_key(image):
+    """Match Save Image's conversion to 8-bit pixels, including truncation."""
+    rgb = 255. * image[0, ..., :3].cpu().numpy()
+    return _png_key(np.clip(rgb, 0, 255, out=rgb).astype(np.uint8))
+
+
+def remember_held_details(metadata, image, record, reasons=None, original=None):
     """Preserve the original decision even if the review gate uses different scoring settings."""
-    if not isinstance(metadata, dict) or not (record or reasons):
+    if not isinstance(metadata, dict) or not (record or reasons or original is not None):
         return
-    # Match Save Image's conversion to 8-bit pixels, including truncation.
-    rgb = np.clip(255. * image[0, ..., :3].cpu().numpy(), 0, 255).astype(np.uint8)
-    key = _png_key(rgb)
-    for field, value in ((_HELD_DETAILS, record), (_HELD_REASONS, reasons)):
+    key = saved_image_key(image)
+    before = saved_image_key(original) if original is not None else None
+    for field, value in ((_HELD_DETAILS, record), (_HELD_REASONS, reasons), (_HELD_BEFORE, before)):
         if value and isinstance(metadata.setdefault(field, {}), dict):
             metadata[field][key] = value
 
 
 def held_review(im):
-    """Return the matching repair JSON and hold reasons. Never guess why an older take stopped."""
+    """Only read the repair record, hold reasons and original fingerprint for this take's pixels."""
     records = {}
-    for field in (_HELD_DETAILS, _HELD_REASONS):
+    for field in (_HELD_DETAILS, _HELD_REASONS, _HELD_BEFORE):
         text = im.info.get(field)
         value = _load(text) if isinstance(text, str) else None
         if isinstance(value, dict):
             records[field] = value
     if not records:
-        return "", []
+        return "", [], None
     key = _png_key(np.asarray(im.convert("RGB")))
     record = _color_only_record(records.get(_HELD_DETAILS, {}).get(key))
     reasons = records.get(_HELD_REASONS, {}).get(key)
     if not isinstance(reasons, list) or not all(isinstance(s, str) and 0 < len(s) <= 512 for s in reasons):
         reasons = []
-    return json.dumps(record) if record else "", reasons[:10]
+    before = records.get(_HELD_BEFORE, {}).get(key)
+    if not isinstance(before, str) or not re.fullmatch(r"[0-9a-f]{64}", before):
+        before = None
+    return json.dumps(record) if record else "", reasons[:10], before
+
+
+def saved_crops(photo_dir):
+    """Only consider this photo's _1_before PNGs. Never read a path from PNG metadata."""
+    if not os.path.isdir(photo_dir):
+        return []
+    pid = os.path.basename(photo_dir)
+    pattern = re.compile(re.escape(pid) + r"_1_before(?:_(\d+))?_?\.png", re.IGNORECASE)
+    with os.scandir(photo_dir) as entries:
+        names = [(int(m[1] or 0), e.name) for e in entries
+                 if (m := pattern.fullmatch(e.name)) and e.is_file(follow_symlinks=False)]
+    return [name for _, name in sorted(names, reverse=True)]
+
+
+def matching_crop(photo_dir, before):
+    """A rerun can save another scan without a held take. The two counters are independent."""
+    if before:
+        for name in saved_crops(photo_dir):
+            try:
+                with Image.open(os.path.join(photo_dir, name), formats=["PNG"]) as source:
+                    rgb = np.asarray(ImageOps.exif_transpose(source).convert("RGB"))
+            except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+                continue  # a missing, damaged or incomplete save must not prevent review
+            if _png_key(rgb) == before:
+                return torch.from_numpy(rgb.astype(np.float32)).div_(255)[None], name
+    return None, None
 
 
 def held_details(im):

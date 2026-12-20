@@ -71,8 +71,8 @@ def test_only_the_matching_held_png_can_recover_its_record(tmp_path):
     record = dict(COLOR_ONLY, reconstructed_faces=[[0.1, 0.2, 0.45, 0.95]])
     metadata = {}
     reasons = ["face 6 scored 0.33 (needs 0.80)", "Color Only reconstructed 1 face"]
-    delivery.remember_held_details(metadata, image, record, reasons)
-    delivery.remember_held_details(metadata, 1 - image, dict(COLOR_ONLY, fit="cover crop"))
+    delivery.remember_held_details(metadata, image, record, reasons, original=1 - image)
+    delivery.remember_held_details(metadata, 1 - image, dict(COLOR_ONLY, fit="cover crop"), original=image)
     info = PngImagePlugin.PngInfo()
     for key, value in metadata.items():
         info.add_text(key, json.dumps(value))
@@ -80,13 +80,13 @@ def test_only_the_matching_held_png_can_recover_its_record(tmp_path):
     Image.fromarray((255 * image[0].numpy()).astype(np.uint8)).save(path, pnginfo=info)
     with Image.open(path) as im:
         assert json.loads(delivery.held_details(im)) == record
-        assert delivery.held_review(im)[1] == reasons
+        assert delivery.held_review(im)[1:] == (reasons, delivery.saved_image_key(1 - image))
         im.putpixel((0, 0), (255, 255, 255))
-        assert delivery.held_review(im) == ("", [])
+        assert delivery.held_review(im) == ("", [], None)
         im.info["photo_finish_color_only"] = "[" * 2000 + "]" * 2000
         assert delivery.held_details(im) == ""
         im.info.clear()
-        assert delivery.held_review(im) == ("", [])
+        assert delivery.held_review(im) == ("", [], None)
 
 
 def test_held_reason_without_color_only_and_malformed_png_records():
@@ -98,10 +98,64 @@ def test_held_reason_without_color_only_and_malformed_png_records():
     delivery.remember_held_details(metadata, torch.zeros((1, 4, 8, 3)), None, ["no face could be judged"])
     field, records = next(iter(metadata.items()))
     im.info[field] = json.dumps(records)
-    assert delivery.held_review(im) == ("", ["no face could be judged"])
+    assert delivery.held_review(im) == ("", ["no face could be judged"], None)
     for bad in ("text", [None], [""], ["x" * 513], [{"field": 1}]):
         im.info[field] = json.dumps({next(iter(records)): bad})
-        assert delivery.held_review(im) == ("", [])
+        assert delivery.held_review(im) == ("", [], None)
+
+
+def test_saved_crop_matches_both_images_not_counters_or_file_times(tmp_path):
+    import numpy as np
+    import torch
+    from PIL import Image
+
+    folder = tmp_path / "family"
+    folder.mkdir()
+    held = torch.zeros((1, 6, 8, 3))
+    before = torch.linspace(-0.1, 1.1, 144).reshape(1, 6, 8, 3)
+    metadata = {}
+    delivery.remember_held_details(metadata, held, None, original=before)
+    im = Image.new("RGB", (8, 6))
+    im.info.update({k: json.dumps(v) for k, v in metadata.items()})
+    _, _, expected = delivery.held_review(im)
+    assert expected
+
+    # Reproduce Save Image's clipping and truncation, not rounding.
+    pixels = np.clip(255 * before[0].numpy(), 0, 255).astype(np.uint8)
+    target = folder / "family_1_before_00003_.png"
+    Image.fromarray(pixels).save(target)
+    changed = pixels.copy()
+    changed[0, 0, 0] += 1
+    Image.fromarray(changed).save(folder / "family_1_before_00004_.png")
+    Image.fromarray(pixels.reshape(8, 6, 3)).save(folder / "family_1_before_00005_.png")
+    (folder / "family_1_before_00006_.png").write_bytes(b"interrupted")
+    crop, name = delivery.matching_crop(folder, expected)
+    assert name == target.name
+    torch.testing.assert_close(crop, torch.from_numpy(pixels).float()[None] / 255)
+
+    # A changed held take invalidates its reference even if the original is still available.
+    im.putpixel((0, 0), (1, 0, 0))
+    assert delivery.held_review(im)[2] is None
+    assert delivery.matching_crop(folder, None) == (None, None)
+    target.unlink()
+    for other in ("other_1_before_00003_.png", "family_1_before_backup.png", "family_2_review_00003_.png"):
+        Image.fromarray(pixels).save(folder / other)
+    assert delivery.matching_crop(folder, expected) == (None, None)
+
+
+def test_missing_or_invalid_crop_info_preserves_older_review_details():
+    import torch
+    from PIL import Image
+
+    im = Image.new("RGB", (4, 3))
+    take = torch.zeros((1, 3, 4, 3))
+    metadata = {}
+    delivery.remember_held_details(metadata, take, COLOR_ONLY, ["held"])
+    im.info.update({k: json.dumps(v) for k, v in metadata.items()})
+    for invalid in (None, "../other.png", "x" * 64, [], {}, 12):
+        im.info["photo_finish_before"] = json.dumps({delivery.saved_image_key(take): invalid})
+        record, reasons, before = delivery.held_review(im)
+        assert json.loads(record) == COLOR_ONLY and reasons == ["held"] and before is None
 
 
 @pytest.mark.parametrize("text", [
