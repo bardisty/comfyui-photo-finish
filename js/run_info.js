@@ -2,6 +2,7 @@
 // The node remembers it has the box (a property saved with the workflow), so nodes saved before the box existed load
 // at their old size, without it. The box's text is never saved; a cached run re-sends it. Adapted from MiniMax H3
 // Pro's web/run_info.js.
+import { api } from "../../scripts/api.js";
 import { app } from "../../scripts/app.js";
 
 const PREFIX = "PhotoFinish";
@@ -15,7 +16,7 @@ const MAX = 16 * LINE + 28;
 const FLAG = "photofinish_report_box";
 // fresh nodes big enough to use: Face Identity Check's photo (and the summary on it) readable, Fibo Edit Prompt's
 // text boxes more than a line each
-const MIN_SIZE = { PhotoFinishFaceIdentityCheck: [400, 560], PhotoFinishFiboEditPrompt: [420, 820],
+const MIN_SIZE = { PhotoFinishBatchStatus: [480, 420], PhotoFinishFaceIdentityCheck: [400, 560], PhotoFinishFiboEditPrompt: [420, 820],
                    PhotoFinishDescribeSceneColors: [420, 640] };
 const PLACEHOLDER = "The report appears here after a run.";
 
@@ -87,6 +88,17 @@ function showText(node, output) {
   requestAnimationFrame(() => markOverflow(node));
 }
 
+// A standalone Batch Status can finish before the queue reply, when the editor doesn't yet know
+// which tab should get onExecuted. Only use a result explicitly addressed to this workflow.
+api.addEventListener("executed", ({ detail }) => {
+  const graph = app.rootGraph ?? app.graph;
+  if (!detail?.workflow_id || detail.workflow_id !== graph?.id) return;
+  const node = graph.getNodeById(detail.display_node ?? detail.node);
+  if (node?.type === "PhotoFinishBatchStatus" && boxOf(node)?.value !== textOf(detail.output)) {
+    showText(node, detail.output);
+  }
+});
+
 // Nodes 2.0 lays the box out itself and would give it a tall node's spare height. Mark each Photo Finish node that
 // has a box whenever Nodes 2.0 mounts it (on load, or when the renderer is switched on later), and pin the box and its
 // wrapper with a stylesheet rule, which outlasts Vue re-rendering the node. The classic canvas uses getMinHeight above.
@@ -137,7 +149,7 @@ app.registerExtension({
         // the heights are for the classic canvas, which shows advanced inputs; Nodes 2.0 folds them away and sizes itself
         const min = MIN_SIZE[nodeData.name];
         const vue = !!app.extensionManager?.setting?.get?.("Comfy.VueNodes.Enabled");
-        const folds = vue && nodeData.name !== "PhotoFinishFaceIdentityCheck";
+        const folds = vue && !["PhotoFinishFaceIdentityCheck", "PhotoFinishBatchStatus"].includes(nodeData.name);
         if (min && !this._pfConfigured) this.setSize([Math.max(this.size[0], min[0]), folds ? this.size[1] : Math.max(this.size[1], min[1])]);
         if (reports && (!this._pfConfigured || this.properties?.[FLAG])) addBox(this, nodeData.name);
         titleTextBoxes(this, nodeData);

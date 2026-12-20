@@ -22,7 +22,8 @@ ROLES = {
 }
 NODE_COLORS = {kind: colors for colors, kinds in ROLES.items() for kind in kinds}
 FRONTEND_ONLY = {"MarkdownNote", "Note"}
-SAMPLE_WIDGET = {"LoadImage": "image", "PhotoFinishLoadPhotoFromFolder": "folder"}
+SAMPLE_WIDGET = {"LoadImage": "image", "PhotoFinishLoadPhotoFromFolder": "folder",
+                 "PhotoFinishBatchStatus": "folder"}
 # optional in the frontend's workflow schema, but never null; a round trip through some tools writes them as null
 NOT_NULL = ("floatingLinks", "groups", "models", "definitions")
 

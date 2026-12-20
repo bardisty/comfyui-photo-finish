@@ -1,5 +1,5 @@
 // Copies an example's sample photos into ComfyUI's input folder as the example opens, so its Load Image nodes (and
-// Example 07's folder) find them on the first run. The pack ships the photos in examples/media/, and ComfyUI serves
+// the shoebox workflows) find them on the first run. The pack ships the photos in examples/media/, and ComfyUI serves
 // the pack's examples folder at /api/workflow_templates/<pack folder>/. Each example lists its samples in
 // extra.photo_finish_samples, one entry per node:
 //   {"nodeId": 3, "widget": "image", "files": ["media/albuquerque_pennies_1974.jpg"]}
@@ -26,9 +26,9 @@ const isRelative = (p) => typeof p === "string" && p !== "" && !/(^|\/)\.\.(\/|$
 const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
 const timeout = (ms) => AbortSignal.timeout?.(ms);
 
-// Where a sample's widget sits in a workflow saved without names: first on both loaders the examples use. Not just
-// anywhere in the values, where Load Photo From Folder's output_folder can still hold the sample folder's name.
-const POSITION = { LoadImage: { image: 0 }, PhotoFinishLoadPhotoFromFolder: { folder: 0 } };
+// In a workflow saved without widget names, only the input folder counts. The output folder
+// can still have the sample value after the user switches to their own scans.
+const POSITION = { LoadImage: { image: 0 }, PhotoFinishLoadPhotoFromFolder: { folder: 0 }, PhotoFinishBatchStatus: { folder: 0 } };
 
 function savedValue(node, widget) {
   const named = node.widgets_values_named;

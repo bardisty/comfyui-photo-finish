@@ -4,8 +4,8 @@
   <strong>Restore old photographs without losing the faces you recognize.</strong><br>
   <a href="#installation">Install</a>&emsp;
   <a href="#try-example-08">Try Example 08</a>&emsp;
-  <a href="#examples">11 workflows</a>&emsp;
-  <a href="#nodes">17 nodes</a>&emsp;
+  <a href="#examples">12 workflows</a>&emsp;
+  <a href="#nodes">18 nodes</a>&emsp;
   <a href="CHANGELOG.md">What's new</a>&emsp;
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -27,12 +27,12 @@ Search for **Photo Finish** in **ComfyUI-Manager**, install it, then restart Com
 
 | What you want to try | Model downloads |
 | --- | --- |
-| [Correct a faded slide](#try-a-faded-slide), straighten a print or finish a generated image | None for examples 01, 03 and 04 |
+| [Correct a faded slide](#try-a-faded-slide), straighten a print, finish a generated image or [check a batch](docs/examples.md#07b-check-batch-status) | None for examples 01, 03, 04 and 07b |
 | [Bring back facial detail](#try-example-08) in an existing restoration | YuNet and FaceNet (about 110 MB for FaceNet) on first use |
 | [Repair or colorize a scan](docs/examples.md#ai-restoration-and-outpainting) | About 25 GB for Fibo 2 and the local Qwen prompt writer, plus the face models |
 | [Animate a restored portrait](docs/examples.md#05-approve-animate-and-publish-a-restored-photo) | Face models, MiniMax H3 Pro and the H3 models |
 
-**Using a CPU?** Start with 01, 03, 04 or 08. The [compatibility tests](.github/comfyui-compat/compat.json) run those four workflows in CPU mode. The [timings below](#examples) are for an RTX 5080 with 16 GB of VRAM. GPU memory use depends on the workflow and image size.
+**Using a CPU?** Start with 01, 03, 04, 07b or 08. The [compatibility tests](.github/comfyui-compat/compat.json) run those five workflows in CPU mode. The [timings below](#examples) are for an RTX 5080 with 16 GB of VRAM. GPU memory use depends on the workflow and image size.
 
 **Claude is optional.** Choosing Claude for [edit prompts](docs/nodes.md#claude-api-key-setup) sends a resized photo and the prompt to Anthropic and may incur charges. [Compare local Qwen and Claude](#compare-qwen-and-claude) on the same scan.
 
@@ -94,25 +94,30 @@ Open [Example 01](docs/examples.md#01-restore-the-color-of-a-faded-color-photo) 
 | Repair a print in grayscale or keep its sepia tone | [09 Black and white](docs/examples.md#09-restore-a-damaged-photo-without-colorizing-it) | ~3 min |
 | Extend the edges of a cropped photo | [11 Outpainting](docs/examples.md#11-extend-a-tightly-cropped-photo) | ~3 min |
 | Restore a folder of scans, then review flagged photos | [07 Batch](docs/examples.md#07-restore-a-shoebox-of-photos) → [10 Review](docs/examples.md#10-approve-held-photos-from-a-batch) | ~3 min/photo, then seconds per review |
+| Check a batch for unfinished photos and missing exports | [07b Batch status](docs/examples.md#07b-check-batch-status) | Depends on folder size |
 | Animate a restored portrait with sound | [05 Photo to video](docs/examples.md#05-approve-animate-and-publish-a-restored-photo) | ~9 min |
 
 Select a thumbnail for the walkthrough or **JSON** for the workflow. Each example copies its [sample photos](examples/media/) into `ComfyUI/input/` when it opens. Check the **Start here** group for model links and setup instructions.
 
-### Finish a photo without downloading models
+### Work without downloading models
 
 <table>
   <tr>
-    <td align="center" width="33%">
+    <td align="center" width="25%">
       <a href="docs/examples.md#01-restore-the-color-of-a-faded-color-photo"><img src="docs/images/gallery/01.jpg" alt="Faded slide and corrected colors"><br><strong>01. Recover faded colors</strong></a><br>
       <a href="examples/01_restore_the_color_of_a_faded_color_photo.json">JSON</a>
     </td>
-    <td align="center" width="33%">
+    <td align="center" width="25%">
       <a href="docs/examples.md#04-straighten-a-phone-photo-of-a-framed-print"><img src="docs/images/gallery/04.jpg" alt="Angled phone photo and straightened pilot portrait"><br><strong>04. Straighten a framed print</strong></a><br>
       <a href="examples/04_straighten_a_phone_photo_of_a_framed_print.json">JSON</a>
     </td>
-    <td align="center" width="33%">
+    <td align="center" width="25%">
       <a href="docs/examples.md#03-finish-a-generated-image"><img src="docs/images/gallery/03.jpg" alt="Café portrait before and after adding 35mm grain"><br><strong>03. Finish an AI image</strong></a><br>
       <a href="examples/03_finish_a_generated_image.json">JSON</a>
+    </td>
+    <td align="center" width="25%">
+      <a href="docs/examples.md#07b-check-batch-status"><img src="examples/07b_check_batch_status.jpg" alt="Three sample scans marked finished and one awaiting review"><br><strong>07b. Check batch status</strong></a><br>
+      <a href="examples/07b_check_batch_status.json">JSON</a>
     </td>
   </tr>
 </table>
@@ -181,7 +186,7 @@ For a smaller, faster render, lower **Fibo's max megapixels** from `3.3` to `2`.
 <details>
 <summary>Where the sample photos go</summary>
 
-The pack ships its sample photos in [examples/media/](examples/media/). Opening an example copies the ones it uses into `ComfyUI/input/`, and examples 07 and 10 copy the four scans in `examples/media/shoebox/` and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is. To place the photos without opening the examples, copy them from the pack's folder in `ComfyUI/custom_nodes/`. The files at the top of `examples/media/`, plus `shoebox/wallin_family_1907.jpg` for examples 06 and 09, go into `ComfyUI/input/`, and the contents of `examples/media/shoebox/` go into `ComfyUI/input/photo_finish_examples/shoebox/`.
+The pack ships its sample photos in [examples/media/](examples/media/). Opening an example copies the ones it uses into `ComfyUI/input/`, and examples 07, 07b and 10 copy the four scans in `examples/media/shoebox/` and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is. To place the photos without opening the examples, copy them from the pack's folder in `ComfyUI/custom_nodes/`. The files at the top of `examples/media/`, plus `shoebox/wallin_family_1907.jpg` for examples 06 and 09, go into `ComfyUI/input/`, and the contents of `examples/media/shoebox/` go into `ComfyUI/input/photo_finish_examples/shoebox/`.
 
 </details>
 
@@ -275,6 +280,7 @@ Chain the nodes you need in the order below. Put **Smart Grain** last, after res
 | Node | What it does |
 | --- | --- |
 | [Load Photo From Folder](docs/nodes.md#load-photo-from-folder) | Loads one photo and its matching `.txt` notes per run. Resume a batch or jump to the next held photo. |
+| [Batch Status](docs/nodes.md#batch-status) | Checks a folder without running models. Find unfinished photos, held takes, source mismatches and missing web exports. |
 | [Output Names](docs/nodes.md#output-names) | Keeps each photo's intermediate files, review copies and final exports together with consistent filenames. |
 | [QA Gate](docs/nodes.md#qa-gate) | Pauses for a before-and-after comparison or auto-approves by face score. Records how each photo was approved. |
 | [QA Video Gate](docs/nodes.md#qa-video-gate) | Lets you watch a clip with audio and request another take before upscaling. |

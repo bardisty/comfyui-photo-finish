@@ -1,5 +1,6 @@
 import json
 import os
+import tempfile
 import torch
 
 from PIL import Image
@@ -8,7 +9,7 @@ import comfy.model_management
 import comfy.utils
 from comfy_api.latest import io, ui
 
-from . import delivery, faceid, qa
+from . import batch, delivery, faceid, qa
 from . import review as review_queue
 from .common import CATEGORY, _report, _ui, _shape_note, photo_id
 
@@ -45,7 +46,7 @@ class OutputNames(io.ComfyNode):
                        io.String.Output(display_name="web", tooltip="web/<photo>: connect to Web Export's prefix."),
                        io.String.Output(display_name="video_upscaled", tooltip="<photo>_5_video_upscaled: the final video."),
                        io.String.Output(display_name="review", tooltip="<photo>_2_review: a result QA Gate held back in a batch.")],
-            hidden=[io.Hidden.unique_id],
+            hidden=[io.Hidden.unique_id, io.Hidden.prompt],
             has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
 
@@ -53,9 +54,19 @@ class OutputNames(io.ComfyNode):
     def execute(cls, photo_name, folder, image=None) -> io.NodeOutput:
         pid = photo_id(photo_name, image)
         root = delivery.output_subfolder(folder, "Output Names: folder")
+        lines = [f"{root}/{pid}/"]
+        if image is not None and batch.from_loader(cls.hidden.prompt, cls.hidden.unique_id):
+            import folder_paths
+
+            directory = os.path.join(folder_paths.get_output_directory(), *root.split("/"), pid)
+            try:
+                if not batch.reserve_source(directory, pid, image):
+                    lines.append(batch.UNVERIFIED)
+            except batch.SourceConflict as error:
+                raise ValueError(f"Output Names: {error} in {root}/{pid}. Choose a different batch output folder.") from error
         names = [f"{root}/{pid}/{pid}_{s}" for _, s in cls.STAGES] + [f"{root}/{pid}/work/{pid}_{s}" for _, s in cls.WORK]
         return io.NodeOutput(*names, pid, f"{root}/{pid}/web/{pid}", f"{root}/{pid}/{pid}_5_video_upscaled",
-                             f"{root}/{pid}/{pid}_2_review", ui=_ui(_report(cls, [f"{root}/{pid}/"])))
+                             f"{root}/{pid}/{pid}_2_review", ui=_ui(_report(cls, lines)))
 
 
 class LoadPhotoFromFolder(io.ComfyNode):
@@ -94,53 +105,37 @@ class LoadPhotoFromFolder(io.ComfyNode):
         )
 
     @classmethod
-    def _files(cls, folder):
+    def _files(cls, folder, allow_empty=False):
         import folder_paths
         base = folder_paths.get_input_directory()
         path = folder.strip()
         path = path if os.path.isabs(path) else os.path.join(base, path)
         if not os.path.isdir(path):
+            if allow_empty:
+                raise FileNotFoundError(f"Batch Status: no folder at {path}. Set folder to your scans or open Example 07 to copy the samples.")
             raise FileNotFoundError(f"Load Photo From Folder: no folder at {path}")
         names = sorted((n for n in os.listdir(path) if n.lower().endswith(cls.EXTENSIONS)), key=lambda n: (n.lower(), n))
-        if not names:
+        if not names and not allow_empty:
             raise FileNotFoundError(f"Load Photo From Folder: no photos in {path}")
         return path, names, delivery.batch_photo_names(tuple(names))
 
-    @staticmethod
-    def _read(f, with_details=False):
-        import numpy as np
-        from PIL import ImageOps
-
-        with Image.open(f) as source:
-            im = ImageOps.exif_transpose(source)
-        if im.mode.startswith("I"):                          # 16-bit scans
-            a = np.asarray(im, dtype=np.float32) / 65535
-            a = np.repeat(a[..., None], 3, -1) if a.ndim == 2 else a[..., :3]
-        else:
-            a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
-        image = torch.from_numpy(a)[None]
-        return (image, *delivery.held_review(im)) if with_details else image
-
     @classmethod
-    def _saved(cls, f, photo_name, output_folder):
+    def _saved(cls, f, photo_name, output_folder, damaged=None):
         import folder_paths
 
         root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
-        pid = delivery.photo_slug(photo_name) or photo_id(photo_name, cls._read(f))
+        pid = delivery.photo_slug(photo_name) or photo_id(photo_name, batch.read_scan(f))
         photo_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"), pid)
-        return f"{root}/{pid}", photo_dir, delivery.saved_results(photo_dir, pid)
+        return f"{root}/{pid}", photo_dir, batch.inspect_photo(photo_dir, pid, f, damaged)
 
     @classmethod
     def fingerprint_inputs(cls, folder, index, only="every photo", output_folder=None, **kwargs):
         # The editor gives each normal batch load a fresh cache key. Only an explicit
         # QA Gate replay reuses one. API clients without a key must also recheck disk.
         batch_run = kwargs.get("batch_run")
-        if only is None or (only == "not finished" and not batch_run):
+        if only != "every photo" and not (only == "not finished" and batch_run):
+            # Review also needs to see changed source records, even when the take hasn't changed.
             return float("nan")
-        if only == review_queue.MODE:
-            return float("nan")  # saves and deferrals can change the next take between any two runs
-        # ComfyUI passes this only the inputs set on the node: output_folder is missing when it comes through a link, as
-        # from example 07's and 10's "Change: batch output folder", or from an API prompt saved before it existed
         try:
             path, names, photo_names = cls._files(folder)
         except FileNotFoundError:
@@ -149,21 +144,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
             return f"{folder}|{index}|done"
         f = os.path.join(path, names[index])
         notes = os.path.splitext(f)[0] + ".txt"
-        key = f"{f}|{photo_names[index]}|{os.stat(f).st_mtime_ns}|{os.stat(notes).st_mtime_ns if os.path.isfile(notes) else ''}"
-        if only == "every photo":
-            return key
-        if only == "not finished":
-            return f"{key}|{batch_run}"
-        if output_folder is None:   # can't see the saved results, so always run: it only reads the held take from disk
-            return float("nan")
-        try:   # a new held take or an approval re-runs it, so the cache never serves an older take or a finished photo
-            where, photo_dir, saved = cls._saved(f, photo_names[index], output_folder)
-        except ValueError:
-            return f"{key}|{only}|{output_folder}"
-        files = saved["after"] + saved["review"]
-        if saved["review"] and not saved["after"]:
-            files += delivery.saved_crops(photo_dir)
-        return "|".join([key, only, where] + [f"{n}:{os.stat(os.path.join(photo_dir, n)).st_mtime_ns}" for n in files])
+        stamp = batch.file_stamp(f)
+        return f"{f}|{photo_names[index]}|{stamp}|{os.stat(notes).st_mtime_ns if os.path.isfile(notes) else ''}|{batch_run}"
 
     @classmethod
     def execute(cls, folder, index, only="every photo", output_folder="photo_finish", **kwargs) -> io.NodeOutput:
@@ -177,7 +159,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
             root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
             output_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"))
             review, image, loaded_take, message = review_queue.next_review(
-                path, names, output_dir, lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root), cls._read)
+                path, names, output_dir, lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root), batch.read_scan)
             if not review:
                 return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(message, {"review_done": [message]}))
             index = review.index
@@ -195,7 +177,14 @@ class LoadPhotoFromFolder(io.ComfyNode):
             lines.append(f"Reviewing {review.position} of {review.total}, {review.remaining} remaining")
             lines.append(f"held take: {os.path.basename(take)}")
         elif only != "every photo":
-            where, photo_dir, saved = cls._saved(f, photo_name, output_folder)
+            try:
+                where, photo_dir, saved = cls._saved(f, photo_name, output_folder)
+            except batch.SourceConflict as error:
+                rep_text = _report(cls, [f"{head}, {error}. No files changed.",
+                                         "Check the input folder or choose another batch output folder."])
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(rep_text))
+            if saved.get("unverified"):
+                lines.append(batch.UNVERIFIED)
             skip = delivery.batch_skip(only, saved, photo_dir)
             if skip:
                 found = saved["after"] or saved["review"]
@@ -214,9 +203,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 n = len(saved["review"])
                 lines.insert(0, f"held take: {where}/{saved['review'][-1]}" + (f" (the newest of {n})" if n > 1 else ""))
         if take:
-            held, held_color_only, reasons, before = loaded_take if review else cls._read(take, with_details=True)
+            held, held_color_only, reasons, before = loaded_take if review else batch.read_scan(take, with_details=True)
             crop, name = delivery.matching_crop(os.path.dirname(take), before)
             if review:
+                if review.unverified:
+                    lines.append(batch.UNVERIFIED)
                 if review.warning:
                     lines.append(review.warning)
                 review.reasons = reasons
@@ -227,7 +218,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 why = "no matching _1_before PNG" if before else "no crop fingerprint in this take"
                 lines.append(f"using the input scan: {why}")
         if image is None:
-            image = cls._read(f)
+            image = batch.read_scan(f)
         notes_path = os.path.join(path, stem + ".txt")
         notes = open(notes_path, encoding="utf-8-sig", errors="replace").read().strip() if os.path.isfile(notes_path) else ""
         lines = [f"{head} ({image.shape[2]}x{image.shape[1]})",
@@ -235,6 +226,41 @@ class LoadPhotoFromFolder(io.ComfyNode):
         rep_text = _report(cls, lines)
         return io.NodeOutput(image, photo_name, notes, rep_text, held, held_color_only, review,
                              crop if crop is not None else image, crop is not None, ui=_ui(rep_text))
+
+
+class BatchStatus(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="PhotoFinishBatchStatus",
+            display_name="Batch Status",
+            search_aliases=["batch report", "progress", "shoebox", "missing exports", "photo finish"],
+            description="Check a folder of scans against its batch results. Reads saved files without restoring, saving or changing the review queue. Run this node on its own.",
+            category=CATEGORY + "/pipeline",
+            inputs=[
+                io.String.Input("folder", default="photo_finish_examples/shoebox",
+                                tooltip="The original scans. Use the folder from Load Photo From Folder."),
+                io.String.Input("output_folder", default="photo_finish_examples/shoebox",
+                                tooltip="The batch output folder used by Output Names, relative to ComfyUI's output folder."),
+            ],
+            outputs=[io.String.Output(display_name="report", tooltip="Counts and a line for each scan, in the loader's index order.")],
+            is_output_node=True,
+        )
+
+    @classmethod
+    def fingerprint_inputs(cls, **kwargs):
+        return float("nan")  # results can change without edits to this graph
+
+    @classmethod
+    def execute(cls, folder, output_folder) -> io.NodeOutput:
+        path, names, photo_names = LoadPhotoFromFolder._files(folder, allow_empty=True)
+        root = delivery.output_subfolder(output_folder, "Batch Status: output_folder")
+
+        def saved_at(i, damaged):
+            return LoadPhotoFromFolder._saved(os.path.join(path, names[i]), photo_names[i], root, damaged)
+
+        report = batch.status_report(names, saved_at)
+        return io.NodeOutput(report, ui=_ui(report))
 
 
 def _preview_ref(image, cls, long_side=2560, size=None):
@@ -413,6 +439,8 @@ class QAGate(io.ComfyNode):
                 lines.insert(0, "The comparison matches the saved batch crop.")
             else:
                 lines.insert(0, "No verified crop. Check the alignment before approving.")
+        if review and review.unverified:
+            lines.insert(0, batch.UNVERIFIED)
         if review and review.warning:
             lines.insert(0, review.warning)
         # sent while held too, like take, so a batch can keep it beside the held result
@@ -473,12 +501,12 @@ class QAVideoGate(io.ComfyNode):
         marks, picked, i = {0, count // 2, max(count - 1, 0)}, [], 0
         writer = streamvideo.Writer(part, width - width % 2, height - height % 2, fps, crf=20, preset="veryfast", audio=sound)
         try:
-            for batch in streamvideo.frames(video, batch=16):
-                for f in batch:
+            for frames in streamvideo.frames(video, batch=16):
+                for f in frames:
                     if i in marks:
                         picked.append(delivery.qa_key(f[None]))
                     i += 1
-                writer.write(batch[:, :height - height % 2, :width - width % 2])
+                writer.write(frames[:, :height - height % 2, :width - width % 2])
         finally:
             writer.close()
         parts = picked + [str(i), f"{width}x{height}", f"{fps:.4f}"]
@@ -545,68 +573,74 @@ class WebExport(io.ComfyNode):
         found, color_only_note = delivery.parse_color_only(color_only, checks)
         folder, stem = delivery.resolve(folder_paths.get_output_directory(), prefix)
         os.makedirs(folder, exist_ok=True)
-        ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]
-        bh, bw = before.shape[1:3]
-        ah, aw = after.shape[1:3]
-        w, h = delivery.fit(bw, bh, min(long_side, max(aw, ah)))
-        files = {}
-        for name, img in (("before", before), ("after", after)):
-            files[name] = f"{stem}_{name}.{ext}"
-            delivery.save_still(delivery.to_pil(img).resize((w, h), Image.LANCZOS), os.path.join(folder, files[name]),
-                                image_format, quality)
-        manifest = {"schema": delivery.MANIFEST_SCHEMA, "id": stem, "caption": caption.strip(), "width": w, "height": h,
-                    "before": files["before"], "after": files["after"], "video": None}
-        rel = os.path.relpath(folder, folder_paths.get_output_directory()).replace(os.sep, "/")
-        lines = ["output/" + ("" if rel == "." else rel + "/"),
-                 f"before + after: {w} x {h} {image_format}"]
-        if before.shape[0] > 1 or after.shape[0] > 1:
-            lines.append("batch: only the first image was used")
-        if abs(bw / bh - aw / ah) / (aw / ah) > 0.03:
-            lines.append(f"after ({aw}x{ah}) isn't the shape of before ({bw}x{bh}): it was resized to before's "
-                         "proportions, so connect the same crop to both")
-        if video is not None:
-            from . import streamvideo
+        with tempfile.TemporaryDirectory(prefix=".photo-finish-export-", dir=folder) as stage:
+            ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]
+            bh, bw = before.shape[1:3]
+            ah, aw = after.shape[1:3]
+            w, h = delivery.fit(bw, bh, min(long_side, max(aw, ah)))
+            files = {}
+            for name, img in (("before", before), ("after", after)):
+                files[name] = f"{stem}_{name}.{ext}"
+                delivery.save_still(delivery.to_pil(img).resize((w, h), Image.LANCZOS), os.path.join(stage, files[name]),
+                                    image_format, quality)
+            manifest = {"schema": delivery.MANIFEST_SCHEMA, "id": stem, "caption": caption.strip(), "width": w, "height": h,
+                        "before": files["before"], "after": files["after"], "video": None}
+            rel = os.path.relpath(folder, folder_paths.get_output_directory()).replace(os.sep, "/")
+            lines = ["output/" + ("" if rel == "." else rel + "/"),
+                     f"before + after: {w} x {h} {image_format}"]
+            if before.shape[0] > 1 or after.shape[0] > 1:
+                lines.append("batch: only the first image was used")
+            if abs(bw / bh - aw / ah) / (aw / ah) > 0.03:
+                lines.append(f"after ({aw}x{ah}) isn't the shape of before ({bw}x{bh}): it was resized to before's "
+                             "proportions, so connect the same crop to both")
+            if video is not None:
+                from . import streamvideo
 
-            vw, vh, fps, count = streamvideo.info(video)
-            sound = streamvideo.audio(video)
-            vfile, pfile = f"{stem}_video.mp4", f"{stem}_poster.{ext}"
-            vpath = os.path.join(folder, vfile)
-            if video_long_side and max(vw, vh) > video_long_side:
-                # scale a few frames at a time, so a 2x master never sits in RAM whole
-                tw, th = delivery.fit(vw, vh, video_long_side)
-                writer = streamvideo.Writer(vpath, tw, th, fps, crf=video_crf, preset="medium", audio=sound)
-                poster = None
-                for batch in streamvideo.frames(video, batch=16):
-                    small = comfy.utils.common_upscale(batch.movedim(-1, 1), tw, th, "area", "disabled").movedim(1, -1).clamp(0, 1)
-                    if poster is None:
-                        poster = small[:1].clone()
-                    writer.write(small)
-                writer.close()
-                lines.append(f"video scaled from {vw} x {vh}")
-                vw, vh, count = tw, th, writer.frames
-            else:
-                video.save_to(vpath, format="mp4", codec="h264", crf=float(video_crf), chroma_subsampling="420", bit_depth=8)
-                poster = next(streamvideo.frames(video, batch=1))
-            delivery.save_still(delivery.to_pil(poster), os.path.join(folder, pfile), image_format, quality)
-            files["video"], files["poster"] = vfile, pfile
-            manifest["video"] = {"src": vfile, "poster": pfile, "width": vw, "height": vh,
-                                 "duration": round(count / fps, 3), "fps": fps, "audio": sound is not None}
-            mb = os.path.getsize(vpath) / 1e6
-            lines.append(f"video: {vw} x {vh}, {manifest['video']['duration']:.2f} s, {mb:.1f} MB H.264")
-        if checks is not None:
-            manifest["qa"] = checks
-            lines.append(f"qa: {checks['state']} saved in the manifest")
-        elif details_note:
-            lines.append(details_note)
-        if found is not None:
-            manifest["color_only"] = found
-            lines.append("color_only: Color Only's details saved in the manifest")
-        elif color_only_note:
-            lines.append(color_only_note)
-        path = os.path.join(folder, f"{stem}.json")
-        delivery.write_manifest(path, manifest)
-        written = list(files.values()) + [f"{stem}.json"]
-        sizes = sum(os.path.getsize(os.path.join(folder, f)) for f in written) / 1e6
+                vw, vh, fps, count = streamvideo.info(video)
+                sound = streamvideo.audio(video)
+                vfile, pfile = f"{stem}_video.mp4", f"{stem}_poster.{ext}"
+                vpath = os.path.join(stage, vfile)
+                if video_long_side and max(vw, vh) > video_long_side:
+                    # scale a few frames at a time, so a 2x master never sits in RAM whole
+                    tw, th = delivery.fit(vw, vh, video_long_side)
+                    writer = streamvideo.Writer(vpath, tw, th, fps, crf=video_crf, preset="medium", audio=sound)
+                    poster = None
+                    try:
+                        for frames in streamvideo.frames(video, batch=16):
+                            small = comfy.utils.common_upscale(frames.movedim(-1, 1), tw, th, "area", "disabled").movedim(1, -1).clamp(0, 1)
+                            if poster is None:
+                                poster = small[:1].clone()
+                            writer.write(small)
+                        writer.close()
+                    except BaseException:
+                        writer.out.close()  # release the staged MP4 before cleanup on Windows
+                        raise
+                    lines.append(f"video scaled from {vw} x {vh}")
+                    vw, vh, count = tw, th, writer.frames
+                else:
+                    video.save_to(vpath, format="mp4", codec="h264", crf=float(video_crf), chroma_subsampling="420", bit_depth=8)
+                    poster = next(streamvideo.frames(video, batch=1))
+                delivery.save_still(delivery.to_pil(poster), os.path.join(stage, pfile), image_format, quality)
+                files["video"], files["poster"] = vfile, pfile
+                manifest["video"] = {"src": vfile, "poster": pfile, "width": vw, "height": vh,
+                                     "duration": round(count / fps, 3), "fps": fps, "audio": sound is not None}
+                mb = os.path.getsize(vpath) / 1e6
+                lines.append(f"video: {vw} x {vh}, {manifest['video']['duration']:.2f} s, {mb:.1f} MB H.264")
+            if checks is not None:
+                manifest["qa"] = checks
+                lines.append(f"qa: {checks['state']} saved in the manifest")
+            elif details_note:
+                lines.append(details_note)
+            if found is not None:
+                manifest["color_only"] = found
+                lines.append("color_only: Color Only's details saved in the manifest")
+            elif color_only_note:
+                lines.append(color_only_note)
+            manifest_name = f"{stem}.json"
+            delivery.write_manifest(os.path.join(stage, manifest_name), manifest)
+            written = list(files.values()) + [manifest_name]
+            sizes = delivery.publish_export(stage, folder, written) / 1e6
+        path = os.path.join(folder, manifest_name)
         lines.append(f"{len(written)} files written, {sizes:.1f} MB in total")
         rep_text = _report(cls, lines)
         return io.NodeOutput(path, rep_text, True, ui=_ui(rep_text))
@@ -641,4 +675,4 @@ class RunIf(io.ComfyNode):
         return io.NodeOutput(value if condition else ExecutionBlocker(None))
 
 
-NODES = [OutputNames, LoadPhotoFromFolder, QAGate, QAVideoGate, WebExport, RunIf]
+NODES = [OutputNames, LoadPhotoFromFolder, BatchStatus, QAGate, QAVideoGate, WebExport, RunIf]

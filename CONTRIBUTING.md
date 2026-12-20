@@ -63,10 +63,10 @@ done
 - `properties.cnr_id` set on every Photo Finish (`photo-finish`) and MiniMax H3 Pro (`minimax-h3-pro`) node, so ComfyUI's missing-node dialog points to the right pack.
 - Hugging Face download links in `properties.models` for any model files a node loads, so ComfyUI's missing-models dialog can download them.
 - Favorited inputs (`extra.favoritedWidgets`) for the settings users are meant to change, on blue **Change:** nodes. Keep editable captions favorited on the red **Web Export** node.
-- A sample in `extra.photo_finish_samples` for every **Load Image** and **Load Photo From Folder** node, shipped in `examples/media/` (see below).
+- A sample in `extra.photo_finish_samples` for every **Load Image**, **Load Photo From Folder** and **Batch Status** node, shipped in `examples/media/` (see below).
 - No `null` where ComfyUI's workflow schema expects a value or no key at all, such as an output's `slot_index`, `floatingLinks`, `definitions` or `extra.reroutes`. The frontend reports those workflows as invalid when the template opens. Some tools that re-save a workflow write them back, so run the check after any bulk edit.
 
-Edit the checked-in workflow JSON directly. Preserve the graph, widget values and layout when changing presentation. Use a **Start here** group and a Markdown note with numbered steps, linked sample files and guidance for other photos. Include a legend table with an emoji and a written color name for each node color used in the workflow. Keep both copies of note text in sync.
+Edit the checked-in workflow JSON directly. Preserve the graph, widget values and layout when changing presentation. Use a **Start here** group and a Markdown note with numbered steps, linked sample files and guidance for other photos. For workflows with more than one node besides the note, include a legend table with an emoji and a written color name for each node color. Keep both copies of note text in sync.
 
 Use green for temporary previews and comparisons, red for file writers, orange for samplers, black for model loaders and brown for notes. Leave other processing nodes at the default gray. The exact color pairs are in [.github/scripts/check_examples.py](.github/scripts/check_examples.py).
 
