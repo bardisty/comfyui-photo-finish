@@ -85,7 +85,9 @@ class LoadPhotoFromFolder(io.ComfyNode):
                      io.String.Output(display_name="report"),
                      io.Image.Output(display_name="held_take", tooltip="In held for review or review queue mode, the newest _2_review take. Connect to QA Gate's image to review without sampling again."),
                      io.String.Output(display_name="held_color_only", tooltip="Color Only's details from the held PNG, if present. Connect to color_only on QA Gate and Web Export when reviewing saved takes."),
-                     ReviewType.Output(display_name="review", tooltip="In review queue mode, connect to QA Gate's review input along with held_take to image. Includes the filename, progress and original hold reasons.")],
+                     ReviewType.Output(display_name="review", tooltip="In review queue mode, connect to QA Gate's review input along with held_take to image. Includes the filename, progress and original hold reasons."),
+                     io.Image.Output(display_name="review_original", tooltip="The saved _1_before crop verified against the held take, or the raw scan if no match was found. Use has_saved_crop to run Perspective Correct only on the fallback scan."),
+                     io.Boolean.Output(display_name="has_saved_crop", tooltip="True when review_original is the exact saved crop for this take. Use an If/Else Switch as in Example 10.")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,
         )
@@ -155,8 +157,10 @@ class LoadPhotoFromFolder(io.ComfyNode):
             where, photo_dir, saved = cls._saved(f, photo_names[index], output_folder)
         except ValueError:
             return f"{key}|{only}|{output_folder}"
-        return "|".join([key, only, where] + [f"{n}:{os.path.getmtime(os.path.join(photo_dir, n))}"
-                                              for n in saved["after"] + saved["review"]])
+        files = saved["after"] + saved["review"]
+        if saved["review"] and not saved["after"]:
+            files += delivery.saved_crops(photo_dir)
+        return "|".join([key, only, where] + [f"{n}:{os.stat(os.path.join(photo_dir, n)).st_mtime_ns}" for n in files])
 
     @classmethod
     def execute(cls, folder, index, only="every photo", output_folder="photo_finish") -> io.NodeOutput:
@@ -175,7 +179,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 message = "No held photos found. Check the batch output folder."
                 if total:
                     message = "Review complete. One photo approved." if total == 1 else f"Review complete. All {total} approved."
-                return io.NodeOutput(*[ExecutionBlocker(None)] * 7, ui=_ui(message, {"review_done": [message]}))
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(message, {"review_done": [message]}))
             index = review.index
         if index >= len(names):
             done = "the only photo is done" if len(names) == 1 else f"all {len(names)} photos are done (they're 0 to {len(names) - 1})"
@@ -183,12 +187,13 @@ class LoadPhotoFromFolder(io.ComfyNode):
         head, stem = f"photo {index + 1} of {len(names)}: {names[index]}", os.path.splitext(names[index])[0]
         f, photo_name = os.path.join(path, names[index]), photo_names[index]
         held, held_color_only, lines = ExecutionBlocker(None), "", []
+        take = crop = None
         if photo_name != stem:
             lines.append(f"using {photo_name} to keep this photo's results separate")
         if review:
-            held, held_color_only, review.reasons = cls._read(review.take, with_details=True)
+            take = review.take
             lines.append(f"Reviewing {review.position} of {review.total}, {review.remaining} remaining")
-            lines.append(f"held take: {os.path.basename(review.take)}")
+            lines.append(f"held take: {os.path.basename(take)}")
         elif only != "every photo":
             where, photo_dir, saved = cls._saved(f, photo_name, output_folder)
             skip = delivery.batch_skip(only, saved)
@@ -201,18 +206,30 @@ class LoadPhotoFromFolder(io.ComfyNode):
                                 "already finished": "; set only to every photo to run it again" if only == "not finished" else ""
                                 }.get(skip, "")]
                 rep_text = _report(cls, lines)
-                return io.NodeOutput(*[ExecutionBlocker(None)] * 7, ui=_ui(rep_text))
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(rep_text))
             if only == "held for review":
-                held, held_color_only, _ = cls._read(os.path.join(photo_dir, saved["review"][-1]), with_details=True)
+                take = os.path.join(photo_dir, saved["review"][-1])
                 n = len(saved["review"])
                 lines.insert(0, f"held take: {where}/{saved['review'][-1]}" + (f" (the newest of {n})" if n > 1 else ""))
+        if take:
+            held, held_color_only, reasons, before = cls._read(take, with_details=True)
+            crop, name = delivery.matching_crop(os.path.dirname(take), before)
+            if review:
+                review.reasons = reasons
+                review.crop_key = before if crop is not None else None
+            if name:
+                lines.append(f"verified saved crop: {name}")
+            else:
+                why = "no matching _1_before PNG" if before else "no crop fingerprint in this take"
+                lines.append(f"using the input scan: {why}")
         image = cls._read(f)
         notes_path = os.path.join(path, stem + ".txt")
         notes = open(notes_path, encoding="utf-8-sig", errors="replace").read().strip() if os.path.isfile(notes_path) else ""
         lines = [f"{head} ({image.shape[2]}x{image.shape[1]})",
                  f"notes: {stem}.txt" if notes else "no notes file"] + lines
         rep_text = _report(cls, lines)
-        return io.NodeOutput(image, photo_name, notes, rep_text, held, held_color_only, review, ui=_ui(rep_text))
+        return io.NodeOutput(image, photo_name, notes, rep_text, held, held_color_only, review,
+                             crop if crop is not None else image, crop is not None, ui=_ui(rep_text))
 
 
 def _preview_ref(image, cls, long_side=2560, size=None):
@@ -321,7 +338,9 @@ class QAGate(io.ComfyNode):
                 hold_reconstructed_faces=False, review=None) -> io.NodeOutput:
         from comfy_execution.graph_utils import ExecutionBlocker
 
-        original_key = None if original is None else delivery.qa_key(original)
+        original_key = None
+        if original is not None:
+            original_key = delivery.saved_image_key(original) if review else delivery.qa_key(original)
         if review:
             # Re-resolve the queue when an action arrives. A newer take, a changed crop or
             # another reviewer's save must never transfer a decision to a different pair.
@@ -380,7 +399,12 @@ class QAGate(io.ComfyNode):
         d = qa.gate(key, approval, override, auto_approve_faces, faces, small, lowest, ok_above, check_above,
                     record, hold_reconstructed_faces)
         if not d["approved"] and not review:
-            delivery.remember_held_details(getattr(cls.hidden, "extra_pnginfo", None), image, record, d["why"])
+            delivery.remember_held_details(getattr(cls.hidden, "extra_pnginfo", None), image, record, d["why"], original)
+        if review and original is not None:
+            if original_key == review.crop_key:
+                lines.insert(0, "The comparison matches the saved batch crop.")
+            else:
+                lines.insert(0, "No verified crop. Check the alignment before approving.")
         # sent while held too, like take, so a batch can keep it beside the held result
         details = json.dumps(qa.details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override,
                                         (image.shape[2], image.shape[1])), ensure_ascii=False)

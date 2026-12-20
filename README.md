@@ -166,7 +166,7 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. Each exampl
 <details>
 <summary>Which models and node packs do I need?</summary>
 
-**Face models only.** Example 08 includes both the scan and the restoration. Example 10 opens a queue of the photos held by 07. Approve a take or skip it for later without running Fibo again.
+**Face models only.** Example 08 includes both the scan and the restoration. Example 10 pairs each held photo with the matching crop saved by 07. Compare the faces, approve a take or skip it for later without running Fibo again.
 
 **Restoration.** Examples 02, 06, 07, 09 and 11 use the face models and Fibo 2. ComfyUI's missing-models dialog links to [Fibo 2 Dev, its text encoder and VAE](https://huggingface.co/Comfy-Org/Fibo-2.0) and [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image), which writes the edit prompt locally.
 
