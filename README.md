@@ -3,18 +3,18 @@
 <p align="center">
   <strong>Restore old photographs without losing the faces you recognize.</strong><br>
   <a href="#installation">Install</a>&emsp;
-  <a href="#try-example-08">Try Example 08</a>&emsp;
-  <a href="#examples">12 workflows</a>&emsp;
-  <a href="#nodes">18 nodes</a>&emsp;
+  <a href="#try-example-08">Try a portrait</a>&emsp;
+  <a href="#examples">Example workflows</a>&emsp;
+  <a href="#nodes">Node reference</a>&emsp;
   <a href="CHANGELOG.md">What's new</a>&emsp;
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-AI restoration can repair a scratch and redraw someone's eyes in the same pass. **Photo Finish** for ComfyUI combines the restoration's color and repairs with fine detail from the original scan. Use a restoration from any tool, or start with a single scan and restore it with Fibo 2.
+AI restoration can repair a scratch and redraw someone's eyes in the same pass. **Photo Finish** for ComfyUI brings back fine details like eyelashes and strands of hair from the original scan. Use a restoration you already have or start with a single scan and restore it with Fibo 2.
 
 <p align="center">
   <a href="#try-example-08"><img src="docs/images/color_only.jpg" width="760" alt="Close-ups of the mother and child in the original scan, Fibo 2 restoration and Color Only result"></a><br>
-  <em>Compare the eyes and eyebrows across each row. Color Only brings back the scan's fine detail while keeping Fibo's color and repairs.</em>
+  <em>Compare the eyes and eyebrows across each row. Color Only combines the scan's detail with Fibo's color and repairs.</em>
 </p>
 
 **[Try Example 08](#try-example-08)** with the included scan and restoration. It needs only the small [face models](#face-model-downloads) and takes about 8 seconds on an RTX 5080 after the first download. You can also [try a faded slide](#try-a-faded-slide) without downloading any models.
@@ -116,7 +116,7 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. Each exampl
       <a href="example_workflows/03_finish_a_generated_image.json">JSON</a>
     </td>
     <td align="center" width="25%">
-      <a href="docs/examples.md#07b-check-batch-status"><img src="example_workflows/07b_check_batch_status.jpg" alt="Three sample scans marked finished and one awaiting review"><br><strong>07b. Check batch status</strong></a><br>
+      <a href="docs/examples.md#07b-check-batch-status"><img src="example_workflows/07b_check_batch_status.jpg" alt="Four sample scans with three finished and one awaiting review"><br><strong>07b. Check batch status</strong></a><br>
       <a href="example_workflows/07b_check_batch_status.json">JSON</a>
     </td>
   </tr>
