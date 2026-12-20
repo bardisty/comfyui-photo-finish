@@ -1,6 +1,5 @@
 import json
 import os
-import tempfile
 import torch
 
 from PIL import Image
@@ -578,7 +577,7 @@ class WebExport(io.ComfyNode):
         found, color_only_note = delivery.parse_color_only(color_only, checks)
         folder, stem = delivery.resolve(folder_paths.get_output_directory(), prefix)
         os.makedirs(folder, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix=".photo-finish-export-", dir=folder) as stage:
+        with delivery.export_stage(folder) as stage:
             ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]
             bh, bw = before.shape[1:3]
             ah, aw = after.shape[1:3]

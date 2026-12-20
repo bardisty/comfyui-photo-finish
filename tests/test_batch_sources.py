@@ -129,3 +129,63 @@ def test_output_cache_never_reuses_a_key_after_forgetting_a_directory(tmp_path):
     token = guard.fingerprint()
     (dest / batch.SOURCE).write_text("a" * 64)
     assert guard.fingerprint() != token
+
+
+@pytest.mark.parametrize("ending", [b"", b"\n", b"\r\n", b"\r", b" ", b"\n\n", b"\r\njunk"])
+def test_source_line_endings(tmp_path, ending):
+    (tmp_path / batch.SOURCE).write_bytes(b"a" * 64 + ending)
+    if ending in (b"", b"\n", b"\r\n"):
+        assert batch.recorded_key(tmp_path) == "a" * 64
+    else:
+        with pytest.raises(batch.SourceConflict, match="invalid source"):
+            batch.recorded_key(tmp_path)
+
+
+@pytest.mark.parametrize("failure", ["write", "close"])
+def test_failed_marker_write_can_be_retried(tmp_path, monkeypatch, failure):
+    image = batch.read_scan(scan(tmp_path / "a.png", "red"))
+    directory = tmp_path / "out" / "a"
+    marker = directory / batch.SOURCE
+
+    class FullDisk:
+        def __init__(self, *args, **kwargs):
+            self.file = open(*args, **kwargs)
+
+        def __enter__(self):
+            return self
+
+        def write(self, value):
+            assert not marker.exists()
+            self.file.write(value[:4])
+            if failure == "write":
+                raise OSError("disk full")
+
+        def __exit__(self, *args):
+            self.file.close()
+            if failure == "close":
+                raise OSError("disk full")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(batch, "open", FullDisk, raising=False)
+        with pytest.raises(OSError, match="disk full"):
+            batch.reserve_source(directory, "a", image)
+    assert not list(directory.iterdir())
+    assert batch.reserve_source(directory, "a", image)
+    assert batch.recorded_key(directory) == batch.source_key(image)
+
+
+def test_competing_claim_is_never_overwritten(tmp_path, monkeypatch):
+    image = batch.read_scan(scan(tmp_path / "a.png", "red"))
+    directory = tmp_path / "out" / "a"
+    marker = directory / batch.SOURCE
+    publish = os.rename if os.name == "nt" else os.link
+
+    def race(src, dst):
+        marker.write_bytes(b"b" * 64)
+        publish(src, dst)
+
+    monkeypatch.setattr(os, publish.__name__, race)
+    with pytest.raises(batch.SourceConflict, match="source mismatch"):
+        batch.reserve_source(directory, "a", image)
+    assert list(directory.iterdir()) == [marker]
+    assert batch.recorded_key(directory) == "b" * 64

@@ -1,4 +1,5 @@
 """Match a batch's saved results to the full scan, before any cropping or restoration."""
+import errno
 import json
 import os
 import re
@@ -73,10 +74,10 @@ def recorded_key(directory):
         return None
     if stat.S_ISREG(info.st_mode):
         with open(marker, "rb") as f:
-            value = f.read(66).strip()
-        if info.st_size <= 65 and re.fullmatch(rb"[0-9a-f]{64}", value):
-            return value.decode("ascii")
-    raise SourceConflict("invalid source fingerprint")
+            value = f.read(67)
+        if info.st_size <= 66 and re.fullmatch(rb"[0-9a-f]{64}(?:\r?\n)?", value):
+            return value[:64].decode("ascii")
+    raise SourceConflict(f"invalid source fingerprint ({SOURCE})")
 
 
 def check_source(recorded, current):
@@ -125,6 +126,40 @@ def output_guard(node_id):
     return OutputGuard()
 
 
+def _write_source(path, key):
+    stream = open(path, "x", encoding="ascii", newline="\n")
+    try:
+        with stream:
+            stream.write(key + "\n")
+    except BaseException:
+        os.unlink(path)  # we created this file, including on a failed flush or close
+        raise
+
+
+def _claim_source(directory, key):
+    """Publish a complete marker without ever replacing a competing claim."""
+    marker = os.path.join(directory, SOURCE)
+    temp = marker + "." + uuid.uuid4().hex + ".tmp"
+    _write_source(temp, key)
+    try:
+        if os.name == "nt":
+            os.rename(temp, marker)  # Windows rename refuses an existing destination
+        else:
+            try:
+                os.link(temp, marker)
+            except OSError as error:
+                if error.errno not in (errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.ENOSYS):
+                    raise
+                # Some removable drives cannot hard-link. Keep exclusive creation
+                # and clean up a failed write even where publication isn't atomic.
+                _write_source(marker, key)
+    finally:
+        try:
+            os.unlink(temp)
+        except FileNotFoundError:
+            pass  # renamed on Windows
+
+
 def reserve_source(directory, pid, image, guard=None):
     """Claim a new results folder once. Never assign today's scan to an unmarked older result."""
     recorded = recorded_key(directory)
@@ -140,8 +175,7 @@ def reserve_source(directory, pid, image, guard=None):
     key = source_key(image)
     os.makedirs(directory, exist_ok=True)
     try:
-        with open(os.path.join(directory, SOURCE), "x", encoding="ascii", newline="\n") as f:
-            f.write(key + "\n")
+        _claim_source(directory, key)
     except FileExistsError:  # another batch may have claimed this name first
         check_source(recorded_key(directory), key)
     if guard:
