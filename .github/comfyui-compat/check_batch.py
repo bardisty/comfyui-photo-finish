@@ -48,7 +48,17 @@ def check_batch(run, page, mode):
         return run.wait_for_entry(reply.value.json()["prompt_id"], 120)
 
     # The index has advanced. Both gate actions still need the cached load for a.
-    retake = replay("New seed & run")
+    # Simulate a button click before Save Image completes and the prompt enters history.
+    history_url = "**/api/history/" + held["prompt"][1]
+    page.route(history_url, lambda route: route.fulfill(json={}))
+    page.route("**/api/queue", lambda route: route.fulfill(json={"queue_running": [held["prompt"]], "queue_pending": []}))
+    try:
+        retake = replay("New seed & run")
+    finally:
+        page.unroute(history_url)
+        page.unroute("**/api/queue")
+    assert retake["prompt"][2]["3"]["inputs"]["index"] == 0
+    assert retake["prompt"][2]["3"]["inputs"]["batch_run"] == held["prompt"][2]["3"]["inputs"]["batch_run"]
     assert retake and retake["outputs"]["30"]["images"][0]["filename"] == "a_2_review_00004_.png"
     assert retake["outputs"]["27"]["qa"][0]["key"] != held["outputs"]["27"]["qa"][0]["key"]
     approved = replay("Approve & continue")
@@ -142,4 +152,14 @@ def check_batch(run, page, mode):
     page.evaluate("""([id, f]) => window.app.graph.getNodeById(id).widgets.find(w => w.name === "folder").value = f""",
                   [node["id"], other])
     assert "2 mismatched" in status()
+    # Even with the same cached loader, a retake must validate the destination again
+    # if another album has claimed the previously unmarked output folder.
+    loader.update(folder=batch, index=0, only="every photo")
+    assert "30" in submit()["outputs"]
+    upload_png(run, page, batch + "/a", ".photo-finish-source.sha256", b"0" * 64, "output")
+    noise = next(n for n in prompt.values() if n["class_type"] == "ImageAddNoise")
+    noise["inputs"]["seed"] += 1
+    conflict = submit()
+    assert any(m == "execution_error" and d["node_id"] == "6" and "source mismatch" in d["exception_message"]
+               for m, d in conflict["status"]["messages"])
     print(f"[{mode}] batch resume, approval replay, export retry, source checks and status passed")

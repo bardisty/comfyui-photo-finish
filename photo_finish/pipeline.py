@@ -51,6 +51,11 @@ class OutputNames(io.ComfyNode):
         )
 
     @classmethod
+    def fingerprint_inputs(cls, photo_name=None, **kwargs):
+        # A literal photo name cannot be a direct loader pair.
+        return batch.output_guard(cls.hidden.unique_id).fingerprint() if photo_name is None else False
+
+    @classmethod
     def execute(cls, photo_name, folder, image=None) -> io.NodeOutput:
         pid = photo_id(photo_name, image)
         root = delivery.output_subfolder(folder, "Output Names: folder")
@@ -60,7 +65,7 @@ class OutputNames(io.ComfyNode):
 
             directory = os.path.join(folder_paths.get_output_directory(), *root.split("/"), pid)
             try:
-                if not batch.reserve_source(directory, pid, image):
+                if not batch.reserve_source(directory, pid, image, batch.output_guard(cls.hidden.unique_id)):
                     lines.append(batch.UNVERIFIED)
             except batch.SourceConflict as error:
                 raise ValueError(f"Output Names: {error} in {root}/{pid}. Choose a different batch output folder.") from error

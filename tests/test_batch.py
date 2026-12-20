@@ -148,3 +148,14 @@ def test_output_subfolder_matches_output_names_rules():
     for bad in ("/abs", "C:/x", "c:x", "a/../b", "..", " .. /x"):
         with pytest.raises(ValueError, match="^Load Photo From Folder: output_folder is a folder"):
             delivery.output_subfolder(bad, "Load Photo From Folder: output_folder")
+
+
+@pytest.mark.parametrize("stem, expected", [("knowles", "already finished"), ("wallin_family_1907", "held for review")])
+def test_resume_retries_a_temporarily_locked_result(batch, monkeypatch, stem, expected):
+    def locked(*args, **kwargs):
+        raise PermissionError("in use")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Image, "open", locked)
+        assert skip(batch, stem, NOT_FINISHED) is None
+    assert skip(batch, stem, NOT_FINISHED) == expected
