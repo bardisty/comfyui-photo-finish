@@ -25,11 +25,6 @@ from check_review import check_review
 MARK = "compat check: report line"
 
 
-def post_setting(url, key, value):
-    req = urllib.request.Request(f"{url}/settings/{key}", json.dumps(value).encode(), {"Content-Type": "application/json"})
-    urllib.request.urlopen(req, timeout=30).read()
-
-
 def history(url, pid):
     with urllib.request.urlopen(f"{url}/history/{pid}", timeout=30) as r:
         return json.loads(r.read()).get(pid)
@@ -65,9 +60,21 @@ class Run:
         return mine
 
     def open(self, browser, mode):
-        post_setting(self.url, "Comfy.TutorialCompleted", True)
-        post_setting(self.url, "Comfy.VueNodes.Enabled", mode == "nodes2")
         page = browser.new_page(viewport={"width": 1600, "height": 1000})
+
+        # The What's New popup can cover QA Gate mid-click. Keep the test layout
+        # and notification preferences in this page without changing the server.
+        def browser_settings(route):
+            if route.request.method != "GET":
+                return route.continue_()
+            response = route.fetch()
+            settings = response.json()
+            settings["Comfy.TutorialCompleted"] = True
+            settings["Comfy.VueNodes.Enabled"] = mode == "nodes2"
+            settings["Comfy.Notification.ShowVersionUpdates"] = False
+            route.fulfill(response=response, json=settings)
+
+        page.route("**/api/settings", browser_settings)
         page.on("pageerror", lambda e: self.errors.append((mode, f"page error: {e}\n{getattr(e, 'stack', '')}")))
         page.on("console", lambda m: m.type == "error" and self.errors.append(
             (mode, f"console error: {m.text} @ {m.location.get('url', '')}")))
@@ -379,7 +386,6 @@ class Run:
             print(f"{len(others)} other console error(s) from the page (not failing the run):")
             for t in others[:20]:
                 print("  ", t[:300])
-        post_setting(self.url, "Comfy.VueNodes.Enabled", False)
         if self.fails:
             print(f"{len(self.fails)} problem(s)")
             sys.exit(1)
