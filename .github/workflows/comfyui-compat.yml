@@ -23,7 +23,7 @@ on:
       - "__init__.py"
       - "photo_finish/**"
       - "js/**"
-      - "examples/**"
+      - "example_workflows/**"
       - "requirements*.txt"
       - ".github/comfyui-compat/**"
       - ".github/workflows/comfyui-compat.yml"
@@ -71,7 +71,7 @@ jobs:
 
       - name: Name this combination of versions and code
         env:
-          CODE: ${{ hashFiles('pack/**/*.py', 'pack/**/*.js', 'pack/**/requirements*.txt', 'pack/examples/**', 'pack/.github/comfyui-compat/**', 'pack/.github/workflows/comfyui-compat.yml') }}
+          CODE: ${{ hashFiles('pack/**/*.py', 'pack/**/*.js', 'pack/**/requirements*.txt', 'pack/example_workflows/**', 'pack/.github/comfyui-compat/**', 'pack/.github/workflows/comfyui-compat.yml') }}
         run: echo "PASS_KEY=compat-pass-${{ matrix.lane }}-${{ matrix.comfyui_label }}-${{ matrix.frontend }}-$CODE" >> "$GITHUB_ENV"
 
       # skip when these exact versions and this exact code already passed

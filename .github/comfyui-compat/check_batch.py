@@ -15,7 +15,7 @@ def check_batch(run, page, mode):
 
     # Keep the template's real loader, shared output folder, gate, save branches and web export.
     # A seeded noise filter stands in for the sampler so the gate's retake button also works.
-    workflow = json.loads(next((run.pack / "examples").glob("07_*.json")).read_text(encoding="utf-8"))
+    workflow = json.loads(next(run.examples_dir.glob("07_*.json")).read_text(encoding="utf-8"))
     page.evaluate("""async ([data, batch]) => {
       const a = window.app;
       await a.loadGraphData(data, true, true, "batch-resume");
@@ -107,7 +107,7 @@ def check_batch(run, page, mode):
     assert paused.startswith("Review paused.") and "c.png (source mismatch)" in paused
 
     # Run the shipped 07b template against this batch. Opening it must not queue the restoration.
-    report = json.loads((run.pack / "examples/07b_check_batch_status.json").read_text(encoding="utf-8"))
+    report = json.loads((run.examples_dir / "07b_check_batch_status.json").read_text(encoding="utf-8"))
     node = next(n for n in report["nodes"] if n["type"] == "PhotoFinishBatchStatus")
     node["widgets_values"] = [batch, batch]
     node["widgets_values_named"].update(folder=batch, output_folder=batch)

@@ -8,15 +8,15 @@ Pick a photo to open its walkthrough. For a first run, try [the faded slide](#01
 
 | Finish a photo | Restore with Fibo 2 | Batch and publish |
 | :---: | :---: | :---: |
-| [<img src="../examples/01_restore_the_color_of_a_faded_color_photo.jpg" height="138" alt=""><br>**01 Faded slide**](#01-restore-the-color-of-a-faded-color-photo) | [<img src="../examples/02_restore_and_colorize_a_cabinet_card.jpg" height="138" alt=""><br>**02 Cabinet card**](#02-restore-and-colorize-a-cabinet-card) | [<img src="../examples/05_approve_animate_and_publish.jpg" height="138" alt=""><br>**05 Photo to video**](#05-approve-animate-and-publish-a-restored-photo) |
-| [<img src="../examples/03_finish_a_generated_image.jpg" height="138" alt=""><br>**03 Generated image**](#03-finish-a-generated-image) | [<img src="../examples/06_restore_a_damaged_family_photo.jpg" height="138" alt=""><br>**06 Damaged portrait**](#06-restore-a-damaged-family-photo) | [<img src="../examples/07_restore_a_shoebox_of_photos.jpg" height="138" alt=""><br>**07 Shoebox batch**](#07-restore-a-shoebox-of-photos) |
-| [<img src="../examples/04_straighten_a_phone_photo_of_a_framed_print.jpg" height="138" alt=""><br>**04 Framed print**](#04-straighten-a-phone-photo-of-a-framed-print) | [<img src="../examples/09_restore_a_damaged_photo_without_colorizing_it.jpg" height="138" alt=""><br>**09 Black and white**](#09-restore-a-damaged-photo-without-colorizing-it) | [<img src="../examples/07b_check_batch_status.jpg" height="138" alt=""><br>**07b Batch status**](#07b-check-batch-status) |
-| [<img src="../examples/08_keep_the_original_faces_in_any_restoration.jpg" height="138" alt=""><br>**08 Original faces**](#08-keep-the-original-faces-in-any-restoration) | [<img src="../examples/11_extend_a_tightly_cropped_photo.jpg" height="138" alt=""><br>**11 Outpainting**](#11-extend-a-tightly-cropped-photo) | [<img src="../examples/10_approve_held_photos_from_a_batch.jpg" height="138" alt=""><br>**10 Held photos**](#10-approve-held-photos-from-a-batch) |
+| [<img src="../example_workflows/01_restore_the_color_of_a_faded_color_photo.jpg" height="138" alt=""><br>**01 Faded slide**](#01-restore-the-color-of-a-faded-color-photo) | [<img src="../example_workflows/02_restore_and_colorize_a_cabinet_card.jpg" height="138" alt=""><br>**02 Cabinet card**](#02-restore-and-colorize-a-cabinet-card) | [<img src="../example_workflows/05_approve_animate_and_publish.jpg" height="138" alt=""><br>**05 Photo to video**](#05-approve-animate-and-publish-a-restored-photo) |
+| [<img src="../example_workflows/03_finish_a_generated_image.jpg" height="138" alt=""><br>**03 Generated image**](#03-finish-a-generated-image) | [<img src="../example_workflows/06_restore_a_damaged_family_photo.jpg" height="138" alt=""><br>**06 Damaged portrait**](#06-restore-a-damaged-family-photo) | [<img src="../example_workflows/07_restore_a_shoebox_of_photos.jpg" height="138" alt=""><br>**07 Shoebox batch**](#07-restore-a-shoebox-of-photos) |
+| [<img src="../example_workflows/04_straighten_a_phone_photo_of_a_framed_print.jpg" height="138" alt=""><br>**04 Framed print**](#04-straighten-a-phone-photo-of-a-framed-print) | [<img src="../example_workflows/09_restore_a_damaged_photo_without_colorizing_it.jpg" height="138" alt=""><br>**09 Black and white**](#09-restore-a-damaged-photo-without-colorizing-it) | [<img src="../example_workflows/07b_check_batch_status.jpg" height="138" alt=""><br>**07b Batch status**](#07b-check-batch-status) |
+| [<img src="../example_workflows/08_keep_the_original_faces_in_any_restoration.jpg" height="138" alt=""><br>**08 Original faces**](#08-keep-the-original-faces-in-any-restoration) | [<img src="../example_workflows/11_extend_a_tightly_cropped_photo.jpg" height="138" alt=""><br>**11 Outpainting**](#11-extend-a-tightly-cropped-photo) | [<img src="../example_workflows/10_approve_held_photos_from_a_batch.jpg" height="138" alt=""><br>**10 Held photos**](#10-approve-held-photos-from-a-batch) |
 
 ## Running the examples
 
 1. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
-2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../examples/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Examples 07, 07b and 10 copy the four shoebox scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
+2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../example_workflows/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Examples 07, 07b and 10 copy the four shoebox scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
 3. **Check the Start here group.** It walks you through the first run and lists any models you need. Click an empty area of the canvas and open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs: the main settings and editable web captions.
 
 The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
@@ -30,7 +30,7 @@ Examples 01, 03, 04 and 07b run without model downloads. Example 08 uses a pair 
 
 ### 01 Restore the color of a faded color photo
 
-[Workflow JSON](../examples/01_restore_the_color_of_a_faded_color_photo.json)&emsp;[Sample photo](../examples/media/albuquerque_pennies_1974.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/01_restore_the_color_of_a_faded_color_photo.json)&emsp;[Sample photo](../example_workflows/media/albuquerque_pennies_1974.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **A few seconds** on RTX 5080 &emsp; No models
 
@@ -46,7 +46,7 @@ Standard `white balance` applies one correction across all tones. Here it leaves
 
 ### 03 Finish a generated image
 
-[Workflow JSON](../examples/03_finish_a_generated_image.json)&emsp;[Sample photo](../examples/media/generated_cafe_at_dusk.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/03_finish_a_generated_image.json)&emsp;[Sample photo](../example_workflows/media/generated_cafe_at_dusk.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **A few seconds** on RTX 5080 &emsp; No models
 
@@ -62,7 +62,7 @@ At 100% you can see where [Smart Grain](nodes.md#smart-grain) adds 35mm ISO 400 
 
 ### 04 Straighten a phone photo of a framed print
 
-[Workflow JSON](../examples/04_straighten_a_phone_photo_of_a_framed_print.json)&emsp;[Sample photo](../examples/media/framed_pilot_portrait.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/04_straighten_a_phone_photo_of_a_framed_print.json)&emsp;[Sample photo](../example_workflows/media/framed_pilot_portrait.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **A few seconds** on RTX 5080 &emsp; No models
 
@@ -80,7 +80,7 @@ With `aspect_ratio` on `auto (recover from perspective)`, the node estimates the
 
 ### 07b Check batch status
 
-[Workflow JSON](../examples/07b_check_batch_status.json)&emsp;[Shoebox folder](../examples/media/shoebox/)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/07b_check_batch_status.json)&emsp;[Shoebox folder](../example_workflows/media/shoebox/)&emsp;[Gallery](#workflow-gallery)
 
 **No models required.** Use this workflow before, during or after a batch. It leaves saved results and the review queue untouched.
 
@@ -90,7 +90,7 @@ With `aspect_ratio` on `auto (recover from perspective)`, the node estimates the
 
 ### 08 Keep the original faces in any restoration
 
-[Workflow JSON](../examples/08_keep_the_original_faces_in_any_restoration.json)&emsp;[Scan](../examples/media/mother_and_children_1903.jpg) and [restoration](../examples/media/mother_and_children_1903_restored.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/08_keep_the_original_faces_in_any_restoration.json)&emsp;[Scan](../example_workflows/media/mother_and_children_1903.jpg) and [restoration](../example_workflows/media/mother_and_children_1903_restored.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **8 s** on RTX 5080 &emsp; [Face models](nodes.md#face-model-downloads) only
 
@@ -119,7 +119,7 @@ Use ComfyUI's missing-models dialog or the links in each workflow's notes to get
 
 ### 02 Restore and colorize a cabinet card
 
-[Workflow JSON](../examples/02_restore_and_colorize_a_cabinet_card.json)&emsp;[Sample photo](../examples/media/mother_and_children_1903.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/02_restore_and_colorize_a_cabinet_card.json)&emsp;[Sample photo](../example_workflows/media/mother_and_children_1903.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
@@ -145,7 +145,7 @@ Turn **Use Color Only** off to finish Fibo's redraw directly. Either way, the Sm
 
 ### 06 Restore a damaged family photo
 
-[Workflow JSON](../examples/06_restore_a_damaged_family_photo.json)&emsp;[Sample photo](../examples/media/shoebox/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/06_restore_a_damaged_family_photo.json)&emsp;[Sample photo](../example_workflows/media/shoebox/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
@@ -176,7 +176,7 @@ Most of the seated young woman's face had flaked away. Color Only used Fibo's en
 
 ### 07 Restore a shoebox of photos
 
-[Workflow JSON](../examples/07_restore_a_shoebox_of_photos.json)&emsp;[Shoebox folder](../examples/media/shoebox/)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/07_restore_a_shoebox_of_photos.json)&emsp;[Shoebox folder](../example_workflows/media/shoebox/)&emsp;[Gallery](#workflow-gallery)
 
 **3 min per photo** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
@@ -209,7 +209,7 @@ Open a fresh copy of Example 07 to get the updated save order. Web Export now fi
 
 ### 09 Restore a damaged photo without colorizing it
 
-[Workflow JSON](../examples/09_restore_a_damaged_photo_without_colorizing_it.json)&emsp;[Sample photo](../examples/media/shoebox/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/09_restore_a_damaged_photo_without_colorizing_it.json)&emsp;[Sample photo](../example_workflows/media/shoebox/wallin_family_1907.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
@@ -227,7 +227,7 @@ Compare this repair with the color version in [example 06](#06-restore-a-damaged
 
 ### 11 Extend a tightly cropped photo
 
-[Workflow JSON](../examples/11_extend_a_tightly_cropped_photo.json)&emsp;[Sample photo](../examples/media/francelia_billington_1917.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/11_extend_a_tightly_cropped_photo.json)&emsp;[Sample photo](../example_workflows/media/francelia_billington_1917.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **3 min** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
@@ -249,7 +249,7 @@ This 1917 studio portrait uses [example 06](#06-restore-a-damaged-family-photo) 
 
 ### 05 Approve, animate and publish a restored photo
 
-[Workflow JSON](../examples/05_approve_animate_and_publish.json)&emsp;[Scan](../examples/media/mother_and_children_1903.jpg) and [restoration](../examples/media/mother_and_children_1903_restored.jpg)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/05_approve_animate_and_publish.json)&emsp;[Scan](../example_workflows/media/mother_and_children_1903.jpg) and [restoration](../example_workflows/media/mother_and_children_1903_restored.jpg)&emsp;[Gallery](#workflow-gallery)
 
 **9 min** on RTX 5080 &emsp; [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.7.0+, H3 models and face scoring
 
@@ -272,14 +272,14 @@ Both the scan and the restored portrait from [example 02](#02-restore-and-colori
 
 ### 10 Approve held photos from a batch
 
-[Workflow JSON](../examples/10_approve_held_photos_from_a_batch.json)&emsp;[Held takes from 07](#07-restore-a-shoebox-of-photos)&emsp;[Gallery](#workflow-gallery)
+[Workflow JSON](../example_workflows/10_approve_held_photos_from_a_batch.json)&emsp;[Held takes from 07](#07-restore-a-shoebox-of-photos)&emsp;[Gallery](#workflow-gallery)
 
 **Seconds per photo** on RTX 5080 &emsp; [Face models](nodes.md#face-model-downloads) only
 
 Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Example 10 from the template browser for automatic crop matching and the updated save order. The [review queue](nodes.md#review-a-batch) goes straight to photos with a `_2_review` take and no readable `_2_after` image. The loader matches the newest take to the `_1_before` scan that Example 07 saved after cropping. [QA Gate](nodes.md#qa-gate) and Web Export use that same crop.
 
 <p align="center">
-  <img src="../examples/10_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
+  <img src="../example_workflows/10_approve_held_photos_from_a_batch.jpg" width="640" alt="The flaked Wallin family scan beside the saved restoration in the review pass">
 </p>
 
 1. Set the queue batch count back to `1` and press **Run** once. QA Gate shows the original filename, its position among the held photos and how many still need a decision.

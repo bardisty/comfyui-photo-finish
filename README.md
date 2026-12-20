@@ -61,7 +61,7 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 
 ### Try Example 08
 
-1. In ComfyUI's template browser, look under `photo-finish` (`comfyui-photo-finish` for a manual clone). Open **08 Keep the original faces in any restoration**. You can also download the raw [workflow JSON](examples/08_keep_the_original_faces_in_any_restoration.json) and drag it onto the canvas.
+1. In ComfyUI's template browser, look under `photo-finish` (`comfyui-photo-finish` for a manual clone). Open **08 Keep the original faces in any restoration**. You can also download the raw [workflow JSON](example_workflows/08_keep_the_original_faces_in_any_restoration.json) and drag it onto the canvas.
 2. The workflow copies both sample images into `ComfyUI/input/` as it opens. Click **Run** with the defaults. White in the **Color Only** damage mask shows [where the restoration supplied the repairs](#what-color-only-preserves).
 3. Compare the boy's eyes in the two **Face Identity Check** previews. In [the sample run](docs/examples.md#08-keep-the-original-faces-in-any-restoration), the redrawn face already scored `0.94`. Color Only brought back fine detail around his eyes and brows, and the score rose to `0.98`.
 
@@ -76,7 +76,7 @@ Find the result in `ComfyUI/output/photo_finish_examples/mother-and-children-190
 
 ### Try a faded slide
 
-Open [Example 01](docs/examples.md#01-restore-the-color-of-a-faded-color-photo) in ComfyUI's template browser or drag the [workflow JSON](examples/01_restore_the_color_of_a_faded_color_photo.json) onto the canvas. Click **Run**. In the [1974 slide](examples/media/albuquerque_pennies_1974.jpg), the pavement should go from tan to gray and the mauve sky should turn bluer. Find the result in `ComfyUI/output/photo_finish_examples/albuquerque-pennies-1974/`.
+Open [Example 01](docs/examples.md#01-restore-the-color-of-a-faded-color-photo) in ComfyUI's template browser or drag the [workflow JSON](example_workflows/01_restore_the_color_of_a_faded_color_photo.json) onto the canvas. Click **Run**. In the [1974 slide](example_workflows/media/albuquerque_pennies_1974.jpg), the pavement should go from tan to gray and the mauve sky should turn bluer. Find the result in `ComfyUI/output/photo_finish_examples/albuquerque-pennies-1974/`.
 
 > [!TIP]
 > Click an empty spot on the canvas, then open the properties panel at the top right. Its **Parameters** tab lists the main controls. When you switch to your own photo, update **Output Names** and replace any sample **Known facts** and web caption.
@@ -97,7 +97,7 @@ Open [Example 01](docs/examples.md#01-restore-the-color-of-a-faded-color-photo) 
 | Check a batch for unfinished photos and missing exports | [07b Batch status](docs/examples.md#07b-check-batch-status) | Depends on folder size |
 | Animate a restored portrait with sound | [05 Photo to video](docs/examples.md#05-approve-animate-and-publish-a-restored-photo) | ~9 min |
 
-Select a thumbnail for the walkthrough or **JSON** for the workflow. Each example copies its [sample photos](examples/media/) into `ComfyUI/input/` when it opens. Check the **Start here** group for model links and setup instructions.
+Select a thumbnail for the walkthrough or **JSON** for the workflow. Each example copies its [sample photos](example_workflows/media/) into `ComfyUI/input/` when it opens. Check the **Start here** group for model links and setup instructions.
 
 ### Work without downloading models
 
@@ -105,19 +105,19 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. Each exampl
   <tr>
     <td align="center" width="25%">
       <a href="docs/examples.md#01-restore-the-color-of-a-faded-color-photo"><img src="docs/images/gallery/01.jpg" alt="Faded slide and corrected colors"><br><strong>01. Recover faded colors</strong></a><br>
-      <a href="examples/01_restore_the_color_of_a_faded_color_photo.json">JSON</a>
+      <a href="example_workflows/01_restore_the_color_of_a_faded_color_photo.json">JSON</a>
     </td>
     <td align="center" width="25%">
       <a href="docs/examples.md#04-straighten-a-phone-photo-of-a-framed-print"><img src="docs/images/gallery/04.jpg" alt="Angled phone photo and straightened pilot portrait"><br><strong>04. Straighten a framed print</strong></a><br>
-      <a href="examples/04_straighten_a_phone_photo_of_a_framed_print.json">JSON</a>
+      <a href="example_workflows/04_straighten_a_phone_photo_of_a_framed_print.json">JSON</a>
     </td>
     <td align="center" width="25%">
       <a href="docs/examples.md#03-finish-a-generated-image"><img src="docs/images/gallery/03.jpg" alt="Café portrait before and after adding 35mm grain"><br><strong>03. Finish an AI image</strong></a><br>
-      <a href="examples/03_finish_a_generated_image.json">JSON</a>
+      <a href="example_workflows/03_finish_a_generated_image.json">JSON</a>
     </td>
     <td align="center" width="25%">
-      <a href="docs/examples.md#07b-check-batch-status"><img src="examples/07b_check_batch_status.jpg" alt="Three sample scans marked finished and one awaiting review"><br><strong>07b. Check batch status</strong></a><br>
-      <a href="examples/07b_check_batch_status.json">JSON</a>
+      <a href="docs/examples.md#07b-check-batch-status"><img src="example_workflows/07b_check_batch_status.jpg" alt="Three sample scans marked finished and one awaiting review"><br><strong>07b. Check batch status</strong></a><br>
+      <a href="example_workflows/07b_check_batch_status.json">JSON</a>
     </td>
   </tr>
 </table>
@@ -128,19 +128,19 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. Each exampl
   <tr>
     <td align="center" width="25%">
       <a href="docs/examples.md#02-restore-and-colorize-a-cabinet-card"><img src="docs/images/gallery/02.jpg" alt="Sepia cabinet card and colorized portrait"><br><strong>02. Colorize a portrait</strong></a><br>
-      <a href="examples/02_restore_and_colorize_a_cabinet_card.json">JSON</a>
+      <a href="example_workflows/02_restore_and_colorize_a_cabinet_card.json">JSON</a>
     </td>
     <td align="center" width="25%">
       <a href="docs/examples.md#06-restore-a-damaged-family-photo"><img src="docs/images/gallery/06.jpg" alt="Flaked portrait and repaired face in color"><br><strong>06. Repair a family photo</strong></a><br>
-      <a href="examples/06_restore_a_damaged_family_photo.json">JSON</a>
+      <a href="example_workflows/06_restore_a_damaged_family_photo.json">JSON</a>
     </td>
     <td align="center" width="25%">
       <a href="docs/examples.md#09-restore-a-damaged-photo-without-colorizing-it"><img src="docs/images/gallery/09.jpg" alt="Flaking repaired while preserving grayscale tones"><br><strong>09. Repair in black and white</strong></a><br>
-      <a href="examples/09_restore_a_damaged_photo_without_colorizing_it.json">JSON</a>
+      <a href="example_workflows/09_restore_a_damaged_photo_without_colorizing_it.json">JSON</a>
     </td>
     <td align="center" width="25%">
       <a href="docs/examples.md#11-extend-a-tightly-cropped-photo"><img src="docs/images/gallery/11.jpg" alt="Padded portrait and extended backdrop"><br><strong>11. Extend a cropped photo</strong></a><br>
-      <a href="examples/11_extend_a_tightly_cropped_photo.json">JSON</a>
+      <a href="example_workflows/11_extend_a_tightly_cropped_photo.json">JSON</a>
     </td>
   </tr>
 </table>
@@ -151,19 +151,19 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. Each exampl
   <tr>
     <td align="center" width="25%">
       <a href="docs/examples.md#08-keep-the-original-faces-in-any-restoration"><img src="docs/images/gallery/08.jpg" alt="AI restoration beside the result with original facial detail"><br><strong>08. Preserve original faces</strong></a><br>
-      <a href="examples/08_keep_the_original_faces_in_any_restoration.json">JSON</a>
+      <a href="example_workflows/08_keep_the_original_faces_in_any_restoration.json">JSON</a>
     </td>
     <td align="center" width="25%">
       <a href="docs/examples.md#07-restore-a-shoebox-of-photos"><img src="docs/images/gallery/07.jpg" alt="Two scans and their batch restorations"><br><strong>07. Restore a shoebox of photos</strong></a><br>
-      <a href="examples/07_restore_a_shoebox_of_photos.json">JSON</a>
+      <a href="example_workflows/07_restore_a_shoebox_of_photos.json">JSON</a>
     </td>
     <td align="center" width="25%">
       <a href="docs/examples.md#10-approve-held-photos-from-a-batch"><img src="docs/images/gallery/10.jpg" alt="Family scan and restoration held for review"><br><strong>10. Review a photo batch</strong></a><br>
-      <a href="examples/10_approve_held_photos_from_a_batch.json">JSON</a>
+      <a href="example_workflows/10_approve_held_photos_from_a_batch.json">JSON</a>
     </td>
     <td align="center" width="25%">
       <a href="docs/examples.md#05-approve-animate-and-publish-a-restored-photo"><img src="docs/images/gallery/05.jpg" alt="Restored family portrait and a frame from the animation"><br><strong>05. Animate a restored photo</strong></a><br>
-      <a href="examples/05_approve_animate_and_publish.json">JSON</a>
+      <a href="example_workflows/05_approve_animate_and_publish.json">JSON</a>
     </td>
   </tr>
 </table>
@@ -186,7 +186,11 @@ For a smaller, faster render, lower **Fibo's max megapixels** from `3.3` to `2`.
 <details>
 <summary>Where the sample photos go</summary>
 
-The pack ships its sample photos in [examples/media/](examples/media/). Opening an example copies the ones it uses into `ComfyUI/input/`, and examples 07, 07b and 10 copy the four scans in `examples/media/shoebox/` and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is. To place the photos without opening the examples, copy them from the pack's folder in `ComfyUI/custom_nodes/`. The files at the top of `examples/media/`, plus `shoebox/wallin_family_1907.jpg` for examples 06 and 09, go into `ComfyUI/input/`, and the contents of `examples/media/shoebox/` go into `ComfyUI/input/photo_finish_examples/shoebox/`.
+The pack ships its sample photos in [example_workflows/media/](example_workflows/media/). If a sample link in an older **Start here** note no longer opens, you can find the same photo there.
+
+Opening an example copies the ones it uses into `ComfyUI/input/`, and examples 07, 07b and 10 copy the four scans in `example_workflows/media/shoebox/` and their text files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
+
+To place the photos without opening the examples, copy them from the pack's folder in `ComfyUI/custom_nodes/`. The files at the top of `example_workflows/media/`, plus `shoebox/wallin_family_1907.jpg` for examples 06 and 09, go into `ComfyUI/input/`, and the contents of `example_workflows/media/shoebox/` go into `ComfyUI/input/photo_finish_examples/shoebox/`.
 
 </details>
 
@@ -226,7 +230,7 @@ For batches, turn on [`hold_reconstructed_faces`](docs/nodes.md#automatic-batch-
 
 ### Compare Qwen and Claude
 
-Qwen and Claude each wrote a prompt for the [Wallin scan](examples/media/shoebox/wallin_family_1907.jpg). Both Fibo 2 runs used the same crop, known facts, seed (`19071907`) and 50 sampling steps. These are Fibo's outputs **before** Color Only and the finishing nodes.
+Qwen and Claude each wrote a prompt for the [Wallin scan](example_workflows/media/shoebox/wallin_family_1907.jpg). Both Fibo 2 runs used the same crop, known facts, seed (`19071907`) and 50 sampling steps. These are Fibo's outputs **before** Color Only and the finishing nodes.
 
 | Local Qwen3.5 9B (default) | Claude (optional, paid) |
 | :---: | :---: |

@@ -1,6 +1,6 @@
 // Copies an example's sample photos into ComfyUI's input folder as the example opens, so its Load Image nodes (and
-// the shoebox workflows) find them on the first run. The pack ships the photos in examples/media/, and ComfyUI serves
-// the pack's examples folder at /api/workflow_templates/<pack folder>/. Each example lists its samples in
+// the shoebox workflows) find them on the first run. The pack ships the photos in example_workflows/media/, and ComfyUI serves
+// the pack's example_workflows folder at /api/workflow_templates/<pack folder>/. Each example lists its samples in
 // extra.photo_finish_samples, one entry per node:
 //   {"nodeId": 3, "widget": "image", "files": ["media/albuquerque_pennies_1974.jpg"]}
 //   {"nodeId": 3, "widget": "folder", "subfolder": "photo_finish_examples/shoebox", "files": ["media/shoebox/a.jpg", ...]}
@@ -128,7 +128,7 @@ async function prepareSamples(graph, samples) {
   }
   if (failed.length) {
     toast?.add({ severity: "warn", summary: "Photo Finish",
-      detail: `Couldn't copy ${describe(failed)}. The pack has the photos in examples/media/.`, life: 10000 });
+      detail: `Couldn't copy ${describe(failed)}. The pack has the photos in example_workflows/media/.`, life: 10000 });
   }
 }
 

@@ -1,10 +1,10 @@
 {
   "node_prefix": "PhotoFinish",
   "web_dir": "js",
-  "examples_dir": "examples",
+  "examples_dir": "example_workflows",
   "external_nodes": ["SetNode", "GetNode"],
   "external_prefixes": ["MiniMaxH3Pro", "FilmComp"],
-  "media": [{"from": "examples/media/albuquerque_pennies_1974.jpg", "to": ""}],
+  "media": [{"from": "example_workflows/media/albuquerque_pennies_1974.jpg", "to": ""}],
   "smoke_prompts": [
     {"file": "smoke_finish.json", "expect_text": [6, 7, 8], "timeout": 120}
   ],
