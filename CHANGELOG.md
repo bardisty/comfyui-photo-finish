@@ -2,6 +2,27 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
+## 0.8.0: Check batch progress and resume safely
+
+Batch Status shows which photos are finished, which need review and which still need work. Use Example 07b to check a batch without running the restoration models. For safer retries, open a fresh copy of Example 07. It now marks a photo finished only after Web Export succeeds.
+
+### Before you update
+
+- **Example 07** now waits for Web Export to finish before saving `_2_after`. Saved copies keep their old connections. If an older batch has finished photos with missing web files, follow the [recovery steps](https://github.com/bardisty/comfyui-photo-finish/blob/v0.8.0/docs/examples.md#07-restore-a-shoebox-of-photos).
+- **Older batches** still work. Results without a source fingerprint appear as unverified. Check that the input and output folders belong to the same album before resuming.
+- **Example workflows** and their sample photos moved from `examples/` to `example_workflows/` in the pack. Update any shortcuts to those files. Your ComfyUI input and output folders stay the same.
+
+### New
+
+- **Batch Status** reports each scan by index and flags damaged files, source mismatches and incomplete web exports. Open [Example 07b](https://github.com/bardisty/comfyui-photo-finish/blob/v0.8.0/docs/examples.md#07b-check-batch-status) in a separate tab, set `folder` and `output_folder` to match Example 07 and press **Run**. Refreshing the report leaves the review queue untouched.
+- **Output Names** records a fingerprint of the original scan with new batch results. If two albums both contain `001.png`, the loader can now tell when the saved result belongs to the other scan. In your own workflow, connect both `IMAGE` and `photo_name` directly from Load Photo From Folder to Output Names.
+
+### Fixed
+
+- **Load Photo From Folder** checks saved files on every normal run with `only` set to `not finished`, even in the same ComfyUI session. If the newest held take is unreadable and there is no finished photo, Example 07 generates a new take and keeps the damaged file.
+- **QA Gate** keeps **Approve & continue** and **New seed & run** on the displayed photo even if you click while the held take is still saving. If it cannot find the original run, it stops and asks you to check the index.
+- **Web Export** restores the previous files if replacing an export fails. If recovery is blocked, the error tells you where to find the backup. To retry an unfinished photo, fix the export settings and reset the index to that photo. Keeping the seed and restoration settings unchanged lets ComfyUI reuse the cached restoration.
+
 ## 0.7.0: Review held photos and inspect reconstructed faces
 
 QA Gate now takes you straight to the photos that need review and marks faces that Color Only replaced in full. Open a fresh copy of Example 10 to review a batch, reuse its saved crops and pick up where you left off. You can review older batches without running the restoration again.
