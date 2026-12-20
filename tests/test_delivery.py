@@ -96,7 +96,8 @@ def test_held_reason_without_color_only_and_malformed_png_records():
     im = Image.new("RGB", (8, 4))
     metadata = {}
     delivery.remember_held_details(metadata, torch.zeros((1, 4, 8, 3)), None, ["no face could be judged"])
-    field, records = next(iter(metadata.items()))
+    field = "photo_finish_held_because"
+    records = metadata[field]
     im.info[field] = json.dumps(records)
     assert delivery.held_review(im) == ("", ["no face could be judged"], None)
     for bad in ("text", [None], [""], ["x" * 513], [{"field": 1}]):
@@ -131,6 +132,7 @@ def test_saved_crop_matches_both_images_not_counters_or_file_times(tmp_path):
     (folder / "family_1_before_00006_.png").write_bytes(b"interrupted")
     crop, name = delivery.matching_crop(folder, expected)
     assert name == target.name
+    assert delivery.matching_crop(str(folder) + "/", expected)[1] == target.name
     torch.testing.assert_close(crop, torch.from_numpy(pixels).float()[None] / 255)
 
     # A changed held take invalidates its reference even if the original is still available.
@@ -182,3 +184,19 @@ def test_a_record_on_the_other_input_says_where_it_goes():
     assert record is None and note.endswith("connect it to color_only")
     record, note = delivery.parse_color_only(json.dumps({"state": "approved", "lowest": 0.91}))
     assert record is None and note.endswith("connect it to details")
+
+
+@pytest.mark.parametrize("marked_first", [True, False])
+def test_identical_takes_do_not_borrow_another_gates_metadata(marked_first):
+    import torch
+    from PIL import Image
+
+    image = torch.zeros((1, 4, 8, 3))
+    marked = (COLOR_ONLY, ["reconstructed"], image)
+    plain = (None, [], 1 - image)
+    metadata = {}
+    for record, reasons, before in ([marked, plain, marked] if marked_first else [plain, marked]):
+        delivery.remember_held_details(metadata, image, record, reasons, before)
+    png = Image.new("RGB", (8, 4))
+    png.info.update({name: json.dumps(values) for name, values in metadata.items()})
+    assert delivery.held_review(png) == ("", [], None)

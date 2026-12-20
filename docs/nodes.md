@@ -403,6 +403,10 @@ Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output
 - **Skip for now** moves this take behind the others without saving an approval. Skipping the last remaining photo pauses review. The loader stores the skip order in a small `.photo-finish-review-*.json` file in the batch output folder. Removing it resets the order and leaves approvals intact.
 - **Run** resumes from disk after a pause or restart. If the take changes while you're looking at it, the gate asks you to review the new one.
 
+If a scan or its newest held take is unreadable, the queue names the damaged file and moves on. It leaves that photo pending, even if an older take opens. When only damaged files remain, QA Gate says **Review paused**. Repair the files and press **Run** to try again.
+
+When two gates hold identical pixels in the same run, Save Image shares their PNG metadata. QA Gate leaves out conflicting details so another photo’s repair markers or crop cannot appear on this one.
+
 #### Automatic batch review
 
 Connect `original` and set `auto_approve_faces` to a minimum score. The default `0` always asks. [Example 07](examples.md#07-restore-a-shoebox-of-photos) uses `0.80`.

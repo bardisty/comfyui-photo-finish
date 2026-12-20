@@ -21,14 +21,17 @@ def batch(tmp_path):
         Image.new("RGB", (32, 32), "tan").save(file)
         return file
 
-    def load(folder="scans", sources=names):
+    def load(folder="scans", sources=names, read=None):
         ids = delivery.batch_photo_names(sources)
 
         def saved_at(i):
             pid = delivery.photo_slug(ids[i])
             return pid, root / pid, delivery.saved_results(root / pid, pid)
 
-        return review.next_review(tmp_path / folder, sources, root, saved_at)
+        if read:
+            return review.next_review(tmp_path / folder, sources, root, saved_at, read)
+        choices, total, _ = review.candidates(tmp_path / folder, sources, root, saved_at)
+        return (choices[0] if choices else None), total
 
     return save, load
 
@@ -165,3 +168,38 @@ def test_review_checks_every_pixel_and_the_text_on_the_same_take(batch):
     key = current.key(delivery.saved_image_key(image), "scan", "first")
     assert current.key(delivery.saved_image_key(edited), "scan", "first") != key
     assert current.key(delivery.saved_image_key(image), "scan", "changed") != key
+
+
+def test_queue_defers_damaged_pairs_without_falling_back_or_finishing(batch, tmp_path):
+    save, load = batch
+    scans = tmp_path / "scans"
+    scans.mkdir()
+    for pid in "abc":
+        Image.new("RGB", (32, 32)).save(scans / (pid.upper() + ".jpg"))
+        save(pid)
+    broken = save("a", counter=2)
+    broken.write_bytes(b"truncated")
+    (scans / "B.jpg").write_bytes(b"")
+
+    def read(path, with_details=False):
+        with Image.open(path) as image:
+            image.load()
+        return path
+
+    item, scan, take, message = load(read=read)
+    assert not message
+    assert (item.filename, item.position, item.total, item.remaining) == ("C.jpg", 3, 3, 1)
+    assert Path(scan).name == "C.jpg" and Path(take).name.startswith("c_2_review")
+    assert broken.name in item.warning and "B.jpg" in item.warning
+    save("c", "after")
+    assert load(read=read) == (None, None, None, "Review paused. " + item.warning)
+    save("a", counter=2)
+    assert load(read=read)[0].filename == "A.jpg"
+
+
+def test_unreadable_image_based_name_does_not_block_the_queue(tmp_path):
+    def damaged_scan(index):
+        raise OSError("bad scan")
+
+    item, _, _, message = review.next_review(tmp_path, ("!!!.jpg",), tmp_path, damaged_scan, None)
+    assert item is None and message.startswith("Review paused.") and "!!!.jpg" in message

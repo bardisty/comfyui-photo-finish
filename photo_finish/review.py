@@ -9,8 +9,20 @@ import os
 import tempfile
 from dataclasses import dataclass, field
 
+from PIL import Image
+
 
 MODE = "review queue"
+READ_ERRORS = (OSError, ValueError, SyntaxError, Image.DecompressionBombError)
+
+
+def warning(unreadable):
+    if not unreadable:
+        return ""
+    files = ", ".join(unreadable[:3])
+    if len(unreadable) > 3:
+        files += f" and {len(unreadable) - 3} more"
+    return f"Could not read {files}. Check the files and press Run to retry."
 
 
 def _id(*parts):
@@ -30,6 +42,7 @@ class Review:
     deferred: list
     reasons: list = field(default_factory=list)
     crop_key: str | None = None
+    warning: str = ""
 
     def key(self, image_key, original_key, text=None):
         # Even identical scans and results from two different files need separate decisions.
@@ -51,12 +64,8 @@ class Review:
                 os.unlink(temp.name)
 
 
-def next_review(folder, names, output_dir, saved_at):
-    """Return (next take, total ever held). Keep each photo's number stable as items finish.
-
-    saved_at uses the loader's usual naming rules. Most folders need no image
-    decoding until we know which single pair to load.
-    """
+def candidates(folder, names, output_dir, saved_at):
+    """Keep each photo's number stable as items finish. Load pairs only as needed."""
     path = os.path.normcase(os.path.abspath(folder))
     order_path = os.path.join(output_dir, f".photo-finish-review-{_id(path)[:16]}.json")
     try:
@@ -67,25 +76,56 @@ def next_review(folder, names, output_dir, saved_at):
 
     total = 0
     pending = {}
+    unreadable = []
     for i, name in enumerate(names):
-        _, directory, saved = saved_at(i)
-        if not saved["review"]:
+        try:
+            _, directory, saved = saved_at(i)  # image-based photo names can require a scan here
+            if not saved["review"]:
+                continue
+            total += 1
+            if saved["after"]:
+                continue
+            take = os.path.join(directory, saved["review"][-1])
+            token = _id(path, name, take, os.stat(take).st_mtime_ns)
+        except READ_ERRORS:
+            unreadable.append(name)
             continue
-        total += 1
-        if saved["after"]:
-            continue
-        take = os.path.join(directory, saved["review"][-1])
-        token = _id(path, name, take, os.stat(take).st_mtime_ns)
         pending[token] = (i, name, total, take)
-    if not pending:
-        return None, total
 
     # First visit the unskipped photos in name order, then the skipped ones in FIFO order.
     deferred = [k for k in order if isinstance(k, str) and k in pending] if isinstance(order, list) else []
     waiting = set(deferred)
-    token = next((k for k in pending if k not in waiting), None) or deferred[0]
-    i, name, position, take = pending[token]
-    return Review(i, name, position, total, len(pending), take, token, order_path, deferred), total
+    tokens = [k for k in pending if k not in waiting] + list(dict.fromkeys(deferred))
+    choices = []
+    for token in tokens:
+        i, name, position, take = pending[token]
+        choices.append(Review(i, name, position, total, len(pending), take, token, order_path, deferred))
+    return choices, total, unreadable
+
+
+def next_review(folder, names, output_dir, saved_at, read):
+    """An unreadable pair stays pending. Never substitute a previous take or approve it."""
+    choices, total, unreadable = candidates(folder, names, output_dir, saved_at)
+    for skipped, review in enumerate(choices):
+        try:
+            filename = review.filename
+            image = read(os.path.join(folder, filename))
+            filename = os.path.basename(review.take)
+            take = read(review.take, with_details=True)
+        except READ_ERRORS:
+            unreadable.append(filename)
+            continue
+        review.remaining -= skipped
+        review.warning = warning(unreadable)
+        return review, image, take, ""
+
+    if unreadable:
+        message = "Review paused. " + warning(unreadable)
+    elif not total:
+        message = "No held photos found. Check the batch output folder."
+    else:
+        message = "Review complete. One photo approved." if total == 1 else f"Review complete. All {total} approved."
+    return None, None, None, message
 
 
 def decision(approval, key):
