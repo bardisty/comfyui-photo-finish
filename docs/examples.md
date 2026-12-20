@@ -149,7 +149,7 @@ Keep the full 1907 Wallin family scan. [Fibo Edit Prompt](nodes.md#fibo-edit-pro
 
 ![The father's face in the flaked scan, red damage mask, Fibo 2 repair and final blend](images/family_damage.jpg)
 
-Most of the seated young woman's face had flaked away. Color Only used Fibo's entire reconstruction there and counted it as a face taken whole, in the report and in the web manifest's `color_only` record. Neither says which face it was. QA Gate flagged her similarity score of `0.34`. Click the score to inspect her face before approving.
+Most of the seated young woman's face had flaked away. Color Only used Fibo's entire reconstruction there. She's face 6 in the [QA Gate screenshots](nodes.md#inspect-reconstructed-faces). Click the dashed box or **Reconstructed** button to inspect her face. Even a green score can appear beside that label. The score measures resemblance, while the label tells you where the detail came from.
 
 **For your own portrait**, use **Known facts** to count and place the people. Describe objects, who holds them and how. A date such as “circa 1907” helps the model interpret clothing, hairstyles and objects. Include hair, eye and clothing colors only if you know them. Save names for the web caption.
 
@@ -177,6 +177,8 @@ Most of the seated young woman's face had flaked away. Color Only used Fibo's en
 ![Four scans above their results. Three passed at 0.96 or higher and the Wallin family was held for one face at 0.53.](images/shoebox.jpg)
 
 In this run, three portraits passed at `0.96` or better. One face in the Wallin family scored `0.53`. Open [example 10](#10-approve-held-photos-from-a-batch) to review the saved take without sampling again.
+
+To review every whole-face repair, turn on **hold_reconstructed_faces** in the Parameters panel. Leave **Use Color Only** and **remove_damage** on so the gate can check for reconstructions. The option is off by default.
 
 **For your own folder**, queue one run per photo. This workflow sets the loader's `only` filter to `not finished`. To resume a stopped batch or add new photos, reset `index` to `0` and queue the full count. The loader skips finished and held photos. **Change: batch output folder** sets where they're saved, for both the loader's check and [Output Names](nodes.md#output-names). See [cache settings](nodes.md#load-photo-from-folder) if a finished photo runs again.
 
@@ -263,7 +265,7 @@ Run [example 07](#07-restore-a-shoebox-of-photos) first. Look for a `_2_review` 
 </p>
 
 1. Set the queue batch count to `1`, since example 07 left it at `4`, and press **Run** once per photo. The loader skips unheld photos and reports why. Keep going until QA Gate shows a held take.
-2. Click the face scores to compare the result with the scan.
+2. Click a face score or **Reconstructed** label to compare the result with the scan. Review PNGs saved by the updated example 07 carry the repair locations. Older takes and files saved with metadata disabled still get fresh scores, but have no repair markers.
 3. Choose **Approve & continue** to save `_2_after` and the web files, or **Load image…** to use another take. Both choices save immediately. A loaded image applies to this photo only. On the next scan the gate checks that photo's held take.
 
 **For your own batch**, set **Change: batch output folder** to the folder example 07 saved to, and match [Perspective Correct](nodes.md#perspective-correct)'s `corners_mode` to example 07 so the scan lines up with its take. For takes saved before example 07 included Perspective Correct, use `manual` with full-frame corners.

@@ -79,12 +79,13 @@ def override_applies(bound, original_key):
 
 
 def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0, lowest=1.0,
-         ok_above=OK_ABOVE, check_above=CHECK_ABOVE):
+         ok_above=OK_ABOVE, check_above=CHECK_ABOVE, color_only=None, hold_reconstructed_faces=False):
     """QA Gate's decision for one image.
 
     key is the image's fingerprint and approval the one saved when it was approved; override is a loaded image's
     file name. faces, small and lowest come from faceid.compare and face_summary, with faces None when original isn't
-    connected. Returns {state, approved, lowest, head, why}: state is override, approved, auto or waiting; lowest is None
+    connected. With hold_reconstructed_faces on, auto-approval also requires an explicit zero from Color Only.
+    The returned state is override, approved, auto or waiting; lowest is None
     when no face was judged; head is the report's first line, plus why an auto-approving gate held the image; why lists
     those reasons on their own, for QA Gate's qa output.
     """
@@ -96,7 +97,10 @@ def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0
         lowest = lowest if (worst or lowest == 0.0) else None
         # a face the original doesn't have is a change too, whatever the others score
         unmatched = any(f["similarity"] is None and f["note"] in (MISSING, ADDED) for f in faces)
-    auto = bool(auto_approve_faces > 0 and lowest is not None and lowest >= auto_approve_faces
+    # The count also covers reconstructions below min_face, and older records without box locations.
+    count = (color_only or {}).get("faces_taken_whole")
+    hold = hold_reconstructed_faces and count != 0
+    auto = bool(auto_approve_faces > 0 and not hold and lowest is not None and lowest >= auto_approve_faces
                 and not unmatched and not small)   # a face too small to judge wasn't checked, so it can't pass
     state = "override" if override else "approved" if approval == key else "auto" if auto else "waiting"
     name = os.path.basename(override.replace("\\", "/"))   # a file name, whichever separator the path used
@@ -117,15 +121,20 @@ def gate(key, approval, override="", auto_approve_faces=0.0, faces=None, small=0
                 why.append(f"face {n} scored {label} (needs {limit})")
             if small:
                 why.append(f"{small} face{'s are' if small > 1 else ' is'} too small to judge, so check by eye (or lower min_face)")
-            if not why:
+            if not why and lowest is None:
                 why.append("no face could be judged")
+        if hold:
+            why.append(f"Color Only reconstructed {count} face{'s' if count != 1 else ''}"
+                       if count else "to check for reconstructed faces, connect Color Only's details and enable remove_damage")
         head.append("held for you: " + "; ".join(why))
-    return {"state": state, "approved": state != "waiting", "lowest": lowest, "head": head, "why": why}
+    return {"state": state, "approved": state != "waiting", "lowest": lowest, "head": head, "why": why,
+            "hold_reconstructed_faces": hold_reconstructed_faces}
 
 
 # the keys details() writes; Web Export keeps only these from its details input, so the manifest's qa is only ever QA Gate's
 DETAIL_KEYS = ("state", "auto_approve_faces", "ok_above", "check_above", "lowest", "faces", "faces_too_small", "min_face",
                "held_because", "override")
+OPTIONAL_DETAIL_KEYS = ("hold_reconstructed_faces",)
 
 
 def details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above, override="", size=None):
@@ -149,6 +158,9 @@ def details(d, faces, small, min_face, auto_approve_faces, ok_above, check_above
         w, h = size or (1, 1)
         out["faces"] = [{"score": score(f["similarity"]),
                          "verdict": f["note"] if f["similarity"] is None else verdict(f["similarity"], ok_above, check_above)[0],
+                         **({"reconstructed": f["reconstructed"]} if "reconstructed" in f else {}),
                          "box": [round(float(v / s), 3) for v, s in zip(f["box"], (w, h, w, h))]} for f in faces]
         out["faces_too_small"] = int(small)
+    if d["hold_reconstructed_faces"]:
+        out["hold_reconstructed_faces"] = True
     return out

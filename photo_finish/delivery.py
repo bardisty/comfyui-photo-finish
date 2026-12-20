@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import os
 import re
 import unicodedata
@@ -10,8 +11,8 @@ import numpy as np
 import torch
 from PIL import Image
 
-from .qa import DETAIL_KEYS
-from .transfer import DETAIL_KEYS as COLOR_ONLY_KEYS
+from .qa import DETAIL_KEYS, OPTIONAL_DETAIL_KEYS
+from .transfer import LEGACY_DETAIL_KEYS as COLOR_ONLY_KEYS
 
 
 def qa_key(image, text=None):
@@ -146,7 +147,7 @@ MANIFEST_SCHEMA = 1   # Web Export's <name>.json: add keys freely, but bump this
 def _load(text):
     try:
         return json.loads(text)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):  # malformed or excessively nested metadata in a review PNG
         return None
 
 
@@ -154,8 +155,33 @@ def _is_qa(value):
     return isinstance(value, dict) and value.get("state") in ("approved", "auto", "override", "held")
 
 
-def _is_color_only(value):
-    return isinstance(value, dict) and all(k in value for k in COLOR_ONLY_KEYS)
+def _color_only_record(value):
+    """Keep the original count-only records readable. Never draw or export unvalidated coordinates."""
+    if not isinstance(value, dict) or not all(k in value for k in COLOR_ONLY_KEYS):
+        return None
+    # A record can come from a review PNG. Only pass known modes and numeric fields into a web manifest.
+    if (value["color"] not in ("colorized", "none", "print tone")
+            or value["fit"] not in ("stretch", "cover crop", "center crop") or type(value["padding"]) is not bool):
+        return None
+    for k in ("damaged", "repair", "protected", "match"):
+        v = value[k]
+        if v is not None and type(v) is not int and not (type(v) is float and math.isfinite(v)):
+            return None
+    count = value["faces_taken_whole"]
+    if count is not None and (type(count) is not int or count < 0):
+        return None
+    record = {k: value[k] for k in COLOR_ONLY_KEYS}
+    boxes = value.get("reconstructed_faces")
+    if count == 0 and "reconstructed_faces" in value and boxes != []:
+        return None  # a contradictory zero must never authorize automatic approval
+    if count is None and "reconstructed_faces" in value:
+        record["reconstructed_faces"] = None
+    elif isinstance(boxes, list) and len(boxes) == count and all(
+        isinstance(b, list) and len(b) == 4 and all(type(v) in (int, float) for v in b)
+        and 0 <= b[0] < b[2] <= 1 and 0 <= b[1] < b[3] <= 1 for b in boxes
+    ):
+        record["reconstructed_faces"] = boxes
+    return record
 
 
 def parse_details(text):
@@ -166,8 +192,8 @@ def parse_details(text):
         return None, None
     value = _load(text)
     if _is_qa(value):
-        return {k: value[k] for k in DETAIL_KEYS if k in value}, None
-    if _is_color_only(value):   # the output is called details too
+        return {k: value[k] for k in (*DETAIL_KEYS, *OPTIONAL_DETAIL_KEYS) if k in value}, None
+    if _color_only_record(value):   # the output is called details too
         return None, "details left out of the manifest: that's Color Only's details output, so connect it to color_only"
     return None, (f"details left out of the manifest: {text.strip()[:40]!r} isn't QA Gate's qa output "
                   "(a bypassed QA Gate passes its text there)")
@@ -182,14 +208,48 @@ def parse_color_only(text, qa=None):
     if text is None or not text.strip():
         return None, None
     value = _load(text)
-    if _is_color_only(value):
+    record = _color_only_record(value)
+    if record:
         if (qa or {}).get("state") == "override":
             return None, ("color_only left out of the manifest: QA Gate passed on an image loaded with Load image…, "
                           "which replaces Color Only's result when the gate comes after it")
-        return {k: value[k] for k in COLOR_ONLY_KEYS}, None
+        return record, None
     if _is_qa(value):
         return None, "color_only left out of the manifest: that's QA Gate's qa output, so connect it to details"
     return None, f"color_only left out of the manifest: {text.strip()[:40]!r} isn't Color Only's details output"
+
+
+_HELD_DETAILS = "photo_finish_color_only"
+
+
+def _png_key(rgb):
+    # Save Image shares extra_pnginfo with other saves in a run. Only use a record for the exact saved RGB pixels.
+    digest = hashlib.sha256(str(rgb.shape).encode("ascii"))
+    digest.update(np.ascontiguousarray(rgb))
+    return digest.hexdigest()
+
+
+def remember_held_details(metadata, image, record):
+    """Carry Color Only's record from a held take to the batch review workflow via Save Image's PNG metadata."""
+    if not isinstance(metadata, dict) or not record:
+        return
+    records = metadata.setdefault(_HELD_DETAILS, {})
+    if isinstance(records, dict):
+        # Match Save Image's conversion to 8-bit pixels, including truncation.
+        rgb = np.clip(255. * image[0, ..., :3].cpu().numpy(), 0, 255).astype(np.uint8)
+        records[_png_key(rgb)] = record
+
+
+def held_details(im):
+    """A missing, edited or older review PNG can still be reviewed without reconstruction markers."""
+    text = im.info.get(_HELD_DETAILS)
+    if not isinstance(text, str):
+        return ""
+    records = _load(text)
+    if not isinstance(records, dict):
+        return ""
+    record = _color_only_record(records.get(_png_key(np.asarray(im.convert("RGB")))))
+    return json.dumps(record) if record else ""
 
 
 def write_manifest(path, data):

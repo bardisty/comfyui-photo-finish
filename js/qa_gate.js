@@ -20,6 +20,20 @@ const viewUrl = (f) => f && api.apiURL(`/view?filename=${encodeURIComponent(f.fi
 const FACE_TAGS = { "face not found in the result": "missing", "face in the result that isn't in the original": "added" };
 // Use the same precision as the report. Older panel data has only the raw score.
 const faceScore = (f) => f.label ?? String(f.s);
+const RECONSTRUCTED = "#d8b4fe";
+
+// The canvas is letterboxed with object-fit: contain. Use the visible photo for both clicks and the slider.
+function photoPoint(canvas, e) {
+  const r = canvas.getBoundingClientRect();
+  const scale = Math.min(r.width / canvas.width, r.height / canvas.height);
+  return [(e.clientX - r.left - r.width / 2) / (canvas.width * scale) + 0.5,
+          (e.clientY - r.top - r.height / 2) / (canvas.height * scale) + 0.5];
+}
+
+function reconstructedAt(faces, [x, y]) {
+  return faces.findIndex(({ reconstructed, box: [a, b, c, d] }) => reconstructed && x >= a && x <= c && y >= b && y <= d);
+}
+
 // the gate sends its thresholds (ok_above, check_above); panel data from before they were sent uses the defaults
 const faceColor = (s, t) => (s == null ? "#ddd" : s >= (t?.ok_above ?? 0.8) ? "#3cc85a"
   : s >= (t?.check_above ?? 0.65) ? "#f0c828" : "#eb3c32");
@@ -220,6 +234,11 @@ function idleAutoText(node) {
   if (!w || t <= 0 || linked("auto_approve_faces")) return null;
   if (!linked("original")) return "auto_approve_faces needs original connected to score faces, so every image stops here for your check.";
   const limit = Number(t.toFixed(2)) === t ? t.toFixed(2) : String(t);
+  const hold = node.widgets?.find((x) => x.name === "hold_reconstructed_faces")?.value;
+  if (hold && !linked("hold_reconstructed_faces")) {
+    if (!linked("color_only")) return "Connect Color Only’s details to color_only to check for reconstructed faces before auto-approval.";
+    return `Auto-approval needs every face to score ${limit} or more and Color Only to report no reconstructed faces.`;
+  }
   return `Run the workflow. An image passes on its own when every face scores ${limit} or more; others are held here for your check.`;
 }
 
@@ -346,9 +365,13 @@ function createPanel(node, inputName) {
   noVideo.textContent = "no video yet";
   if (isVideo) { canvas.style.display = "none"; player.style.display = "none"; viewer.append(player, noVideo); }
   const faces = document.createElement("div");
-  faces.style.lineHeight = "1.4";
+  Object.assign(faces.style, { lineHeight: "1.4", fontVariantNumeric: "tabular-nums", flexShrink: "0",
+                               maxHeight: "78px", overflowY: "auto" });
+  faces.addEventListener("wheel", (e) => { if (faces.scrollHeight > faces.clientHeight) e.stopPropagation(); }, { passive: true });
   const summary = document.createElement("div");
-  Object.assign(summary.style, { lineHeight: "1.4", fontSize: "11px", color: "#bbb" });
+  Object.assign(summary.style, { lineHeight: "1.4", fontSize: "11px", color: "#bbb", flexShrink: "0",
+                                 maxHeight: "min(92px, 18%)", overflowY: "auto" });
+  summary.addEventListener("wheel", (e) => { if (summary.scrollHeight > summary.clientHeight) e.stopPropagation(); }, { passive: true });
   const text = document.createElement("textarea");
   text.readOnly = true;
   text.title = "The text being checked, e.g. a prompt or a report. It passes through once approved.";
@@ -493,6 +516,15 @@ function createPanel(node, inputName) {
     if (box) return;
     for (const [i, f] of (info?.faces ?? []).entries()) {
       const [a, b, c, d] = f.box;
+      if (f.reconstructed) {
+        // A separate dashed outline keeps the score color independent of where the detail came from.
+        ctx.save();
+        ctx.strokeStyle = RECONSTRUCTED;
+        ctx.lineWidth = 2 * dpr;
+        ctx.setLineDash([5 * dpr, 3 * dpr]);
+        ctx.strokeRect(a * w - 3 * dpr, b * h - 3 * dpr, (c - a) * w + 6 * dpr, (d - b) * h + 6 * dpr);
+        ctx.restore();
+      }
       ctx.strokeStyle = faceColor(f.s, info);
       ctx.lineWidth = 2 * dpr;
       ctx.strokeRect(a * w, b * h, (c - a) * w, (d - b) * h);
@@ -500,8 +532,9 @@ function createPanel(node, inputName) {
       ctx.textAlign = "left";
       ctx.textBaseline = "bottom";
       // a small face gets just its number, so labels don't run into each other (the Faces line has the scores)
-      const full = `${i + 1}: ${faceScore(f)}`;
-      const label = f.s != null && ctx.measureText(full).width <= (c - a) * w ? full : String(i + 1);
+      const number = f.reconstructed ? `${i + 1} R` : String(i + 1);
+      const full = `${number}: ${faceScore(f)}`;
+      const label = f.s != null && ctx.measureText(full).width <= (c - a) * w ? full : number;
       const ly = Math.max(b * h - 2 * dpr, 14 * dpr); // inside the photo, even for a face at the top edge
       ctx.lineWidth = 3 * dpr;                        // a dark outline, so the label reads on any photo
       ctx.strokeStyle = "rgba(0,0,0,0.85)";
@@ -561,32 +594,46 @@ function createPanel(node, inputName) {
     if (banner.textContent !== msg) banner.textContent = msg;
   }
 
+  function inspectFace(index) {
+    focusFace = index;
+    split = 0.5;
+    render();
+    canvas.focus({ preventScroll: true });
+  }
+
   function render() {
     paintBanner();
     if (state !== "waiting") { dismissToast(); unannounced = false; }
     const fs = info?.faces ?? [];
+    // Leave room for wrapped face buttons even at the widget's minimum height.
+    if (!isVideo) viewer.style.minHeight = fs.length ? "min(180px, 32%)" : "180px";
     faces.innerHTML = "";
     if (fs.length) {
-      const addView = (label, index, color) => {
+      const addView = (label, index, color, reconstructed = false) => {
         const active = focusFace === index;
         const s = button(label, false);
-        Object.assign(s.style, { color, padding: "2px 5px", marginRight: "4px",
-          borderColor: active ? "#eee" : "#555", verticalAlign: "middle" });
+        Object.assign(s.style, { color, padding: "3px 6px", margin: "1px 4px 1px 0", minHeight: "24px",
+          borderColor: active ? "#eee" : reconstructed ? RECONSTRUCTED : "#555", verticalAlign: "middle" });
         s.title = index == null ? "Show the whole photo" : `Compare face ${index + 1} up close`;
+        if (reconstructed) {
+          const tag = document.createElement("span");
+          tag.textContent = " Reconstructed";
+          tag.style.color = RECONSTRUCTED;
+          s.append(tag);
+          s.title = `Inspect face ${index + 1}. Color Only used the restoration for this face.`;
+        }
         s.setAttribute("aria-pressed", String(active));
         s.addEventListener("click", (e) => {
           e.stopPropagation();
-          focusFace = index;
-          split = 0.5;
-          render();
-          canvas.focus({ preventScroll: true }); // arrow keys now move the split
+          inspectFace(index);
         });
         faces.append(s);
+        if (active && focusFace != null) faces.scrollTop = s.offsetTop - faces.firstElementChild.offsetTop;
       };
       addView("Full photo", null, "#eee");
       fs.forEach((f, i) => {
         const score = f.s != null ? faceScore(f) : FACE_TAGS[f.note] ?? f.note;
-        addView(`${i + 1}: ${score}`, i, faceColor(f.s, info));
+        addView(`${i + 1}: ${score}`, i, faceColor(f.s, info), f.reconstructed);
       });
     }
     // the report minus its first line (the banner says it) and the per-face lines (listed above)
@@ -595,6 +642,7 @@ function createPanel(node, inputName) {
       const d = document.createElement("div");
       d.textContent = line;
       if (/held|not found|doesn't have|likely changed|check the|could be judged|same shape|set aside/.test(line)) d.style.color = "#f0c828";
+      if (line.startsWith("Color Only reconstructed")) d.style.color = RECONSTRUCTED;
       summary.append(d);
     }
     text.style.display = info?.text ? "block" : "none";
@@ -733,27 +781,34 @@ function createPanel(node, inputName) {
     app.graph.setDirtyCanvas(true, true);
   });
 
-  let dragging = false;
+  let press = null;
   const setSplit = (e) => {
-    const r = canvas.getBoundingClientRect();
-    const res = imgs.result;
-    if (!res) return;
-    const w = Math.min(r.width, r.height * canvas.width / canvas.height);
-    split = Math.min(1, Math.max(0, (e.clientX - r.left - (r.width - w) / 2) / w));
+    if (!imgs.result || !imgs.original) return;
+    split = Math.min(1, Math.max(0, photoPoint(canvas, e)[0]));
     draw();
   };
   canvas.addEventListener("pointerdown", (e) => {
-    if (!imgs.original) return;
+    if (!imgs.result || !e.isPrimary || e.button !== 0) return;
+    const index = focusFace == null ? reconstructedAt(info?.faces ?? [], photoPoint(canvas, e)) : -1;
+    if (!imgs.original && index < 0) return;
     e.stopPropagation();
-    dragging = true;
+    press = { index, x: e.clientX, y: e.clientY, id: e.pointerId };
     canvas.setPointerCapture(e.pointerId);
+    if (index < 0) setSplit(e);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (press?.id !== e.pointerId) return;
+    if (press.index >= 0 && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
+    press.index = -1;
     setSplit(e);
   });
-  canvas.addEventListener("pointermove", (e) => { if (dragging) setSplit(e); });
-  const end = () => { dragging = false; };
-  canvas.addEventListener("pointerup", end);
-  canvas.addEventListener("pointercancel", end);
-  canvas.addEventListener("mousedown", (e) => { if (imgs.original) e.stopPropagation(); });
+  canvas.addEventListener("pointerup", (e) => {
+    if (press?.id !== e.pointerId) return;
+    if (press.index >= 0) inspectFace(press.index);
+    press = null;
+  });
+  canvas.addEventListener("lostpointercapture", () => { press = null; });
+  canvas.addEventListener("mousedown", (e) => { if (imgs.original || press) e.stopPropagation(); });
   const openFull = () => {
     const u = viewUrl(info?.result);
     if (u) window.open(u, "_blank");
@@ -772,7 +827,7 @@ function createPanel(node, inputName) {
   function apply(q) {
     const media = (x) => (x?.video ?? x?.result)?.filename;
     const changed = !info || media(info) !== media(q);
-    if (changed) focusFace = null;
+    if (changed) { focusFace = null; press = null; faces.scrollTop = 0; }
     info = q;
     state = q.state;
     note.textContent = "";

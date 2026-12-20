@@ -406,7 +406,7 @@ class ColorOnly(io.ComfyNode):
             # details after damage: saved links use output slots 0 to 2
             outputs=[io.Image.Output(), io.String.Output(display_name="report"),
                      io.Mask.Output(display_name="damage", tooltip="Where the result took the colorized image's detail: found damage and repair_mask, minus protect_mask (empty when remove_damage is off and repair_mask isn't connected)."),
-                     io.String.Output(display_name="details", tooltip="What the result took from where, as JSON for Web Export's color_only input: how much of the photo came from the colorized image's detail, how many faces were taken whole (null when remove_damage is off), how much repair_mask and protect_mask covered, the color mode, whether padded margins were filled, and how well the colorized image lined up.")],
+                     io.String.Output(display_name="details", tooltip="Connect to color_only on QA Gate to mark reconstructed faces and on Web Export to keep the repair details. Includes face locations when remove_damage is on, damage and mask coverage, color mode, padding and alignment.")],
             hidden=[io.Hidden.unique_id],
             has_intermediate_output=True,   # a cached run re-sends the report, so the node's box isn't left empty
         )
