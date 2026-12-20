@@ -340,14 +340,18 @@ The loader leaves old results in the shared folder and ignores them while the na
 
 **Matching the source scan.** With both the loader's first `IMAGE` output and `photo_name` connected directly to [Output Names](#output-names), the node records a fingerprint in `.photo-finish-source.sha256` in each new photo folder. Keep this file with the results. It records the oriented pixels before cropping, including 16-bit scan detail. A copy of the same scan still matches in another folder.
 
-If a different scan uses that name, `not finished` and `held for review` stop that photo and report the mismatch. The review queue skips it and continues with other photos. Output Names also checks before returning save paths for a retake. Check the folder settings or choose a new output folder. Older results without a fingerprint still use filename matching and appear as unverified. A verified crop matches the saved take and by itself cannot identify the source scan.
+If a different scan uses that name, `not finished` and `held for review` stop that photo and report the mismatch. The review queue checks the source only for photos awaiting review and skips mismatches. Use [Batch Status](#batch-status) to check the whole folder, including finished photos. Output Names also checks before returning save paths for a retake. Check the folder settings or choose a new output folder. Older results without a fingerprint still use filename matching and appear as unverified. A verified crop matches the saved take and by itself cannot identify the source scan.
 
 <details>
 <summary>Resuming a batch and replaying a photo</summary>
 
 In `not finished` mode, **Run** checks the saved files each time, even if ComfyUI still has that photo cached. A readable `_2_after` marks the photo finished. Otherwise, only the newest `_2_review` counts. If that file is damaged, [Example 07](examples.md#07-restore-a-shoebox-of-photos) generates a new take and keeps the damaged file.
 
+If Web Export fails before the photo is saved, fix the export settings and reset `index` to the same photo. Keep the seed and restoration settings unchanged. ComfyUI can reuse the cached restoration while the photo is still unfinished. This works with a typed `output_folder` or a shared String node as in Example 07. A new finished or held result still causes a skip.
+
 **Approve & continue** and **New seed & run** replay the photo shown in QA Gate while ComfyUI still has the run cached. If the cache has cleared, use [Example 10](examples.md#10-approve-held-photos-from-a-batch) to approve a saved take or set `only` to `every photo` to retake it.
+
+**API clients** can omit `batch_run` on the loader for normal runs and retries. To approve a take from the cache, send a unique `batch_run` string such as a UUID with the original `not finished` prompt and reuse it only for that take's replay. Reusing the key can bypass the saved-file check. The editor reserves keys beginning with `resume-`.
 
 The review queue checks the saved files on each run, including when you click **Approve & continue**. The indexed `held for review` mode also checks on every run, whether the output folder is typed in or connected. Steps between the loader and the gate, such as Perspective Correct, may run again.
 

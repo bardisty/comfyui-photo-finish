@@ -158,10 +158,13 @@ def result_files(photo_dir, pid):
             if (m := _SAVED.fullmatch(n[len(pid):]))]
 
 
-def saved_results(photo_dir, pid, damaged=None):
+def saved_results(photo_dir, pid, damaged=None, *, review_only=False):
     """{"after": [...], "review": [...]}: the photo's saved file names in photo_dir, oldest first by save counter."""
     found = {"after": [], "review": []}
-    for kind, counter, n in result_files(photo_dir, pid):
+    files = result_files(photo_dir, pid)
+    if review_only and not any(kind == "review" for kind, _, _ in files):
+        return found  # no candidate, so even the finished PNG can stay on disk
+    for kind, counter, n in files:
         path = os.path.join(photo_dir, n)
         try:
             info = os.stat(path, follow_symlinks=False)
