@@ -197,16 +197,16 @@ api.queuePrompt = function (number, data) {
 // frontend sends the workflow with each prompt, and the server keeps it with the run, in the queue while it runs and
 // in the history once it's done. null when neither has it or it carries no workflow, as a prompt sent through the API
 // may not.
-async function runWorkflowId(promptId) {
+async function runEntry(promptId) {
   if (!promptId) return null;
   try {
     const q = await (await api.fetchApi("/queue")).json();
-    let extra = [...(q?.queue_running ?? []), ...(q?.queue_pending ?? [])].find((r) => r?.[1] === promptId)?.[3];
-    if (!extra) {
-      const h = await (await api.fetchApi(`/history/${encodeURIComponent(promptId)}`)).json();
-      extra = h?.[promptId]?.prompt?.[3];
-    }
-    return extra?.extra_pnginfo?.workflow?.id ?? null;
+    const entry = [...(q?.queue_running ?? []), ...(q?.queue_pending ?? [])].find((r) => r?.[1] === promptId);
+    if (entry) return entry;
+  } catch { /* the run may already be in history */ }
+  try {
+    const h = await (await api.fetchApi(`/history/${encodeURIComponent(promptId)}`)).json();
+    return h?.[promptId]?.prompt ?? null;
   } catch {
     return null;
   }
@@ -230,7 +230,7 @@ async function ownRunsQueued(node, stopped) {
 // A run nothing can place is left alone, not given to the workflow open now, which can be another one whose gate has
 // the same id.
 async function ownsRun(node, promptId) {
-  const from = queuedFrom.get(promptId) ?? await runWorkflowId(promptId);
+  const from = queuedFrom.get(promptId) ?? (await runEntry(promptId))?.[3]?.extra_pnginfo?.workflow?.id;
   return from != null && from === rootOf(node.graph)?.id;
 }
 
@@ -318,8 +318,9 @@ async function queueReplay(node, promptId, shown, except = new Set()) {
   let prompt = null;
   try {
     if (promptId) {
-      const r = await api.fetchApi(`/history/${encodeURIComponent(promptId)}`);
-      prompt = r.ok ? (await r.json())?.[promptId]?.prompt?.[2] : null;
+      // The gate can be clicked while Save Image is still writing the held take.
+      // Read the running prompt first, then history if it finished in between.
+      prompt = (await runEntry(promptId))?.[2] ?? null;
     } else if (shownFile(shown)) {
       // after a reload the panel no longer knows its run: find the one whose result it shows. Not just the latest run
       // through a gate with this id, which can be another workflow's
@@ -331,6 +332,7 @@ async function queueReplay(node, promptId, shown, except = new Set()) {
     console.warn("[PhotoFinish] QA Gate couldn't read the reviewed run's values:", err);
   }
   if (!inOpenWorkflow(node)) return "switched";
+  if (!prompt && (promptId || originalMoves(node))) return "missing";
   for (const n of prompt ? app.graph._nodes : []) {
     const inputs = prompt[String(n.id)]?.inputs;
     for (const w of inputs ? n.widgets ?? [] : []) {
@@ -740,7 +742,7 @@ function createPanel(node, inputName) {
     for (const line of (info?.report ?? []).slice(1).filter((l) => !/^face \d+:/.test(l))) {
       const d = document.createElement("div");
       d.textContent = line;
-      if (/held|not found|doesn't have|likely changed|check the|could be judged|same shape|set aside|couldn't read|could not read/i.test(line)) {
+      if (/held|not found|doesn't have|likely changed|check the|no source fingerprint|could be judged|same shape|set aside|couldn't read|could not read/i.test(line)) {
         d.style.color = "#f0c828";
       }
       if (line.startsWith("Color Only reconstructed")) d.style.color = RECONSTRUCTED;
@@ -772,7 +774,9 @@ function createPanel(node, inputName) {
     app.graph?.setDirtyCanvas?.(true, true);
     note.textContent = text;
   }
-  const notQueued = (was, why, again) => putBack(was, `Nothing was queued: ${why === "switched"
+  const notQueued = (was, why, again) => putBack(was, why === "missing"
+    ? "Nothing was queued. The original run is unavailable. Check the photo index before running again."
+    : `Nothing was queued: ${why === "switched"
     ? "another workflow was open by then" : "ComfyUI didn't take the run, as its message says"}. ${again}`);
 
   // The gate runs before Save Image and Web Export. Only a successful end to

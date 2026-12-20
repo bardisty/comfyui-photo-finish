@@ -128,12 +128,9 @@ _SAVED = re.compile(r"_2_(after|review)(?:_(\d+))?_?\.(?:png|jpe?g|webp|avif|tif
 @lru_cache(maxsize=4096)
 def _readable_result(path, size, modified_ns, changed_ns, inode):
     """Cache only a verdict. A queue checks the same finished photos on every decision."""
-    try:
-        with Image.open(path) as image:
-            image.load()  # opening just the header also succeeds on truncated files
-        return True
-    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
-        return False
+    with Image.open(path) as image:
+        image.load()  # opening just the header also succeeds on truncated files
+    return True
 
 
 def readable_result(path, info=None):
@@ -143,8 +140,12 @@ def readable_result(path, info=None):
             info = os.stat(path, follow_symlinks=False)
         except FileNotFoundError:
             return False
-    return stat.S_ISREG(info.st_mode) and _readable_result(
-        path, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
+    # A temporary lock can clear without changing the file's stamp. Cache successes only.
+    try:
+        return stat.S_ISREG(info.st_mode) and _readable_result(
+            path, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
+        return False
 
 
 def result_files(photo_dir, pid):

@@ -98,3 +98,34 @@ def test_queue_skips_mismatches_without_counting_them_as_approved(tmp_path):
     assert item.filename == "b.png" and "a.png (source mismatch)" in item.warning
     scan(root / "b" / "b_2_after_00001_.png", "white")
     assert next_item()[-1].startswith("Review paused. Skipped a.png (source mismatch)")
+
+
+def test_output_cache_rechecks_removed_and_replaced_markers(tmp_path):
+    guard = batch.OutputGuard()
+    dest = tmp_path / "out" / "a"
+    original = batch.read_scan(scan(tmp_path / "a.png", "red"))
+    token = guard.fingerprint()
+    assert batch.reserve_source(dest, "a", original, guard)
+    assert guard.fingerprint() == token  # ordinary gate replays need no duplicate saves
+    marker = dest / batch.SOURCE
+    marker.unlink()
+    fresh = guard.fingerprint()
+    assert fresh != token
+    assert batch.reserve_source(dest, "a", original, guard)
+    marker.write_text("b" * 64)
+    assert guard.fingerprint() != fresh
+    with pytest.raises(batch.SourceConflict, match="source mismatch"):
+        batch.reserve_source(dest, "a", original, guard)
+
+
+def test_output_cache_never_reuses_a_key_after_forgetting_a_directory(tmp_path):
+    guard = batch.OutputGuard()
+    first = guard.fingerprint()
+    for i in range(20):
+        dest = tmp_path / str(i)
+        scan(dest / f"{i}_2_after.png", "red")
+        guard.remember(dest, None)
+    assert guard.fingerprint() != first
+    token = guard.fingerprint()
+    (dest / batch.SOURCE).write_text("a" * 64)
+    assert guard.fingerprint() != token

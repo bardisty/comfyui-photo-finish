@@ -114,6 +114,8 @@ def check_review(run, page, mode):
     wait("Reviewing 1 of 3 — b.png")
     crop_warning = "No verified crop. Check the alignment before approving."
     wait(crop_warning)
+    source_warning = "No source fingerprint. Check that the input and output folders belong to the same batch."
+    assert page.get_by_text(source_warning, exact=True).first.evaluate("e => e.style.color") == "rgb(240, 200, 40)"
     assert page.get_by_text(crop_warning, exact=True).first.evaluate("e => e.style.color") == "rgb(240, 200, 40)"
     wait("Held because Color Only reconstructed 1 face.")
     marker = button("1: unscored Reconstructed")

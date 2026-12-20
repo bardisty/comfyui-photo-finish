@@ -3,6 +3,8 @@ import json
 import os
 import re
 import stat
+import threading
+import uuid
 from functools import lru_cache
 
 import numpy as np
@@ -82,13 +84,58 @@ def check_source(recorded, current):
         raise SourceConflict("source mismatch")
 
 
-def reserve_source(directory, pid, image):
+class OutputGuard:
+    """Invalidate cached save paths when their on-disk source record changes.
+
+    ComfyUI fingerprints a node before resolving linked names and folders. Remember
+    the destinations validated by execute for this node ID, including those an LRU
+    cache could replay. Retire the whole key when dropping any destination.
+    """
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.reset()
+
+    def reset(self):
+        self.token = uuid.uuid4().hex
+        self.sources = {}
+
+    def remember(self, directory, key):
+        with self.lock:
+            if directory not in self.sources and len(self.sources) >= 8:
+                self.reset()
+            self.sources[directory] = key
+
+    def fingerprint(self):
+        with self.lock:
+            try:
+                for directory, expected in self.sources.items():
+                    if recorded_key(directory) != expected or (
+                        expected is None and not delivery.result_files(directory, os.path.basename(directory))
+                    ):
+                        self.reset()
+                        break
+            except (OSError, SourceConflict):
+                self.reset()  # execute must retry the check and report any error
+            return self.token
+
+
+@lru_cache(maxsize=128)
+def output_guard(node_id):
+    return OutputGuard()
+
+
+def reserve_source(directory, pid, image, guard=None):
     """Claim a new results folder once. Never assign today's scan to an unmarked older result."""
     recorded = recorded_key(directory)
     if recorded is not None:
         check_source(recorded, source_key(image))
+        if guard:
+            guard.remember(directory, recorded)
         return True
     if delivery.result_files(directory, pid):
+        if guard:
+            guard.remember(directory, None)
         return False
     key = source_key(image)
     os.makedirs(directory, exist_ok=True)
@@ -97,6 +144,8 @@ def reserve_source(directory, pid, image):
             f.write(key + "\n")
     except FileExistsError:  # another batch may have claimed this name first
         check_source(recorded_key(directory), key)
+    if guard:
+        guard.remember(directory, key)
     return True
 
 

@@ -349,7 +349,7 @@ In `not finished` mode, **Run** checks the saved files each time, even if ComfyU
 
 **Approve & continue** and **New seed & run** replay the photo shown in QA Gate while ComfyUI still has the run cached. If the cache has cleared, use [Example 10](examples.md#10-approve-held-photos-from-a-batch) to approve a saved take or set `only` to `every photo` to retake it.
 
-The review queue checks the saved files on each run, including when you click **Approve & continue**. The indexed `held for review` mode does the same when another node supplies `output_folder`. Steps between the loader and the gate, such as Perspective Correct, may run again.
+The review queue checks the saved files on each run, including when you click **Approve & continue**. The indexed `held for review` mode also checks on every run, whether the output folder is typed in or connected. Steps between the loader and the gate, such as Perspective Correct, may run again.
 
 </details>
 
