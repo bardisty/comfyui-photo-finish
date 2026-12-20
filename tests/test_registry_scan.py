@@ -19,7 +19,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-FLAGGED = {
+PATTERNS = {
     "$http1": r"requests\.(get|post|put|delete|patch|head|request|Session)\(",
     "$http2": r"urllib\.request\.(urlopen|Request|urlretrieve)",
     "$http5": r"aiohttp\.ClientSession",
@@ -37,11 +37,12 @@ FLAGGED = {
     "$compile_exec_direct": r"compile\(.*?[\"'](exec|eval|single)[\"']",
     "$import_func_direct": r"__import__\(",
     "$getframe": r"sys\._getframe\(",
-    "$import1": r"cryptography|CRYPTOGRAPHY",
+    "$import1": r"cryptography",
     "$pathlib3": r"Path\([^)]*\)\.read_bytes\(\)",
     "$blacklisted_url": r"://drive\.google\.com",
     "$media_subprocess_list_direct": r"\[\s*[\"'](ffmpeg|ffprobe|yt-dlp|youtube-dl|curl|wget|aria2c)[\"']",
 }
+FLAGGED = {ident: re.compile(pattern, re.IGNORECASE) for ident, pattern in PATTERNS.items()}
 BINARY = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".mp4", ".webm", ".woff", ".woff2", ".ttf", ".zip"}
 
 
@@ -65,6 +66,12 @@ def test_comfyignore_uses_only_patterns_this_test_understands():
     assert all(re.fullmatch(r"[\w.\-/]+", pattern) for pattern in comfyignore())
 
 
+@pytest.mark.parametrize("line", ["reviewRequests.get(from)", "reviewRequests.delete(from)"])
+def test_http_rule_matches_inside_mixed_case_identifiers(line):
+    # The registry flagged both JavaScript Map calls in 0.7.0 as Python HTTP calls.
+    assert FLAGGED["$http1"].search(line)
+
+
 @pytest.mark.skipif(not shutil.which("git") or not (ROOT / ".git").exists(), reason="needs a git checkout")
 def test_the_published_files_have_nothing_the_registry_scan_flags():
     files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split("\n")
@@ -79,6 +86,6 @@ def test_the_published_files_have_nothing_the_registry_scan_flags():
         text = (ROOT / name).read_text(encoding="utf-8", errors="replace")
         for n, line in enumerate(text.splitlines(), 1):
             for ident, regex in FLAGGED.items():
-                if re.search(regex, line):
+                if regex.search(line):
                     found.append(f"{name}:{n} {ident}: {line.strip()[:100]}")
     assert not found, "the Comfy Registry's scan would flag the release for:\n" + "\n".join(found)
