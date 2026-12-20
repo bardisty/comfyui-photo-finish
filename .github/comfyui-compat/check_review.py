@@ -76,7 +76,10 @@ def check_review(run, page, mode):
             key = "folder" if node["type"] == "PhotoFinishLoadPhotoFromFolder" else "value"
             node["widgets_values"][0] = node["widgets_values_named"][key] = batch
 
+    previous_prompt = None
+
     def open_queue():
+        nonlocal previous_prompt
         page.evaluate("""async data => {
           const a = window.app;
           await a.loadGraphData(data, true, true, "review-queue");
@@ -89,6 +92,7 @@ def check_review(run, page, mode):
         page.keyboard.press("Escape")
         entry = run.queue_current(page, mode, "review queue", 120)
         assert entry
+        previous_prompt = entry["prompt"][1]
         return entry["outputs"]
 
     def check_original(outputs, color, fallback):
@@ -105,7 +109,9 @@ def check_review(run, page, mode):
 
     check_original(open_queue(), "gray", fallback=True)
     wait("Reviewing 1 of 3 — b.png")
-    wait("No verified crop. Check the alignment before approving.")
+    crop_warning = "No verified crop. Check the alignment before approving."
+    wait(crop_warning)
+    assert page.get_by_text(crop_warning, exact=True).first.evaluate("e => e.style.color") == "rgb(240, 200, 40)"
     wait("Held because Color Only reconstructed 1 face.")
     marker = button("1: unscored Reconstructed")
     marker.click()
@@ -127,6 +133,46 @@ def check_review(run, page, mode):
     assert 68 <= int(slider.get_attribute("aria-valuenow")) <= 72 and marker.get_attribute("aria-pressed") == "false"
     page.mouse.click(x, y)
     assert marker.get_attribute("aria-pressed") == "true"
+    # Hold a real upload until another tab is active. Returning to this tab
+    # must explain that the file was not submitted as a replacement.
+    uploads = []
+    gate_panel = page.evaluate_handle("""() => window.app.graph.getNodeById(4).widgets
+        .find(w => w.name === 'approval').element""")
+    page.route("**/api/upload/image", lambda route: uploads.append(route), times=1)
+    with page.expect_file_chooser() as picker:
+        button("Load image…").click()
+    with page.expect_request("**/api/upload/image"):
+        picker.value.set_files({"name": batch + "_unused.png", "mimeType": "image/png", "buffer": png("blue")})
+    page.get_by_role("tab", name="retry-save").last.click()
+    page.wait_for_function("() => window.app.graph.getNodeById(4)?.type === 'SaveImage'")
+    with page.expect_response("**/api/upload/image"):
+        uploads[0].continue_()
+    page.wait_for_function("panel => panel.textContent.includes('Nothing was queued')", arg=gate_panel)
+    page.get_by_role("tab", name="review-queue").last.click()
+    wait("Another workflow was open when the upload finished. Nothing was queued. Load the image again.")
+    wait("Reviewing 1 of 3 — b.png")
+
+    # The review link stays in place in indexed mode. The picker must still work.
+    def loader_mode(value):
+        page.evaluate("""value => {
+          const widgets = window.app.graph.getNodeById(2).widgets;
+          widgets.find(w => w.name === "only").value = value;
+          widgets.find(w => w.name === "index").value = 1;
+        }""", value)
+
+    loader_mode("not finished")
+    button("Approve & continue").click()
+    wait("No review result. Check the loader mode and press Run to refresh the queue.")
+    assert button("Approve & continue").is_enabled()
+    loader_mode("held for review")
+    indexed = run.queue_current(page, mode, "indexed held photo", 120)
+    assert indexed and "review" not in indexed["outputs"]["4"]["qa"][0]
+    with page.expect_file_chooser(timeout=5000) as picker:
+        button("Load image…").click()
+    picker.value.set_files([])
+    open_queue()
+    wait("Reviewing 1 of 3 — b.png")
+
     # A matching crop arrived after inspection. The changed comparison needs a new decision.
     upload(batch + "/b", "b_1_before_00002_.png", png("white"), "output")
     button("Approve & continue").click()
@@ -167,14 +213,18 @@ def check_review(run, page, mode):
         json={"prompt_id": interrupted, "number": 1, "node_errors": {}}), times=1)
     with page.expect_response("**/api/prompt"):
         button("Approve & continue").click()
-    page.evaluate("""id => {
+    page.evaluate("""async ([id, previous]) => {
         const api = window.comfyAPI.api.api;
         const gate = window.app.nodeOutputs["4"].qa[0];
+        // An earlier run of the same workflow must not cancel the pending decision.
+        api.dispatchEvent(new CustomEvent("executed", {detail: {prompt_id: previous, node: "4",
+          output: {qa: [gate]}}}));
+        await new Promise(requestAnimationFrame);
         api.dispatchEvent(new CustomEvent("executed", {detail: {prompt_id: id, node: "4",
           output: {qa: [{...gate, state: "approved"}]}}}));
         api.dispatchEvent(new CustomEvent("execution_interrupted",
           {detail: {prompt_id: id, node_id: "5", node_type: "SaveImage", executed: ["4"]}}));
-    }""", interrupted)
+    }""", [interrupted, previous_prompt])
     wait("Review stopped. Check the outputs and press Run to refresh the queue.")
     wait("Reviewing 2 of 3 — d.png")
     button("Approve & continue").click()
@@ -188,6 +238,14 @@ def check_review(run, page, mode):
     wait("Skipped for now. Press Run to resume review.")
     check_original(open_queue(), "gray", fallback=True)
     wait("Reviewing 1 of 3 — b.png")
+    # A legacy Reroute must still deliver the loader's completion message.
+    page.evaluate("""() => {
+        const graph = window.app.graph, reroute = window.LiteGraph.createNode("Reroute");
+        graph.add(reroute);
+        graph.getNodeById(2).connect(6, reroute, 0);
+        const gate = graph.getNodeById(4);
+        reroute.connect(0, gate, gate.inputs.findIndex(i => i.name === "review"));
+    }""")
     button("Approve & continue").click()
     wait("Review complete. All 3 approved.")
     for name, color, original in (("d", "tan", "white"), ("e", "blue", "black"), ("b", "tan", "gray")):

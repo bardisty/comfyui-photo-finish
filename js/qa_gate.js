@@ -350,9 +350,25 @@ function createPanel(node, inputName) {
   let cleared = false;                                // "clear" dropped the last result: don't restore it
   let promptId = null;
   let pending = null;
-  const reviewSource = () => {
+  const reviewLoader = () => {
     const i = node.inputs?.findIndex((x) => x.name === "review");
-    return i >= 0 && node.graph ? node.getInputLink?.(i)?.origin_id : null;
+    if (!(i >= 0 && node.graph)) return null;
+    let link = node.getInputLink?.(i);
+    const seen = new Set();
+    while (link && !seen.has(link.origin_id)) {
+      const source = node.graph.getNodeById(link.origin_id);
+      if (source?.type !== "Reroute") return source;
+      seen.add(source.id);
+      link = source.getInputLink?.(0);
+    }
+    return null;
+  };
+  const reviewSource = () => reviewLoader()?.id;
+  const queueBeforeRun = () => {
+    const loader = reviewLoader();
+    if (!loader) return false;
+    const only = loader.widgets?.find((w) => w.name === "only");
+    return !only || connected(loader, "only") || only.value === "review queue";
   };
 
   const root = document.createElement("div");
@@ -624,10 +640,10 @@ function createPanel(node, inputName) {
     if (state === "complete") msg = first;
     else if (r && state === "waiting") msg = `Reviewing ${r.position} of ${r.total} — ${r.filename}`;
     else if (r && state === "running") msg = pending?.decision.action === "skip" ? "Skipping this photo…" : "Saving your choice…";
-    else if (state === "idle" && reviewSource() != null) msg = "Press Run to open the next held photo.";
+    else if (state === "idle" && queueBeforeRun()) msg = "Press Run to open the next held photo.";
     else if (state === "auto" && first) msg = `${first[0].toUpperCase()}${first.slice(1)}.`;
     else if (state === "idle" && !override && !approved) msg = idleAutoText(node) ?? base;
-    banner.style.background = bg;
+    banner.style.background = state === "complete" && first?.startsWith("Review paused.") ? STATES.waiting[0] : bg;
     if (banner.textContent !== msg) banner.textContent = msg;
   }
 
@@ -692,7 +708,9 @@ function createPanel(node, inputName) {
     for (const line of (info?.report ?? []).slice(1).filter((l) => !/^face \d+:/.test(l))) {
       const d = document.createElement("div");
       d.textContent = line;
-      if (/held|not found|doesn't have|likely changed|check the|could be judged|same shape|set aside/.test(line)) d.style.color = "#f0c828";
+      if (/held|not found|doesn't have|likely changed|check the|could be judged|same shape|set aside|couldn't read|could not read/i.test(line)) {
+        d.style.color = "#f0c828";
+      }
       if (line.startsWith("Color Only reconstructed")) d.style.color = RECONSTRUCTED;
       summary.append(d);
     }
@@ -855,7 +873,9 @@ function createPanel(node, inputName) {
 
   loadBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    if (reviewSource() != null && !info?.review) {
+    // A connected loader can also be running in indexed mode. Once a result
+    // arrives, the gate's review context tells us which controls apply.
+    if (!info && queueBeforeRun()) {
       note.textContent = "Press Run to open a held photo before loading a replacement.";
       return;
     }
@@ -895,7 +915,13 @@ function createPanel(node, inputName) {
       if (resp.status !== 200) throw new Error(`upload failed (${resp.status})`);
       const f = await resp.json();
       if (moved(f.name)) return;
-      if (pick.shown?.review) return decide("replace", f.subfolder ? `${f.subfolder}/${f.name}` : f.name);
+      if (pick.shown?.review) {
+        if (!inOpenWorkflow(node)) {
+          note.textContent = "Another workflow was open when the upload finished. Nothing was queued. Load the image again.";
+          return;
+        }
+        return decide("replace", f.subfolder ? `${f.subfolder}/${f.name}` : f.name);
+      }
       was = snapshot();
       override = f.subfolder ? `${f.subfolder}/${f.name}` : f.name;
       overrideFor = pick.key;
