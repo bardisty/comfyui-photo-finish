@@ -88,4 +88,41 @@ def check_batch(run, page, mode):
     retried = submit()
     assert retried and retried["outputs"]["28"]["images"][0]["filename"] == "b_2_after_00001_.png"
     already_finished(submit())
-    print(f"[{mode}] batch resume, approval replay and export retry passed")
+    # Leave c held, then point the same workflow at an album with unrelated b and c scans.
+    upload_png(run, page, batch, "c.png", scan, "input")
+    loader = prompt["3"]["inputs"]
+    loader["index"] = 2
+    prompt["27"]["inputs"]["approval"] = ""
+    assert submit()["outputs"]["30"]["images"][0]["filename"] == "c_2_review_00001_.png"
+    other = batch + "_other"
+    for name in ("b", "c"):
+        upload_png(run, page, other, name + ".png", png("blue"), "input")
+    loader.update(folder=other, index=0)
+    wrong = submit()["outputs"]
+    assert "source mismatch" in wrong["3"]["text"][0] and "27" not in wrong
+    loader.update(only="held for review", index=1)
+    assert "source mismatch" in submit()["outputs"]["3"]["text"][0]
+    loader.update(only="review queue")
+    paused = submit()["outputs"]["3"]["review_done"][0]
+    assert paused.startswith("Review paused.") and "c.png (source mismatch)" in paused
+
+    # Batch Status is an independent output node. A new Run must pick up changes on disk.
+    report = {"1": {"class_type": "PhotoFinishBatchStatus", "inputs": {"folder": batch, "output_folder": batch}}}
+    page.evaluate("async p => await window.app.loadApiJson(p, 'batch-status')", report)
+
+    def status():
+        entry = run.queue_current(page, mode, "batch status", 120)
+        assert entry and set(entry["outputs"]) == {"1"}
+        text = entry["outputs"]["1"]["text"][0]
+        page.wait_for_function("""s => window.app.graph.getNodeById(1).widgets
+            .find(w => w.name === "preview_text")?.value === s""", arg=text)
+        return text
+
+    first = status()
+    assert "3 photos, 2 finished, 1 awaiting review" in first and "0 finished with missing" in first
+    assert "a.png — finished — unverified source" in first and "1 with unverified sources" in first
+    upload_png(run, page, batch, "d.png", scan, "input")
+    assert "[3] d.png — unprocessed" in status()
+    page.evaluate("""f => window.app.graph.getNodeById(1).widgets.find(w => w.name === "folder").value = f""", other)
+    assert "2 mismatched" in status()
+    print(f"[{mode}] batch resume, approval replay, export retry, source checks and status passed")

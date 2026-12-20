@@ -5,7 +5,7 @@
   <a href="#installation">Install</a>&emsp;
   <a href="#try-example-08">Try Example 08</a>&emsp;
   <a href="#examples">11 workflows</a>&emsp;
-  <a href="#nodes">17 nodes</a>&emsp;
+  <a href="#nodes">18 nodes</a>&emsp;
   <a href="CHANGELOG.md">What's new</a>&emsp;
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
@@ -275,6 +275,7 @@ Chain the nodes you need in the order below. Put **Smart Grain** last, after res
 | Node | What it does |
 | --- | --- |
 | [Load Photo From Folder](docs/nodes.md#load-photo-from-folder) | Loads one photo and its matching `.txt` notes per run. Resume a batch or jump to the next held photo. |
+| [Batch Status](docs/nodes.md#batch-status) | Checks a folder without running models. Find unfinished photos, held takes, source mismatches and missing web exports. |
 | [Output Names](docs/nodes.md#output-names) | Keeps each photo's intermediate files, review copies and final exports together with consistent filenames. |
 | [QA Gate](docs/nodes.md#qa-gate) | Pauses for a before-and-after comparison or auto-approves by face score. Records how each photo was approved. |
 | [QA Video Gate](docs/nodes.md#qa-video-gate) | Lets you watch a clip with audio and request another take before upscaling. |

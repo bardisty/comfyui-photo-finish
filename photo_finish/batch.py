@@ -1,0 +1,198 @@
+"""Match a batch's saved results to the full scan, before any cropping or restoration."""
+import json
+import os
+import re
+import stat
+from functools import lru_cache
+
+import numpy as np
+from PIL import Image, ImageOps
+import torch
+
+from . import delivery
+
+
+READ_ERRORS = (OSError, ValueError, SyntaxError, Image.DecompressionBombError)
+SOURCE = ".photo-finish-source.sha256"
+UNVERIFIED = "No source fingerprint. Check that the input and output folders belong to the same batch."
+
+
+class SourceConflict(ValueError):
+    """Block use of a folder when its recorded source cannot be confirmed."""
+
+
+def from_loader(prompt, node_id):
+    """Use only the loader's original image and name together, as in Examples 07 and 10."""
+    inputs = (prompt or {}).get(str(node_id), {}).get("inputs", {})
+    image = inputs.get("image")
+    if not isinstance(image, list) or len(image) != 2 or image[1] != 0:
+        return False
+    return (inputs.get("photo_name") == [image[0], 1]
+            and prompt.get(str(image[0]), {}).get("class_type") == "PhotoFinishLoadPhotoFromFolder")
+
+
+def read_scan(path, with_details=False):
+    with Image.open(path) as source:
+        im = ImageOps.exif_transpose(source)
+    if im.mode.startswith("I"):  # 16-bit scans
+        a = np.asarray(im, dtype=np.float32) / 65535
+        a = np.repeat(a[..., None], 3, -1) if a.ndim == 2 else a[..., :3]
+    else:
+        a = np.asarray(im.convert("RGB"), dtype=np.float32) / 255
+    image = torch.from_numpy(a)[None]
+    return (image, *delivery.held_review(im)) if with_details else image
+
+
+def source_key(image):
+    # Hash exactly the oriented RGB values used by the loader, including low bits of 16-bit scans.
+    return delivery.pixel_key(np.asarray(image[0, ..., :3].cpu().numpy(), dtype="<f4"))
+
+
+@lru_cache(maxsize=4096)
+def _scan_key(path, size, modified_ns, changed_ns, inode):
+    # A queue revisits each candidate on every decision. Cache the digest, never the pixels.
+    return source_key(read_scan(path))
+
+
+def file_stamp(path):
+    s = os.stat(path)
+    return s.st_size, s.st_mtime_ns, s.st_ctime_ns, s.st_ino
+
+
+def scan_key(path):
+    return _scan_key(path, *file_stamp(path))
+
+
+def recorded_key(directory):
+    marker = os.path.join(directory, SOURCE)
+    try:
+        info = os.stat(marker, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    if stat.S_ISREG(info.st_mode):
+        with open(marker, "rb") as f:
+            value = f.read(66).strip()
+        if info.st_size <= 65 and re.fullmatch(rb"[0-9a-f]{64}", value):
+            return value.decode("ascii")
+    raise SourceConflict("invalid source fingerprint")
+
+
+def check_source(recorded, current):
+    if recorded != current:
+        raise SourceConflict("source mismatch")
+
+
+def reserve_source(directory, pid, image):
+    """Claim a new results folder once. Never assign today's scan to an unmarked older result."""
+    recorded = recorded_key(directory)
+    if recorded is not None:
+        check_source(recorded, source_key(image))
+        return True
+    if delivery.result_files(directory, pid):
+        return False
+    key = source_key(image)
+    os.makedirs(directory, exist_ok=True)
+    try:
+        with open(os.path.join(directory, SOURCE), "x", encoding="ascii", newline="\n") as f:
+            f.write(key + "\n")
+    except FileExistsError:  # another batch may have claimed this name first
+        check_source(recorded_key(directory), key)
+    return True
+
+
+def inspect_photo(directory, pid, scan, damaged=None):
+    recorded = recorded_key(directory)
+    if recorded is not None:
+        check_source(recorded, scan_key(scan))
+    elif damaged is not None:
+        scan_key(scan)  # report unreadable input scans even when they have no results yet
+    saved = delivery.saved_results(directory, pid, damaged)
+    if recorded is None and (saved["after"] or saved["review"] or damaged):
+        saved["unverified"] = True
+    return saved
+
+
+def web_problem(directory):
+    """Check the standard Output Names export without following filenames supplied by a manifest."""
+    pid = os.path.basename(directory)
+    web = os.path.join(directory, "web")
+    try:
+        path = os.path.join(web, pid + ".json")
+        if not stat.S_ISREG(os.stat(path, follow_symlinks=False).st_mode):
+            return "invalid web manifest"
+        with open(path, encoding="utf-8") as f:
+            manifest = json.load(f)
+        if not isinstance(manifest, dict) or manifest.get("id") != pid:
+            return "invalid web manifest"
+        images = {"before": manifest.get("before"), "after": manifest.get("after")}
+        video = manifest.get("video")
+        if video is not None:
+            if not isinstance(video, dict) or video.get("src") != pid + "_video.mp4":
+                return "invalid video entry"
+            clip = os.stat(os.path.join(web, pid + "_video.mp4"), follow_symlinks=False)
+            if not stat.S_ISREG(clip.st_mode) or not clip.st_size:
+                return "missing or empty web video"
+            images["poster"] = video.get("poster")
+        for kind, name in images.items():
+            if name not in [f"{pid}_{kind}.{ext}" for ext in ("avif", "webp", "jpg")]:
+                return "invalid web manifest"
+            if not delivery.readable_result(os.path.join(web, name)):
+                return f"missing or unreadable web {kind}"
+    except FileNotFoundError:
+        return "missing web files"
+    except (OSError, ValueError, RecursionError):
+        return "unreadable web export"
+    return ""
+
+
+def status_report(names, saved_at):
+    """One primary state per input. Web coverage and legacy results are separate from those counts."""
+    counts = dict(finished=0, held=0, unprocessed=0, damaged=0, mismatched=0)
+    missing_web = unverified = 0
+    rows = []
+    for index, name in enumerate(names):
+        notes, damaged = [], []
+        try:
+            _, directory, saved = saved_at(index, damaged)
+            skip = delivery.batch_skip("not finished", saved, directory)
+            if skip == "already finished":
+                state = "finished"
+                problem = web_problem(directory)
+                if problem:
+                    missing_web += 1
+                    notes.append(problem)
+            elif skip == "held for review":
+                state = "held"
+            elif saved["review"] or damaged:
+                state = "damaged"
+                if saved["review"]:
+                    damaged.append(saved["review"][-1])
+            else:
+                state = "unprocessed"
+            if damaged:
+                notes.append("unreadable " + ", ".join(sorted(damaged)))
+            if saved.get("unverified"):
+                unverified += 1
+                notes.append("unverified source")
+        except SourceConflict as error:
+            state = "mismatched"
+            notes.append(str(error))
+        except READ_ERRORS as error:
+            state = "damaged"
+            file = getattr(error, "filename", None)
+            notes.append("could not read " + (os.path.basename(file) if file else "scan or results"))
+        counts[state] += 1
+        detail = " — " + ", ".join(notes) if notes else ""
+        label = "awaiting review" if state == "held" else state
+        rows.append(f"[{index}] {name} — {label}{detail}")
+
+    total = "1 photo" if len(names) == 1 else f"{len(names)} photos"
+    lines = [f"{total}, {counts['finished']} finished, {counts['held']} awaiting review",
+             f"{counts['unprocessed']} unprocessed, {counts['damaged']} damaged, {counts['mismatched']} mismatched",
+             f"{missing_web} finished with missing or incomplete web exports",
+             f"{unverified} with unverified sources"]
+    if counts["mismatched"] or unverified:
+        lines.append("Check that the input and output folders belong to the same batch.")
+    elif names and counts["unprocessed"] == len(names):
+        lines.append("No results found. Check the batch output folder or run Example 07.")
+    return "\n".join(lines + [""] + rows)

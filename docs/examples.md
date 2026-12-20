@@ -182,6 +182,10 @@ To review every whole-face repair, turn on **hold_reconstructed_faces** in the P
 
 **For your own folder**, queue one run per photo. Set **Change: batch output folder** once for both the loader and [Output Names](nodes.md#output-names).
 
+**To check progress**, add [Batch Status](nodes.md#batch-status) to an empty workflow and give it the same two folders. Press **Run** to see which photos need restoration or review. It uses no models.
+
+Keep a separate output folder for each album. If two albums both contain `001.png`, the loader can detect a different scan from the fingerprint saved with new results. For a **source mismatch**, check both folder settings before resuming. Older results without a fingerprint still use the filename.
+
 **To resume a batch**, leave `only` on `not finished`, reset `index` to `0` and queue the full count. Each run checks the saved files, even in the same ComfyUI session. The loader skips finished photos and readable held takes. If the newest held take is damaged, the loader names it in the report and the workflow generates a new take. The damaged file stays in place.
 
 Open a fresh copy of Example 07 to get the updated save order. Web Export now finishes before Save Image writes `_2_after`. If an older workflow saved `_2_after` without the web files, move that photo's `_2_after` files to a backup folder. Approve its held take in [Example 10](#10-approve-held-photos-from-a-batch) if it has one, or resume Example 07 to restore it again.

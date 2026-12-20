@@ -12,6 +12,7 @@
 | [Smart Halation](#smart-halation) | [Fibo Fast Sampling](#fibo-fast-sampling) | [QA Video Gate](#qa-video-gate) |
 | [Smart Grain](#smart-grain) | [Color Only](#color-only) | [Web Export](#web-export) |
 |  | [Face Identity Check](#face-identity-check) | [Run If](#run-if) |
+|  |  | [Batch Status](#batch-status) |
 
 Search this page for a node or input name. In ComfyUI, hover over an input or output for its tooltip. Defaults below apply to freshly added nodes. The [example workflows](examples.md) include their own presets.
 
@@ -296,6 +297,24 @@ Face Identity Check and QA Gate compare the full scores. Labels show extra digit
 
 ## Pipeline
 
+### Batch Status
+
+Add **Batch Status** to an empty workflow. Set `folder` to the input scans and `output_folder` to the batch output folder from [Example 07](examples.md#07-restore-a-shoebox-of-photos). Both default to `photo_finish_examples/shoebox`. Press **Run** once. No connections or models are needed. Checking files leaves the photos, results and review order untouched.
+
+The node shows totals and a line for every scan in the same order as [Load Photo From Folder](#load-photo-from-folder). The number in brackets is the loader's `index`. The `report` output carries the same text. Press **Run** again to refresh.
+
+| Status | What to do |
+| --- | --- |
+| Finished | A readable `_2_after` exists. Check any web export warning separately. |
+| Awaiting review | Open [Example 10](examples.md#10-approve-held-photos-from-a-batch) to inspect the newest held take. |
+| Unprocessed | Resume Example 07 to restore the scan. |
+| Damaged | Check the named file. Repair an unreadable input scan. Resume Example 07 to regenerate a damaged result. |
+| Mismatched | Check both folders. The scan differs from the one recorded for these results, or the fingerprint is invalid. Use a separate output folder for a different album. |
+
+**Unverified source** means there is no fingerprint to compare. Check older batches by hand, especially when reusing filenames. Each photo counts once in the five totals. The unverified count and web warnings can overlap those totals.
+
+For finished photos, the node checks the standard `web/` manifest and opens the before and after images. If the manifest lists a video, it also checks the poster and that the MP4 exists and has data. If your workflow omits Web Export, you can ignore missing web files.
+
 ### Load Photo From Folder
 
 By default, load one photo per run in alphabetical order. The loader increments `index` after each run. Queue one run per file. To review saved takes, use the [review queue](#review-a-batch) and press **Run** once. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
@@ -318,6 +337,10 @@ In both review modes, `review_original` provides the matching `_1_before` crop w
 When two filenames would share an output folder, such as `Family.jpg` and `family.png`, the loader adds a short suffix to each `photo_name` and shows it in the report. It does the same when several names have no usable letters or digits. The suffix comes from the full filename, so changing the order of the batch keeps each photo paired with its results. Notes still use the original filename.
 
 The loader leaves old results in the shared folder and ignores them while the names conflict. Run those photos again to save separate results. Keep the same input files together when resuming a batch. Adding or removing a conflicting filename can change which folders the loader checks.
+
+**Matching the source scan.** With both the loader's first `IMAGE` output and `photo_name` connected directly to [Output Names](#output-names), the node records a fingerprint in `.photo-finish-source.sha256` in each new photo folder. Keep this file with the results. It records the oriented pixels before cropping, including 16-bit scan detail. A copy of the same scan still matches in another folder.
+
+If a different scan uses that name, `not finished` and `held for review` stop that photo and report the mismatch. The review queue skips it and continues with other photos. Output Names also checks before returning save paths for a retake. Check the folder settings or choose a new output folder. Older results without a fingerprint still use filename matching and appear as unverified. A verified crop matches the saved take and by itself cannot identify the source scan.
 
 <details>
 <summary>Resuming a batch and replaying a photo</summary>
@@ -458,6 +481,8 @@ Connect the draft clip to `video` to review motion with audio. Use the same appr
 ### Web Export
 
 Connect the cropped scan to `before`, the finished photo to `after` and [Output Names](#output-names)' `web` output to `prefix`. The last path segment of `prefix` becomes `<name>`. The `manifest` output gives the path to the JSON file. The `exported` output becomes true once Web Export has written all the files, including the manifest.
+
+Web Export builds the new files in a temporary folder before replacing the previous export. It installs the manifest last. If replacement fails, it restores the previous files. If the system prevents recovery, the error gives the backup folder to check. Leave room for the new files while exporting, especially for video.
 
 | File | Contents |
 | --- | --- |

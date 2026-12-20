@@ -3,7 +3,10 @@ import json
 import math
 import os
 import re
+import shutil
 import stat
+import tempfile
+import threading
 import unicodedata
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -144,26 +147,32 @@ def readable_result(path, info=None):
         path, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino)
 
 
-def saved_results(photo_dir, pid):
+def result_files(photo_dir, pid):
+    try:
+        names = os.listdir(photo_dir)
+    except FileNotFoundError:
+        return []
+    return [(m[1].lower(), int(m[2] or 0), n) for n in names if n.lower().startswith(pid + "_2_")
+            if (m := _SAVED.fullmatch(n[len(pid):]))]
+
+
+def saved_results(photo_dir, pid, damaged=None):
     """{"after": [...], "review": [...]}: the photo's saved file names in photo_dir, oldest first by save counter."""
     found = {"after": [], "review": []}
-    names = os.listdir(photo_dir) if os.path.isdir(photo_dir) else []
-    for n in names:
-        m = _SAVED.fullmatch(n[len(pid):]) if n.lower().startswith(pid + "_2_") else None
-        if not m:
-            continue
+    for kind, counter, n in result_files(photo_dir, pid):
         path = os.path.join(photo_dir, n)
         try:
             info = os.stat(path, follow_symlinks=False)
         except FileNotFoundError:
             continue
-        kind = m[1].lower()
         if not stat.S_ISREG(info.st_mode):
             continue
         # Keep even a damaged review take in the list. Never substitute an older take for it.
         if kind == "after" and not readable_result(path, info):
+            if damaged is not None:
+                damaged.append(n)
             continue
-        found[kind].append((int(m[2] or 0), info.st_mtime_ns, n))
+        found[kind].append((counter, info.st_mtime_ns, n))
     return {k: [n for *_, n in sorted(v)] for k, v in found.items()}
 
 
@@ -264,7 +273,7 @@ _HELD_REASONS = "photo_finish_held_because"
 _HELD_BEFORE = "photo_finish_before"
 
 
-def _png_key(rgb):
+def pixel_key(rgb):
     # Save Image shares extra_pnginfo with other saves in a run. Only use a record for the exact saved RGB pixels.
     digest = hashlib.sha256(str(rgb.shape).encode("ascii"))
     digest.update(np.ascontiguousarray(rgb))
@@ -274,7 +283,7 @@ def _png_key(rgb):
 def saved_image_key(image):
     """Match Save Image's conversion to 8-bit pixels, including truncation."""
     rgb = 255. * image[0, ..., :3].cpu().numpy()
-    return _png_key(np.clip(rgb, 0, 255, out=rgb).astype(np.uint8))
+    return pixel_key(np.clip(rgb, 0, 255, out=rgb).astype(np.uint8))
 
 
 def remember_held_details(metadata, image, record, reasons=None, original=None):
@@ -302,7 +311,7 @@ def held_review(im):
             records[field] = value
     if not records:
         return "", [], None
-    key = _png_key(np.asarray(im.convert("RGB")))
+    key = pixel_key(np.asarray(im.convert("RGB")))
     record = _color_only_record(records.get(_HELD_DETAILS, {}).get(key))
     reasons = records.get(_HELD_REASONS, {}).get(key)
     if not isinstance(reasons, list) or not all(isinstance(s, str) and 0 < len(s) <= 512 for s in reasons):
@@ -334,7 +343,7 @@ def matching_crop(photo_dir, before):
                     rgb = np.asarray(ImageOps.exif_transpose(source).convert("RGB"))
             except (OSError, ValueError, SyntaxError, Image.DecompressionBombError):
                 continue  # a missing, damaged or incomplete save must not prevent review
-            if _png_key(rgb) == before:
+            if pixel_key(rgb) == before:
                 return torch.from_numpy(rgb.astype(np.float32)).div_(255)[None], name
     return None, None
 
@@ -342,6 +351,51 @@ def matching_crop(photo_dir, before):
 def held_details(im):
     """A missing, edited or older review PNG can still be reviewed without reconstruction markers."""
     return held_review(im)[0]
+
+
+_publish_lock = threading.Lock()
+
+
+def publish_export(stage, folder, names):
+    """Install a complete staged export, manifest last. Roll back even a partially installed set."""
+    sizes = [os.path.getsize(os.path.join(stage, name)) for name in names]
+    if not all(sizes):
+        raise OSError("Web Export: an exported file was empty. The previous export is unchanged.")
+
+    with _publish_lock:
+        backup = tempfile.mkdtemp(dir=folder, prefix=".photo-finish-backup-")
+        installed = []
+        keep_backup = False
+        try:
+            for name in names:
+                target = os.path.join(folder, name)
+                previous = None
+                if os.path.lexists(target):
+                    if not stat.S_ISREG(os.stat(target, follow_symlinks=False).st_mode):
+                        raise OSError(f"Web Export: {target} is not a regular file.")
+                    previous = os.path.join(backup, name)
+                    try:
+                        os.link(target, previous)  # keep even a large video without duplicating it
+                    except OSError:
+                        shutil.copy2(target, previous)  # volumes without hard links
+                os.replace(os.path.join(stage, name), target)
+                installed.append((target, previous))
+        except BaseException:
+            for target, previous in reversed(installed):
+                try:
+                    if previous is None:
+                        os.unlink(target)
+                    else:
+                        os.replace(previous, target)
+                except OSError:
+                    keep_backup = True  # still attempt to restore the other files
+            if keep_backup:
+                raise OSError(f"Web Export: rollback was incomplete. Recover the previous files from {backup}.")
+            raise
+        finally:
+            if not keep_backup:
+                shutil.rmtree(backup, ignore_errors=True)
+    return sum(sizes)
 
 
 def write_manifest(path, data):

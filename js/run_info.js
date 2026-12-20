@@ -15,7 +15,7 @@ const MAX = 16 * LINE + 28;
 const FLAG = "photofinish_report_box";
 // fresh nodes big enough to use: Face Identity Check's photo (and the summary on it) readable, Fibo Edit Prompt's
 // text boxes more than a line each
-const MIN_SIZE = { PhotoFinishFaceIdentityCheck: [400, 560], PhotoFinishFiboEditPrompt: [420, 820],
+const MIN_SIZE = { PhotoFinishBatchStatus: [480, 420], PhotoFinishFaceIdentityCheck: [400, 560], PhotoFinishFiboEditPrompt: [420, 820],
                    PhotoFinishDescribeSceneColors: [420, 640] };
 const PLACEHOLDER = "The report appears here after a run.";
 
@@ -137,7 +137,7 @@ app.registerExtension({
         // the heights are for the classic canvas, which shows advanced inputs; Nodes 2.0 folds them away and sizes itself
         const min = MIN_SIZE[nodeData.name];
         const vue = !!app.extensionManager?.setting?.get?.("Comfy.VueNodes.Enabled");
-        const folds = vue && nodeData.name !== "PhotoFinishFaceIdentityCheck";
+        const folds = vue && !["PhotoFinishFaceIdentityCheck", "PhotoFinishBatchStatus"].includes(nodeData.name);
         if (min && !this._pfConfigured) this.setSize([Math.max(this.size[0], min[0]), folds ? this.size[1] : Math.max(this.size[1], min[1])]);
         if (reports && (!this._pfConfigured || this.properties?.[FLAG])) addBox(this, nodeData.name);
         titleTextBoxes(this, nodeData);

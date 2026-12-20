@@ -1,0 +1,100 @@
+import os
+
+import pytest
+from PIL import Image
+
+from photo_finish import batch, delivery, review
+
+
+def scan(path, color):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (32, 32), color).save(path)
+    return path
+
+
+def test_only_direct_batch_pairs_register_a_source():
+    prompt = {"2": {"class_type": "PhotoFinishLoadPhotoFromFolder"},
+              "3": {"inputs": {"image": ["2", 0], "photo_name": ["2", 1]}}}
+    assert batch.from_loader(prompt, 3)
+    for name in ("example", ["1", 1], ["2", 2]):
+        prompt["3"]["inputs"]["photo_name"] = name
+        assert not batch.from_loader(prompt, "3")
+    prompt["3"]["inputs"]["photo_name"] = ["2", 1]
+    prompt["3"]["inputs"]["image"] = ["2", 7]  # the verified crop is not the source
+    assert not batch.from_loader(prompt, "3")
+    assert not batch.from_loader(None, "3")
+
+
+@pytest.mark.parametrize("kind", ["after", "review"])
+def test_same_filename_different_albums_cannot_claim_each_others_results(tmp_path, kind):
+    a = scan(tmp_path / "first" / "001.png", "red")
+    b = scan(tmp_path / "second" / "001.png", "blue")
+    directory = tmp_path / "out" / "001"
+    assert batch.reserve_source(directory, "001", batch.read_scan(a))
+    result = scan(directory / f"001_2_{kind}_00001_.png", "white")
+    marker = directory / batch.SOURCE
+    key = marker.read_text()
+    assert key.strip() == batch.scan_key(a) and len(key.strip()) == 64
+    assert batch.inspect_photo(directory, "001", a)[kind] == [result.name]
+    with pytest.raises(batch.SourceConflict, match="source mismatch"):
+        batch.inspect_photo(directory, "001", b)
+    with pytest.raises(batch.SourceConflict):
+        batch.reserve_source(directory, "001", batch.read_scan(b))
+    assert marker.read_text() == key
+    assert batch.reserve_source(directory, "001", batch.read_scan(a))
+    # A copy in another folder is still the same scan, even with another encoding.
+    copied = scan(tmp_path / "copy" / "001.tiff", "red")
+    assert batch.inspect_photo(directory, "001", copied)[kind] == [result.name]
+
+
+def test_in_place_rescan_and_16_bit_detail(tmp_path):
+    path = tmp_path / "a.png"
+    Image.new("I;16", (12, 12), 12000).save(path)
+    digest = batch.scan_key(path)
+    edited = tmp_path / "edited.png"
+    Image.new("I;16", (12, 12), 12001).save(edited)
+    os.replace(edited, path)
+    assert digest != batch.scan_key(path)
+
+
+def test_legacy_results_are_available_but_never_assigned_to_an_unverified_scan(tmp_path):
+    source = scan(tmp_path / "a.png", "red")
+    directory = tmp_path / "out" / "a"
+    scan(directory / "a_2_review_00001_.png", "blue")
+    assert not batch.reserve_source(directory, "a", batch.read_scan(source))
+    assert not (directory / batch.SOURCE).exists()
+    saved = batch.inspect_photo(directory, "a", source)
+    assert saved["unverified"] and delivery.batch_skip("not finished", saved, directory) == "held for review"
+
+
+def test_invalid_marker_is_never_treated_as_legacy_or_overwritten(tmp_path):
+    source = scan(tmp_path / "a.png", "red")
+    marker = tmp_path / batch.SOURCE
+    marker.write_text("broken")
+    with pytest.raises(batch.SourceConflict, match="invalid source"):
+        batch.inspect_photo(tmp_path, "a", source)
+    with pytest.raises(batch.SourceConflict):
+        batch.reserve_source(tmp_path, "a", batch.read_scan(source))
+    assert marker.read_text() == "broken"
+
+
+def test_queue_skips_mismatches_without_counting_them_as_approved(tmp_path):
+    root = tmp_path / "out"
+    scans = tmp_path / "scans"
+    for name in ("a", "b"):
+        f = scan(scans / (name + ".png"), "red")
+        batch.reserve_source(root / name, name, batch.read_scan(f))
+        scan(root / name / f"{name}_2_review_00001_.png", "white")
+    scan(scans / "a.png", "blue")
+
+    def saved_at(i):
+        pid = "ab"[i]
+        return pid, root / pid, batch.inspect_photo(root / pid, pid, scans / f"{pid}.png")
+
+    def next_item():
+        return review.next_review(scans, ("a.png", "b.png"), root, saved_at, batch.read_scan)
+
+    item = next_item()[0]
+    assert item.filename == "b.png" and "a.png (source mismatch)" in item.warning
+    scan(root / "b" / "b_2_after_00001_.png", "white")
+    assert next_item()[-1].startswith("Review paused. Skipped a.png (source mismatch)")

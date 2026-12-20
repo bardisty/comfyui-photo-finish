@@ -1,0 +1,100 @@
+import json
+
+from PIL import Image
+
+from photo_finish import batch
+
+
+def save(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (16, 12), "gray").save(path)
+    return path
+
+
+def export(directory):
+    name = directory.name
+    web = directory / "web"
+    before = save(web / f"{name}_before.webp")
+    after = save(web / f"{name}_after.webp")
+    manifest = web / f"{name}.json"
+    manifest.write_text(json.dumps(dict(id=name, before=before.name, after=after.name, video=None)))
+    return manifest
+
+
+def test_status_counts_once_and_reads_without_changing_the_queue(tmp_path):
+    root = tmp_path / "results"
+    names = [f"{n}.png" for n in "abcdefgh"]
+    for name in names:
+        save(tmp_path / name)
+    save(root / "a/a_2_after_00001_.png")
+    save(root / "a/a_2_review_00001_.png")
+    export(root / "a")
+    save(root / "b/b_2_review_00001_.png")
+    save(root / "c/c_2_review_00001_.png")
+    save(root / "c/c_2_review_00002_.png").write_bytes(b"bad")
+    save(root / "d/d_2_after_00001_.png").write_bytes(b"")
+    save(root / "e/e_2_after_00001_.png")
+    batch.reserve_source(root / "f", "f", batch.read_scan(tmp_path / "f.png"))
+    save(root / "f/f_2_after_00001_.png")
+    Image.new("RGB", (16, 12), "red").save(tmp_path / "f.png")
+    (tmp_path / "g.png").write_bytes(b"bad scan")
+    (root / ".photo-finish-review-test.json").write_text("[]")
+
+    def status():
+        def saved_at(index, damaged):
+            name = names[index]
+            pid = name[0]
+            return pid, root / pid, batch.inspect_photo(root / pid, pid, tmp_path / name, damaged)
+        return batch.status_report(names, saved_at)
+
+    def snapshot():
+        return {p: p.read_bytes() if p.is_file() else None for p in tmp_path.rglob("*")}
+
+    before = snapshot()
+    report = status()
+    assert snapshot() == before
+    assert "8 photos, 2 finished, 1 awaiting review" in report
+    assert "1 unprocessed, 3 damaged, 1 mismatched" in report
+    assert "1 finished with missing or incomplete web exports" in report
+    assert "[2] c.png — damaged — unreadable c_2_review_00002_.png" in report
+    assert "e.png — finished — missing web files, unverified source" in report
+    assert "f.png — mismatched — source mismatch" in report
+    assert "g.png — damaged" in report
+    assert "h.png — unprocessed" in report
+    export(root / "e")
+    assert "0 finished with missing or incomplete web exports" in status()
+
+
+def test_report_accepts_empty_folder():
+    assert batch.status_report([], None).startswith("0 photos")
+
+
+def test_report_explains_an_unused_output_folder(tmp_path):
+    source = save(tmp_path / "one.png")
+    directory = tmp_path / "out" / "one"
+
+    def saved_at(index, damaged):
+        return "one", directory, batch.inspect_photo(directory, "one", source, damaged)
+
+    report = batch.status_report(["one.png"], saved_at)
+    assert report.startswith("1 photo,") and "No results found" in report
+    assert not directory.parent.exists()
+
+
+def test_web_status_checks_local_files_and_rejects_arbitrary_paths(tmp_path):
+    directory = tmp_path / "a"
+    manifest = export(directory)
+    assert not batch.web_problem(directory)
+    original = json.loads(manifest.read_text())
+    manifest.write_text("{")
+    assert batch.web_problem(directory)
+    save(directory / "other.webp")
+    manifest.write_text(json.dumps(dict(original, after="../other.webp")))
+    assert batch.web_problem(directory)
+    manifest.write_text(json.dumps(dict(original, video={"src": "a_video.mp4", "poster": "a_poster.webp"})))
+    assert batch.web_problem(directory)
+    (manifest.parent / "a_video.mp4").write_bytes(b"video")
+    save(manifest.parent / "a_poster.webp")
+    assert not batch.web_problem(directory)
+    (manifest.parent / "a_after.webp").write_bytes(b"damaged")
+    assert batch.web_problem(directory) == "missing or unreadable web after"

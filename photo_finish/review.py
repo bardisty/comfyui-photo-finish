@@ -9,20 +9,28 @@ import os
 import tempfile
 from dataclasses import dataclass, field
 
-from PIL import Image
+from . import batch
 
 
 MODE = "review queue"
-READ_ERRORS = (OSError, ValueError, SyntaxError, Image.DecompressionBombError)
 
 
-def warning(unreadable):
-    if not unreadable:
-        return ""
-    files = ", ".join(unreadable[:3])
-    if len(unreadable) > 3:
-        files += f" and {len(unreadable) - 3} more"
-    return f"Could not read {files}. Check the files and press Run to retry."
+def _names(items):
+    return ", ".join(items[:3]) + (f" and {len(items) - 3} more" if len(items) > 3 else "")
+
+
+@dataclass
+class Problems:
+    unreadable: list = field(default_factory=list)
+    conflicts: list = field(default_factory=list)
+
+    def warning(self):
+        lines = []
+        if self.conflicts:
+            lines.append(f"Skipped {_names(self.conflicts)}. Check the batch input and output folders.")
+        if self.unreadable:
+            lines.append(f"Could not read {_names(self.unreadable)}. Check the files and press Run to retry.")
+        return " ".join(lines)
 
 
 def _id(*parts):
@@ -43,6 +51,7 @@ class Review:
     reasons: list = field(default_factory=list)
     crop_key: str | None = None
     warning: str = ""
+    unverified: bool = False
 
     def key(self, image_key, original_key, text=None):
         # Even identical scans and results from two different files need separate decisions.
@@ -76,7 +85,7 @@ def candidates(folder, names, output_dir, saved_at):
 
     total = 0
     pending = {}
-    unreadable = []
+    problems = Problems()
     for i, name in enumerate(names):
         try:
             _, directory, saved = saved_at(i)  # image-based photo names can require a scan here
@@ -87,10 +96,13 @@ def candidates(folder, names, output_dir, saved_at):
                 continue
             take = os.path.join(directory, saved["review"][-1])
             token = _id(path, name, take, os.stat(take).st_mtime_ns)
-        except READ_ERRORS:
-            unreadable.append(name)
+        except batch.SourceConflict as error:
+            problems.conflicts.append(f"{name} ({error})")
             continue
-        pending[token] = (i, name, total, take)
+        except batch.READ_ERRORS:
+            problems.unreadable.append(name)
+            continue
+        pending[token] = (i, name, total, take, saved.get("unverified", False))
 
     # First visit the unskipped photos in name order, then the skipped ones in FIFO order.
     deferred = [k for k in order if isinstance(k, str) and k in pending] if isinstance(order, list) else []
@@ -98,29 +110,30 @@ def candidates(folder, names, output_dir, saved_at):
     tokens = [k for k in pending if k not in waiting] + list(dict.fromkeys(deferred))
     choices = []
     for token in tokens:
-        i, name, position, take = pending[token]
-        choices.append(Review(i, name, position, total, len(pending), take, token, order_path, deferred))
-    return choices, total, unreadable
+        i, name, position, take, unverified = pending[token]
+        choices.append(Review(i, name, position, total, len(pending), take, token, order_path, deferred,
+                              unverified=unverified))
+    return choices, total, problems
 
 
 def next_review(folder, names, output_dir, saved_at, read):
     """An unreadable pair stays pending. Never substitute a previous take or approve it."""
-    choices, total, unreadable = candidates(folder, names, output_dir, saved_at)
+    choices, total, problems = candidates(folder, names, output_dir, saved_at)
     for skipped, review in enumerate(choices):
         try:
             filename = review.filename
             image = read(os.path.join(folder, filename))
             filename = os.path.basename(review.take)
             take = read(review.take, with_details=True)
-        except READ_ERRORS:
-            unreadable.append(filename)
+        except batch.READ_ERRORS:
+            problems.unreadable.append(filename)
             continue
         review.remaining -= skipped
-        review.warning = warning(unreadable)
+        review.warning = problems.warning()
         return review, image, take, ""
 
-    if unreadable:
-        message = "Review paused. " + warning(unreadable)
+    if problems.warning():
+        message = "Review paused. " + problems.warning()
     elif not total:
         message = "No held photos found. Check the batch output folder."
     else:
