@@ -5,9 +5,10 @@ import os
 import re
 import shutil
 import stat
-import tempfile
 import threading
 import unicodedata
+import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from functools import lru_cache
 
@@ -354,6 +355,23 @@ def held_details(im):
     return held_review(im)[0]
 
 
+def _export_directory(folder, kind):
+    # On Windows a tempfile directory has a private ACL. Files keep that ACL
+    # when moved, so let both staged files and rollback copies inherit from web/.
+    directory = os.path.join(folder, f".photo-finish-{kind}-{uuid.uuid4().hex}")
+    os.mkdir(directory, mode=0o777 if os.name == "nt" else 0o700)
+    return directory
+
+
+@contextmanager
+def export_stage(folder):
+    stage = _export_directory(folder, "export")
+    try:
+        yield stage
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+
+
 _publish_lock = threading.Lock()
 
 
@@ -364,7 +382,7 @@ def publish_export(stage, folder, names):
         raise OSError("Web Export: an exported file was empty. The previous export is unchanged.")
 
     with _publish_lock:
-        backup = tempfile.mkdtemp(dir=folder, prefix=".photo-finish-backup-")
+        backup = _export_directory(folder, "backup")
         installed = []
         keep_backup = False
         try:
@@ -372,8 +390,13 @@ def publish_export(stage, folder, names):
                 target = os.path.join(folder, name)
                 previous = None
                 if os.path.lexists(target):
-                    if not stat.S_ISREG(os.stat(target, follow_symlinks=False).st_mode):
+                    info = os.stat(target, follow_symlinks=False)
+                    if not stat.S_ISREG(info.st_mode):
                         raise OSError(f"Web Export: {target} is not a regular file.")
+                    # A hard link shares the read-only attribute. We could neither
+                    # replace this target nor clean up its backup on Windows.
+                    if os.name == "nt" and info.st_file_attributes & stat.FILE_ATTRIBUTE_READONLY:
+                        raise PermissionError(f"Web Export: {target} is read-only.")
                     previous = os.path.join(backup, name)
                     try:
                         os.link(target, previous)  # keep even a large video without duplicating it
