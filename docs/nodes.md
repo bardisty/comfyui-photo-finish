@@ -299,7 +299,7 @@ Face Identity Check and QA Gate compare the full scores. Labels show extra digit
 
 ### Batch Status
 
-Add **Batch Status** to an empty workflow. Set `folder` to the input scans and `output_folder` to the batch output folder from [Example 07](examples.md#07-restore-a-shoebox-of-photos). Both default to `photo_finish_examples/shoebox`. Press **Run** once. No connections or models are needed. Checking files leaves the photos, results and review order untouched.
+Open [Example 07b](examples.md#07b-check-batch-status) or add **Batch Status** to an empty workflow. Set `folder` to the input scans and `output_folder` to the batch output folder from [Example 07](examples.md#07-restore-a-shoebox-of-photos). Both default to `photo_finish_examples/shoebox`. Press **Run** once. No connections or models are needed. Checking files leaves the photos, results and review order untouched.
 
 The node shows totals and a line for every scan in the same order as [Load Photo From Folder](#load-photo-from-folder). The number in brackets is the loader's `index`. The `report` output carries the same text. Press **Run** again to refresh.
 

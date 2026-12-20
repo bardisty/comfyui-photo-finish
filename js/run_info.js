@@ -2,6 +2,7 @@
 // The node remembers it has the box (a property saved with the workflow), so nodes saved before the box existed load
 // at their old size, without it. The box's text is never saved; a cached run re-sends it. Adapted from MiniMax H3
 // Pro's web/run_info.js.
+import { api } from "../../scripts/api.js";
 import { app } from "../../scripts/app.js";
 
 const PREFIX = "PhotoFinish";
@@ -86,6 +87,17 @@ function showText(node, output) {
   setText(node, text);
   requestAnimationFrame(() => markOverflow(node));
 }
+
+// A standalone Batch Status can finish before the queue reply, when the editor doesn't yet know
+// which tab should get onExecuted. Only use a result explicitly addressed to this workflow.
+api.addEventListener("executed", ({ detail }) => {
+  const graph = app.rootGraph ?? app.graph;
+  if (!detail?.workflow_id || detail.workflow_id !== graph?.id) return;
+  const node = graph.getNodeById(detail.display_node ?? detail.node);
+  if (node?.type === "PhotoFinishBatchStatus" && boxOf(node)?.value !== textOf(detail.output)) {
+    showText(node, detail.output);
+  }
+});
 
 // Nodes 2.0 lays the box out itself and would give it a tall node's spare height. Mark each Photo Finish node that
 // has a box whenever Nodes 2.0 mounts it (on load, or when the renderer is switched on later), and pin the box and its

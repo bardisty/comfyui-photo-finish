@@ -1,4 +1,4 @@
-"""Exercise Example 07's resume and save paths in the editor without a sampler."""
+"""Exercise Examples 07 and 07b in the editor without a sampler."""
 import json
 import uuid
 
@@ -106,23 +106,40 @@ def check_batch(run, page, mode):
     paused = submit()["outputs"]["3"]["review_done"][0]
     assert paused.startswith("Review paused.") and "c.png (source mismatch)" in paused
 
-    # Batch Status is an independent output node. A new Run must pick up changes on disk.
-    report = {"1": {"class_type": "PhotoFinishBatchStatus", "inputs": {"folder": batch, "output_folder": batch}}}
-    page.evaluate("async p => await window.app.loadApiJson(p, 'batch-status')", report)
+    # Run the shipped 07b template against this batch. Opening it must not queue the restoration.
+    report = json.loads((run.pack / "examples/07b_check_batch_status.json").read_text(encoding="utf-8"))
+    node = next(n for n in report["nodes"] if n["type"] == "PhotoFinishBatchStatus")
+    node["widgets_values"] = [batch, batch]
+    node["widgets_values_named"].update(folder=batch, output_folder=batch)
+    page.evaluate("async data => await window.app.loadGraphData(data, true, true, 'batch-status')", report)
 
     def status():
         entry = run.queue_current(page, mode, "batch status", 120)
-        assert entry and set(entry["outputs"]) == {"1"}
-        text = entry["outputs"]["1"]["text"][0]
-        page.wait_for_function("""s => window.app.graph.getNodeById(1).widgets
-            .find(w => w.name === "preview_text")?.value === s""", arg=text)
+        node_id = str(node["id"])
+        assert entry and set(entry["prompt"][2]) == set(entry["outputs"]) == {node_id}
+        text = entry["outputs"][node_id]["text"][0]
+        page.wait_for_function("""([id, s]) => window.app.graph.getNodeById(id).widgets
+            .find(w => w.name === "preview_text")?.value === s""", arg=[node["id"], text])
         return text
 
     first = status()
     assert "3 photos, 2 finished, 1 awaiting review" in first and "0 finished with missing" in first
     assert "a.png — finished — unverified source" in first and "1 with unverified sources" in first
+    # A fast report can arrive before the queue reply associates the prompt with a tab.
+    # A different workflow can have a Batch Status node with the same node id.
+    assert page.evaluate("""id => {
+      const graph = window.app.rootGraph, api = window.comfyAPI.api.api;
+      const send = (workflow_id, text) => api.dispatchEvent(new CustomEvent("executed", {detail: {
+        workflow_id, prompt_id: crypto.randomUUID(), node: String(id), output: {text: [text]}
+      }}));
+      send(graph.id, "early report");
+      send(crypto.randomUUID(), "other workflow");
+      return graph.getNodeById(id).widgets.find(w => w.name === "preview_text").value;
+    }""", node["id"]) == "early report"
+
     upload_png(run, page, batch, "d.png", scan, "input")
     assert "[3] d.png — unprocessed" in status()
-    page.evaluate("""f => window.app.graph.getNodeById(1).widgets.find(w => w.name === "folder").value = f""", other)
+    page.evaluate("""([id, f]) => window.app.graph.getNodeById(id).widgets.find(w => w.name === "folder").value = f""",
+                  [node["id"], other])
     assert "2 mismatched" in status()
     print(f"[{mode}] batch resume, approval replay, export retry, source checks and status passed")

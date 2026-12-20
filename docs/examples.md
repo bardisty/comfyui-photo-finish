@@ -10,13 +10,13 @@ Pick a photo to open its walkthrough. For a first run, try [the faded slide](#01
 | :---: | :---: | :---: |
 | [<img src="../examples/01_restore_the_color_of_a_faded_color_photo.jpg" height="138" alt=""><br>**01 Faded slide**](#01-restore-the-color-of-a-faded-color-photo) | [<img src="../examples/02_restore_and_colorize_a_cabinet_card.jpg" height="138" alt=""><br>**02 Cabinet card**](#02-restore-and-colorize-a-cabinet-card) | [<img src="../examples/05_approve_animate_and_publish.jpg" height="138" alt=""><br>**05 Photo to video**](#05-approve-animate-and-publish-a-restored-photo) |
 | [<img src="../examples/03_finish_a_generated_image.jpg" height="138" alt=""><br>**03 Generated image**](#03-finish-a-generated-image) | [<img src="../examples/06_restore_a_damaged_family_photo.jpg" height="138" alt=""><br>**06 Damaged portrait**](#06-restore-a-damaged-family-photo) | [<img src="../examples/07_restore_a_shoebox_of_photos.jpg" height="138" alt=""><br>**07 Shoebox batch**](#07-restore-a-shoebox-of-photos) |
-| [<img src="../examples/04_straighten_a_phone_photo_of_a_framed_print.jpg" height="138" alt=""><br>**04 Framed print**](#04-straighten-a-phone-photo-of-a-framed-print) | [<img src="../examples/09_restore_a_damaged_photo_without_colorizing_it.jpg" height="138" alt=""><br>**09 Black and white**](#09-restore-a-damaged-photo-without-colorizing-it) | [<img src="../examples/10_approve_held_photos_from_a_batch.jpg" height="138" alt=""><br>**10 Held photos**](#10-approve-held-photos-from-a-batch) |
-| [<img src="../examples/08_keep_the_original_faces_in_any_restoration.jpg" height="138" alt=""><br>**08 Original faces**](#08-keep-the-original-faces-in-any-restoration) | [<img src="../examples/11_extend_a_tightly_cropped_photo.jpg" height="138" alt=""><br>**11 Outpainting**](#11-extend-a-tightly-cropped-photo) |  |
+| [<img src="../examples/04_straighten_a_phone_photo_of_a_framed_print.jpg" height="138" alt=""><br>**04 Framed print**](#04-straighten-a-phone-photo-of-a-framed-print) | [<img src="../examples/09_restore_a_damaged_photo_without_colorizing_it.jpg" height="138" alt=""><br>**09 Black and white**](#09-restore-a-damaged-photo-without-colorizing-it) | [<img src="../examples/07b_check_batch_status.jpg" height="138" alt=""><br>**07b Batch status**](#07b-check-batch-status) |
+| [<img src="../examples/08_keep_the_original_faces_in_any_restoration.jpg" height="138" alt=""><br>**08 Original faces**](#08-keep-the-original-faces-in-any-restoration) | [<img src="../examples/11_extend_a_tightly_cropped_photo.jpg" height="138" alt=""><br>**11 Outpainting**](#11-extend-a-tightly-cropped-photo) | [<img src="../examples/10_approve_held_photos_from_a_batch.jpg" height="138" alt=""><br>**10 Held photos**](#10-approve-held-photos-from-a-batch) |
 
 ## Running the examples
 
 1. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
-2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../examples/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Examples 07 and 10 copy the four shoebox scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
+2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../examples/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Examples 07, 07b and 10 copy the four shoebox scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
 3. **Check the Start here group.** It lists any models you need and explains the node colors. Click an empty area of the canvas and open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs: the main settings and editable web captions.
 
 The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
@@ -26,7 +26,7 @@ The times in this guide are approximate. Each example uses its own settings, whi
 
 ## No diffusion or vision models
 
-Examples 01, 03 and 04 run without model downloads. Example 08 uses a pair of existing images and downloads small [face models](nodes.md#face-model-downloads) on first use.
+Examples 01, 03, 04 and 07b run without model downloads. Example 08 uses a pair of existing images and downloads small [face models](nodes.md#face-model-downloads) on first use.
 
 ### 01 Restore the color of a faded color photo
 
@@ -77,6 +77,16 @@ With `aspect_ratio` on `auto (recover from perspective)`, the node estimates the
 ![The angled phone photo beside the straightened and finished pilot portrait](images/example_framed.jpg)
 
 **For your own framed photo**, set `photo_name` in **Output Names** and keep `corners_mode` on `manual`. Automatic detection needs a flat background around the print. A wooden frame against a wall breaks up that background.
+
+### 07b Check batch status
+
+[Workflow JSON](../examples/07b_check_batch_status.json)&emsp;[Shoebox folder](../examples/media/shoebox/)&emsp;[Gallery](#workflow-gallery)
+
+**No models required.** Use this workflow before, during or after a batch. It leaves saved results and the review queue untouched.
+
+1. Open **07b Check batch status** in a separate tab. It uses the four scans from [Example 07](#07-restore-a-shoebox-of-photos). For your own album, set `folder` to the input scans and `output_folder` to the batch output folder you chose in Example 07.
+2. Set the batch count to `1` and press **Run**. [Batch Status](nodes.md#batch-status) shows the totals and one line per scan, with its loader index in brackets. If you haven't restored any samples yet, all four will be **unprocessed**.
+3. Resume Example 07 for unprocessed scans or open [Example 10](#10-approve-held-photos-from-a-batch) for photos awaiting review. Check the folder settings if a source is mismatched or unverified. Press **Run** in 07b to refresh the report.
 
 ### 08 Keep the original faces in any restoration
 
@@ -182,7 +192,7 @@ To review every whole-face repair, turn on **hold_reconstructed_faces** in the P
 
 **For your own folder**, queue one run per photo. Set **Change: batch output folder** once for both the loader and [Output Names](nodes.md#output-names).
 
-**To check progress**, add [Batch Status](nodes.md#batch-status) to an empty workflow and give it the same two folders. Press **Run** to see which photos need restoration or review. It uses no models.
+**To check progress**, open [Example 07b](#07b-check-batch-status) in a separate tab and give it the same two folders. Press **Run** to see which photos need restoration or review.
 
 Keep a separate output folder for each album. If two albums both contain `001.png`, the loader can detect a different scan from the fingerprint saved with new results. For a **source mismatch**, check both folder settings before resuming. Older results without a fingerprint still use the filename.
 
