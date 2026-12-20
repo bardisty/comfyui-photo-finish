@@ -2,6 +2,29 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
+## 0.7.0: Review held photos and inspect reconstructed faces
+
+QA Gate now takes you straight to the photos that need review and marks faces that Color Only replaced in full. Open a fresh copy of Example 10 to review a batch, reuse its saved crops and pick up where you left off. You can review older batches without running the restoration again.
+
+### Before you update
+
+- **Example 10** has new connections for the queue, automatic crop matching and the save order. Saved copies keep their existing connections and index controls. In the fresh template, choose the same input and output folders you used in Example 07, set the batch count to `1` and press **Run** once.
+- **Examples 06, 07, 09 and 11** now pass repair details to QA Gate. Reopen the templates to see reconstructed faces, or connect Color Only's `details` to QA Gate's `color_only` input in your own workflow. If you switch between images, switch their details too.
+- **QA Gate** repeats its checks on runs without a saved manual decision so a retried save includes the hold reasons, repair details and crop information. The sampler can still reuse its cached result.
+
+### New
+
+- **QA Gate** draws a dashed purple outline around each face Color Only replaced in full, even if the face scored green or was too small to score. Select the outline or the **Reconstructed** button to [compare the repair with the scan](https://github.com/bardisty/comfyui-photo-finish/blob/v0.7.0/docs/nodes.md#inspect-reconstructed-faces).
+- **QA Gate** adds `hold_reconstructed_faces`, off by default. Turn it on to review every whole-face repair by hand. Automatic approval then requires Color Only to report zero reconstructed faces.
+- **Load Photo From Folder** adds `review queue` to `only`. QA Gate shows the filename, progress and saved reason for each hold. **Approve & continue** saves the take, **Load image…** saves a replacement and **Skip for now** moves the photo to the back. Skip the last photo to pause. Press **Run** to resume, even after restarting ComfyUI.
+- **Example 10** finds the matching `_1_before` crop for each held take and uses it for both QA Gate and Web Export. If the crop can't be verified, check the alignment with the slider and adjust Perspective Correct if needed. Older PNGs may lack repair markers and hold reasons.
+- **QA Gate** asks you to review the photo again if the held take or comparison changes while you're looking at it. It opens the next photo only after the workflow finishes saving.
+- **Web Export** includes the locations of reconstructed faces in the manifest when available. Example 10 uses the new `exported` output to wait for the web files before saving the finished photo. If either save fails, fix the error and press **Run** to retry.
+
+### Fixed
+
+- **Load Photo From Folder** no longer counts an empty or unreadable `_2_after` file as a finished photo. If a scan or its newest held take is damaged, the review queue names the file and continues with the other photos. Repair the file and press **Run** to bring it back into review.
+
 ## 0.6.1: More reliable face repairs and batch reviews
 
 Color Only now checks each face independently, so repairing one face can't trigger a full replacement of a nearby face. QA Gate shows which face fell short of the approval score. If two photos in a batch used to share an output folder, rerun them to save their results separately.
