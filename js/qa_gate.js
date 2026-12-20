@@ -135,10 +135,39 @@ const queuedFrom = new Map();
 // A decision belongs only to the prompt sent by the button. Never serialize it
 // into the workflow, where reopening it could approve or skip a take again.
 const reviewRequests = new Map();
+// Only a gate button may replay an existing batch load. Keep the key in the
+// submitted prompt and its history, out of the workflow and its widgets.
+const batchReplays = new Map();
+const BATCH_LOADER = "PhotoFinishLoadPhotoFromFolder";
+
+// Other batches in the same workflow still need a fresh check of their saved files.
+function replayKeys(prompt, gate) {
+  const keys = new Map(), seen = new Set(), pending = [String(gate.id)];
+  while (pending.length) {
+    const id = pending.pop(), entry = prompt[id];
+    if (seen.has(id) || !entry?.inputs) continue;
+    seen.add(id);
+    if (entry.class_type === BATCH_LOADER && entry.inputs.batch_run) keys.set(id, entry.inputs.batch_run);
+    for (const link of Object.values(entry.inputs)) {
+      if (Array.isArray(link) && link.length === 2 && Number.isInteger(link[1])) pending.push(String(link[0]));
+    }
+  }
+  return keys;
+}
+
+function tagBatchLoads(output, replay) {
+  for (const [id, entry] of Object.entries(output ?? {})) {
+    if (entry?.class_type !== BATCH_LOADER || entry.inputs?.only !== "not finished") continue;
+    entry.inputs.batch_run = replay?.get(id) ?? crypto.getRandomValues(new Uint32Array(4)).join("-");
+  }
+}
+
 let lastSent;
 const queuePrompt = api.queuePrompt;
 api.queuePrompt = function (number, data) {
   const from = data?.workflow?.id ?? rootOf(app.rootGraph ?? app.graph)?.id ?? null;
+  tagBatchLoads(data?.output, batchReplays.get(from));
+  batchReplays.delete(from);
   const request = reviewRequests.get(from);
   if (request && !request.sent && inOpenWorkflow(request.node)) {
     const gate = data.output?.[String(request.node.id)];
@@ -313,10 +342,13 @@ async function queueReplay(node, promptId, shown, except = new Set()) {
       control.value = "fixed";
     }
   }
+  const from = rootOf(node.graph)?.id;
+  if (from != null && prompt) batchReplays.set(from, replayKeys(prompt, node));
   lastSent = undefined;
   try {
     await queue();
   } finally {
+    batchReplays.delete(from);
     for (const [w, value, control, mode] of held) { w.value = value; control.value = mode; }
   }
   return lastSent ? "queued" : "refused";

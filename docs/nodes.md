@@ -305,8 +305,8 @@ To resume a batch or review held photos, set `output_folder` to the `folder` use
 | `only` | Which photos run |
 | --- | --- |
 | `every photo` (default) | All photos, including previously saved results. |
-| `not finished` | Photos with neither `<photo>_2_after` nor `<photo>_2_review`. Reset `index` to `0` and queue the full count to resume [example 07](examples.md#07-restore-a-shoebox-of-photos). |
-| `held for review` | Check the photo at `index`. Load its newest `_2_review` take if it has no `_2_after` file. Older workflows keep this behavior. |
+| `not finished` | Skip a photo if it has a readable `_2_after` or its newest `_2_review` opens. Reset `index` to `0` and queue the full count to resume [example 07](examples.md#07-restore-a-shoebox-of-photos). |
+| `held for review` | Check the photo at `index`. Load its newest `_2_review` take if it has no readable `_2_after` file. Older workflows keep this behavior. |
 | `review queue` | Go directly to the next held photo, ignoring `index`. Connect `review` to QA Gate's `review` input as in [Example 10](examples.md#10-approve-held-photos-from-a-batch). |
 
 Outside the review queue, the index counts every photo, including skipped files, so the count stays stable as other photos finish. The report explains skips, for example `photo 3 of 4: two_women_miaoli_1940s.jpg, already finished, skipped`.
@@ -320,11 +320,11 @@ When two filenames would share an output folder, such as `Family.jpg` and `famil
 The loader leaves old results in the shared folder and ignores them while the names conflict. Run those photos again to save separate results. Keep the same input files together when resuming a batch. Adding or removing a conflicting filename can change which folders the loader checks.
 
 <details>
-<summary>Why a finished photo can run again</summary>
+<summary>Resuming a batch and replaying a photo</summary>
 
-**Approve & continue** and **New seed & run** replay the photo shown in QA Gate. In `not finished` mode the loader allows that replay while ComfyUI has the run cached, normally until another photo runs or ComfyUI restarts.
+In `not finished` mode, **Run** checks the saved files each time, even if ComfyUI still has that photo cached. A readable `_2_after` marks the photo finished. Otherwise, only the newest `_2_review` counts. If that file is damaged, [Example 07](examples.md#07-restore-a-shoebox-of-photos) generates a new take and keeps the damaged file.
 
-Afterward, use `held for review` to approve a held take or `every photo` to retake a saved one. If `--cache-lru` or `--cache-ram` with a low inactive threshold keeps earlier loader results, restarting ComfyUI before resuming prevents a same-session batch from rerunning finished photos.
+**Approve & continue** and **New seed & run** replay the photo shown in QA Gate while ComfyUI still has the run cached. If the cache has cleared, use [Example 10](examples.md#10-approve-held-photos-from-a-batch) to approve a saved take or set `only` to `every photo` to retake it.
 
 The review queue checks the saved files on each run, including when you click **Approve & continue**. The indexed `held for review` mode does the same when another node supplies `output_folder`. Steps between the loader and the gate, such as Perspective Correct, may run again.
 
@@ -403,7 +403,7 @@ Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output
 - **Skip for now** moves this take behind the others without saving an approval. Skipping the last remaining photo pauses review. The loader stores the skip order in a small `.photo-finish-review-*.json` file in the batch output folder. Removing it resets the order and leaves approvals intact.
 - **Run** resumes from disk after a pause or restart. If the take changes while you're looking at it, the gate asks you to review the new one.
 
-If a scan or its newest held take is unreadable, the queue names the damaged file and moves on. It leaves that photo pending, even if an older take opens. When only damaged files remain, QA Gate says **Review paused**. Repair the files and press **Run** to try again.
+If a scan or its newest held take is unreadable, the queue names the damaged file and moves on. It leaves that photo pending, even if an older take opens. When only damaged files remain, QA Gate says **Review paused**. Repair the files and press **Run** to try again. If the scan is intact, you can also resume [Example 07](examples.md#07-restore-a-shoebox-of-photos) to save a new numbered take alongside the damaged one.
 
 When two gates hold identical pixels in the same run, Save Image shares their PNG metadata. QA Gate leaves out conflicting details so another photo’s repair markers or crop cannot appear on this one.
 

@@ -3,6 +3,7 @@ import hashlib
 import io
 import json
 import uuid
+from functools import partial
 
 from PIL import Image, ImageColor, PngImagePlugin
 
@@ -24,14 +25,16 @@ def png(color, before=None):
     return buf.getvalue()
 
 
+def upload_png(run, page, subfolder, name, data, kind):
+    response = page.request.post(run.url + "/upload/image", multipart={
+        "type": kind, "subfolder": subfolder,
+        "image": {"name": name, "mimeType": "image/png", "buffer": data}})
+    assert response.ok and response.json()["name"] == name
+
+
 def check_review(run, page, mode):
     batch = "photo_finish_test_" + uuid.uuid4().hex
-
-    def upload(subfolder, name, data, kind):
-        response = page.request.post(run.url + "/upload/image", multipart={
-            "type": kind, "subfolder": subfolder,
-            "image": {"name": name, "mimeType": "image/png", "buffer": data}})
-        assert response.ok and response.json()["name"] == name
+    upload = partial(upload_png, run, page)
 
     # Identical images are deliberate. The approval of one must never apply to another.
     scan, held = png("gray"), png("tan", before="white")

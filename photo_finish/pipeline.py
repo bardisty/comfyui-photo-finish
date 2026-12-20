@@ -76,7 +76,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                              tooltip="Which photo, counting from 0 in name order. Leave it on increment and queue one run per photo. Review queue ignores index."),
                 # optional, so API prompts saved before them still validate
                 io.Combo.Input("only", options=[*delivery.BATCH_ONLY, review_queue.MODE], default="every photo", optional=True,
-                               tooltip="every photo: load each photo. not finished: skip saved and held photos. held for review: check just the photo at index. review queue: go directly to the next held photo, ignoring index. Connect review to QA Gate to skip or advance after saving."),
+                               tooltip="every photo: load each photo. not finished: check the saved files on each run. Skip finished photos and readable held takes. Retry a damaged newest take. held for review: check just the photo at index. review queue: go directly to the next held photo, ignoring index. Connect review to QA Gate to skip or advance after saving."),
                 io.String.Input("output_folder", default="photo_finish", optional=True,
                                 tooltip="Where only looks for saved results: Output Names' folder, inside ComfyUI's output folder. Connect photo_name to Output Names so the names match, and the image too: a file name with no letters or digits, such as 写真.jpg, is named from the image."),
             ],
@@ -89,6 +89,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                      io.Image.Output(display_name="review_original", tooltip="The saved _1_before crop verified against the held take, or the raw scan if no match was found. Use has_saved_crop to run Perspective Correct only on the fallback scan."),
                      io.Boolean.Output(display_name="has_saved_crop", tooltip="True when review_original is the exact saved crop for this take. Use an If/Else Switch as in Example 10.")],
             hidden=[io.Hidden.unique_id],
+            accept_all_inputs=True,  # the editor sends batch_run on the prompt only, never as a saved widget
             has_intermediate_output=True,
         )
 
@@ -130,7 +131,12 @@ class LoadPhotoFromFolder(io.ComfyNode):
         return f"{root}/{pid}", photo_dir, delivery.saved_results(photo_dir, pid)
 
     @classmethod
-    def fingerprint_inputs(cls, folder, index, only="every photo", output_folder=None):
+    def fingerprint_inputs(cls, folder, index, only="every photo", output_folder=None, **kwargs):
+        # The editor gives each normal batch load a fresh cache key. Only an explicit
+        # QA Gate replay reuses one. API clients without a key must also recheck disk.
+        batch_run = kwargs.get("batch_run")
+        if only is None or (only == "not finished" and not batch_run):
+            return float("nan")
         if only == review_queue.MODE:
             return float("nan")  # saves and deferrals can change the next take between any two runs
         # ComfyUI passes this only the inputs set on the node: output_folder is missing when it comes through a link, as
@@ -143,14 +149,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
             return f"{folder}|{index}|done"
         f = os.path.join(path, names[index])
         notes = os.path.splitext(f)[0] + ".txt"
-        key = f"{f}|{photo_names[index]}|{os.path.getmtime(f)}|{os.path.getmtime(notes) if os.path.isfile(notes) else ''}"
+        key = f"{f}|{photo_names[index]}|{os.stat(f).st_mtime_ns}|{os.stat(notes).st_mtime_ns if os.path.isfile(notes) else ''}"
         if only == "every photo":
             return key
         if only == "not finished":
-            # saved results stay out: QA Gate's Approve & continue and New seed & run replay this index after it saved
-            # _2_review or _2_after, and the cached load lets the photo through. Another index misses the cache under ComfyUI's
-            # default caching; --cache-lru, or --cache-ram with a low inactive threshold, keeps earlier indexes (docs/nodes.md).
-            return f"{key}|{only}|{output_folder}"
+            return f"{key}|{batch_run}"
         if output_folder is None:   # can't see the saved results, so always run: it only reads the held take from disk
             return float("nan")
         try:   # a new held take or an approval re-runs it, so the cache never serves an older take or a finished photo
@@ -163,7 +166,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
         return "|".join([key, only, where] + [f"{n}:{os.stat(os.path.join(photo_dir, n)).st_mtime_ns}" for n in files])
 
     @classmethod
-    def execute(cls, folder, index, only="every photo", output_folder="photo_finish") -> io.NodeOutput:
+    def execute(cls, folder, index, only="every photo", output_folder="photo_finish", **kwargs) -> io.NodeOutput:
         from comfy_execution.graph_utils import ExecutionBlocker
 
         path, names, photo_names = cls._files(folder)
@@ -193,7 +196,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
             lines.append(f"held take: {os.path.basename(take)}")
         elif only != "every photo":
             where, photo_dir, saved = cls._saved(f, photo_name, output_folder)
-            skip = delivery.batch_skip(only, saved)
+            skip = delivery.batch_skip(only, saved, photo_dir)
             if skip:
                 found = saved["after"] or saved["review"]
                 lines[:0] = [f"{head}, {skip}, skipped",
@@ -204,6 +207,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
                                 }.get(skip, "")]
                 rep_text = _report(cls, lines)
                 return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(rep_text))
+            if only == "not finished" and saved["review"]:
+                lines.append(f"Could not read {saved['review'][-1]}. Generating a new take.")
             if only == "held for review":
                 take = os.path.join(photo_dir, saved["review"][-1])
                 n = len(saved["review"])

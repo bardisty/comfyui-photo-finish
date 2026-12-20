@@ -54,17 +54,38 @@ def test_only_this_photos_after_and_review_count(tmp_path):
         "after": ["p_2_after.jpg", "p_2_after_00001_.PNG", "p_2_after_00003.webp"], "review": []}
 
 
+def skip(root, stem, only):
+    return delivery.batch_skip(only, status(root, stem), root / delivery.photo_slug(stem))
+
+
 def test_each_mode_skips_the_right_photos(batch):
-    done, held, new = status(batch, "knowles"), status(batch, "wallin_family_1907"), status(batch, "two_women")
-    assert [delivery.batch_skip(EVERY, s) for s in (done, held, new)] == [None, None, None]
-    assert [delivery.batch_skip(NOT_FINISHED, s) for s in (done, held, new)] == ["already finished", "held for review", None]
-    assert [delivery.batch_skip(HELD, s) for s in (done, held, new)] == ["already finished", None, "not held for review"]
+    photos = ("knowles", "wallin_family_1907", "two_women")
+    assert [skip(batch, p, EVERY) for p in photos] == [None, None, None]
+    assert [skip(batch, p, NOT_FINISHED) for p in photos] == ["already finished", "held for review", None]
+    assert [skip(batch, p, HELD) for p in photos] == ["already finished", None, "not held for review"]
+
+
+@pytest.mark.parametrize("damage", [b"", b"not an image", None])
+def test_resume_retries_a_damaged_newest_take_even_with_an_older_take(batch, damage):
+    stem = "wallin-family-1907"
+    newest = batch / stem / f"{stem}_2_review_00002_.png"
+    intact = newest.read_bytes()
+    newest.write_bytes(damage if damage is not None else intact[:45])  # PNG header without complete pixels
+    assert skip(batch, stem, NOT_FINISHED) is None
+    assert status(batch, stem)["review"][-1] == newest.name  # review must never silently use the older take
+    newest.write_bytes(intact)
+    assert skip(batch, stem, NOT_FINISHED) == "held for review"
+
+
+def test_finished_photo_wins_over_a_damaged_take(batch):
+    (batch / "knowles" / "knowles_2_review_00003_.png").write_bytes(b"")
+    assert skip(batch, "knowles", NOT_FINISHED) == "already finished"
 
 
 def test_a_held_photo_approved_later_counts_as_finished(batch):
     touch(batch / "wallin-family-1907", "wallin-family-1907_2_after_00001_.png")
-    s = status(batch, "wallin_family_1907")
-    assert delivery.batch_skip(HELD, s) == delivery.batch_skip(NOT_FINISHED, s) == "already finished"
+    for mode in (HELD, NOT_FINISHED):
+        assert skip(batch, "wallin_family_1907", mode) == "already finished"
 
 
 def test_colliding_photos_resume_and_review_separately(batch):
@@ -73,11 +94,11 @@ def test_colliding_photos_resume_and_review_separately(batch):
     a, b = delivery.batch_photo_names(("Family.jpg", "family.png"))
     assert a != b and a.startswith("family-") and b.startswith("family-")
     touch(batch / a, f"{a}_2_review_00001_.png")
-    assert delivery.batch_skip(NOT_FINISHED, status(batch, b)) is None
-    assert delivery.batch_skip(HELD, status(batch, b)) == "not held for review"
+    assert skip(batch, b, NOT_FINISHED) is None
+    assert skip(batch, b, HELD) == "not held for review"
     touch(batch / b, f"{b}_2_after_00001_.png")
-    assert delivery.batch_skip(HELD, status(batch, a)) is None
-    assert delivery.batch_skip(HELD, status(batch, b)) == "already finished"
+    assert skip(batch, a, HELD) is None
+    assert skip(batch, b, HELD) == "already finished"
 
 
 def test_batch_names_are_stable_and_only_disambiguate_collisions():
@@ -103,7 +124,7 @@ def test_generated_batch_name_cannot_take_another_photos_folder():
 def test_accented_and_spaced_names_match_output_names(batch):
     touch(batch / "jose-et-chloe-1952", "jose-et-chloe-1952_2_review_00001_.png")
     for stem in ("José et Chloé 1952", "jose_et_chloe_1952", "  JOSÉ-ET-CHLOÉ  (1952) "):
-        assert delivery.batch_skip(HELD, status(batch, stem)) is None
+        assert skip(batch, stem, HELD) is None
 
 
 def test_a_name_with_no_letters_or_digits_has_no_slug():
