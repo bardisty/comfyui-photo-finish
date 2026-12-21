@@ -150,7 +150,7 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. Each exampl
 <table>
   <tr>
     <td align="center" width="25%">
-      <a href="docs/examples.md#08-keep-the-original-faces-in-any-restoration"><img src="docs/images/gallery/08.jpg" alt="AI restoration beside the result with original facial detail"><br><strong>08. Preserve original faces</strong></a><br>
+      <a href="docs/examples.md#08-keep-the-original-faces-in-any-restoration"><img src="docs/images/gallery/08.jpg" alt="A child's eye in the scan, the AI restoration and the Color Only result"><br><strong>08. Preserve original faces</strong></a><br>
       <a href="example_workflows/08_keep_the_original_faces_in_any_restoration.json">JSON</a>
     </td>
     <td align="center" width="25%">
