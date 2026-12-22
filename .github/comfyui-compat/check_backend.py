@@ -3,7 +3,7 @@
   1. the pack imported cleanly (server log)
   2. every node the pack defines is registered (/object_info)
   3. ComfyUI lists the workflows and registers their nodes, apart from frontend-only notes and nodes from other packs
-     that compat.json lists
+     that compat.json lists as external. The settings saved in the workflows are ones those nodes still accept
   4. the pack's web scripts are served
   5. the smoke prompts in compat.json run and return their text reports
 
@@ -37,11 +37,47 @@ def post(url, payload):
         return {"http_error": e.code, "body": e.read().decode("utf8", "ignore")}
 
 
-def node_types(workflow):
+def all_nodes(workflow):
     nodes = list(workflow.get("nodes", []))
     for sg in (workflow.get("definitions") or {}).get("subgraphs", []):
         nodes += sg.get("nodes", [])
-    return {n.get("type") for n in nodes if n.get("type") and not UUID_RE.match(n["type"])}
+    return nodes
+
+
+def node_types(workflow):
+    return {n.get("type") for n in all_nodes(workflow) if n.get("type") and not UUID_RE.match(n["type"])}
+
+
+# a list of files holds what's installed, not what the node accepts
+FILE_RE = re.compile(r"\.(safetensors|sft|ckpt|pth?|bin|gguf|png|jpe?g|webp|bmp|tiff?|mp4|webm|mov|wav|mp3|flac)$", re.I)
+
+
+def stale_settings(workflow, info):
+    """What a workflow saved that its nodes, as /object_info describes them, no longer take: a choice that isn't on the
+    list, a number out of range, or a link to an input that's gone. The editor shows the first two in red, and drops
+    the third without a word."""
+    problems = []
+    for node in all_nodes(workflow):
+        spec = info.get(node.get("type"))
+        if not spec:
+            continue
+        inputs = {**spec["input"].get("required", {}), **spec["input"].get("optional", {})}
+        name = f"{node['type']} (node {node['id']})"
+        for key, value in (node.get("widgets_values_named") or {}).items():
+            kind, options = (list(inputs.get(key) or []) + [None, None])[:2]
+            options = options if isinstance(options, dict) else {}
+            choices = kind if isinstance(kind, list) else options.get("options") if kind == "COMBO" else None
+            if choices is not None:
+                if value not in choices and not FILE_RE.search(str(value)):
+                    problems.append(f"{name}: {key} is {value!r}, which is no longer one of {choices}")
+            elif kind in ("INT", "FLOAT") and isinstance(value, (int, float)):
+                low, high = options.get("min", value), options.get("max", value)
+                if not low <= value <= high:
+                    problems.append(f"{name}: {key} is {value}, outside {low} to {high}")
+        for slot in node.get("inputs") or []:
+            if slot.get("link") is not None and slot["name"].split(".")[0] not in inputs:
+                problems.append(f"{name}: the linked input {slot['name']} is gone")
+    return problems
 
 
 def main():
@@ -100,7 +136,8 @@ def main():
         print(f"{len(listed)} workflow templates listed")
     for wf in workflows:
         try:
-            types = node_types(json.loads(wf.read_text(encoding="utf-8")))
+            workflow = json.loads(wf.read_text(encoding="utf-8"))
+            types = node_types(workflow)
         except Exception as e:  # noqa: BLE001
             fail(f"{wf.name} is not readable JSON: {e}")
             continue
@@ -110,6 +147,8 @@ def main():
                 warns.append(f"{wf.name}: {t} comes from another pack, not checked")
             else:
                 fail(f"{wf.name} uses node {t}, which this ComfyUI does not have (renamed or removed?)")
+        for problem in stale_settings(workflow, info):
+            fail(f"{wf.name}: {problem}")
 
     _, body = get(url + "/extensions")
     served = json.loads(body)
