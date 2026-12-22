@@ -1,7 +1,7 @@
 [project]
 name = "photo-finish"
 description = "Restore old photographs without losing the faces you recognize. Combine repairs and color from Fibo 2 or your own restoration with fine detail from the scan. Compare faces, correct faded colors and review flagged photos in a batch."
-version = "0.8.0"
+version = "0.8.1"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 classifiers = ["Operating System :: OS Independent"]
