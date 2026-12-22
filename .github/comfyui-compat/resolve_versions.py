@@ -1,4 +1,5 @@
-"""Work out which ComfyUI and frontend versions to test, and print them as a GitHub Actions matrix.
+"""Work out which ComfyUI and frontend versions to test, and print them as a GitHub Actions matrix. Also find the
+newest release of the packs in compat.json's other_packs, whose nodes the examples use: "<repo>@<tag>", space-separated.
 
   --comfyui latest   the newest ComfyUI release tag (vX.Y.Z)
   --comfyui master   ComfyUI's master branch
@@ -16,6 +17,7 @@ import os
 import re
 import subprocess
 import urllib.request
+from pathlib import Path
 
 COMFY = "https://github.com/comfyanonymous/ComfyUI"
 SEMVER = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
@@ -27,8 +29,8 @@ def fetch(url):
         return r.read().decode()
 
 
-def latest_tag():
-    out = subprocess.run(["git", "ls-remote", "--tags", "--refs", COMFY], check=True, capture_output=True, text=True).stdout
+def latest_tag(repo=COMFY):
+    out = subprocess.run(["git", "ls-remote", "--tags", "--refs", repo], check=True, capture_output=True, text=True).stdout
     tags = [line.split("refs/tags/")[1] for line in out.splitlines() if "refs/tags/" in line]
     tags = [t for t in tags if SEMVER.match(t)]
     return max(tags, key=lambda t: tuple(int(x) for x in SEMVER.match(t).groups()))
@@ -70,11 +72,15 @@ def main():
     if a.frontend not in ("both", "pinned", "latest", ""):
         lanes.append({"lane": "chosen", "comfyui": ref, "comfyui_label": label, "frontend": a.frontend})
     summary = ", ".join(f"{l['lane']}: ComfyUI {l['comfyui_label']} with frontend {l['frontend']}" for l in lanes)
+    config = json.loads((Path(__file__).parent / "compat.json").read_text(encoding="utf-8"))
+    packs = [(repo, latest_tag(repo)) for repo in config.get("other_packs", [])]
+    summary += "".join(f", {repo.rsplit('/', 1)[1]} {tag}" for repo, tag in packs)
     print(summary)
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a") as f:
             f.write(f"matrix={json.dumps({'include': lanes})}\n")
+            f.write(f"packs={' '.join(f'{repo}@{tag}' for repo, tag in packs)}\n")
             f.write(f"summary={summary}\n")
 
 

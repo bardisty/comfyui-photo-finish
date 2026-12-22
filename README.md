@@ -177,7 +177,7 @@ Select a thumbnail for the walkthrough or **JSON** for the workflow. Each exampl
 
 For a smaller, faster render, lower **Fibo's max megapixels** from `3.3` to `2`. With **Use Color Only** on, the finished photo keeps the resolution of the cropped scan.
 
-**Animation.** Example 05 includes the scan and the restored portrait. It needs the face models, [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) v0.7.0 or later and the H3 models linked in the workflow.
+**Animation.** Example 05 includes the scan and the restored portrait. It needs the face models, [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) v0.9.0 or later and the H3 models linked in the workflow.
 
 **Optional Claude prompts.** [Set up an API key](docs/nodes.md#claude-api-key-setup) and set `provider` to `claude` in **Fibo Edit Prompt**. This also bypasses the **Vision model** loader, so ComfyUI doesn't ask for the 7.3 GB Qwen3.5 9B download.
 

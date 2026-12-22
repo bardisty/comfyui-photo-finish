@@ -45,6 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.resolve.outputs.matrix }}
+      packs: ${{ steps.resolve.outputs.packs }}
       summary: ${{ steps.resolve.outputs.summary }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,6 +65,7 @@ jobs:
     env:
       # nothing in these tests may call a paid API
       ANTHROPIC_API_KEY: ""
+      OTHER_PACKS: ${{ needs.versions.outputs.packs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,7 +74,9 @@ jobs:
       - name: Name this combination of versions and code
         env:
           CODE: ${{ hashFiles('pack/**/*.py', 'pack/**/*.js', 'pack/**/requirements*.txt', 'pack/example_workflows/**', 'pack/.github/comfyui-compat/**', 'pack/.github/workflows/comfyui-compat.yml') }}
-        run: echo "PASS_KEY=compat-pass-${{ matrix.lane }}-${{ matrix.comfyui_label }}-${{ matrix.frontend }}-$CODE" >> "$GITHUB_ENV"
+        run: |
+          packs=$(printf %s "$OTHER_PACKS" | sha256sum | cut -c1-12)
+          echo "PASS_KEY=compat-pass-${{ matrix.lane }}-${{ matrix.comfyui_label }}-${{ matrix.frontend }}-$packs-$CODE" >> "$GITHUB_ENV"
 
       # skip when these exact versions and this exact code already passed
       - id: seen
@@ -109,6 +113,13 @@ jobs:
           python -m pip install "comfyui-frontend-package==${{ matrix.frontend }}" playwright
           if [ -f pack/requirements.txt ]; then python -m pip install -r pack/requirements.txt; fi
           ln -s "$GITHUB_WORKSPACE/pack" "ComfyUI/custom_nodes/${{ github.event.repository.name }}"
+          # the examples use these packs' nodes too, so their saved settings are checked against the newest release
+          for entry in $OTHER_PACKS; do
+            repo=${entry%@*}
+            folder=ComfyUI/custom_nodes/$(basename "$repo")
+            git clone --quiet --depth 1 --branch "${entry##*@}" "$repo" "$folder"
+            if [ -f "$folder/requirements.txt" ]; then python -m pip install -r "$folder/requirements.txt"; fi
+          done
 
       # Only what the smoke prompts load, which go straight to the server. The examples copy their own samples as the
       # browser check opens them (js/samples.js), and the runnable examples then need them.

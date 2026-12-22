@@ -269,9 +269,9 @@ This 1917 studio portrait uses [example 06](#06-restore-a-damaged-family-photo) 
 
 [Workflow JSON](../example_workflows/05_approve_animate_and_publish.json)&emsp;[Scan](../example_workflows/media/mother_and_children_1903.jpg) and [restoration](../example_workflows/media/mother_and_children_1903_restored.jpg)&emsp;[Gallery](#workflow-gallery)
 
-**9 min** on RTX 5080 &emsp; [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.7.0+, H3 models and face scoring
+**9 min** on RTX 5080 &emsp; [MiniMax H3 Pro](https://github.com/bardisty/comfyui-minimax-h3-pro) 0.9.0+, H3 models and face scoring
 
-Both the scan and the restored portrait from [example 02](#02-restore-and-colorize-a-cabinet-card) are included, so you can skip Fibo 2. The workflow notes link to the H3 models. MiniMax H3 Pro 0.7.0 introduced the **Fast Sampling** node used on both video passes.
+Both the scan and the restored portrait from [example 02](#02-restore-and-colorize-a-cabinet-card) are included, so you can skip Fibo 2. The workflow notes link to the H3 models. The example needs MiniMax H3 Pro 0.9.0 or later, which renamed the hi-res preset it uses. In an older copy of this workflow, pick **Hi-res pass: Euler, 12 steps** again in **Hi-res sampling**.
 
 <p align="center">
   <img src="images/example_animate.webp" width="480" alt="Five-second animation of the restored 1903 portrait of a mother and her two children">
