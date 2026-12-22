@@ -74,7 +74,7 @@ def test_linked_loader_and_grayscale_replacement(pipeline, tmp_path, monkeypatch
     # Mark for retake in the review queue sends the photo through the batch again.
     batch_folder = str(tmp_path / "photo_finish")
     Image.new("RGB", (8, 8), "tan").save(held)
-    skipped = {"total": 1, "next": None, "runs": [], "retakes": [], "queued": 0, "finished": 1, "held": 0, "problems": 0}
+    skipped = {"total": 1, "next": None, "runs": [], "retakes": [], "seeds": {}, "queued": 0, "finished": 1, "held": 0, "problems": 0}
     assert loader.runs_needed(quoted, "not finished", "") == skipped
     choice = pipeline.review_queue.candidates(str(tmp_path), [name], batch_folder,
                                               lambda i: loader._saved(str(tmp_path / name), "scan", "", review_only=True))[0][0]
@@ -394,3 +394,48 @@ def test_web_export_takes_the_bfloat16_clip_the_gate_approved(pipeline, monkeypa
     pipeline.WebExport.execute(images[:1], images[:1], "bf16", video=clip, image_format="jpeg")
     names = {p.suffix for p in tmp_path.rglob("*bf16*")} | {p.suffix for p in tmp_path.rglob("bf16/*")}
     assert {".mp4", ".jpg"} <= names
+
+
+def test_reuse_restoration_runs_the_model_only_when_the_result_would_differ(pipeline, tmp_path, monkeypatch):
+    node = pipeline.ReuseRestoration
+
+    def image_path(prefix, output, *size):
+        folder, stem = os.path.split(os.path.join(output, prefix))
+        os.makedirs(folder, exist_ok=True)
+        return folder, stem, len(os.listdir(folder)) + 1, "", prefix
+
+    monkeypatch.setattr(sys.modules["folder_paths"], "get_save_image_path", image_path, raising=False)
+    monkeypatch.setitem(sys.modules, "comfy.cli_args", NS(args=NS(disable_metadata=False)))
+    prompt = {"1": {"class_type": "LoadImage", "inputs": {"image": "a.png"}},
+              "2": {"class_type": "KSampler", "inputs": {"image": ["1", 0], "seed": 5}},
+              "3": {"class_type": "PhotoFinishReuseRestoration", "inputs": {"restored": ["2", 0], "original": ["1", 0]}}}
+    monkeypatch.setattr(node, "hidden", NS(unique_id="3", prompt=prompt, extra_pnginfo={"workflow": {"nodes": []}}))
+    photo, restored = torch.rand(1, 12, 16, 3), torch.rand(1, 12, 16, 3)
+    prefix = "a/work/a_fibo"
+
+    assert node.check_lazy_status(photo, prefix) == ["restored"]
+    fresh = node.execute(photo, prefix, restored=restored)
+    image, is_new, report = fresh.values
+    assert is_new and report == "Saved a_fibo_00001_.png."
+    assert (image - restored).abs().max() <= 0.5 / 255 + 1e-6
+    with Image.open(tmp_path / prefix.replace("a_fibo", "a_fibo_00001_.png")) as saved:
+        assert json.loads(saved.info["prompt"]) == prompt and "workflow" in saved.info
+
+    assert node.check_lazy_status(photo, prefix) == []
+    again = node.execute(photo, prefix)
+    assert not again.values[1] and torch.equal(again.values[0], image) and "a_fibo_00001_.png" in again.values[2]
+
+    assert node.check_lazy_status(photo, prefix, reuse=False) == ["restored"]
+    assert node.check_lazy_status(photo.flip(1), prefix) == ["restored"]
+    assert node.check_lazy_status(photo, "b/work/b_fibo") == ["restored"]
+    prompt["2"]["inputs"]["seed"] = 6
+    assert node.check_lazy_status(photo, prefix) == ["restored"]
+    assert "No saved result" in node.execute(photo, prefix, restored=restored).values[2]
+    prompt["2"]["inputs"]["seed"] = 5
+    path = tmp_path / "a/work/a_fibo_00001_.png"
+    path.write_bytes(path.read_bytes()[:-60])  # a save that was cut off
+    assert node.check_lazy_status(photo, prefix) == ["restored"]
+    with pytest.raises(ValueError, match="removed during this run"):
+        node.execute(photo, prefix)
+    with pytest.raises(ValueError, match="batch of 2"):
+        node.execute(photo, prefix, restored=torch.cat([restored, restored]))

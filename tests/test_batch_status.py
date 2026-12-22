@@ -1,6 +1,8 @@
 import json
+import os
 
 from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
 from photo_finish import batch
 
@@ -121,7 +123,7 @@ def test_queue_folder_runs_only_the_photos_that_need_it(tmp_path):
         return pid, root / pid, dict(saved, retake=pid == "c")
 
     whole = batch.runs_needed(names, saved_at)
-    assert whole == dict(total=6, next=None, runs=[2, 3, 5], retakes=[2], queued=0, finished=1, held=1, problems=1)
+    assert whole == dict(total=6, next=None, runs=[2, 3, 5], retakes=[2], seeds={}, queued=0, finished=1, held=1, problems=1)
     # Checked in parts, each one from where the last stopped, it finds the same photos.
     parts, start = [], 0
     while start is not None:
@@ -134,6 +136,50 @@ def test_queue_folder_runs_only_the_photos_that_need_it(tmp_path):
         assert sum(p[key] for p in parts) == whole[key]
     assert batch.runs_needed(names, saved_at, 6)["next"] is None
 
+    # every photo: no need to check what's finished, but a retake's seed still goes with its photo
+    def seeds_at(index):
+        if index == 1:
+            raise OSError("unreadable scan")  # its own run will say so
+        return {"19.seed": [7, 8]} if index == 4 else {}
+
+    every = batch.runs_needed(names, None, seeds_at=seeds_at)
+    assert (every["runs"], every["seeds"], every["problems"]) == (list(range(6)), {4: {"19.seed": [7, 8]}}, 0)
+
     report = batch.status_report(names, saved_at)
     assert "6 photos, 1 finished, 1 awaiting review\n1 marked for retake. Press Queue folder" in report
     assert "[2] c.png — marked for retake" in report
+
+
+def test_a_photo_keeps_the_seed_its_result_was_made_with(tmp_path):
+    folder = tmp_path / "a"
+    folder.mkdir()
+
+    def put(name, when, seeds=None, only="not finished", prompt=None):
+        info = PngInfo()
+        node = {"class_type": "PhotoFinishLoadPhotoFromFolder", "inputs": {"only": only}}
+        if seeds is not None:
+            node["_meta"] = {"photo_finish_seeds": seeds}
+        info.add_text("prompt", json.dumps({"3": node}) if prompt is None else prompt)
+        Image.new("RGB", (8, 8)).save(folder / name, pnginfo=info)
+        os.utime(folder / name, (when, when))
+
+    first, second = {"19.seed": [7, 100]}, {"19.noise_seed": [7, 200]}
+    assert batch.own_seeds(folder) == {}
+    put("a_2_review_00001_.png", 1000)
+    assert batch.own_seeds(folder) == {}
+    put("a_2_review_00002_.png", 2000, first)
+    assert batch.own_seeds(folder) == first
+    # Approved in Example 10, whose prompt says nothing about the sampler. A later take that lost to it doesn't count.
+    put("a_2_after_00001_.png", 3000, only="review queue")
+    put("a_2_review_00003_.png", 4000, second)
+    assert batch.own_seeds(folder) == first
+    put("a_2_after_00002_.png", 5000, second)  # approved in Example 07
+    assert batch.own_seeds(folder) == second
+    put("a_2_after_00003_.png", 6000)  # the whole folder with the batch's seed
+    assert batch.own_seeds(folder) == {}
+    for odd in ({"3.folder": [7, 8]}, {"19.seed": [7, "8"]}, {"19.seed": [7]}, {"19.seed": 7}, {"19.seed": [True, 8]}, [1], "x"):
+        put("a_2_after_00004_.png", 7000, odd)
+        assert batch.own_seeds(folder) == {}
+    for text in ("{", "[]", "null", '{"3": 1}'):
+        put("a_2_after_00004_.png", 7000, prompt=text)
+        assert batch.own_seeds(folder) in ({}, first, second)

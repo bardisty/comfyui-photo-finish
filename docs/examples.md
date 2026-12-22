@@ -212,7 +212,9 @@ Keep a separate output folder for each album. If two albums both contain `001.pn
 
 **To resume a batch**, leave `only` on `not finished` and press **Queue folder** again. It checks the saved files, queues the photos that still need a run, and tells you how many are finished or waiting for review. If the newest held take is damaged, the loader names it in the report and the workflow generates a new take. The damaged file stays in place.
 
-**To restore a photo again**, choose **Mark for retake** when it comes up in [Example 10](#10-approve-held-photos-from-a-batch). The next **Queue folder** runs it with a new seed. The old take stays on disk.
+**To change the finish of the whole batch**, adjust the finishing nodes, set `only` to `every photo` and press **Queue folder**. [Reuse Restoration](nodes.md#reuse-restoration) loads each photo's saved Fibo result, so a photo takes seconds instead of minutes. Fibo runs again only for photos whose crop, notes, Fibo settings or seed changed, and for batches made with an older copy of this example. Each photo gets a new `_2_after` and new web files, or a new held take. If QA Gate holds a photo that was already finished, the finished one stays until you choose in [Example 10](#10-approve-held-photos-from-a-batch). Set `only` back to `not finished` afterwards.
+
+**To restore a photo again**, choose **Mark for retake** when it comes up in [Example 10](#10-approve-held-photos-from-a-batch). The next **Queue folder** runs it with a new seed, and the photo keeps that seed when you change the finish later. The old take stays on disk.
 
 Open a fresh copy of Example 07 to get the updated save order. Web Export now finishes before Save Image writes `_2_after`. If an older workflow saved `_2_after` without the web files, move that photo's `_2_after` files to a backup folder. Approve its held take in [Example 10](#10-approve-held-photos-from-a-batch) if it has one, or resume Example 07 to restore it again.
 

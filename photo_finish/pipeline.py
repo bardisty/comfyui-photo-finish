@@ -5,12 +5,13 @@ from contextlib import suppress
 import torch
 
 from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
 import comfy.model_management
 import comfy.utils
 from comfy_api.latest import io, ui
 
-from . import batch, delivery, faceid, qa
+from . import batch, delivery, faceid, qa, restorations
 from . import review as review_queue
 from .common import CATEGORY, _report, _ui, _shape_note, photo_id
 
@@ -140,13 +141,17 @@ class LoadPhotoFromFolder(io.ComfyNode):
         return path, names, delivery.batch_photo_names(tuple(names))
 
     @classmethod
-    def _saved(cls, f, photo_name, output_folder, damaged=None, *, review_only=False):
+    def _photo_dir(cls, f, photo_name, output_folder):
         import folder_paths
 
         root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
         pid = delivery.photo_slug(photo_name) or photo_id(photo_name, batch.read_scan(f))
         output_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"))
-        photo_dir = os.path.join(output_dir, pid)
+        return root, pid, output_dir, os.path.join(output_dir, pid)
+
+    @classmethod
+    def _saved(cls, f, photo_name, output_folder, damaged=None, *, review_only=False):
+        root, pid, output_dir, photo_dir = cls._photo_dir(f, photo_name, output_folder)
         saved = batch.inspect_photo(photo_dir, pid, f, damaged, review_only=review_only)
         if not review_only:  # the queue reads its own list
             saved["retake"] = review_queue.wants_retake(f, output_dir, photo_dir, saved)
@@ -156,10 +161,13 @@ class LoadPhotoFromFolder(io.ComfyNode):
     def runs_needed(cls, folder, only, output_folder, start=0):
         """What Queue folder has to run (photo_finish/routes.py)."""
         path, names, photo_names = cls._files(folder)
-        if only != "not finished":
-            return batch.folder_check(len(names), list(range(len(names))))
         root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
-        return batch.runs_needed(names, lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root), start)
+
+        def photo(i):
+            return os.path.join(path, names[i]), photo_names[i], root
+
+        saved_at = (lambda i: cls._saved(*photo(i))) if only == "not finished" else None
+        return batch.runs_needed(names, saved_at, start, lambda i: batch.own_seeds(cls._photo_dir(*photo(i))[-1]))
 
     @staticmethod
     def _primitive(prompt, value, kind):
@@ -753,6 +761,92 @@ class WebExport(io.ComfyNode):
         return io.NodeOutput(path, rep_text, True, ui=_ui(rep_text))
 
 
+class ReuseRestoration(io.ComfyNode):
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="PhotoFinishReuseRestoration",
+            display_name="Reuse Restoration",
+            search_aliases=["cache", "save restoration", "reuse", "skip sampler", "fibo result", "photo finish"],
+            description="Saves the restore model's result, and uses the saved one the next time it would come out the same. If the photo, the known facts and every setting before this node are unchanged, seed included, the restore model and its prompt writer don't run at all, even after a restart. So you can change the finish of a whole batch in seconds per photo.",
+            category=CATEGORY + "/pipeline",
+            inputs=[
+                io.Image.Input("restored", lazy=True, tooltip="The restore model's result, e.g. from VAE Decode. Not computed when a saved one matches."),
+                io.Image.Input("original", tooltip="The photo that goes into the restore model, e.g. the cropped scan. A different photo or crop needs a new restoration."),
+                io.String.Input("filename_prefix", default="photo_finish/work/photo_fibo",
+                                tooltip="Where to save, inside ComfyUI's output folder, and where to look for saved results. Connect Output Names' fibo output."),
+                io.Boolean.Input("reuse", default=True,
+                                 tooltip="Off: always run the restore model. Use it after replacing a model file with another of the same name, which this node can't notice."),
+                io.String.Input("known_facts", optional=True, force_input=True,
+                                tooltip="In a batch, connect Load Photo From Folder's notes, so that a change in a photo's text file makes a new restoration."),
+            ],
+            outputs=[io.Image.Output(display_name="image", tooltip="The restoration as saved, in 8-bit color. The same whether it's new or reused."),
+                     io.Boolean.Output(display_name="is_new", tooltip="True when the restore model ran, false when the saved result was used. Feed it to Run If to skip extras such as a prompt preview."),
+                     io.String.Output(display_name="report")],
+            hidden=[io.Hidden.unique_id, io.Hidden.prompt, io.Hidden.extra_pnginfo],
+            is_output_node=True,
+        )
+
+    @classmethod
+    def _look(cls, original, filename_prefix, reuse, known_facts):
+        """(fingerprints for this run, the saved picture that has them, why there's none). The fingerprints are None if
+        they can't be told."""
+        import folder_paths
+
+        folder, stem, *_ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory())
+        try:
+            wanted = restorations.record(delivery.saved_image_key(original),
+                                         restorations.recipe(cls.hidden.prompt, str(cls.hidden.unique_id), known_facts or ""))
+        except ValueError as error:
+            return None, None, f"To reuse it later, {error}."
+        if not reuse:
+            return wanted, None, "Didn't look for a saved one: reuse is off."
+        names = restorations.saves(folder, stem)
+        for name in names:
+            path = os.path.join(folder, name)
+            if restorations.made_with(path) == wanted and delivery.readable_result(path):
+                return wanted, path, ""
+        return wanted, None, "No saved result has the same photo, known facts, settings and seed." if names else ""
+
+    @classmethod
+    def check_lazy_status(cls, original, filename_prefix, reuse=True, known_facts=None, restored=None):
+        if restored is not None:
+            return []
+        return [] if cls._look(original, filename_prefix, reuse, known_facts)[1] else ["restored"]
+
+    @classmethod
+    def execute(cls, original, filename_prefix, reuse=True, known_facts=None, restored=None) -> io.NodeOutput:
+        import folder_paths
+
+        wanted, path, why = cls._look(original, filename_prefix, reuse, known_facts)
+        if path:
+            rep_text = _report(cls, [f"Reused {os.path.basename(path)}. The restore model didn't run."])
+            return io.NodeOutput(batch.read_scan(path), False, rep_text, ui=_ui(rep_text))
+        if restored is None:
+            raise ValueError("Reuse Restoration: the saved result was removed during this run. Run it again.")
+        if restored.shape[0] > 1:
+            raise ValueError(f"Reuse Restoration saves one image at a time and got a batch of {restored.shape[0]}.")
+        folder, stem, counter, *_ = folder_paths.get_save_image_path(filename_prefix, folder_paths.get_output_directory())
+        name = f"{stem}_{counter:05}_.png"
+        path = os.path.join(folder, name)
+        delivery.to_pil(restored).save(path, pnginfo=_png_metadata(cls, wanted), compress_level=4)
+        rep_text = _report(cls, [f"Saved {name}.", *[why] * bool(why)])
+        return io.NodeOutput(batch.read_scan(path), True, rep_text, ui=_ui(rep_text))
+
+
+def _png_metadata(cls, made_with):
+    """What Save Image writes, so the PNG still opens its workflow, plus the fingerprints to find it by."""
+    from comfy.cli_args import args
+
+    metadata = PngInfo()
+    if made_with:
+        metadata.add_text(restorations.RECORD, json.dumps(made_with))
+    if not args.disable_metadata:
+        for key, value in {"prompt": cls.hidden.prompt, **(cls.hidden.extra_pnginfo or {})}.items():
+            metadata.add_text(key, json.dumps(value))
+    return metadata
+
+
 class RunIf(io.ComfyNode):
     @classmethod
     def define_schema(cls):
@@ -782,4 +876,4 @@ class RunIf(io.ComfyNode):
         return io.NodeOutput(value if condition else ExecutionBlocker(None))
 
 
-NODES = [OutputNames, LoadPhotoFromFolder, BatchStatus, QAGate, QAVideoGate, WebExport, RunIf]
+NODES = [OutputNames, LoadPhotoFromFolder, BatchStatus, QAGate, QAVideoGate, WebExport, ReuseRestoration, RunIf]
