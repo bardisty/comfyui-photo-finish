@@ -32,6 +32,21 @@ def upload_png(run, page, subfolder, name, data, kind):
     assert response.ok and response.json()["name"] == name
 
 
+def remove_queued_prompt(page, action, expected):
+    # Simulate a queue removal. The server never executes this prompt or records history.
+    removed = str(uuid.uuid4())
+    page.route("**/api/prompt", lambda route: route.fulfill(json={"prompt_id": removed, "number": 1,
+                                                                "node_errors": {}}), times=1)
+    with page.expect_response("**/api/prompt"):
+        page.get_by_role("button", name=action, exact=True).first.click()
+    page.evaluate("""async () => {
+        const { api } = await import("/scripts/api.js");
+        api.dispatchEvent(new CustomEvent("status", {detail: {exec_info: {queue_remaining: 0}}}));
+    }""")
+    page.get_by_text(expected, exact=True).first.wait_for(timeout=15_000)
+    assert page.get_by_role("button", name="Approve & continue", exact=True).first.is_enabled()
+
+
 def check_review(run, page, mode):
     batch = "photo_finish_test_" + uuid.uuid4().hex
     upload = partial(upload_png, run, page)
@@ -155,6 +170,9 @@ def check_review(run, page, mode):
     page.wait_for_function("panel => panel.textContent.includes('Nothing was queued')", arg=gate_panel)
     page.get_by_role("tab", name="review-queue").last.click()
     wait("Another workflow was open when the upload finished. Nothing was queued. Load the image again.")
+    wait("Reviewing 1 of 3 — b.png")
+
+    remove_queued_prompt(page, "Skip for now", "The decision left the queue before running. Try again.")
     wait("Reviewing 1 of 3 — b.png")
 
     # The review link stays in place in indexed mode. The picker must still work.

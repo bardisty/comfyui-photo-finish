@@ -132,6 +132,16 @@ function inOpenWorkflow(node) {
 // another tab would come back showing nothing. The id is the one of the workflow the prompt was built from, which
 // comes with it, not the tab open as it's sent, which can change while it's built.
 const queuedFrom = new Map();
+// Older workflows may not have a serialized ID. Remember their graph locally
+// without retaining closed graphs or sharing results between anonymous tabs.
+const anonymousGraphs = new WeakMap();
+function workflowKey(graph) {
+  const root = rootOf(graph);
+  if (!root) return null;
+  if (root.id != null) return root.id;
+  if (!anonymousGraphs.has(root)) anonymousGraphs.set(root, "local-" + newBatchKey());
+  return anonymousGraphs.get(root);
+}
 // A decision belongs only to the prompt sent by the button. Never serialize it
 // into the workflow, where reopening it could approve or skip a take again.
 const pendingReviews = new Map();
@@ -155,13 +165,35 @@ function replayKeys(prompt, gate) {
   return keys;
 }
 
-const batchAttempts = new Map();
 const newBatchKey = () => crypto.getRandomValues(new Uint32Array(4)).join("-");
-api.addEventListener("execution_success", (event) => {
-  batchAttempts.delete(queuedFrom.get(event.detail?.prompt_id));
+// Only retries of the same photo should share a load. After success, even a
+// deleted or damaged output must get a fresh Save Image on the next run.
+const attempts = new Map(), submissions = new Map(), earlySuccess = new Set();
+function finishBatch(id) {
+  const submitted = submissions.get(id);
+  if (!submitted) {
+    // The execution event can arrive before the HTTP reply.
+    earlySuccess.add(id);
+    if (earlySuccess.size > 100) earlySuccess.delete(earlySuccess.values().next().value);
+    return;
+  }
+  submissions.delete(id);
+  for (const [photo, key] of submitted) {
+    if (attempts.get(photo) === key) attempts.delete(photo);
+  }
+}
+api.addEventListener("execution_success", (event) => finishBatch(event.detail?.prompt_id));
+
+// A successful save may have happened while the socket was down.
+api.addEventListener("reconnecting", () => {
+  attempts.clear();
+  submissions.clear();
+  earlySuccess.clear();
 });
 
 function tagBatchLoads(output, replay, from) {
+  const submitted = new Map();
+  const value = (v) => Array.isArray(v) ? output[v[0]]?.inputs?.value ?? v : v;
   for (const [id, entry] of Object.entries(output ?? {})) {
     if (entry?.class_type !== BATCH_LOADER || entry.inputs?.only !== "not finished") continue;
     const key = replay?.get(id);
@@ -171,23 +203,33 @@ function tagBatchLoads(output, replay, from) {
       entry.inputs.batch_run = key ?? newBatchKey();
       continue;
     }
-    if (!batchAttempts.has(from)) {
-      batchAttempts.set(from, "resume-" + newBatchKey());
-      if (batchAttempts.size > 100) batchAttempts.delete(batchAttempts.keys().next().value);
+    const photo = JSON.stringify([from, id, value(entry.inputs.folder), value(entry.inputs.index), value(folder)]);
+    const token = key ?? attempts.get(photo) ?? "resume-" + newBatchKey();
+    entry.inputs.batch_run = token;
+    if (!key) {
+      attempts.set(photo, token);
+      if (attempts.size > 1000) attempts.delete(attempts.keys().next().value);
     }
-    entry.inputs.batch_run = key ?? batchAttempts.get(from);
+    submitted.set(photo, token);
     // Metadata belongs to this submission and stays outside the cache signature.
     entry._meta = { ...entry._meta, photo_finish_replay: !!key };
   }
+  return submitted;
 }
 
 let lastSent;
 const queuePrompt = api.queuePrompt;
 api.queuePrompt = function (number, data) {
-  const from = data?.workflow?.id ?? rootOf(app.rootGraph ?? app.graph)?.id ?? null;
-  tagBatchLoads(data?.output, batchReplays.get(from), from);
+  const from = data?.workflow?.id ?? workflowKey(app.rootGraph ?? app.graph);
+  const replay = batchReplays.get(from);
   batchReplays.delete(from);
   const request = pendingReviews.get(from);
+  // Graph serialization can yield after a click. Never submit a replay or a
+  // review decision that a disconnect rolled back during that gap.
+  if ((replay && !replay.isCurrent()) || (request && !request.sent && !request.isCurrent())) {
+    return Promise.reject(new DOMException("QA Gate run cancelled after disconnect", "AbortError"));
+  }
+  const submitted = tagBatchLoads(data?.output, replay?.keys, from);
   if (request && !request.sent && inOpenWorkflow(request.node)) {
     const gate = data.output?.[String(request.node.id)];
     if (gate?.class_type === NODE && gate.inputs?.review) {
@@ -202,8 +244,14 @@ api.queuePrompt = function (number, data) {
   // bind and flags the release; tests/test_registry_scan.py keeps that spelling out.
   const sent = Promise.resolve().then(Function.prototype.bind.call(queuePrompt, this, ...arguments));
   if (request?.sent && !request.reply) request.reply = sent;
+  if (replay) replay.reply = sent;
   sent.then((res) => {
     lastSent = res?.prompt_id ?? null;
+    if (lastSent && submitted.size) {
+      submissions.set(lastSent, submitted);
+      if (submissions.size > 1000) submissions.delete(submissions.keys().next().value);
+      if (earlySuccess.delete(lastSent)) finishBatch(lastSent);
+    }
     if (res?.prompt_id && from != null) {
       queuedFrom.set(res.prompt_id, from);
       if (queuedFrom.size > 500) queuedFrom.delete(queuedFrom.keys().next().value);
@@ -238,7 +286,7 @@ async function runEntry(promptId) {
 async function ownRunsQueued(node, stopped) {
   try {
     const q = await (await api.fetchApi("/queue")).json();
-    const id = rootOf(node.graph)?.id;
+    const id = workflowKey(node.graph);
     return [...(q?.queue_running ?? []), ...(q?.queue_pending ?? [])].some((r) => r?.[1] !== stopped
       && (queuedFrom.get(r?.[1]) ?? r?.[3]?.extra_pnginfo?.workflow?.id) === id);
   } catch {
@@ -249,8 +297,9 @@ async function ownRunsQueued(node, stopped) {
 // A run nothing can place is left alone, not given to the workflow open now, which can be another one whose gate has
 // the same id.
 async function ownsRun(node, promptId) {
-  const from = queuedFrom.get(promptId) ?? (await runEntry(promptId))?.[3]?.extra_pnginfo?.workflow?.id;
-  return from != null && from === rootOf(node.graph)?.id;
+  const entry = queuedFrom.has(promptId) ? null : await runEntry(promptId);
+  const from = queuedFrom.get(promptId) ?? entry?.[3]?.extra_pnginfo?.workflow?.id;
+  return from != null && from === workflowKey(node.graph);
 }
 
 // Below this zoom the panel is too small to read; the classic canvas stops drawing it at about the same zoom.
@@ -328,11 +377,11 @@ async function queue() {
 // Queue the run the gate is showing again, not the next one. A widget with a control after generate (Load Photo From
 // Folder's index, a randomized seed) has already moved on since that run was queued, so it would bring in the next
 // photo or a new take. Widgets in `except` (the seeds New seed & run just changed) keep their new values.
-// What came of it: "queued"; "switched" when another workflow tab was open by the time the history loaded (the queue
+// Return the prompt ID on success, or "switched" when another workflow tab was open by the time the history loaded (the queue
 // goes to the workflow open now, so nothing is queued); "refused" when the server didn't take the prompt, which the
 // frontend reports itself without throwing.
 const shownFile = (q) => (q?.video ?? q?.result)?.filename;
-async function queueReplay(node, promptId, shown, except = new Set()) {
+async function queueReplay(node, promptId, shown, isCurrent, except = new Set()) {
   const held = [];
   let prompt = null;
   try {
@@ -350,6 +399,8 @@ async function queueReplay(node, promptId, shown, except = new Set()) {
   } catch (err) {
     console.warn("[PhotoFinish] QA Gate couldn't read the reviewed run's values:", err);
   }
+  // History lookup can outlive a disconnect and the rollback of this choice.
+  if (!isCurrent()) return "cancelled";
   if (!inOpenWorkflow(node)) return "switched";
   if (!prompt && (promptId || originalMoves(node))) return "missing";
   for (const n of prompt ? app.graph._nodes : []) {
@@ -363,16 +414,19 @@ async function queueReplay(node, promptId, shown, except = new Set()) {
       control.value = "fixed";
     }
   }
-  const from = rootOf(node.graph)?.id;
-  if (from != null && prompt) batchReplays.set(from, replayKeys(prompt, node));
-  lastSent = undefined;
+  const from = workflowKey(node.graph);
+  const replay = { isCurrent, keys: prompt ? replayKeys(prompt, node) : null };
+  batchReplays.set(from, replay);
   try {
     await queue();
+    const id = (await replay.reply)?.prompt_id;
+    return id ? { id } : "refused";
+  } catch {
+    return "refused";
   } finally {
-    batchReplays.delete(from);
+    if (batchReplays.get(from) === replay) batchReplays.delete(from);
     for (const [w, value, control, mode] of held) { w.value = value; control.value = mode; }
   }
-  return lastSent ? "queued" : "refused";
 }
 
 function button(label, primary) {
@@ -394,7 +448,7 @@ function createPanel(node, inputName) {
   let override = "";
   let overrideFor = "";                               // the original it was loaded for, so the next photo can't use it
   let lastOriginalKey = "";                           // the original of the last result shown: clear keeps it
-  let picking = null;
+  let picking = null, uploading = false;
   let info = null;
   let state = "idle";
   let split = 0.5;
@@ -719,7 +773,8 @@ function createPanel(node, inputName) {
     skipBtn.style.display = review && state === "waiting" ? "" : "none";
     skipBtn.title = review?.remaining === 1 ? "Pause here. Press Run when you're ready to review the last photo."
       : "Move this photo to the end of the queue without saving an approval.";
-    loadBtn.disabled = inQueue && state !== "waiting";
+    loadBtn.disabled = state === "running" || (inQueue && state !== "waiting");
+    ovClear.disabled = state === "running";
     loadBtn.style.opacity = loadBtn.disabled ? "0.45" : "1";
     if (state === "waiting" && review && !note.textContent) {
       note.textContent = review.remaining === 1 ? "Last photo. Skip for now pauses review."
@@ -773,9 +828,9 @@ function createPanel(node, inputName) {
     approveBtn.disabled = !canApprove;
     approveBtn.style.opacity = canApprove ? "1" : "0.45";
     approveBtn.style.cursor = canApprove ? "pointer" : "default";
-    retryBtn.disabled = !info;
-    retryBtn.style.opacity = info ? "1" : "0.45";
-    retryBtn.style.cursor = info ? "pointer" : "default";
+    retryBtn.disabled = !info || state === "running";
+    retryBtn.style.opacity = retryBtn.disabled ? "0.45" : "1";
+    retryBtn.style.cursor = retryBtn.disabled ? "default" : "pointer";
     ovLine.style.display = override ? "block" : "none";
     ovName.textContent = override ? `Loaded image: ${override.split(/[/\\]/).pop()}` : "";
     refreshSeedPick();
@@ -834,14 +889,141 @@ function createPanel(node, inputName) {
     } catch { /* a manual Run can resume from disk */ }
     note.textContent = "Couldn't open the next photo. Press Run to resume.";
   }
+  // A failed or blocked replay may never execute this gate. Match terminal
+  // events by prompt ID, including events arriving before the queue reply.
+  let replay = null, disconnectedReplay = null;
+  function showResult(id, q, job = null) {
+    // Only restore a rolled-back choice when that exact prompt confirms it.
+    const lost = disconnectedReplay;
+    if (id && id === lost?.id) {
+      disconnectedReplay = null;
+      job = lost;
+      if (lost.approving && ["approved", "auto"].includes(q.state)) {
+        override = overrideFor = "";
+        if (q.state === "approved" && q.key === lost.key) approved = q.key;
+      }
+      // A confirmed new take supersedes the replacement restored on disconnect.
+      // Leave a seed the user has since edited alone.
+      if (lost.seeds.length && !q.override && q.state !== "override") {
+        override = overrideFor = "";
+        for (const [widget, previous, submitted] of lost.seeds) {
+          if (widget.value !== previous) continue;
+          widget.value = submitted;
+          widget.callback?.(submitted);
+        }
+      }
+      if (q.state === "override" && q.override && q.override === lost.override) {
+        override = lost.override;
+        overrideFor = lost.overrideFor;
+      }
+    }
+    cleared = false;
+    promptId = id ?? promptId;
+    const changed = job?.approving && q.state === "waiting" && q.key !== job.key;
+    if (changed) override = overrideFor = "";
+    apply(q);
+    if (changed) note.textContent = "The take changed when it ran again. Review this one before approving.";
+    if (q.state === "waiting") announce(); // a result restored after a reload stays quiet
+  }
+  function finishReplay() {
+    const job = replay;
+    if (!job?.id) return;
+    // The HTTP reply identifies our exact run even without workflow metadata.
+    const result = job.results.get(job.id);
+    if (result) {
+      replay = null;
+      showResult(job.id, result, job);
+    } else if (job.ends.has(job.id)) {
+      replay = null;
+      putBack(job.was, "The run ended before reaching this gate. Check the upstream nodes and try again.");
+    }
+  }
+  async function replayFrom(was, source, shown, again, { except, approving = false } = {}) {
+    newest = ++heard;
+    disconnectedReplay = null;
+    const seeds = was.seeds.map(([widget, previous]) => [widget, previous, widget.value]);
+    const job = { was, key: approved, approving, override, overrideFor, seeds, ends: new Set(), results: new Map() };
+    replay = job;
+    try {
+      const sent = await queueReplay(node, source, shown, () => replay === job, except);
+      job.id = sent.id;
+      if (disconnectedReplay === job) {
+        if (job.id && job.results.has(job.id)) showResult(job.id, job.results.get(job.id));
+        else if (!job.id || job.ends.has(job.id)) disconnectedReplay = null;
+      }
+      if (replay !== job) return;
+      if (!sent.id) {
+        replay = null;
+        notQueued(was, sent, again);
+        return;
+      }
+      finishReplay();
+      if (job.recheck) onStatus();
+    } catch (err) {
+      if (disconnectedReplay === job) disconnectedReplay = null;
+      if (replay === job) {
+        replay = null;
+        putBack(was, `Couldn't queue the run. ${err}`);
+      }
+    }
+  }
   const onEnd = (e) => {
+    if (disconnectedReplay) {
+      if (!disconnectedReplay.id) disconnectedReplay.ends.add(e.detail?.prompt_id);
+      else if (disconnectedReplay.id === e.detail?.prompt_id) disconnectedReplay = null;
+    }
+    if (replay && (!replay.id || replay.id === e.detail?.prompt_id)) {
+      replay.ends.add(e.detail?.prompt_id);
+      finishReplay();
+    }
     if (!pending || (pending.id && e.detail?.prompt_id !== pending.id)) return;
     pending.ends.set(e.detail?.prompt_id, e.type);
     finishDecision();
   };
   const endEvents = ["execution_success", "execution_error", "execution_interrupted"];
   for (const type of endEvents) api.addEventListener(type, onEnd);
+  // Removing a queued prompt produces a queue update but no execution end.
+  const onStatus = async () => {
+    const job = pending ?? replay;
+    if (!job) return;
+    // A status update can beat the prompt ID or arrive during a stale queue read.
+    if (!job.id || job.checking) {
+      job.recheck = true;
+      return;
+    }
+    if (job.ends.has(job.id) || job.results.has(job.id)) return;
+    job.recheck = false;
+    job.checking = true;
+    try {
+      const response = await api.fetchApi("/queue");
+      if (!response.ok) return;
+      const q = await response.json();
+      if (!q.queue_running || !q.queue_pending) return;
+      if ([...q.queue_running, ...q.queue_pending].some((item) => item[1] === job.id)) return;
+      const history = await api.fetchApi(`/history/${encodeURIComponent(job.id)}`);
+      if (!history.ok || (await history.json())[job.id]) return;
+      if (job.ends.has(job.id) || job.results.has(job.id)) return;
+      if (pending === job) {
+        pending = null;
+        apply(job.shown);
+        note.textContent = "The decision left the queue before running. Try again.";
+      } else if (replay === job) {
+        replay = null;
+        putBack(job.was, "The run left the queue before reaching this gate. Try again.");
+      }
+    } catch { /* Leave the panel alone when the server can't confirm removal. */ }
+    finally {
+      job.checking = false;
+      if (job.recheck && (pending === job || replay === job)) onStatus();
+    }
+  };
+  api.addEventListener("status", onStatus);
   const onDisconnect = () => {
+    if (replay) {
+      disconnectedReplay = replay;
+      if (state === "running") putBack(replay.was, "Connection lost. Check the queue before trying again.");
+      replay = null;
+    }
     if (!pending) return;
     const shown = pending.shown;
     pending = null;
@@ -852,7 +1034,7 @@ function createPanel(node, inputName) {
 
   async function decide(action, replacement) {
     if (pending || !info?.review || state !== "waiting" || !inOpenWorkflow(node)) return;
-    const from = rootOf(node.graph)?.id;
+    const from = workflowKey(node.graph);
     const source = reviewSource();
     if (source == null || from == null || pendingReviews.has(from)) {
       note.textContent = "Check the review connection and press Run to refresh the queue.";
@@ -862,7 +1044,8 @@ function createPanel(node, inputName) {
     // by prompt ID even if the WebSocket beats the HTTP reply that identifies our run.
     newest = ++heard;
     const job = { node, source, shown: info, ends: new Map(), results: new Map(),
-      decision: { review: info.key, action, replacement } };
+      decision: { review: info.key, action, replacement }, isCurrent: () => pending === job };
+    disconnectedReplay = null;
     pending = job;
     state = "running";
     note.textContent = "";
@@ -881,6 +1064,7 @@ function createPanel(node, inputName) {
       return;
     }
     finishDecision();
+    if (job.recheck) onStatus();
   }
   skipBtn.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -888,21 +1072,21 @@ function createPanel(node, inputName) {
   });
   approveBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
-    if (!info || state !== "waiting") return;
+    if (replay || !info || state !== "waiting") return;
     if (info.review) return decide("approve");
     const was = snapshot();
+    // Approving the visible take must never send a previous replacement.
+    override = overrideFor = "";
     approved = info.key;
     state = "running";
     note.textContent = "";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try {
-      const sent = await queueReplay(node, promptId, info);
-      if (sent !== "queued") notQueued(was, sent, "Press Approve & continue again.");
-    } catch (err) { putBack(was, `couldn't queue: ${err}`); }
+    await replayFrom(was, promptId, info, "Press Approve & continue again.", { approving: true });
   });
   retryBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
+    if (!info || replay || state === "running") return;
     const { targets, stale } = seedTarget(node);
     if (!targets.length) { note.textContent = "No seeded node upstream: change the seed or prompt yourself and run."; return; }
     if (stale) refreshSeedPick(true);
@@ -920,14 +1104,12 @@ function createPanel(node, inputName) {
     state = "running";
     render();
     app.graph.setDirtyCanvas(true, true);
-    try {
-      const sent = await queueReplay(node, promptId, info, new Set(targets.map((c) => c.widget)));
-      if (sent !== "queued") notQueued(was, sent, "Press New seed & run again.");
-    } catch (err) { putBack(was, `couldn't queue: ${err}`); }
+    await replayFrom(was, promptId, info, "Press New seed & run again.", { except: new Set(targets.map((c) => c.widget)) });
   });
 
   loadBtn.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (uploading || replay || state === "running") return;
     // A connected loader can also be running in indexed mode. Once a result
     // arrives, the gate's review context tells us which controls apply.
     if (!info && queueBeforeRun()) {
@@ -950,7 +1132,7 @@ function createPanel(node, inputName) {
     const pick = picking;
     picking = null;
     picker.value = "";
-    if (!file || !pick) return;
+    if (!file || !pick || uploading || replay || state === "running") return;
     // In a batch the image is tied to the photo shown when you clicked: if the next photo arrived while you picked or
     // uploaded, this file was for the last one. Outside a batch it isn't tied to a photo.
     const moved = (name) => {
@@ -959,6 +1141,7 @@ function createPanel(node, inputName) {
       return true;
     };
     if (moved(file.name)) return;
+    uploading = true;
     note.textContent = `Uploading ${file.name}…`;
     let was = null;
     try {
@@ -969,7 +1152,7 @@ function createPanel(node, inputName) {
       const resp = await api.fetchApi("/upload/image", { method: "POST", body });
       if (resp.status !== 200) throw new Error(`upload failed (${resp.status})`);
       const f = await resp.json();
-      if (moved(f.name)) return;
+      if (replay || state === "running" || moved(f.name)) return;
       if (pick.shown?.review) {
         if (!inOpenWorkflow(node)) {
           note.textContent = "Another workflow was open when the upload finished. Nothing was queued. Load the image again.";
@@ -984,18 +1167,21 @@ function createPanel(node, inputName) {
       note.textContent = `Using ${f.name}; running the rest of the workflow.`;
       render();
       app.graph.setDirtyCanvas(true, true);
-      const sent = await queueReplay(node, pick.key ? pick.prompt : promptId, pick.key ? pick.shown : info);
-      if (sent !== "queued") notQueued(was, sent, "Load the image again.");
+      await replayFrom(was, pick.key ? pick.prompt : promptId, pick.key ? pick.shown : info, "Load the image again.");
     } catch (err) {
       const text = `Couldn't load the image: ${err.message ?? err}`;
       if (was) putBack(was, text);
       else note.textContent = text;
+    } finally {
+      uploading = false;
     }
   });
   ovClear.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (replay || state === "running") return;
     override = "";
     overrideFor = "";
+    disconnectedReplay = null;
     // the last result belongs to the loaded image, so approving it would only stop at the gate again
     info = null;
     imgs = { result: null, original: null };
@@ -1092,14 +1278,28 @@ function createPanel(node, inputName) {
       return; // a gate result is provisional until this exact run succeeds
     }
     if (provisional(q)) return;
+    if (replay) {
+      // Other queued batch photos can finish while a button replays this take.
+      // Keep the panel tied to the choice the user is waiting for.
+      if (!replay.id || replay.id === d.prompt_id) replay.results.set(d.prompt_id, q);
+      finishReplay();
+      return;
+    }
     const n = ++heard;
+    if (disconnectedReplay) {
+      // Handle a known ID before awaiting history. A terminal event can
+      // arrive while the lookup is pending.
+      if (d.prompt_id && disconnectedReplay.id === d.prompt_id) {
+        newest = n;
+        showResult(d.prompt_id, q);
+        return;
+      }
+      if (!disconnectedReplay.id) disconnectedReplay.results.set(d.prompt_id, q);
+    }
     // a run placed by asking the server can be placed after a newer one placed at once: keep the newer one
     if (!(await ownsRun(node, d.prompt_id)) || n < newest) return;
     newest = n;
-    cleared = false;
-    promptId = d.prompt_id ?? promptId;
-    apply(q);
-    if (q.state === "waiting") announce();            // a live run only: a result restored after a reload stays quiet
+    showResult(d.prompt_id, q);
   };
   api.addEventListener("executed", onExecuted);
   // after a page reload, or a tab switch on a frontend that rebuilds the nodes, the panel starts empty: pick up the last
@@ -1112,7 +1312,7 @@ function createPanel(node, inputName) {
     if (toastId != null && !open) { unannounced = toastShowing(); dismissToast(); }
     else if (toastId != null && onScreen(node, banner)) dismissToast();  // you found the gate yourself
     else if (unannounced && open && state === "waiting") announce();
-    if (info || cleared || !open) return;
+    if (info || cleared || uploading || replay || pending || !open) return;
     const end = app.nodeOutputs?.[String(reviewSource())]?.review_done?.[0];
     const q = end ? done(end) : app.nodeOutputs?.[String(node.id)]?.qa?.[0];
     if (q && !provisional(q)) apply(q);
@@ -1122,6 +1322,7 @@ function createPanel(node, inputName) {
   node.onRemoved = function () {
     api.removeEventListener("executed", onExecuted);
     api.removeEventListener("reconnecting", onDisconnect);
+    api.removeEventListener("status", onStatus);
     for (const type of endEvents) api.removeEventListener(type, onEnd);
     clearInterval(restore);
     dismissToast();

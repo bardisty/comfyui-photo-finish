@@ -398,3 +398,11 @@ def test_find_print_runs_on_the_gpu(inside_mount):
     on_cpu, on_gpu = P.find_print(img, inside_mount), P.find_print(img.cuda(), inside_mount)
     assert on_gpu["reason"] == on_cpu["reason"]
     assert corner_error(on_gpu["corners"], [[x * W, y * H] for x, y in on_cpu["corners"]], W, H) < 0.05
+
+
+def test_cropped_card_with_uneven_mount():
+    card = (0.7 + torch.linspace(-0.03, 0.03, 1000)[:, None, None]).expand(-1, 800, 3).clone()
+    card[100:820, 80:720] = 0.2 + 0.15 * torch.rand(720, 640, 3, generator=torch.Generator().manual_seed(0))
+    found = P.find_print(card, inside_mount=True)
+    assert found["corners"] is not None
+    assert found["corners"][0] == pytest.approx([0.1, 0.1], abs=0.01)

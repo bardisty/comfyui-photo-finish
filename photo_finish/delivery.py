@@ -21,21 +21,20 @@ from .transfer import LEGACY_DETAIL_KEYS as COLOR_ONLY_KEYS
 
 
 def qa_key(image, text=None):
-    """A short fingerprint of what is being approved. Coarse on purpose (32x32, 4 bits per channel),
-    so a re-run that differs by GPU noise keeps its approval, while a new seed or prompt doesn't."""
-    small = torch.nn.functional.interpolate(image[:1, ..., :3].movedim(-1, 1).float(), size=(32, 32), mode="area")
-    h = hashlib.sha1((small.clamp(0, 1) * 15).round().to(torch.uint8).cpu().numpy().tobytes())
-    if text:
-        h.update(text.encode("utf-8"))
+    """Bind approval to every pixel at Save Image precision, plus the reviewed text."""
+    h = hashlib.sha256(saved_image_key(image).encode("ascii"))
+    h.update((text or "").encode("utf-8"))
     return h.hexdigest()[:16]
 
 
 def to_pil(image):
-    return Image.fromarray((image[0, ..., :3].clamp(0, 1).cpu().numpy() * 255).round().astype(np.uint8))
+    return Image.fromarray((image[0, ..., :3].float().clamp(0, 1).cpu().numpy() * 255).round().astype(np.uint8))
 
 
-def fit(w, h, long_side):
+def fit(w, h, long_side, *, even=True):
     k = long_side / max(w, h)
+    if not even:
+        return max(1, round(w * k)), max(1, round(h * k))
     return max(2, round(w * k / 2) * 2), max(2, round(h * k / 2) * 2)
 
 
@@ -287,7 +286,10 @@ def pixel_key(rgb):
 
 def saved_image_key(image):
     """Match Save Image's conversion to 8-bit pixels, including truncation."""
-    rgb = 255. * image[0, ..., :3].cpu().numpy()
+    rgb = image[0, ..., :3].cpu()
+    if rgb.dtype == torch.bfloat16:   # NumPy has no bfloat16
+        rgb = rgb.float()
+    rgb = 255. * rgb.numpy()
     return pixel_key(np.clip(rgb, 0, 255, out=rgb).astype(np.uint8))
 
 

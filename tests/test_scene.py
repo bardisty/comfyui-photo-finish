@@ -1,7 +1,6 @@
 import os
 import tempfile
 
-import pytest
 import torch
 from hypothesis import given, strategies as st
 

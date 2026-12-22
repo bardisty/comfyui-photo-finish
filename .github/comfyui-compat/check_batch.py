@@ -3,7 +3,7 @@ import copy
 import json
 import uuid
 
-from check_review import png, upload_png
+from check_review import png, remove_queued_prompt, upload_png
 
 
 def check_batch(run, page, mode):
@@ -62,6 +62,7 @@ def check_batch(run, page, mode):
     assert retake["prompt"][2]["3"]["inputs"]["batch_run"] == held["prompt"][2]["3"]["inputs"]["batch_run"]
     assert retake and retake["outputs"]["30"]["images"][0]["filename"] == "a_2_review_00004_.png"
     assert retake["outputs"]["27"]["qa"][0]["key"] != held["outputs"]["27"]["qa"][0]["key"]
+    remove_queued_prompt(page, "Approve & continue", "The run left the queue before reaching this gate. Try again.")
     approved = replay("Approve & continue")
     assert approved and approved["outputs"]["28"]["images"][0]["filename"] == "a_2_after_00001_.png"
     assert "31" in approved["outputs"] and "30" not in approved["outputs"]
@@ -204,3 +205,13 @@ def check_editor_retry(run, page, prompt, batch, scan, sampler):
         else:
             assert "already finished" in str(retried["outputs"]["3"]["text"])
             assert "28" not in retried["outputs"] and "31" not in retried["outputs"]
+
+    # A previous approval makes the gate cacheable. A successful hold must
+    # still be regenerated when the newest take on disk becomes unreadable.
+    upload_png(run, page, batch, "c.png", png("tan"), "input")
+    held = queue(2, prefix)
+    assert held["outputs"]["30"]["images"][0]["filename"] == "c_2_review_00001_.png"
+    upload_png(run, page, batch + "/c", "c_2_review_00002_.png", scan[:45], "output")
+    resumed = queue(2, prefix)
+    assert "Generating a new take" in resumed["outputs"]["3"]["text"][0]
+    assert resumed["outputs"]["30"]["images"][0]["filename"] == "c_2_review_00003_.png"

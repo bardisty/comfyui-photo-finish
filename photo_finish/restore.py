@@ -348,16 +348,26 @@ class FiboEditPrompt(io.ComfyNode):
             lines.append("the vision model's reply wasn't valid JSON: using a minimal caption")
             parsed = {"short_description": known_facts.strip() or
                       ("A clean, sharp black-and-white photograph." if bw else "A natural full-color photograph.")}
-        cap = caption.sanitize(parsed, portrait, max_people=max(1, n_faces) if (portrait and n_faces) else None, bw=bw)
+        dropped, changed, omitted = [], [], []
+        cap = caption.sanitize(parsed, portrait, max_people=max(1, n_faces) if (portrait and n_faces) else None,
+                               bw=bw, dropped=dropped, changed=changed, omitted=omitted)
+        if omitted:
+            lines.append("caption omitted " + ", ".join(omitted))
+        if dropped:
+            lines.append("caption cleanup removed " + ", ".join(dropped))
+        if changed:
+            lines.append("caption cleanup shortened " + ", ".join(changed))
 
         if verify:
-            text = json.dumps(cap).lower()
             known = known_facts.lower()
             for name, (pattern, question) in scene.VERIFY.items():
-                if re.search(pattern, text) and not re.search(pattern, known):
+                pattern = scene.NOT_A_COLOR + pattern
+                if re.search(pattern, json.dumps(cap).lower()) and not re.search(pattern, known):
                     if not scene.is_yes(ask(question, max_length=4)):
                         cap = caption.drop_mentions(cap, pattern)
                         lines.append(f"dropped mentions of {name}: not confirmed in the photo")
+        if not cap.get("short_description"):
+            cap["short_description"] = "A clean, sharp black-and-white photograph." if bw else "A natural full-color photograph."
         people = sum(1 for o in cap.get("objects", []) if "clothing" in o or "pose" in o)
         lines.append(f"caption: {cap.get('short_description', '')}")
         lines.append(f"{len(cap.get('objects', []))} object{'s' if len(cap.get('objects', [])) != 1 else ''} described"
@@ -510,7 +520,7 @@ class FaceIdentityCheck(io.ComfyNode):
         device = comfy.model_management.get_torch_device()
         faces, small = faceid.compare(original[0, ..., :3].to(device, torch.float32),
                                       result[0, ..., :3].to(device, torch.float32), min_face)
-        res = result[0, ..., :3].clamp(0, 1).cpu().numpy()
+        res = result[0, ..., :3].float().clamp(0, 1).cpu().numpy()
         H, W = res.shape[:2]
         k = min(1.0, 1600 / max(H, W))
         im = Image.fromarray((res * 255).round().astype(np.uint8)).resize((max(1, round(W * k)), max(1, round(H * k))), Image.LANCZOS)

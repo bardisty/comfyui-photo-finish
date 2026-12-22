@@ -2,6 +2,19 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
+## Unreleased
+
+### Before you update
+
+- **QA Gate** and **QA Video Gate** now check every pixel at 8-bit RGB precision. Video approval also checks every frame and the audio track. Approve previously saved results again. If QA Gate sets aside a replacement saved for a particular photo, verify the photo and use **Load image…** again.
+
+### Fixed
+
+- **QA Gate** keeps a confirmed approval or replacement after a reconnect. If the take changes during approval, the panel asks you to review it again.
+- **Load Photo From Folder** skips macOS sidecar files beginning with `._`. The loader, review queue and **Batch Status** flag newer held takes even when an older export exists.
+- **QA Video Gate** and **Web Export** pad odd dimensions for unscaled H.264 clips by repeating the last row or column. They convert audio to 48 kHz when the AAC encoder does not support the original rate.
+- **Fibo Edit Prompt** no longer cuts words out of a description. It removes a sentence or clause only when all of it is about the print, such as "visible scratches across the image", so details like "weathered wood grain" and a black-and-white dress stay as the vision model wrote them. It also keeps props described next to a person, such as "a chair behind the seated woman", which it used to count as another person and leave out, and it no longer takes a "sky blue" dress for a sky. The report lists the fields it shortened or removed.
+
 ## 0.8.0: Check batch progress and resume safely
 
 Batch Status shows which photos are finished, which need review and which still need work. Use Example 07b to check a batch without running the restoration models. For safer retries, open a fresh copy of Example 07. It now marks a photo finished only after Web Export succeeds.

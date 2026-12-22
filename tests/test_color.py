@@ -153,3 +153,11 @@ def test_channel_levels_undo_a_fade_that_differs_from_shadows_to_highlights(b_r,
     spread = out.max(-1).values - out.min(-1).values
     assert spread.max() < 0.01
     assert abs(out.mean() - faded.mean()) < 0.02              # the color comes back, not a contrast change
+
+
+def test_zero_controls_on_flat_images():
+    black = torch.zeros(32, 32, 3)
+    assert torch.equal(C.saturation(black, mono_threshold=0)[0], black)
+    scan = black + 0.5
+    scan[0, 0] = 1
+    assert torch.equal(C.channel_levels(scan, strength=0)[0], scan)

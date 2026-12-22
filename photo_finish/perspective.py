@@ -469,7 +469,7 @@ def find_print(img, inside_mount=False):
     search_card = inside_mount and q is not None
     reason = "print found"
     if inside_mount and q is None:  # no separate card, try the frame itself as the mount
-        q, fit, bg, why = _find(small, 0.02)
+        q, fit, bg, why = _find(small, 0.02, mount=True)
         reason = "photo found inside the mount (the frame is the card)"
         why = f"no card or photo found: {why}"
     backgrounds = [bg] * 4

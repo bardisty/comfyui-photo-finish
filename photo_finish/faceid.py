@@ -6,6 +6,8 @@ import math
 import os
 import pickle
 import struct
+import uuid
+from contextlib import suppress
 
 import torch
 import torch.nn.functional as F
@@ -226,20 +228,45 @@ def load_legacy_state_dict(path):
 _cache = {}
 
 
+def _check_weights(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest() == WEIGHTS_SHA256
+
+
+def _ensure_weights(path):
+    if os.path.exists(path):
+        if not _check_weights(path):
+            raise RuntimeError(f"FaceNet weights at {path} don't match the expected checksum. Delete the file to re-download.")
+        return
+    folder = os.path.dirname(path)
+    os.makedirs(folder, exist_ok=True)
+    # Stage beside the model so the file inherits the model folder's Windows permissions.
+    part = os.path.join(folder, f".facenet-{uuid.uuid4().hex}.part")
+    try:
+        try:
+            torch.hub.download_url_to_file(WEIGHTS_URL, part, progress=True)
+        except Exception as e:
+            raise RuntimeError(f"Couldn't download the FaceNet weights ({e}). Download {WEIGHTS_URL} and save it as {path}.") from e
+        if not _check_weights(part):
+            raise RuntimeError("Downloaded FaceNet weights don't match the expected checksum. Run again to retry.")
+        try:
+            os.replace(part, path)
+        except PermissionError:
+            # A concurrent installer may have published the weights and opened them for reading.
+            if os.name != "nt" or not os.path.isfile(path) or not _check_weights(path):
+                raise
+    finally:
+        with suppress(FileNotFoundError):
+            os.unlink(part)
+
+
 def _embedder(device):
     if "facenet" not in _cache:
         path = weights_path()
-        if not os.path.exists(path):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            try:
-                torch.hub.download_url_to_file(WEIGHTS_URL, path + ".part", progress=True)
-            except Exception as e:
-                raise RuntimeError(f"Couldn't download the FaceNet weights ({e}). Download {WEIGHTS_URL} and save it as {path}.") from e
-            os.replace(path + ".part", path)
-        with open(path, "rb") as f:
-            digest = hashlib.sha256(f.read()).hexdigest()
-        if digest != WEIGHTS_SHA256:
-            raise RuntimeError(f"FaceNet weights at {path} don't match the expected checksum; delete the file to re-download.")
+        _ensure_weights(path)
         model = InceptionResnetV1()
         state = load_legacy_state_dict(path)
         model.load_state_dict({k: v for k, v in state.items() if not k.startswith("logits.")}, strict=True)
@@ -386,22 +413,29 @@ def compare(original, result, min_face=48):
     f_o, f_r = detect(original), detect(result)
     norm = lambda b, W, H: (b[0] / W, b[1] / H, b[2] / W, b[3] / H)
     out, used, geo_o, geo_r, matched = [], set(), [], [], []
+
+    def size(face, x_scale=1, y_scale=1):
+        x0, y0, x1, y1 = face["box"]
+        return max((x1 - x0) / x_scale, (y1 - y0) / y_scale)
+
+    # Give scorable faces first pick. Smaller detections still account for their
+    # counterparts when the detector jitters across the size threshold.
     small = 0
-    for fo in f_o:
-        side = max(fo["box"][2] - fo["box"][0], fo["box"][3] - fo["box"][1])
-        if side < min_face:
-            small += 1
-            continue
+    for fo in sorted(f_o, key=lambda face: size(face) < min_face):
         bo = norm(fo["box"], Wo, Ho)
         best, best_iou = None, 0.3
         for j, fr in enumerate(f_r):
             if j not in used and (iou := _iou(bo, norm(fr["box"], Wr, Hr))) > best_iou:
                 best, best_iou = j, iou
+        if best is not None:
+            used.add(best)
+        if size(fo) < min_face:
+            small += 1
+            continue
         if best is None:
             out.append({"box": tuple(v * s for v, s in zip(bo, (Wr, Hr, Wr, Hr))), "similarity": None,
                         "note": "face not found in the result"})
             continue
-        used.add(best)
         # both sides get the same crop, with size and tilt from the original's landmarks (landmarks jitter on small
         # faces) and position from the result's own detection (which absorbs small offsets)
         cx, cy, hs, a = crop_geometry(fo)
@@ -416,6 +450,6 @@ def compare(original, result, min_face=48):
         for entry, s in zip(matched, sims):
             entry["similarity"] = s
     for j, fr in enumerate(f_r):
-        if j not in used and fr["score"] >= 0.97 and max(fr["box"][2] - fr["box"][0], fr["box"][3] - fr["box"][1]) >= min_face * sx:
+        if j not in used and fr["score"] >= 0.97 and size(fr, sx, sy) >= min_face:
             out.append({"box": fr["box"], "similarity": None, "note": "face in the result that isn't in the original"})
     return out, small

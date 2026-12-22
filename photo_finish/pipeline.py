@@ -1,5 +1,7 @@
 import json
 import os
+from contextlib import suppress
+
 import torch
 
 from PIL import Image
@@ -132,7 +134,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
             if allow_empty:
                 raise FileNotFoundError(f"Batch Status: no folder at {path}. Set folder to your scans or open Example 07 to copy the samples.")
             raise FileNotFoundError(f"Load Photo From Folder: no folder at {path}")
-        names = sorted((n for n in os.listdir(path) if n.lower().endswith(cls.EXTENSIONS)), key=lambda n: (n.lower(), n))
+        names = sorted((n for n in os.listdir(path) if not n.startswith("._") and n.lower().endswith(cls.EXTENSIONS)), key=lambda n: (n.lower(), n))
         if not names and not allow_empty:
             raise FileNotFoundError(f"Load Photo From Folder: no photos in {path}")
         return path, names, delivery.batch_photo_names(tuple(names))
@@ -146,12 +148,30 @@ class LoadPhotoFromFolder(io.ComfyNode):
         photo_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"), pid)
         return f"{root}/{pid}", photo_dir, batch.inspect_photo(photo_dir, pid, f, damaged, review_only=review_only)
 
+    @staticmethod
+    def _primitive(prompt, value, kind):
+        if isinstance(value, list):
+            source = prompt.get(str(value[0]), {})
+            if source.get("class_type") != kind or value[1] != 0:
+                return None
+            return source.get("inputs", {}).get("value")
+        return value
+
     @classmethod
     def fingerprint_inputs(cls, folder, index, only="every photo", output_folder=None, **kwargs):
         batch_run = kwargs.get("batch_run")
         if only not in ("every photo", "not finished"):
             # Review also needs to see changed source records, even when the take hasn't changed.
             return float("nan")
+        if folder is None or index is None:
+            prompt = _running_prompt()
+            inputs = prompt.get(str(cls.hidden.unique_id), {}).get("inputs", {})
+            if folder is None:
+                folder = cls._primitive(prompt, inputs.get("folder"), "PrimitiveString")
+            if index is None:
+                index = cls._primitive(prompt, inputs.get("index"), "PrimitiveInt")
+            if not isinstance(folder, str) or not isinstance(index, int) or index < 0:
+                return float("nan")
         try:
             path, names, photo_names = cls._files(folder)
         except FileNotFoundError:
@@ -179,11 +199,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
             # Example 07 shares one PrimitiveString between both nodes. If a
             # dynamic link can't be resolved here, let execute check it normally.
             link = loader.get("inputs", {}).get("output_folder", "photo_finish")
-            if isinstance(link, list):
-                source = prompt.get(str(link[0]), {})
-                if source.get("class_type") != "PrimitiveString" or link[1] != 0:
-                    return False
-                link = source["inputs"]["value"]
+            link = cls._primitive(prompt, link, "PrimitiveString")
             if not loader or not isinstance(link, str):
                 return False
             output_folder = link
@@ -235,6 +251,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 lines.append(batch.UNVERIFIED)
             skip = delivery.batch_skip(only, saved, photo_dir)
             if skip:
+                if batch.newer_hold(photo_dir, saved):
+                    lines.append("Newer held take, existing approval kept. Move the _2_after files aside to review it.")
                 found = saved["after"] or saved["review"]
                 lines[:0] = [f"{head}, {skip}, skipped",
                              (f"saved: {where}/{found[-1]}" if found else f"nothing saved in {where}/")
@@ -251,7 +269,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 n = len(saved["review"])
                 lines.insert(0, f"held take: {where}/{saved['review'][-1]}" + (f" (the newest of {n})" if n > 1 else ""))
         if take:
-            held, held_color_only, reasons, before = loaded_take if review else batch.read_scan(take, with_details=True)
+            try:
+                held, held_color_only, reasons, before = loaded_take if review else batch.read_scan(take, with_details=True)
+            except batch.READ_ERRORS:
+                message = _report(cls, [head, f"Could not read {os.path.basename(take)}. Check the file and try again."])
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(message))
             crop, name = delivery.matching_crop(os.path.dirname(take), before)
             if review:
                 if review.unverified:
@@ -383,15 +405,12 @@ class QAGate(io.ComfyNode):
 
     @staticmethod
     def _load(name):
-        import numpy as np
         import folder_paths
-        from PIL import ImageOps
 
         path = folder_paths.get_annotated_filepath(name)
         if not path or not os.path.isfile(path):
             raise FileNotFoundError(f"QA Gate: the loaded image {name!r} isn't in the input folder any more; load it again or clear it")
-        im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
-        return torch.from_numpy(np.asarray(im, dtype=np.float32) / 255)[None]
+        return batch.read_scan(path)
 
     @classmethod
     def check_lazy_status(cls, approval, image=None, original=None, **kwargs):
@@ -497,7 +516,7 @@ class QAGate(io.ComfyNode):
         info["state"], info["lowest"] = d["state"], d["lowest"]
         if set_aside:
             name = os.path.basename(set_aside.replace("\\", "/"))
-            lines.insert(0, f"set aside the loaded image {name}: it was loaded for another photo")
+            lines.insert(0, f"Set aside {name}. Could not verify its match to this photo. Load it again if it belongs here.")
         lines = d["head"] + lines
         info["report"] = lines   # shown in the panel (js/qa_gate.js), so no progress text under it
         if d["approved"]:
@@ -540,32 +559,45 @@ class QAVideoGate(io.ComfyNode):
         from . import streamvideo
 
         approval = QAGate._parse(approval)[0]             # a stray Load-image JSON from the image gate counts as unapproved
-        width, height, fps, count = streamvideo.info(video)
-        sound = streamvideo.audio(video)
+        reader = streamvideo.Reader(video)
+        width, height, fps, _ = reader.info()
+        sound = reader.audio()
         folder = os.path.join(folder_paths.get_temp_directory(), "photofinish_qa")
         os.makedirs(folder, exist_ok=True)
+        # Hash every frame as it passes through the encoder, without retaining the clip.
+        h = hashlib.sha256(f"{width}x{height}@{fps}".encode())
+        if sound is not None:
+            wave = sound["waveform"].float().cpu().contiguous()
+            h.update(f"{sound['sample_rate']}:{tuple(wave.shape)}".encode())
+            h.update(wave.numpy())
         part = os.path.join(folder, f"_writing_{os.getpid()}.mp4")
-        # the key samples the first, middle and last frames: a new seed changes all three, a cached re-run none
-        marks, picked, i = {0, count // 2, max(count - 1, 0)}, [], 0
-        writer = streamvideo.Writer(part, width - width % 2, height - height % 2, fps, crf=20, preset="veryfast", audio=sound)
+        writer = None
         try:
-            for frames in streamvideo.frames(video, batch=16):
-                for f in frames:
-                    if i in marks:
-                        picked.append(delivery.qa_key(f[None]))
-                    i += 1
-                writer.write(frames[:, :height - height % 2, :width - width % 2])
-        finally:
+            writer = streamvideo.Writer(part, *streamvideo.even_size(width, height), fps,
+                                        crf=20, preset="veryfast", audio=sound)
+            for frames in reader.frames(batch=16):
+                for frame in frames:
+                    h.update(delivery.saved_image_key(frame[None]).encode("ascii"))
+                writer.write(streamvideo.pad_even(frames))
             writer.close()
-        parts = picked + [str(i), f"{width}x{height}", f"{fps:.4f}"]
-        if sound is not None:   # coarse, like the frames: a re-encode keeps the approval, a new soundtrack doesn't
-            wave = sound["waveform"].float().flatten()
-            bins = torch.nn.functional.adaptive_avg_pool1d(wave.abs()[None, None], min(2048, max(1, wave.numel())))
-            parts += [str(sound["sample_rate"]), hashlib.sha1((bins.clamp(0, 1) * 63).round().to(torch.uint8).cpu().numpy().tobytes()).hexdigest()]
-        h = hashlib.sha1("|".join(parts).encode())
-        key = h.hexdigest()[:16]
-        name = f"{key}.mp4"
-        os.replace(part, os.path.join(folder, name))
+            i = writer.frames
+            key = h.hexdigest()[:16]
+            name = f"{key}.mp4"
+            preview = os.path.join(folder, name)
+            try:
+                os.replace(part, preview)
+            except PermissionError:
+                # Windows can keep the content-addressed preview open during playback.
+                if os.name != "nt" or not os.path.isfile(preview) or not os.path.getsize(preview):
+                    raise
+                os.unlink(part)
+        except BaseException:
+            if writer is not None:
+                with suppress(Exception):
+                    writer.out.close()
+            with suppress(OSError):
+                os.unlink(part)
+            raise
         state = "approved" if approval == key else "waiting"
         lines = [{"approved": "approved", "waiting": "waiting for approval: everything after this node is on hold"}[state],
                  f"{width} x {height}, {i} frames, {i / fps:.2f} s at {fps:g} fps, {'with' if sound is not None else 'no'} sound"]
@@ -581,7 +613,7 @@ class WebExport(io.ComfyNode):
             node_id="PhotoFinishWebExport",
             display_name="Web Export",
             search_aliases=["web", "export", "avif", "webp", "manifest", "publish", "delivery", "photo finish"],
-            description="Writes web-ready files with fixed names, replaced on every run: before and after resized to the same pixel size so they crossfade exactly, the video as H.264 MP4 that starts playing while it downloads, a poster image from the video's first frame, and <name>.json listing it all.",
+            description="Writes web-ready files, replacing matching filenames and leaving other files in place: before and after resized to the same pixel size so they crossfade exactly, the video as H.264 MP4 that starts playing while it downloads, a poster image from the video's first frame, and <name>.json listing it all.",
             category=CATEGORY + "/pipeline",
             inputs=[
                 io.Image.Input("before", tooltip="The old photo, straightened and cropped."),
@@ -596,7 +628,7 @@ class WebExport(io.ComfyNode):
                 io.Int.Input("quality", default=80, min=30, max=100, advanced=True,
                              tooltip="Image quality. avif looks clean from about 70, webp and jpeg from about 85."),
                 io.Int.Input("video_long_side", default=1920, min=0, max=8192, step=16,
-                             tooltip="Long side of the web video in pixels; larger clips are scaled down. 1920 gives 1080 x 1920 for 9:16, which phones and laptops show sharp. 0 keeps the clip's size."),
+                             tooltip="Long side of the web video in pixels; larger clips are scaled down. 1920 gives 1080 x 1920 for 9:16, which phones and laptops show sharp. 0 keeps the clip's size. Clips with odd dimensions repeat the last row or column for H.264."),
                 io.Int.Input("video_crf", default=24, min=12, max=35, advanced=True,
                              tooltip="H.264 quality: lower is better and bigger. 24 is about 5 MB for 8 s at 1080p and looks the same as the original; 20 doubles the size."),
                 # optional, so API prompts saved before it still validate
@@ -625,7 +657,7 @@ class WebExport(io.ComfyNode):
             ext = {"avif": "avif", "webp": "webp", "jpeg": "jpg"}[image_format]
             bh, bw = before.shape[1:3]
             ah, aw = after.shape[1:3]
-            w, h = delivery.fit(bw, bh, min(long_side, max(aw, ah)))
+            w, h = delivery.fit(bw, bh, min(long_side, max(aw, ah)), even=False)
             files = {}
             for name, img in (("before", before), ("after", after)):
                 files[name] = f"{stem}_{name}.{ext}"
@@ -644,30 +676,40 @@ class WebExport(io.ComfyNode):
             if video is not None:
                 from . import streamvideo
 
-                vw, vh, fps, count = streamvideo.info(video)
-                sound = streamvideo.audio(video)
+                reader = streamvideo.Reader(video)
+                vw, vh, fps, count = reader.info()
+                sound = reader.audio()
                 vfile, pfile = f"{stem}_video.mp4", f"{stem}_poster.{ext}"
                 vpath = os.path.join(stage, vfile)
-                if video_long_side and max(vw, vh) > video_long_side:
-                    # scale a few frames at a time, so a 2x master never sits in RAM whole
-                    tw, th = delivery.fit(vw, vh, video_long_side)
+                scale = video_long_side and max(vw, vh) > video_long_side
+                resample = sound is not None and streamvideo.aac_rate(sound["sample_rate"]) != sound["sample_rate"]
+                # Count unknown-length files during encoding. Host save_to can crop odd dimensions.
+                if scale or reader.components is not None or vw % 2 or vh % 2 or not count or resample:
+                    tw, th = delivery.fit(vw, vh, video_long_side) if scale else streamvideo.even_size(vw, vh)
                     writer = streamvideo.Writer(vpath, tw, th, fps, crf=video_crf, preset="medium", audio=sound)
                     poster = None
                     try:
-                        for frames in streamvideo.frames(video, batch=16):
-                            small = comfy.utils.common_upscale(frames.movedim(-1, 1), tw, th, "area", "disabled").movedim(1, -1).clamp(0, 1)
+                        for frames in reader.frames(batch=16):
+                            if scale:
+                                scaled = comfy.utils.common_upscale(frames.movedim(-1, 1), tw, th, "area", "disabled")
+                                frames = scaled.movedim(1, -1).clamp(0, 1)
+                            else:
+                                frames = streamvideo.pad_even(frames)
                             if poster is None:
-                                poster = small[:1].clone()
-                            writer.write(small)
+                                poster = frames[:1].clone()
+                            writer.write(frames)
                         writer.close()
                     except BaseException:
-                        writer.out.close()  # release the staged MP4 before cleanup on Windows
+                        with suppress(Exception):
+                            writer.out.close()  # release the staged MP4 before cleanup on Windows
                         raise
-                    lines.append(f"video scaled from {vw} x {vh}")
+                    if (tw, th) != (vw, vh):
+                        action = "scaled" if scale else "padded"
+                        lines.append(f"video {action} from {vw} x {vh}")
                     vw, vh, count = tw, th, writer.frames
                 else:
                     video.save_to(vpath, format="mp4", codec="h264", crf=float(video_crf), chroma_subsampling="420", bit_depth=8)
-                    poster = next(streamvideo.frames(video, batch=1))
+                    poster = next(reader.frames(batch=1))
                 delivery.save_still(delivery.to_pil(poster), os.path.join(stage, pfile), image_format, quality)
                 files["video"], files["poster"] = vfile, pfile
                 manifest["video"] = {"src": vfile, "poster": pfile, "width": vw, "height": vh,

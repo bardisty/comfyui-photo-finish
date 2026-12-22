@@ -229,6 +229,7 @@ function sourceUrl(node) {
     let name = w.value.replace(/\s*\[(input|output|temp)\]$/, "");
     const type = (w.value.match(/\[(input|output|temp)\]$/) ?? [, "input"])[1];
     let subfolder = "";
+    name = name.replace(/\\/g, "/");
     const cut = name.lastIndexOf("/");
     if (cut >= 0) {
       subfolder = name.slice(0, cut);

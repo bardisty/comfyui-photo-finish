@@ -190,16 +190,55 @@ KEYS = {
 OBJECT_KEYS = ("description", "location", "relative_size", "shape_and_color", "texture", "appearance_details", "relationship",
                "orientation", "pose", "expression", "clothing", "action", "gender", "skin_tone_and_texture")
 
-# sentences describing damage or the edit itself don't belong in a caption of the result. A black-and-white result may
-# say it's black and white.
-_DAMAGE_OR_EDIT = (r"blurr\w*|out[- ]of[- ]focus|unsharp|soft[- ]focus|low[- ]contrast|washed[- ]out|"
-                   r"over-?exposed|under-?exposed|vignett\w*|light leaks?|nostalgi\w*|"
-                   r"sepia|desaturated|faded|fading|scratch\w*|"
-                   r"stain\w*|damage\w*|torn|tears?|creases?|creased|dust|specks?|grain(?:y)?|noise|old photo\w*|"
-                   r"restor\w*|coloriz\w*|colouris\w*|retouch\w*|edited|changed|original(?:ly)?")
-_MONOCHROME = r"black[- ]and[- ]white|monochrom\w*|gr[ae]yscale"
-DAMAGE_OR_EDIT = re.compile(rf"\b({_MONOCHROME}|{_DAMAGE_OR_EDIT})\b", re.I)
-DAMAGE_OR_EDIT_BW = re.compile(rf"\b({_DAMAGE_OR_EDIT})\b", re.I)
+# Cleanup of the vision model's reply. The system prompts already forbid describing the print and the model mostly
+# complies, so this only removes what is certainly about the print: a sentence or comma clause made up entirely of the
+# words below, or "faded black-and-white" in front of "photograph". Everything else stays as written. "Faded", "torn" or
+# "grain" can also describe the scene, and a wrong cut costs a restoration more than a leftover word.
+_CAMERA = (r"blur(?:s|red|ry|riness)?|out[- ]of[- ]focus|unsharp|soft[- ]focus|low[- ]contrast|washed[- ]out|"
+           r"(?:over|under)-?expos(?:ed|ure)|vignett\w*|light leaks?|film grain|nostalgi\w*")
+_WEAR = (r"scratch(?:es|ed)?|stain(?:s|ed)|creas(?:es?|ed)|torn|dust|specks?|damaged?|foxing|discolou?r(?:ed|ation)|"
+         r"colou?r casts?|yellow(?:ed|ing)|faded|fading(?! light)|desaturated|grainy?|nois[ey]|sepia(?:[- ]toned)?|"
+         r"restor(?:ed|ation)|colou?ri[sz](?:ed|ation)|retouched")
+_BLACK_WHITE = r"black[- ]and[- ]white|b&w"
+_GRAYSCALE = r"monochrom(?:e|atic)|gr[ae]y[- ]?scale"
+_MONO = rf"{_BLACK_WHITE}|{_GRAYSCALE}|(?:shades|tones|range) of gr[ae]ys?"
+_DEGREES = ("slightly softly somewhat very heavily badly gently mildly lightly rather quite subtly partially partly mostly "
+            "entirely slight")
+# Words that say nothing about the scene by themselves.
+_FILLER = frozenset(f"""
+    {_DEGREES} a an the this its it there is are was be has have shows show appears appear looks look seems with and or
+    but in on of at to from by near along across around over through down throughout toward towards due as soft
+    minor faint fine small heavy strong subtle mild visible noticeable some few several many bit overall entire whole
+    border borders surface photo photograph photography image picture print scan snapshot motion age aging wear tear tears
+    signs marks spots tone tones toned tonal color colors colour colours palette scheme contrast focus quality style look
+    feel mood softness haze taken shot captured rendered photographed
+    """.split())
+# These do say something in an object's fields, such as its location.
+_PLACES = frozenset("""
+    left right top bottom upper lower center middle side sides edge edges corner corners background foreground backdrop
+    scene subject subjects frame
+    """.split())
+# These only describe the print next to a word such as "monochrome".
+_TONES = frozenset("black blacks white whites gray grays grey greys deep rich high full clean neutral classic range".split())
+_ON_THE_PRINT = re.compile(r"\b(?:photo(?:graph)?|image|picture|print|scan|snapshot)\b", re.I)
+_NEGATION = re.compile(r"\b(?:no|not|non|none|nothing|never|without|neither|nor|free (?:of|from)|lack\w*|\w+n['\u2019]t|barely|hardly)\b", re.I)
+
+# "A dark, blurred background": a clause that is an adjective with or without its noun belongs to its neighbor.
+_ADJECTIVE = (rf"(?:(?:{'|'.join(_DEGREES.split())}) )*(?:blurred|blurry|unsharp|(?:out[- ]of|soft)[- ]focus|low[- ]contrast|"
+              r"washed[- ]out|(?:over|under)-?exposed|nostalgic|scratched|stained|creased|torn|damaged|discolou?red|"
+              rf"yellowed|faded|desaturated|grainy|noisy|sepia(?:[- ]toned)?|restored|colou?ri[sz]ed|retouched|{_MONO})")
+_ADJECTIVES = rf"{_ADJECTIVE}(?: and {_ADJECTIVE})*"
+_OPENING_ADJECTIVE = re.compile(rf"(?:(?:an?|the) )?{_ADJECTIVES}", re.I)
+_ADJECTIVE_AND_NOUN = re.compile(rf"(?:and )?{_ADJECTIVES} \w+", re.I)
+
+# "A faded, black-and-white studio portrait of two sisters" and "photographed in black and white on a porch".
+_PRINT_KIND = (r"(?:studio|family|group|wedding|school|class|formal|candid|outdoor|indoor|military|wartime|press|cabinet|"
+               r"close-up|[\w-]+-length|early|late|\d{4}s?|\d\dth-century)")
+_PRINT_WORDS = (rf"(?:(?:{_ADJECTIVE}|old|vintage|antique|original),? (?:and )?)+"
+                rf"(?=(?:{_PRINT_KIND} )*(?:photo(?:graph)?|portrait|snapshot|picture|image)\b(?! (?:frame|album|(?:hang|sit|lie|stand|rest|lean)s?)\b))")
+_OPENING_PRINT_WORDS = re.compile(rf"^((?:this is )?(?:(?:an?|the|this) )?)({_PRINT_WORDS})", re.I)
+_MEDIUM = re.compile(rf",? (?:taken|shot|photographed|captured|rendered) in (?:{_BLACK_WHITE}|{_GRAYSCALE})"
+                     r"(?=[,.;!?]|$| (?:in|on|at|by|from|during|around|of|with|showing)\b)", re.I)
 PEOPLE_OR_ANIMALS = re.compile(r"\b(people|persons?|man|men|woman|women|boys?|girls?|child|children|kids?|bab(?:y|ies)|"
                                r"toddlers?|family|crowd|figures?|he|she|they|animals?|dogs?|puppy|cats?|horses?|birds?)\b", re.I)
 
@@ -217,103 +256,166 @@ def parse(text):
     return value if isinstance(value, dict) else None
 
 
-def _clean_text(s, bw=False):
-    """Remove the parts of a text about damage, print defects or the edit; returns '' if nothing is left.
+_QUOTES = re.compile(r"""("[^"\n]+"|\u201c[^\u201d\n]+\u201d|(?<!\w)'(?!\d\ds\b)[^\n]+?'(?!\w)|\u2018(?!\d\ds\b)[^\n]+?\u2019(?!\w))""")
 
-    For a print defect only the offending clause goes, not its whole sentence: a field is often a single sentence, and
-    dropping it would leave Fibo with nothing there at all (no background description, say), which
-    it fills by inventing one."""
+
+def _protect_writing(text):
+    """(text with every quoted inscription masked, a function that puts them back)."""
+    quotes = []
+    mark = "\ue000"
+    while mark in text:
+        mark += "\ue000"
+
+    def mask(match):
+        quotes.append(match.group())
+        return f"{mark}{len(quotes)}\ue001"
+
+    return _QUOTES.sub(mask, text), lambda value: re.sub(mark + r"(\d+)\ue001", lambda m: quotes[int(m[1]) - 1], value)
+
+
+def _only_about_print(text, defects, filler):
+    rest, found = re.subn(rf"\b(?:{defects})(?!\w)", " ", text, flags=re.I)
+    return found > 0 and set(re.findall(r"\w+", rest.lower())) <= filler
+
+
+def _clean_sentence(sentence, bw, detail):
+    if not detail and (match := _OPENING_PRINT_WORDS.match(sentence)):
+        mono = re.search(_MONO, match[2], re.I) if bw else None
+        opening, rest = match[1], (f"{mono.group()} " if mono else "") + sentence[match.end():]
+        opening = re.sub(r"\ban? $", lambda m: m.group()[0] + ("n " if re.match(r"[aeio]|8|1[18]\d\d", rest) else " "), opening, flags=re.I)
+        cleaned = opening + rest
+        sentence = cleaned[0].upper() + cleaned[1:] if sentence[0].isupper() else cleaned
+    # "No blur, grain or haze": any cut here could turn the sentence around.
+    if _NEGATION.search(sentence):
+        return sentence
+    # Wear can belong to a coat or a wall, so a clause about it only goes if the sentence names the print.
+    defects = f"{_CAMERA}|{_WEAR}" if _ON_THE_PRINT.search(sentence) else _CAMERA
+    filler = _FILLER if detail else _FILLER | _PLACES
+    if not detail:
+        if _only_about_print(sentence, f"{_CAMERA}|{_WEAR}", filler):
+            return ""
+        if not bw:
+            sentence = _MEDIUM.sub("", sentence)
+            if re.search(_MONO, sentence, re.I) and _only_about_print(sentence, f"{_CAMERA}|{_WEAR}|{_MONO}", filler | _TONES):
+                return ""
+            # "Navy, black and white" is a list of colors, "a porch, in black and white" isn't.
+            defects += f"|{_GRAYSCALE}|in (?:{_BLACK_WHITE})"
+    body = sentence.rstrip(".!?;")
+    parts = re.split(r",\s+", body)
+    if len(parts) == 1:
+        return "" if _only_about_print(body, defects, filler) else sentence
+    kept = [p for i, p in enumerate(parts) if not _only_about_print(p, defects, filler)
+            or (_ADJECTIVE_AND_NOUN if i else _OPENING_ADJECTIVE).fullmatch(p)]
+    if len(kept) == len(parts):
+        return sentence
+    text = ", ".join(kept)
+    if kept and kept[0] != parts[0]:
+        text = re.sub(r"^(?:and|but|while|with|showing) ", "", text)
+        text = text[0].upper() + text[1:] if sentence[0].isupper() else text
+    return text and text + (sentence[len(body):] or ".")
+
+
+def _clean_text(s, bw=False, detail=False):
+    """The text without the parts that are only about the print; '' if nothing is left. detail: a field of an object."""
     if not isinstance(s, str):
         return ""
-    kept = []
-    for sentence in re.split(r"(?<=[.!?;])\s+", s.strip()):
-        if not sentence:
-            continue
-        sentence = _strip_quality_words(sentence)
-        if sentence and not (DAMAGE_OR_EDIT_BW if bw else DAMAGE_OR_EDIT).search(sentence):   # damage and edit talk still drops it
-            kept.append(sentence)
-    return " ".join(kept).strip()
+    masked, restore = _protect_writing(s.strip())
+    sentences = [x for x in re.split(r"(?<=[.!?;])\s+", masked) if x]
+    cleaned = [_clean_sentence(x, bw, detail) for x in sentences]
+    if cleaned == sentences:
+        return s.strip()
+    text = " ".join(x for x in cleaned if x)
+    return restore(re.sub(r";$", ".", text) if not cleaned[-1] else text)
 
 
-QUALITY = re.compile(r"(?:\b(?:slightly|softly|somewhat|a bit|very|heavily|gently|mildly|lightly|rather|quite|subtly)\s+)?"
-                     r"\b(?:blurr\w*|out[- ]of[- ]focus|unsharp|soft[- ]focus|low[- ]contrast|washed[- ]out|"
-                     r"over-?exposed|under-?exposed|vignett\w*|light leaks?|nostalgi\w*|faded|fading|grainy|grain|"
-                     r"desaturated)\b", re.I)
-DANGLING = re.compile(r"\b(?:is|are|was|were|of|the|a|an|to|by|in|on|at|from)$", re.I)
+def sanitize(caption, portrait, max_people=None, bw=False, dropped=None, changed=None, omitted=None):
+    """The caption with only the known fields, without what is about the print. The three lists, if given, collect the
+    fields removed, the fields shortened and the people left out."""
+    dropped, changed, omitted = ([] if x is None else x for x in (dropped, changed, omitted))
 
+    def clean(value, field, detail=False):
+        text = _clean_text(value, bw, detail)
+        if not text and value and not (isinstance(value, str) and not value.strip()):
+            dropped.append(field)
+        elif text and text != value.strip():
+            changed.append(field)
+        return text
 
-def _strip_quality_words(sentence):
-    """'A plain light gray backdrop, softly out of focus.' -> 'A plain light gray backdrop.';
-    '' when only a fragment is left ('The sky is overexposed.').
-
-    A later clause (after a comma) with a print-quality word goes whole: taking out only the word leaves a fragment
-    ('..., with the background softly blurred' -> '..., with the background'). The first clause loses just the word,
-    so 'A grainy photograph of two women' keeps the rest."""
-    if not QUALITY.search(sentence):
-        return sentence
-    end = sentence[-1] if sentence[-1] in ".!?;" else "."
-    first, *rest = re.split(r",\s*", sentence.rstrip(".!?;"))
-    t = ", ".join([QUALITY.sub("", first)] + [c for c in rest if not QUALITY.search(c)])
-    t = re.sub(r"\s+", " ", t)
-    t = re.sub(r"\s+([,;])", r"\1", t)
-    t = re.sub(r"([,;])(\s*[,;])+", r"\1", t).strip(" ,;")
-    while True:
-        u = re.sub(r"(?:,|\s+(?:and|or|but|with|while))\s*$", "", t, flags=re.I).strip(" ,;")
-        if u == t:
-            break
-        t = u
-    if len(t.split()) < 1 or DANGLING.search(t):
-        return ""
-    return t + end
-
-
-def sanitize(caption, portrait, max_people=None, bw=False):
-    clean = lambda v: _clean_text(v, bw)
     out = {}
     for key, kind in KEYS.items():
         v = caption.get(key)
         if kind is str:
-            v = clean(v)
+            v = clean(v, key)
             if v:
                 out[key] = v
         elif isinstance(kind, tuple):
             if isinstance(v, dict):
-                sub = {k: clean(v.get(k)) for k in kind}
+                sub = {k: clean(v.get(k), f"{key}.{k}") for k in kind}
                 sub = {k: s for k, s in sub.items() if s}
                 if sub:
                     out[key] = sub
+            elif v:
+                dropped.append(key)
         elif key == "objects" and isinstance(v, list):
             objs, people = [], 0
-            for o in v:
+            for i, o in enumerate(v, 1):
                 if not isinstance(o, dict):
+                    if o:
+                        dropped.append(f"object {i}")
                     continue
+                o = {k: x for k, x in o.items() if not _is_blank(x)}
                 is_person = _is_person(o)
-                if is_person and not portrait:
-                    continue  # in scene mode the image shows the people, and describing small figures invites inventions
                 if is_person:
                     people += 1
-                    if max_people is not None and people > max_people:
+                    # in scene mode the image shows the people, and describing small figures invites inventions
+                    if not portrait or (max_people is not None and people > max_people):
+                        omitted.append(f"object {i} ({'person limit' if portrait else 'scene mode'})")
                         continue
-                obj = {k: clean(o.get(k)) for k in OBJECT_KEYS}
+                obj = {k: clean(o.get(k), f"object {i}.{k}", detail=True) for k in OBJECT_KEYS}
                 obj = {k: s for k, s in obj.items() if s}
-                if obj.get("description"):
+                if obj and is_person and "description" not in obj:
+                    obj["description"] = _subject(o)
+                if "description" in obj:
                     objs.append(obj)
+                elif obj:
+                    dropped.append(f"object {i}")
             if objs:
                 out["objects"] = objs
+        elif v:
+            dropped.append(key)
     out["style_medium"] = "photograph"
     out["artistic_style"] = "realistic"
     return out
 
 
+def _is_blank(value):
+    return isinstance(value, str) and value.lower().strip(" .") in ("", "n/a", "none", "not applicable")
+
+
 def _is_person(o):
-    return any(k in o for k in ("pose", "expression", "clothing", "gender")) or bool(PEOPLE_OR_ANIMALS.search(str(o.get("description", ""))))
+    """Whether the object is a person or an animal, not a thing described by one ("a post supports the woman's feet")."""
+    if any(not _is_blank(o.get(k, "")) for k in ("pose", "expression", "clothing", "gender")):
+        return True
+    text = re.sub(r"^(?:(?:in|on|at|to|behind|near|beside) [^,]*, |there (?:is|are) |(?:one|two|three|some|many|most|several|each|all) of )",
+                  "", str(o.get("description", "")), flags=re.I)
+    # The subject ends at a preposition, a comma or the next article: "a chair behind the woman", "a portrait of a man".
+    subject = re.match(r"(?:(?:an?|the|his|her|their) )?(?:(?!(?:an?|the|his|her|their|in|on|at|to|by|with|for|from|behind|near|beside|under|"
+                       r"beneath|against|supporting|holding)\b)[^\s,.;]+ ?)*", text, re.I).group()
+    return any(not re.match(r"['\u2019-]", subject[m.end():]) for m in PEOPLE_OR_ANIMALS.finditer(subject))
+
+
+def _subject(obj):
+    # Keep the subject of a removed description without inventing a gender or species.
+    match = PEOPLE_OR_ANIMALS.search(str(obj.get("description", "")))
+    return match.group().capitalize() if match else "A person"
 
 
 def drop_mentions(caption, pattern):
     rx = re.compile(pattern, re.I)
     def fix(s):
-        parts = re.split(r"(?<=[.!?;])\s+", s)
-        return " ".join(p for p in parts if not rx.search(p)).strip()
+        masked, restore = _protect_writing(s)
+        parts = re.split(r"(?<=[.!?;])\s+", masked)
+        return restore(" ".join(p for p in parts if not rx.search(p)).strip())
     for key, v in list(caption.items()):
         if isinstance(v, str) and key not in ("style_medium", "artistic_style"):
             caption[key] = fix(v)
@@ -322,8 +424,18 @@ def drop_mentions(caption, pattern):
         elif isinstance(v, list):
             # an object about the thing goes; any other object, and every person, loses the sentences that mention it,
             # in every field: "dark hair in soft waves" mustn't take a woman out of the caption
-            caption[key] = [{k: s for k, s in ((k, fix(s) if isinstance(s, str) else s) for k, s in o.items()) if s != ""}
-                            for o in v if _is_person(o) or not rx.search(o.get("description", ""))]
+            objects = []
+            for obj in v:
+                if not _is_person(obj) and rx.search(_protect_writing(obj.get("description", ""))[0]):
+                    continue
+                kept = {k: text for k, s in obj.items() if (text := fix(s))}
+                if "description" not in kept:
+                    subject = _subject(obj)
+                    if not kept or rx.search(subject):
+                        continue
+                    kept["description"] = subject
+                objects.append(kept)
+            caption[key] = objects
     return {k: v for k, v in caption.items() if v}
 
 

@@ -118,7 +118,7 @@ jobs:
           python - <<'EOF'
           import json, shutil
           from pathlib import Path
-          cfg = json.loads(Path("pack/.github/comfyui-compat/compat.json").read_text())
+          cfg = json.loads(Path("pack/.github/comfyui-compat/compat.json").read_text(encoding="utf-8"))
           for m in cfg.get("media", []):
               src, dst = Path("pack") / m["from"], Path("ComfyUI/input") / m.get("to", "")
               if src.is_dir():

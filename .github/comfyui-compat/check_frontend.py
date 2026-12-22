@@ -230,7 +230,7 @@ class Run:
     def check_examples_load(self, page, mode):
         prefix = self.cfg.get("node_prefix", "\0")
         for wf in sorted(self.examples_dir.glob("*.json")):
-            data = json.loads(wf.read_text())
+            data = json.loads(wf.read_text(encoding="utf-8"))
             try:
                 missing = page.evaluate(
                     """async ({data, name, prefix}) => {
@@ -340,7 +340,7 @@ class Run:
     def run_graphs(self, page, mode):
         if self.fe.get("run_smoke_prompts"):
             for item in self.cfg.get("smoke_prompts", []):
-                prompt = json.loads((self.cfg_dir / item["file"]).read_text())
+                prompt = json.loads((self.cfg_dir / item["file"]).read_text(encoding="utf-8"))
                 page.evaluate("async ({p, n}) => { await window.app.loadApiJson(p, n); }", {"p": prompt, "n": item["file"]})
                 page.keyboard.press("Escape")
                 entry = self.queue_current(page, mode, item["file"], item.get("timeout", 300))
@@ -351,7 +351,7 @@ class Run:
         for name in self.fe.get("run_examples", []):
             wf = self.examples_dir / name
             page.evaluate("async ({d, n}) => { await window.app.loadGraphData(d, true, true, n); }",
-                          {"d": json.loads(wf.read_text()), "n": wf.stem})
+                          {"d": json.loads(wf.read_text(encoding="utf-8")), "n": wf.stem})
             page.keyboard.press("Escape")
             entry = self.queue_current(page, mode, name, 600)
             if entry:
@@ -412,4 +412,4 @@ if __name__ == "__main__":
     ap.add_argument("--shots")
     ap.add_argument("--pack-name", help="folder name under custom_nodes, if it differs from --pack-dir")
     a = ap.parse_args()
-    Run(a, json.loads(Path(a.config).read_text())).main()
+    Run(a, json.loads(Path(a.config).read_text(encoding="utf-8"))).main()

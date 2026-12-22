@@ -1,5 +1,6 @@
 import math
 
+import pytest
 from hypothesis import given, strategies as st
 
 from photo_finish import claude_llm, delivery
@@ -54,5 +55,30 @@ def test_claude_report_counts_and_prices_cached_input(monkeypatch):
     bot.ask("system", "yes or no?")
     assert bot.tokens_in == 2900 + 1300 + 900 + 1300
     p_in, p_out = claude_llm.PRICES["claude-opus-5-5"]
-    cost = ((2900 + 1300 * 1.25 + 900 + 1300 * 0.1) * p_in + 1610 * p_out) / 1e6
+    cost = ((2900 + 1300 * 1.25 + 900 + 1300 * 0.05) * p_in + 1610 * p_out) / 1e6
     assert f"about ${cost:.3f}" in bot.summary()
+
+
+def test_model_specific_cache_read_prices(monkeypatch):
+    def cached(*args, **kwargs):
+        return "ok"
+
+    cached.last = {"cached": 1_000_000}
+    monkeypatch.setattr(claude_llm, "ask", cached)
+    for model, rate in [("claude-fable-5-2", 0.20), ("claude-opus-5-5", 0.20),
+                        ("claude-sonnet-5-5", 0.10), ("claude-opus-5", 0.50)]:
+        session = claude_llm.Session(model, "medium")
+        session.ask("system", "caption")
+        assert f"about ${rate:.3f}" in session.summary()
+
+
+def test_a_key_file_in_another_encoding_is_named(tmp_path, monkeypatch):
+    # Windows PowerShell 5.1 writes UTF-16 for `key > anthropic_api_key.txt`
+    path = tmp_path / claude_llm.KEY_FILE
+    monkeypatch.setattr(claude_llm, "key_file_path", lambda: str(path))
+    assert claude_llm._file_key() is None
+    path.write_text("sk-test\n", encoding="utf-16")
+    with pytest.raises(claude_llm.ClaudeError, match=claude_llm.KEY_FILE):
+        claude_llm._file_key()
+    path.write_text("sk-test\n", encoding="utf-8-sig")
+    assert claude_llm._file_key() == "sk-test"
