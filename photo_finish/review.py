@@ -1,8 +1,8 @@
 """Queue of saved takes. The photos on disk decide what still needs approval.
 
-Only two choices need extra state: Skip for now, and keeping a finished photo over
-a newer take. Keep them in one list beside the batch, scoped to the input folder,
-without putting filenames or absolute paths in the file.
+Only three choices need extra state: Skip for now, Mark for retake, and keeping a
+finished photo over a newer take. Keep them in one list beside the batch, scoped to
+the input folder, without putting filenames or absolute paths in the file.
 """
 import hashlib
 import json
@@ -14,7 +14,9 @@ from . import batch, delivery
 
 
 MODE = "review queue"
-KEPT = "keep:"  # before the token of a take that lost to the finished photo; a bare token is a skipped take
+# Before the token of a take that was turned down. A bare token is a skipped take.
+KEPT = "keep:"  # the finished photo stays
+RETAKE = "retake:"  # the next batch run makes a new take
 
 
 def _names(items):
@@ -39,6 +41,31 @@ def _id(*parts):
     return hashlib.sha256(json.dumps(parts).encode("ascii")).hexdigest()
 
 
+def _token(path, name, take):
+    return _id(path, name, take, os.stat(take).st_mtime_ns)
+
+
+def _order(folder, output_dir):
+    """The folder as the tokens spell it, the list's path and its entries."""
+    path = os.path.normcase(os.path.abspath(folder))
+    order_path = os.path.join(output_dir, f".photo-finish-review-{_id(path)[:16]}.json")
+    try:
+        with open(order_path, encoding="utf-8") as f:
+            order = json.load(f)
+    except (FileNotFoundError, ValueError, RecursionError):
+        order = []
+    return path, order_path, [k for k in order if isinstance(k, str)] if isinstance(order, list) else []
+
+
+def wants_retake(scan, output_dir, directory, saved):
+    """The newest held take was marked for retake, and no approved photo has replaced it since."""
+    if not saved["review"] or saved["after"] and not batch.newer_hold(directory, saved):
+        return False
+    folder, name = os.path.split(scan)
+    path, _, order = _order(folder, output_dir)
+    return RETAKE + _token(path, name, os.path.join(directory, saved["review"][-1])) in order
+
+
 @dataclass
 class Review:
     index: int
@@ -50,8 +77,8 @@ class Review:
     token: str
     order_path: str
     deferred: list
-    kept: list = field(default_factory=list)
-    retake: bool = False  # the photo is already finished, and this take is newer
+    settled: list = field(default_factory=list)  # entries for takes that were turned down
+    finished: bool = False  # the photo is already finished, and this take is newer
     reasons: list = field(default_factory=list)
     crop_key: str | None = None
     warning: str = ""
@@ -65,14 +92,18 @@ class Review:
         """Rotate this take to the back. Ignore entries already approved, replaced or removed."""
         if self.remaining <= 1:
             return
-        self._save([k for k in self.deferred if k != self.token] + [self.token], self.kept)
+        self._save([k for k in self.deferred if k != self.token] + [self.token] + self.settled)
 
+    # A later take has another token, so the queue offers that one.
     def keep(self):
-        """Stay with the finished photo. A later take has another token, so the queue offers that one."""
-        self._save(self.deferred, self.kept + [KEPT + self.token])
+        """Stay with the finished photo."""
+        self._save(self.deferred + self.settled + [KEPT + self.token])
 
-    def _save(self, deferred, kept):
-        order = deferred + kept
+    def redo(self):
+        """Have the batch restore this photo again."""
+        self._save(self.deferred + self.settled + [RETAKE + self.token])
+
+    def _save(self, order):
         folder = os.path.dirname(self.order_path)
         temp = tempfile.NamedTemporaryFile("w", dir=folder, encoding="utf-8", delete=False)
         try:
@@ -86,17 +117,9 @@ class Review:
 
 def candidates(folder, names, output_dir, saved_at):
     """Keep each photo's number stable as items finish. Load pairs only as needed."""
-    path = os.path.normcase(os.path.abspath(folder))
-    order_path = os.path.join(output_dir, f".photo-finish-review-{_id(path)[:16]}.json")
-    try:
-        with open(order_path, encoding="utf-8") as f:
-            order = json.load(f)
-    except (FileNotFoundError, ValueError, RecursionError):
-        order = []
-    order = [k for k in order if isinstance(k, str)] if isinstance(order, list) else []
-
+    path, order_path, order = _order(folder, output_dir)
     total = 0
-    pending, kept = {}, []
+    pending, settled = {}, []
     problems = Problems()
     for i, name in enumerate(names):
         try:
@@ -104,17 +127,20 @@ def candidates(folder, names, output_dir, saved_at):
             if not saved["review"]:
                 continue
             total += 1
-            retake = bool(saved["after"])
-            if retake and not batch.newer_hold(directory, saved):
+            finished = bool(saved["after"])
+            if finished and not batch.newer_hold(directory, saved):
                 continue
             take = os.path.join(directory, saved["review"][-1])
-            token = _id(path, name, take, os.stat(take).st_mtime_ns)
-            if retake and KEPT + token in order:
-                kept.append(KEPT + token)
+            token = _token(path, name, take)
+            if finished and KEPT + token in order:
+                settled.append(KEPT + token)
                 continue
-            if retake and not delivery.readable_result(take):
-                continue  # a damaged retake leaves the photo finished, with nothing to decide
-            if retake and batch.scan_key(take) == batch.scan_key(os.path.join(directory, saved["after"][-1])):
+            if RETAKE + token in order:
+                settled.append(RETAKE + token)
+                continue
+            if finished and not delivery.readable_result(take):
+                continue  # a damaged new take leaves the photo finished, with nothing to decide
+            if finished and batch.scan_key(take) == batch.scan_key(os.path.join(directory, saved["after"][-1])):
                 continue  # the take that was approved: copying a batch can make it the newer file
         except batch.SourceConflict as error:
             problems.conflicts.append(f"{name} ({error})")
@@ -122,7 +148,7 @@ def candidates(folder, names, output_dir, saved_at):
         except batch.READ_ERRORS:
             problems.unreadable.append(name)
             continue
-        pending[token] = (i, name, total, take, saved.get("unverified", False), retake)
+        pending[token] = (i, name, total, take, saved.get("unverified", False), finished)
 
     # First visit the unskipped photos in name order, then the skipped ones in FIFO order.
     deferred = [k for k in order if k in pending]
@@ -130,15 +156,15 @@ def candidates(folder, names, output_dir, saved_at):
     tokens = [k for k in pending if k not in waiting] + list(dict.fromkeys(deferred))
     choices = []
     for token in tokens:
-        i, name, position, take, unverified, retake = pending[token]
-        choices.append(Review(i, name, position, total, len(pending), take, token, order_path, deferred, kept, retake,
-                              unverified=unverified))
-    return choices, total, problems
+        i, name, position, take, unverified, finished = pending[token]
+        choices.append(Review(i, name, position, total, len(pending), take, token, order_path, deferred, settled,
+                              finished, unverified=unverified))
+    return choices, total, sum(k.startswith(RETAKE) for k in settled), problems
 
 
 def next_review(folder, names, output_dir, saved_at, read):
     """An unreadable pair stays pending. Never substitute a previous take or approve it."""
-    choices, total, problems = candidates(folder, names, output_dir, saved_at)
+    choices, total, retakes, problems = candidates(folder, names, output_dir, saved_at)
     for skipped, review in enumerate(choices):
         try:
             filename = review.filename
@@ -156,6 +182,10 @@ def next_review(folder, names, output_dir, saved_at, read):
         message = "Review paused."
     elif not total:
         message = "No held photos found. Check the batch output folder."
+    elif retakes:
+        approved = f"{total - retakes} approved, " if total > retakes else ""
+        message = (f"Review complete. {approved}{retakes} marked for retake. "
+                   f"Press Queue folder in Example 07 to restore {'it' if retakes == 1 else 'them'} again.")
     else:
         message = "Review complete. One photo approved." if total == 1 else f"Review complete. All {total} approved."
     if warning := problems.warning():
@@ -172,7 +202,7 @@ def decision(approval, key):
     if not isinstance(request, dict) or request.get("review") != key:
         return "", ""
     action = request.get("action")
-    if action in ("approve", "skip", "keep"):
+    if action in ("approve", "skip", "keep", "retake"):
         return action, ""
     replacement = request.get("replacement")
     if action == "replace" and isinstance(replacement, str) and replacement:

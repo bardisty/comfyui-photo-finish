@@ -87,7 +87,7 @@ With `aspect_ratio` on `auto (recover from perspective)`, the node estimates the
 
 1. Open **07b Check batch status** in a separate tab. It uses the four scans from [Example 07](#07-restore-a-shoebox-of-photos). For your own album, set `folder` to the input scans and `output_folder` to the batch output folder you chose in Example 07.
 2. Set the batch count to `1` and press **Run**. [Batch Status](nodes.md#batch-status) shows the totals and one line per scan, with its loader index in brackets. If you haven't restored any samples yet, all four will be **unprocessed**.
-3. Resume Example 07 for unprocessed scans or open [Example 10](#10-approve-held-photos-from-a-batch) for photos awaiting review. Check the folder settings if a source is mismatched or unverified. Press **Run** in 07b to refresh the report.
+3. Press **Queue folder** in Example 07 for unprocessed scans and photos marked for retake, or open [Example 10](#10-approve-held-photos-from-a-batch) for photos awaiting review. Check the folder settings if a source is mismatched or unverified. Press **Run** in 07b to refresh the report.
 
 ### 08 Keep the original faces in any restoration
 
@@ -187,7 +187,7 @@ Leave the first Load Image alone. Painting on it changes the file that everythin
 
 **3 min per photo** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
-1. Opening the example copies the four scans and their notes to `ComfyUI/input/photo_finish_examples/shoebox/`. Set the queue batch count to `4` and press **Run** once. For your own batch, put the scans in a folder inside `ComfyUI/input/` and set `folder` to its name.
+1. Opening the example copies the four scans and their notes to `ComfyUI/input/photo_finish_examples/shoebox/`. Press **Queue folder** on Load Photo From Folder to queue one run per photo. For your own batch, put the scans in a folder inside `ComfyUI/input/` and set `folder` to its name.
 2. [Load Photo From Folder](nodes.md#load-photo-from-folder) runs the [family photo workflow](#06-restore-a-damaged-family-photo) once per scan. Each matching `.txt` file supplies `known_facts`.
 3. [QA Gate](nodes.md#qa-gate) saves the finished photo and web files if it can judge every face and all score at least `0.80`. A missing, added, tiny or low-scoring face holds the photo for review. So does a photo with no detectable faces. [Run If](nodes.md#run-if) saves a separate review copy and the batch continues.
 
@@ -197,20 +197,22 @@ In this run, three portraits passed at `0.96` or better. One face in the Wallin 
 
 To review every whole-face repair, turn on **hold_reconstructed_faces** in the Parameters panel. Leave **Use Color Only** and **remove_damage** on so the gate can check for reconstructions. The option is off by default.
 
-**For your own folder**, queue one run per photo. Set **Change: batch output folder** once for both the loader and [Output Names](nodes.md#output-names).
+**For your own folder**, set **Change: batch output folder** once for both the loader and [Output Names](nodes.md#output-names). The button counts the photos for you, however many there are.
 
 **Check the crops first.** QA Gate compares each result with its own crop, so it can't tell when a crop cut someone off.
 
 1. Click **The scan** preview to select it, and set the batch count to the number of photos.
 2. Press the blue play button above the node. Only the loader, the crop and the preview run, in a second or two per photo, and nothing is saved in the batch folder.
 3. Look through the crops in ComfyUI's job list. It keeps the last 64 jobs by default, so check a big folder in parts.
-4. Set `index` back to `0` before the real run.
+4. Set the batch count back to `1`, then press **Queue folder**. It doesn't matter where `index` ended up.
 
 **To check progress**, open [Example 07b](#07b-check-batch-status) in a separate tab and give it the same two folders. Press **Run** to see which photos need restoration or review.
 
 Keep a separate output folder for each album. If two albums both contain `001.png`, the loader can detect a different scan from the fingerprint saved with new results. For a **source mismatch**, check both folder settings before resuming. Older results without a fingerprint still use the filename.
 
-**To resume a batch**, leave `only` on `not finished`, reset `index` to `0` and queue the full count. Each run checks the saved files, even in the same ComfyUI session. The loader skips finished photos and readable held takes. If the newest held take is damaged, the loader names it in the report and the workflow generates a new take. The damaged file stays in place.
+**To resume a batch**, leave `only` on `not finished` and press **Queue folder** again. It checks the saved files, queues the photos that still need a run, and tells you how many are finished or waiting for review. If the newest held take is damaged, the loader names it in the report and the workflow generates a new take. The damaged file stays in place.
+
+**To restore a photo again**, choose **Mark for retake** when it comes up in [Example 10](#10-approve-held-photos-from-a-batch). The next **Queue folder** runs it with a new seed. The old take stays on disk.
 
 Open a fresh copy of Example 07 to get the updated save order. Web Export now finishes before Save Image writes `_2_after`. If an older workflow saved `_2_after` without the web files, move that photo's `_2_after` files to a backup folder. Approve its held take in [Example 10](#10-approve-held-photos-from-a-batch) if it has one, or resume Example 07 to restore it again.
 
@@ -299,8 +301,9 @@ Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Ex
 1. Set the queue batch count back to `1` and press **Run** once. QA Gate shows the original filename, its position among the held photos and how many still need a decision.
 2. Read the saved reason for review, then click a face score or **Reconstructed** button to compare the result with the scan. Older PNGs and files saved without metadata may lack the reason or repair markers. QA Gate still scores the faces again.
 3. Choose **Approve & continue** to save the take or **Load image…** to save a replacement for this photo. The workflow writes the web files first, then saves `_2_after` and opens the next held photo. If either step fails, fix the error and press **Run** to review the same photo again.
-4. Choose **Skip for now** to move a photo to the back of the queue. With one photo left, this pauses review. Press **Run** to resume, even after restarting ComfyUI.
-5. If you ran a finished photo again and QA Gate held the new take, the queue offers that take too. **Approve & continue** uses it. **Keep finished photo** leaves the photo as it is, and the queue won't offer that take again.
+4. Choose **Mark for retake** if you don't like the result. The queue leaves that photo out until **Queue folder** in Example 07 has restored it again with a new seed.
+5. Choose **Skip for now** to move a photo to the back of the queue. With one photo left, this pauses review. Press **Run** to resume, even after restarting ComfyUI.
+6. If you ran a finished photo again and QA Gate held the new take, the queue offers that take too. **Approve & continue** uses it. **Keep finished photo** leaves the photo as it is, and the queue won't offer that take again.
 
 **For your own batch**, set `folder` and **Change: batch output folder** to the input and output folders from Example 07. Keep the saved `_1_before` PNGs alongside the held takes. The loader checks the pixels, so the file counters can differ.
 

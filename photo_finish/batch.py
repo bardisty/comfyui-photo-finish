@@ -5,6 +5,7 @@ import os
 import re
 import stat
 import threading
+import time
 import uuid
 from functools import lru_cache
 
@@ -244,9 +245,38 @@ def newer_hold(directory, saved):
     return modified("review") > modified("after")
 
 
+def folder_check(total, runs=()):
+    return {"total": total, "next": None, "runs": list(runs), "retakes": [], "queued": 0, "finished": 0, "held": 0,
+            "problems": 0}
+
+
+def runs_needed(names, saved_at, start=0, seconds=1.0):
+    """The photos Queue folder has to run, by index. Stops after about a second at `next`, so the button can count along
+    and a closed page ends the check: resuming reads every finished photo and its scan."""
+    found = folder_check(len(names))
+    deadline = time.monotonic() + seconds
+    for i in range(start, len(names)):
+        if i > start and time.monotonic() >= deadline:
+            found["next"] = i
+            break
+        try:
+            _, directory, saved = saved_at(i)
+            skip = delivery.batch_skip("not finished", saved, directory)
+        except READ_ERRORS:  # a source mismatch too; Batch Status explains each one
+            found["problems"] += 1
+            continue
+        if skip:
+            found["finished" if skip == "already finished" else "held"] += 1
+            continue
+        found["runs"].append(i)
+        if saved.get("retake"):
+            found["retakes"].append(i)
+    return found
+
+
 def status_report(names, saved_at):
     """One primary state per input. Web coverage and legacy results are separate from those counts."""
-    counts = dict(finished=0, held=0, unprocessed=0, damaged=0, mismatched=0)
+    counts = dict(finished=0, held=0, retake=0, unprocessed=0, damaged=0, mismatched=0)
     missing_web = unverified = 0
     urgent, rows = [], []  # in a long list, the photos to do something about come first
     for index, name in enumerate(names):
@@ -264,6 +294,10 @@ def status_report(names, saved_at):
                     notes.append(problem)
             elif skip == "held for review":
                 state = "held"
+            elif saved.get("retake"):
+                state = "retake"
+                if saved["after"]:
+                    notes.append("the finished photo stays until then")
             elif saved["review"] or damaged:
                 state = "damaged"
                 if saved["review"]:
@@ -284,14 +318,16 @@ def status_report(names, saved_at):
             notes.append("could not read " + (os.path.basename(file) if file else "scan or results"))
         counts[state] += 1
         detail = " — " + ", ".join(notes) if notes else ""
-        label = "awaiting review" if state == "held" else state
-        (urgent if state in ("held", "damaged", "mismatched") else rows).append(f"[{index}] {name} — {label}{detail}")
+        label = {"held": "awaiting review", "retake": "marked for retake"}.get(state, state)
+        (urgent if state in ("held", "retake", "damaged", "mismatched") else rows).append(f"[{index}] {name} — {label}{detail}")
 
     total = "1 photo" if len(names) == 1 else f"{len(names)} photos"
     lines = [f"{total}, {counts['finished']} finished, {counts['held']} awaiting review",
              f"{counts['unprocessed']} unprocessed, {counts['damaged']} damaged, {counts['mismatched']} mismatched",
              f"{missing_web} finished with missing or incomplete web exports",
              f"{unverified} with unverified sources"]
+    if counts["retake"]:
+        lines.insert(1, f"{counts['retake']} marked for retake. Press Queue folder in Example 07.")
     if counts["mismatched"] or unverified:
         lines.append("Check that the input and output folders belong to the same batch.")
     elif names and counts["unprocessed"] == len(names):

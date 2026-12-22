@@ -305,30 +305,33 @@ Face Identity Check and QA Gate compare the full scores. Labels show extra digit
 
 Open [Example 07b](examples.md#07b-check-batch-status) or add **Batch Status** to an empty workflow. Set `folder` to the input scans and `output_folder` to the batch output folder from [Example 07](examples.md#07-restore-a-shoebox-of-photos). Both default to `photo_finish_examples/shoebox`. Press **Run** once. No connections or models are needed. Checking files leaves the photos, results and review order untouched.
 
-The node shows totals and a line for every scan. Photos that are awaiting review, damaged or mismatched come first. The rest follow in the same order as [Load Photo From Folder](#load-photo-from-folder). The number in brackets is the loader's `index`. Drag the node taller to see more of a long list. The `report` output carries the same text. Press **Run** again to refresh.
+The node shows totals and a line for every scan. Photos that are awaiting review, marked for retake, damaged or mismatched come first. The rest follow in the same order as [Load Photo From Folder](#load-photo-from-folder). The number in brackets is the loader's `index`. Drag the node taller to see more of a long list. The `report` output carries the same text. Press **Run** again to refresh.
 
 | Status | What to do |
 | --- | --- |
 | Finished | A readable `_2_after` exists. Check any web export warning separately. |
 | Awaiting review | Open [Example 10](examples.md#10-approve-held-photos-from-a-batch) to inspect the newest held take. |
-| Unprocessed | Resume Example 07 to restore the scan. |
+| Marked for retake | You chose **Mark for retake** in Example 10. Press **Queue folder** in Example 07 to restore the scan again. |
+| Unprocessed | Press **Queue folder** in Example 07 to restore the scan. |
 | Damaged | Check the named file. Repair an unreadable input scan. Resume Example 07 to regenerate a damaged result. |
 | Mismatched | Check both folders. The scan differs from the one recorded for these results, or the fingerprint is invalid. Use a separate output folder for a different album. |
 
-**Unverified source** means there is no fingerprint to compare. Check older batches by hand, especially when reusing filenames. Each photo counts once in the five totals. The unverified count and web warnings can overlap those totals.
+**Unverified source** means there is no fingerprint to compare. Check older batches by hand, especially when reusing filenames. Each photo counts once, under one status. The unverified count and web warnings can overlap those totals.
 
 For finished photos, the node checks the standard `web/` manifest and opens the before and after images. If the manifest lists a video, it also checks the poster and that the MP4 exists and has data. If your workflow omits Web Export, you can ignore missing web files.
 
 ### Load Photo From Folder
 
-By default, load one photo per run in alphabetical order. The loader increments `index` after each run. Queue one run per file. To review saved takes, use the [review queue](#review-a-batch) and press **Run** once. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
+Load one photo per run in alphabetical order. **Queue folder** queues a run for each photo, without a batch count to set or ComfyUI's limit of 100. With `only` on `not finished`, it checks the saved files first and queues just the photos that still need a run. Press it again to resume, or after you add scans. Photos it already has in the queue stay out. It ignores `index` and leaves it as it was. If you open another workflow while it's still queueing, it stops there, and pressing the button again queues the rest.
+
+**Run** loads the photo at `index`, which goes up by one after each run. To review saved takes, use the [review queue](#review-a-batch) and press **Run** once. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
 
 To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Examples 07 and 10 feed both from one string node, so they can't drift apart. Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image normally supplies the name.
 
 | `only` | Which photos run |
 | --- | --- |
 | `every photo` (default) | All photos, including previously saved results. |
-| `not finished` | Skip a photo if it has a readable `_2_after` or its newest `_2_review` opens. Reset `index` to `0` and queue the full count to resume [example 07](examples.md#07-restore-a-shoebox-of-photos). |
+| `not finished` | Skip a photo if it has a readable `_2_after` or its newest `_2_review` opens. Run it again if you chose **Mark for retake** for that take. Press **Queue folder** to resume [example 07](examples.md#07-restore-a-shoebox-of-photos). |
 | `held for review` | Check the photo at `index`. Load its newest `_2_review` take if it has no readable `_2_after` file. Older workflows keep this behavior. |
 | `review queue` | Go directly to the next held photo, ignoring `index`. Connect `review` to QA Gate's `review` input as in [Example 10](examples.md#10-approve-held-photos-from-a-batch). |
 
@@ -353,7 +356,7 @@ In `not finished` mode, **Run** checks the saved files each time, even if ComfyU
 
 If Web Export fails before the photo is saved, fix the export settings and reset `index` to the same photo. Keep the seed and restoration settings unchanged. ComfyUI can reuse the cached restoration while the photo is still unfinished. This works with a typed `output_folder` or a shared String node as in Example 07. A new finished or held result still causes a skip.
 
-**Approve & continue** and **New seed & run** replay the photo shown in QA Gate while ComfyUI still has the run cached. If the cache has cleared, use [Example 10](examples.md#10-approve-held-photos-from-a-batch) to approve a saved take or set `only` to `every photo` to retake it.
+**Approve & continue** and **New seed & run** replay the photo shown in QA Gate while ComfyUI still has the run cached. If the cache has cleared, use [Example 10](examples.md#10-approve-held-photos-from-a-batch) to approve a saved take or mark it for retake.
 
 **API clients** can omit `batch_run` on the loader for normal runs and retries. To approve a take from the cache, send a unique `batch_run` string such as a UUID with the original `not finished` prompt and reuse it only for that take's replay. Reusing the key can bypass the saved-file check. The editor reserves keys beginning with `resume-`.
 
@@ -417,7 +420,7 @@ When QA Gate holds a take, it adds the reasons, any connected Color Only record 
 
 #### Review a batch
 
-Open [Example 10](examples.md#10-approve-held-photos-from-a-batch) or set up [Load Photo From Folder](#load-photo-from-folder) with `only` set to `review queue`. Use the same input and output folders as the original batch. Leave the index control on `fixed`. The queue chooses the photo.
+Open [Example 10](examples.md#10-approve-held-photos-from-a-batch) or set up [Load Photo From Folder](#load-photo-from-folder) with `only` set to `review queue`. Use the same input and output folders as the original batch. Leave the index control on `fixed`. The queue chooses the photo, and **Queue folder** is hidden.
 
 | From the loader | To QA Gate |
 | --- | --- |
@@ -433,8 +436,9 @@ Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output
 **Reviewing 2 of 7** means this is the second filename among the seven photos with a saved review take. Each keeps its number as you approve or skip photos. The remaining count includes the current photo. The original hold reason comes from the saved PNG and can differ from the fresh scores. When the reason is unavailable, QA Gate says so.
 
 - **Approve & continue** saves the displayed take. **Load image…** saves a replacement for this photo only. The queue always asks for a decision, even if the new scores meet `auto_approve_faces`. Keep the workflow open to advance automatically after saving.
+- **Mark for retake** turns this take down and opens the next photo. The next time you press **Queue folder** on the batch's loader, set to `not finished`, it restores the photo again with a new seed. It changes the seed that **New seed on** selects in the batch's own QA Gate, for that run only. If you use **Run** instead, change the seed yourself, or you get the same result. The new take is approved or held like any other, and the old one stays on disk.
 - **Keep finished photo** replaces **Skip for now** when the photo is already finished and this is a newer take of it. It leaves the finished photo as it is, and the queue won't offer that take again. Approving the take instead saves it as the next `_2_after` and replaces the web files.
-- **Skip for now** moves this take behind the others without saving an approval. Skipping the last remaining photo pauses review. The loader stores the skip order, and the takes you turned down for a finished photo, in a small `.photo-finish-review-*.json` file in the batch output folder. Removing it resets both and leaves approvals intact.
+- **Skip for now** moves this take behind the others without saving an approval. Skipping the last remaining photo pauses review. The loader stores the skip order and the takes you turned down in a small `.photo-finish-review-*.json` file in the batch output folder. Removing it puts those takes back in the queue and leaves approvals intact.
 - **Run** resumes from disk after a pause or restart. If the take changes while you're looking at it, the gate asks you to review the new one.
 
 If a scan or its newest held take is unreadable, the queue names the damaged file and moves on. It leaves that photo pending, even if an older take opens. When only damaged files remain, QA Gate says **Review paused**. Repair the files and press **Run** to try again. If the scan is intact, you can also resume [Example 07](examples.md#07-restore-a-shoebox-of-photos) to save a new numbered take alongside the damaged one.

@@ -98,16 +98,16 @@ class LoadPhotoFromFolder(io.ComfyNode):
             node_id="PhotoFinishLoadPhotoFromFolder",
             display_name="Load Photo From Folder",
             search_aliases=["batch", "folder", "shoebox", "load images", "next image", "review queue", "resume", "photo finish"],
-            description="Loads one photo per run from a folder, in name order, so a queue of runs works through the folder one photo at a time. index goes up by one after each run. A text file next to a photo with the same name (photo.txt for photo.jpg) comes out as notes, e.g. for Fibo Edit Prompt's known facts. only can skip photos the batch has already saved, or pick up the ones QA Gate held for review.",
+            description="Loads one photo per run from a folder, in name order. Queue folder lines up a run for every photo, or with only on not finished, for each one that still needs it. With Run, index goes up by one after each run. A text file next to a photo with the same name (photo.txt for photo.jpg) comes out as notes, e.g. for Fibo Edit Prompt's known facts. only can skip photos the batch has already saved, or pick up the ones QA Gate held for review.",
             category=CATEGORY + "/pipeline",
             inputs=[
                 io.String.Input("folder", default="shoebox",
                                 tooltip="A folder inside ComfyUI's input folder (e.g. shoebox for ComfyUI/input/shoebox), or a full path. Blank: the input folder itself."),
                 io.Int.Input("index", default=0, min=0, max=100000, control_after_generate=io.ControlAfterGenerate.increment,
-                             tooltip="Which photo, counting from 0 in name order. Leave it on increment and queue one run per photo. Review queue ignores index."),
+                             tooltip="Which photo Run loads, counting from 0 in name order. Queue folder and review queue ignore it."),
                 # optional, so API prompts saved before them still validate
                 io.Combo.Input("only", options=[*delivery.BATCH_ONLY, review_queue.MODE], default="every photo", optional=True,
-                               tooltip="every photo: load each photo. not finished: check the saved files on each run. Skip finished photos and readable held takes. Retry a damaged newest take. held for review: check just the photo at index. review queue: go directly to the next held photo, ignoring index. Connect review to QA Gate to skip or advance after saving."),
+                               tooltip="every photo: load each photo. not finished: check the saved files on each run. Skip finished photos and readable held takes. Retry a damaged newest take or one marked for retake. held for review: check just the photo at index. review queue: go directly to the next held photo, ignoring index. Connect review to QA Gate to skip or advance after saving."),
                 io.String.Input("output_folder", default="photo_finish", optional=True,
                                 tooltip="Where only looks for saved results: Output Names' folder, inside ComfyUI's output folder. Connect photo_name to Output Names so the names match, and the image too: a file name with no letters or digits, such as 写真.jpg, is named from the image."),
             ],
@@ -145,8 +145,21 @@ class LoadPhotoFromFolder(io.ComfyNode):
 
         root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
         pid = delivery.photo_slug(photo_name) or photo_id(photo_name, batch.read_scan(f))
-        photo_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"), pid)
-        return f"{root}/{pid}", photo_dir, batch.inspect_photo(photo_dir, pid, f, damaged, review_only=review_only)
+        output_dir = os.path.join(folder_paths.get_output_directory(), *root.split("/"))
+        photo_dir = os.path.join(output_dir, pid)
+        saved = batch.inspect_photo(photo_dir, pid, f, damaged, review_only=review_only)
+        if not review_only:  # the queue reads its own list
+            saved["retake"] = review_queue.wants_retake(f, output_dir, photo_dir, saved)
+        return f"{root}/{pid}", photo_dir, saved
+
+    @classmethod
+    def runs_needed(cls, folder, only, output_folder, start=0):
+        """What Queue folder has to run (photo_finish/routes.py)."""
+        path, names, photo_names = cls._files(folder)
+        if only != "not finished":
+            return batch.folder_check(len(names), list(range(len(names))))
+        root = delivery.output_subfolder(output_folder, "Load Photo From Folder: output_folder")
+        return batch.runs_needed(names, lambda i: cls._saved(os.path.join(path, names[i]), photo_names[i], root), start)
 
     @staticmethod
     def _primitive(prompt, value, kind):
@@ -263,7 +276,8 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 rep_text = _report(cls, lines)
                 return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(rep_text))
             if only == "not finished" and saved["review"]:
-                lines.append(f"Could not read {saved['review'][-1]}. Generating a new take.")
+                why = "marked for retake" if saved["retake"] else f"Could not read {saved['review'][-1]}"
+                lines.append(f"{why}. Generating a new take.")
             if only == "held for review":
                 take = os.path.join(photo_dir, saved["review"][-1])
                 n = len(saved["review"])
@@ -448,14 +462,14 @@ class QAGate(io.ComfyNode):
             key = review.key(delivery.saved_image_key(image), original_key, text)
             action, override = review_queue.decision(approval, key)
             context = {"filename": review.filename, "position": review.position, "total": review.total,
-                       "remaining": review.remaining, "reasons": review.reasons, "retake": review.retake}
-            if action == "skip" or action == "keep" and review.retake:
-                if action == "skip":
-                    review.defer()
-                else:
-                    review.keep()
-                passed = {"state": "skipped" if action == "skip" else "kept", "review": context, "key": key}
-                return io.NodeOutput(*[ExecutionBlocker(None)] * 6, ui={"qa": [passed]})
+                       "remaining": review.remaining, "reasons": review.reasons, "finished": review.finished}
+            turned_down = {"skip": ("skipped", review.defer), "retake": ("retake", review.redo)}
+            if review.finished:
+                turned_down["keep"] = ("kept", review.keep)
+            if action in turned_down:
+                state, save = turned_down[action]
+                save()
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 6, ui={"qa": [{"state": state, "review": context, "key": key}]})
             approval, set_aside = (key if action == "approve" else ""), ""
             auto_approve_faces = 0.0
         else:

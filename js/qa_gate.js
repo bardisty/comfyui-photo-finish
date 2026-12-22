@@ -13,12 +13,15 @@ const STATES = {
   waiting: ["#8a6212", "Waiting for your approval. Everything after this node is on hold."],
   skipped: ["#3a4a6b", "Skipped for now. Press Run to resume review."],
   kept: ["#3a4a6b", "Kept the finished photo. Press Run to resume review."],
+  retake: ["#3a4a6b", "Marked for retake. Press Run to resume review."],
   complete: ["#2e5d6b", "No more held photos."],
   approved: ["#2e6b3a", "Approved. The rest of the workflow runs from here."],
   auto: ["#2e5d6b", "Auto-approved: every face scored at least auto_approve_faces."],
   running: ["#3a4a6b", "Queued. Steps before this node come from the cache where they can, so mostly the new parts run."],
   override: ["#2e6b3a", "Using the image you loaded. The rest of the workflow runs from here."],
 };
+
+const DECIDED = ["approved", "override", "skipped", "kept", "retake"]; // what a choice in the review queue comes back as
 
 const viewUrl = (f) => f && api.apiURL(`/view?filename=${encodeURIComponent(f.filename)}&subfolder=${encodeURIComponent(f.subfolder ?? "")}&type=${f.type ?? "temp"}`);
 const FACE_TAGS = { "face not found in the result": "missing", "face in the result that isn't in the original": "added" };
@@ -113,6 +116,13 @@ function seededUpstream(node) {
   return found;
 }
 
+// A retake in a batch gets the seeds New seed & run would change (js/queue_folder.js).
+export function gateSeeds(graph) {
+  const gates = (graph?.nodes ?? []).filter((n) => n.type === NODE);
+  return [...new Set(gates.flatMap((n) => seedTarget(n).targets.map((t) => t.widget)))];
+}
+export const newSeed = () => Math.floor(Math.random() * 2 ** 48);
+
 const nodeName = (n) => n.title || n.type;
 
 // The gate's own run counts as one, so more than one means the queue carries on after it, as in a batch.
@@ -123,7 +133,7 @@ const rootOf = (g) => g?.rootGraph ?? g;
 
 // Each workflow tab keeps its own graph, and its nodes and panels live on in the background (onRemoved isn't called),
 // ready for when the tab comes back.
-function inOpenWorkflow(node) {
+export function inOpenWorkflow(node) {
   const g = node.graph;
   return !!g && rootOf(g) === rootOf(app.rootGraph ?? app.graph);
 }
@@ -219,6 +229,13 @@ function tagBatchLoads(output, replay, from) {
   return submitted;
 }
 
+// Queue folder's runs say which folder they belong to (js/queue_folder.js), so that pressing the button again can leave
+// out the photos already in the queue. Outside the inputs, like the replay mark above.
+let folderRuns = null;
+export function markFolderRuns(id, batch) {
+  folderRuns = id == null ? null : { id, batch };
+}
+
 let lastSent;
 const queuePrompt = api.queuePrompt;
 api.queuePrompt = function (number, data) {
@@ -232,6 +249,8 @@ api.queuePrompt = function (number, data) {
     return Promise.reject(new DOMException("QA Gate run cancelled after disconnect", "AbortError"));
   }
   const submitted = tagBatchLoads(data?.output, replay?.keys, from);
+  const loader = data?.output?.[folderRuns?.id];
+  if (loader) loader._meta = { ...loader._meta, photo_finish_folder: folderRuns.batch };
   if (request && !request.sent && inOpenWorkflow(request.node)) {
     const gate = data.output?.[String(request.node.id)];
     if (gate?.class_type === NODE && gate.inputs?.review) {
@@ -256,7 +275,7 @@ api.queuePrompt = function (number, data) {
     }
     if (res?.prompt_id && from != null) {
       queuedFrom.set(res.prompt_id, from);
-      if (queuedFrom.size > 500) queuedFrom.delete(queuedFrom.keys().next().value);
+      if (queuedFrom.size > 5000) queuedFrom.delete(queuedFrom.keys().next().value);
     }
   }, () => { lastSent = null; });
   return sent;
@@ -371,7 +390,7 @@ function seedTarget(node) {
 }
 
 // One run, whatever the batch count in the Run menu: a gate's action is for the photo it shows. The Queue Prompt command
-// sends the batch count's worth, each moving on to the next seed or photo (example 07's walkthrough sets it to 4).
+// sends the batch count's worth, each moving on to the next seed or photo.
 async function queue() {
   await app.queuePrompt(0, 1);
 }
@@ -435,7 +454,7 @@ function button(label, primary) {
   const b = document.createElement("button");
   b.textContent = label;
   Object.assign(b.style, {
-    flex: "1", padding: "7px 6px", borderRadius: "6px", cursor: "pointer", fontSize: "12px", fontWeight: "600",
+    flex: "1 1 auto", padding: "7px 6px", borderRadius: "6px", cursor: "pointer", fontSize: "12px", fontWeight: "600",
     whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: "0",
     border: "1px solid " + (primary ? "#3f8f55" : "#555"), background: primary ? "#2f7a45" : "#333", color: "#eee",
   });
@@ -579,13 +598,15 @@ function createPanel(node, inputName) {
     refreshSeedPick();
   });
   const row = document.createElement("div");
-  Object.assign(row.style, { display: "flex", gap: "6px" });
+  Object.assign(row.style, { display: "flex", flexWrap: "wrap", gap: "6px" }); // the review queue has four buttons
   const approveBtn = button("Approve & continue", true);
   const retryBtn = button("New seed & run", false);
+  const redoBtn = button("Mark for retake", false);
+  redoBtn.title = "Turn this take down and go on. Nothing runs yet: press Queue folder in Example 07 to restore the photo again with a new seed.";
   const skipBtn = button("Skip for now", false);
   const loadBtn = button("Load image…", false);
   row.append(approveBtn, retryBtn);
-  if (!isVideo) row.append(skipBtn, loadBtn);
+  if (!isVideo) row.append(redoBtn, skipBtn, loadBtn);
   const picker = document.createElement("input");
   picker.type = "file";
   picker.accept = "image/png,image/jpeg,image/webp";
@@ -749,7 +770,7 @@ function createPanel(node, inputName) {
     let msg = base;
     if (state === "complete") msg = first;
     else if (r && state === "waiting") msg = `Reviewing ${r.position} of ${r.total} — ${r.filename}`;
-    else if (r && state === "running") msg = { skip: "Skipping this photo…", keep: "Keeping the finished photo…" }[pending?.decision.action] ?? "Saving your choice…";
+    else if (r && state === "running") msg = { skip: "Skipping this photo…", keep: "Keeping the finished photo…", retake: "Marking this photo for retake…" }[pending?.decision.action] ?? "Saving your choice…";
     else if (state === "idle" && queueBeforeRun()) msg = "Press Run to open the next held photo.";
     else if (state === "auto" && first) msg = `${first[0].toUpperCase()}${first.slice(1)}.`;
     else if (state === "idle" && !override && !approved) msg = idleAutoText(node) ?? base;
@@ -772,19 +793,19 @@ function createPanel(node, inputName) {
     const inQueue = !!review || state === "complete";
     reason.style.display = failure || (review && state === "waiting") ? "block" : "none";
     reason.textContent = failure ? `This gate failed. ${failure}`
-      : (review?.retake ? "This photo is already finished. Approve this newer take to use it instead. " : "")
+      : (review?.finished ? "This photo is already finished. Approve this newer take to use it instead. " : "")
       + (review?.reasons?.length ? `Held because ${review.reasons.join(" and ")}.`
       : "The original hold reason wasn't saved. Check the photo and current scores.");
-    skipBtn.style.display = review && state === "waiting" ? "" : "none";
-    skipBtn.textContent = review?.retake ? "Keep finished photo" : "Skip for now";
-    skipBtn.title = review?.retake ? "Leave the finished photo as it is. The queue won't offer this take again."
+    redoBtn.style.display = skipBtn.style.display = review && state === "waiting" ? "" : "none";
+    skipBtn.textContent = review?.finished ? "Keep finished photo" : "Skip for now";
+    skipBtn.title = review?.finished ? "Leave the finished photo as it is. The queue won't offer this take again."
       : review?.remaining === 1 ? "Pause here. Press Run when you're ready to review the last photo."
       : "Move this photo to the end of the queue without saving an approval.";
     loadBtn.disabled = state === "running" || (inQueue && state !== "waiting");
     ovClear.disabled = state === "running";
     loadBtn.style.opacity = loadBtn.disabled ? "0.45" : "1";
     if (state === "waiting" && review && !note.textContent) {
-      note.textContent = review.remaining === 1 ? (review.retake ? "Last photo." : "Last photo. Skip for now pauses review.")
+      note.textContent = review.remaining === 1 ? (review.finished ? "Last photo." : "Last photo. Skip for now pauses review.")
         : `${review.remaining} left to review, including this photo.`;
     }
     // Leave room for wrapped face buttons even at the widget's minimum height.
@@ -883,7 +904,7 @@ function createPanel(node, inputName) {
       announce();
       return;
     }
-    if (info?.key !== job.shown.key || !["approved", "override", "skipped", "kept"].includes(state)) return;
+    if (info?.key !== job.shown.key || !DECIDED.includes(state)) return;
     if (state === "skipped" && info.review.remaining === 1) return;
     if (!inOpenWorkflow(node) || reviewSource() !== job.source) {
       note.textContent = "Press Run to continue reviewing this batch.";
@@ -1075,7 +1096,11 @@ function createPanel(node, inputName) {
   }
   skipBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    decide(info?.review?.retake ? "keep" : "skip");
+    decide(info?.review?.finished ? "keep" : "skip");
+  });
+  redoBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    decide("retake");
   });
   approveBtn.addEventListener("click", async (e) => {
     e.stopPropagation();
@@ -1101,7 +1126,7 @@ function createPanel(node, inputName) {
     override = "";                                    // a new take replaces any loaded image
     overrideFor = "";
     for (const { widget } of targets) {
-      const v = Math.floor(Math.random() * 2 ** 48);
+      const v = newSeed();
       widget.value = v;
       widget.callback?.(v);
     }
@@ -1272,7 +1297,7 @@ function createPanel(node, inputName) {
   // With no take, the loader blocks every downstream output, including this gate.
   const done = (message) => ({ state: "complete", report: [message] });
   // A cached or late approval alone says nothing about the outcome of the save.
-  const provisional = (q) => q?.review && ["approved", "override", "skipped", "kept"].includes(q.state);
+  const provisional = (q) => q?.review && DECIDED.includes(q.state);
   const onExecuted = async (e) => {
     const d = e.detail;
     const id = String(d?.display_node ?? d?.node);
