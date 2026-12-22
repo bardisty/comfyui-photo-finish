@@ -33,7 +33,7 @@ for await (const line of createInterface({ input: process.stdin })) {
 def js(tmp_path_factory):
     assert RUNTIME, "neither bun nor node is on PATH, so the editor can't be checked against the server"
     source = (ROOT / "js" / "corner_pin.js").read_text(encoding="utf-8")
-    end = source.index("function renderPreview(")   # everything above it is pure; below it needs a browser
+    end = source.index("async function renderPreview(")   # everything above it is pure; below it needs a browser
     pure = "\n".join(line for line in source[:end].splitlines() if not line.startswith("import "))
     script = tmp_path_factory.mktemp("js") / "corner_pin_pure.mjs"
     script.write_text(pure + HARNESS, encoding="utf-8")

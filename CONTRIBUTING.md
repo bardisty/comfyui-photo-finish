@@ -10,7 +10,7 @@ For security issues, use [GitHub's private advisory form](https://github.com/bar
 | --- | --- |
 | `__init__.py` | ComfyUI entry point (`comfy_entrypoint` and `WEB_DIRECTORY`). |
 | `photo_finish/` | ComfyUI node definitions (`finish.py`, `restore.py`, `pipeline.py`) and the Python/PyTorch modules behind them. |
-| `js/` | Frontend scripts that ComfyUI serves directly as ES modules (`claude_settings.js`, `corner_pin.js`, `models.js`, `own_photo.js`, `qa_gate.js`, `queue_folder.js`, `run_info.js`, `samples.js`). |
+| `js/` | Frontend scripts that ComfyUI serves directly as ES modules (`claude_settings.js`, `corner_pin.js`, `corner_warp.js`, `models.js`, `own_photo.js`, `qa_gate.js`, `queue_folder.js`, `run_info.js`, `samples.js`). |
 | `example_workflows/` | Example workflows (`.json`), template thumbnails (`.jpg`), and sample photos in `example_workflows/media/`. |
 | `docs/` | Detailed examples guide (`docs/examples.md`), node reference (`docs/nodes.md`), and documentation media in `docs/images/` (images are excluded from the registry package by `.comfyignore`). |
 | `tests/` | Pytest and Hypothesis tests for the standalone modules, plus JavaScript checks for corner-pin geometry and QA Gate queue events. |

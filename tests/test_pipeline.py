@@ -82,6 +82,7 @@ def test_linked_loader_and_grayscale_replacement(pipeline, tmp_path, monkeypatch
     assert loader.runs_needed(quoted, "not finished", "") == dict(skipped, runs=[0], retakes=[0], finished=0)
     result = loader.execute(quoted, 0, only="not finished")
     assert "marked for retake. Generating a new take." in result.ui["text"][0] and result.values[1] == "scan"
+
     assert loader.runs_needed(quoted, "every photo", "")["runs"] == [0]
 
     # The route behind the button: photos it already has in the queue stay out, and a refused folder says why.
@@ -106,6 +107,14 @@ def test_linked_loader_and_grayscale_replacement(pipeline, tmp_path, monkeypatch
     assert status == 400 and "output_folder" in answer["error"]
     status, answer = ask(folder="missing")
     assert status == 400 and "no folder at" in answer["error"]
+
+    # QA Gate's buttons run a photo again after its take is saved, also when ComfyUI no longer has it cached.
+    Image.new("RGB", (8, 8), "gray").save(held.with_name("scan_2_review_00002_.png"))
+    marked = {"1": {"_meta": {"photo_finish_replay": True}, "inputs": {}}}
+    for meta, run, loads in (({}, "resume-1", False), (marked, "resume-1", True), (marked, None, False)):
+        monkeypatch.setattr(pipeline, "_running_prompt", lambda: meta)
+        result = loader.execute(quoted, 0, only="not finished", batch_run=run)
+        assert ("skipped" not in result.ui["text"][0], result.values[1]) == (loads, "scan" if loads else None)
 
 
 def test_small_face_does_not_hide_added_or_missing_face(monkeypatch):
@@ -439,3 +448,35 @@ def test_reuse_restoration_runs_the_model_only_when_the_result_would_differ(pipe
         node.execute(photo, prefix)
     with pytest.raises(ValueError, match="batch of 2"):
         node.execute(photo, prefix, restored=torch.cat([restored, restored]))
+
+
+def test_find_corners_route_answers_for_auto_modes_and_real_files_only(pipeline, monkeypatch):
+    scan = torch.full((1, 300, 400, 3), 0.95)
+    scan[:, 60:240, 80:320] = 0.3
+    asked = []
+
+    def load_image(self, name):
+        asked.append(name)
+        if name != "scan.png":
+            raise FileNotFoundError(r"C:\Users\someone\input" + name)
+        return scan, None
+
+    monkeypatch.setitem(sys.modules, "nodes", NS(LoadImage=type("LoadImage", (), {"load_image": load_image})))
+    monkeypatch.setitem(sys.modules, "server", NS(PromptServer=NS()))
+    monkeypatch.setitem(sys.modules, "aiohttp", NS(web=NS(json_response=lambda data, status=200: (status, data))))
+    routes = importlib.import_module("photo_finish.routes")
+    monkeypatch.delitem(sys.modules, "photo_finish.routes")
+
+    def ask(**query):
+        return asyncio.run(routes.find_corners(NS(query=query)))
+
+    status, found = ask(image="scan.png", mode="auto: print")
+    assert status == 200 and found["size"] == [400, 300] and json.dumps(found)
+    for got, want in zip(found["corners"], ([0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8])):
+        assert got == pytest.approx(want, abs=0.01)
+    status, answer = ask(image="gone.png", mode="auto: print")
+    assert status == 400 and "someone" not in answer["error"]
+    asked.clear()
+    for query in ({"image": "scan.png", "mode": "manual"}, {"image": "scan.png"}, {"mode": "auto: print"}, {}):
+        assert ask(**query)[0] == 400
+    assert not asked
