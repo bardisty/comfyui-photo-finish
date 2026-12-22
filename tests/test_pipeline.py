@@ -47,6 +47,26 @@ def test_linked_loader_and_grayscale_replacement(pipeline, tmp_path, monkeypatch
     assert torch.allclose(pipeline.QAGate._load(name)[0, 0, :, 0], torch.tensor([10000., 50000.]) / 65535)
     loader = pipeline.LoadPhotoFromFolder
     assert loader._files("")[1] == [name]
+
+    # The folder's notes come before the photo's own. Either one, edited, runs the photo again.
+    def notes():
+        result = loader.execute("", 0)
+        return result.values[2], next(line for line in result.ui["text"][0].splitlines() if "notes" in line)
+
+    assert notes() == ("", "no notes (scan.txt, or _folder.txt for every photo)")
+    seen = {loader.fingerprint_inputs("", 0)}
+    shared, own = tmp_path / "_folder.txt", tmp_path / "scan.txt"
+    for file, text, want, used in ((shared, "\ufeffSweden, around 1900\n", "Sweden, around 1900", "_folder.txt"),
+                                   (own, "Two sisters", "Sweden, around 1900\nTwo sisters", "_folder.txt + scan.txt"),
+                                   (shared, " \n", "Two sisters", "scan.txt")):
+        file.write_text(text, encoding="utf-8")
+        os.utime(file, (len(seen), len(seen)))
+        assert notes() == (want, f"notes: {used}")
+        assert loader.fingerprint_inputs("", 0) not in seen
+        seen.add(loader.fingerprint_inputs("", 0))
+    assert loader._notes_files(str(tmp_path), "_folder.jpg") == ["_folder.txt"]
+    shared.unlink()
+    own.unlink()
     graph = {"1": {"inputs": {"folder": ["2", 0], "index": ["3", 0]}},
              "2": {"class_type": "PrimitiveString", "inputs": {"value": ""}},
              "3": {"class_type": "PrimitiveInt", "inputs": {"value": 0}}}

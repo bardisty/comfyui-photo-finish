@@ -114,7 +114,7 @@ Use ComfyUI's missing-models dialog or the links in each workflow's notes to get
 | Prompt writer | Setup |
 | --- | --- |
 | Local, the default | Download [Qwen3.5 9B](https://huggingface.co/Comfy-Org/MOSS-Image). No API key is needed. [Example 11](#11-extend-a-tightly-cropped-photo) shows this setup. |
-| Claude, used for most other Fibo results here | [Set up an API key](nodes.md#claude-api-key-setup) and set `provider` to `claude`. The node sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges. Bypass the **Vision model** loader (select it and press Ctrl+B) to skip the 7.3 GB Qwen3.5 9B download: ComfyUI checks every connected loader's file before a run, even one the prompt writer won't use. |
+| Claude, used for most other Fibo results here | [Set up an API key](nodes.md#claude-api-key-setup) and set `provider` to `claude`. The node sends a resized copy of your photo and the prompt to the Anthropic API and may incur charges. The **Vision model** loader is then bypassed, so ComfyUI doesn't ask for the 7.3 GB Qwen3.5 9B download. In a workflow saved with `claude`, bypass it yourself: select it and press Ctrl+B. |
 
 **If Fibo invents people, objects or texture**, lower **Change: Fibo's max megapixels** from `3.3` to about `2`, change the sampler's seed or add to **Known facts**. A smaller canvas also renders faster. With **Use Color Only** on, the finished photo keeps the scan's full size, so only the color, shading and repairs come from the smaller render. With it off, the finished photo is the size Fibo rendered.
 
@@ -188,7 +188,7 @@ Leave the first Load Image alone. Painting on it changes the file that everythin
 **3 min per photo** on RTX 5080 &emsp; [Fibo 2, prompt writer and face models](#ai-restoration-and-outpainting)
 
 1. Opening the example copies the four scans and their notes to `ComfyUI/input/photo_finish_examples/shoebox/`. Press **Queue folder** on Load Photo From Folder to queue one run per photo. For your own batch, put the scans in a folder inside `ComfyUI/input/` and set `folder` to its name.
-2. [Load Photo From Folder](nodes.md#load-photo-from-folder) runs the [family photo workflow](#06-restore-a-damaged-family-photo) once per scan. Each matching `.txt` file supplies `known_facts`.
+2. [Load Photo From Folder](nodes.md#load-photo-from-folder) runs the [family photo workflow](#06-restore-a-damaged-family-photo) once per scan. Each matching `.txt` file supplies `known_facts`. For facts that hold for the whole album, such as the place and the period, add a `_folder.txt`.
 3. [QA Gate](nodes.md#qa-gate) saves the finished photo and web files if it can judge every face and all score at least `0.80`. A missing, added, tiny or low-scoring face holds the photo for review. So does a photo with no detectable faces. [Run If](nodes.md#run-if) saves a separate review copy and the batch continues.
 
 ![Four scans above their results. Three passed at 0.96 or higher and the Wallin family was held for one face at 0.53.](images/shoebox.jpg)

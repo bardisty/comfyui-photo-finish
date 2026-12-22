@@ -8,7 +8,8 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
      for the node types in report_widget.skip, which show their reports another way)
   4. opens every example workflow and checks none of the pack's nodes come up missing
   5. runs the smoke prompts and the runnable examples through the frontend, and checks the real reports show
-  6. loads another photo into an example, fails nodes, adopts found corners and opens models kept in subfolders
+  6. loads another photo into an example, fails nodes, adopts found corners, opens models kept in subfolders and
+     switches the prompt writer to Claude
   7. reviews a batch of held takes, resumes one, and queues a whole folder
 Any uncaught error from one of the pack's scripts fails the run.
 
@@ -23,7 +24,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 from check_batch import check_batch, check_folder
-from check_interactions import check_failures, check_model_subfolders, check_own_photo, check_use_corners
+from check_interactions import (check_failures, check_model_subfolders, check_own_photo, check_use_corners,
+                                check_vision_loader)
 from check_review import check_review
 
 MARK = "compat check: report line"
@@ -402,7 +404,7 @@ class Run:
         print("Frontend checks passed.")
 
     def check_interactions(self, page, mode):
-        for check in (check_own_photo, check_failures, check_use_corners, check_model_subfolders):
+        for check in (check_own_photo, check_failures, check_use_corners, check_model_subfolders, check_vision_loader):
             check(self, page, mode)
 
     def check_batch_resume(self, page, mode):

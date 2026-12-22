@@ -170,3 +170,51 @@ def check_model_subfolders(run, page, mode):
     page.keyboard.press("Escape")
     assert not problem, problem
     print(f"[{mode}] models in subfolders passed")
+
+
+def check_vision_loader(run, page, mode):
+    """Choosing claude bypasses the vision model's loader, with a message, and choosing local turns it back on."""
+    example = json.loads(next(run.examples_dir.glob("06_*.json")).read_text(encoding="utf-8"))
+    problem = page.evaluate("""async example => {
+      const a = window.app, wait = ms => new Promise(r => setTimeout(r, ms));
+      const prompt = () => a.rootGraph.nodes.find(n => n.type === "PhotoFinishFiboEditPrompt");
+      const provider = () => prompt().widgets.find(w => w.name === "provider");
+      const loader = () => prompt().getInputNode(prompt().inputs.findIndex(i => i.name === "clip"));
+      const local = provider => provider.options.values.find(v => v !== "claude");
+      const choose = value => { provider().value = value; provider().callback?.(value); };
+      const message = text => [...document.querySelectorAll('[data-testid="toast"]')].some(t => t.textContent.includes(text));
+      await a.loadGraphData(structuredClone(example), true, true, "vision-loader");
+      const own = local(provider());
+      choose("claude");
+      await wait(400);
+      if (loader().mode !== 4) return "choosing claude leaves the loader active";
+      if (!message("Bypassed")) return "the loader is bypassed without a message";
+      const {output} = await a.graphToPrompt();
+      if (output[String(loader().id)] || "clip" in output[String(prompt().id)].inputs) return "the loader is still in the prompt";
+      const saved = a.rootGraph.serialize();
+      await a.loadGraphData(structuredClone(saved), true, true, "vision-loader-saved");
+      choose(own);
+      await wait(400);
+      if (loader().mode !== 0) return "choosing local again, after saving, leaves the loader bypassed";
+      loader().mode = 4;
+      choose("claude");
+      choose(own);
+      if (loader().mode !== 4) return "a loader bypassed by hand was turned on";
+      loader().mode = 0;
+      const other = LiteGraph.createNode("CLIPTextEncode");
+      a.rootGraph.add(other);
+      if (!loader().connect(0, other, other.inputs.findIndex(i => i.name === "clip"))) return "the test could not connect a second node";
+      choose("claude");
+      if (loader().mode !== 0) return "a loader that another node needs was bypassed";
+      const opened = structuredClone(example);
+      const node = opened.nodes.find(n => n.type === "PhotoFinishFiboEditPrompt");
+      node.widgets_values_named.provider = "claude";
+      node.widgets_values = node.widgets_values.map(v => v === own ? "claude" : v);
+      await a.loadGraphData(opened, true, true, "vision-loader-opened");
+      await wait(400);
+      if (provider().value !== "claude" || loader().mode !== 0) return "opening a workflow changed the loader";
+    }""", example)
+    page.evaluate("() => window.app.extensionManager.toast.dismissAll?.()")
+    page.keyboard.press("Escape")
+    assert not problem, problem
+    print(f"[{mode}] vision model loader follows the provider")

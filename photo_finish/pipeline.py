@@ -91,6 +91,7 @@ def _running_prompt():
 
 
 class LoadPhotoFromFolder(io.ComfyNode):
+    SHARED_NOTES = "_folder.txt"
     EXTENSIONS = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".bmp")
 
     @classmethod
@@ -99,7 +100,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
             node_id="PhotoFinishLoadPhotoFromFolder",
             display_name="Load Photo From Folder",
             search_aliases=["batch", "folder", "shoebox", "load images", "next image", "review queue", "resume", "photo finish"],
-            description="Loads one photo per run from a folder, in name order. Queue folder lines up a run for every photo, or with only on not finished, for each one that still needs it. With Run, index goes up by one after each run. A text file next to a photo with the same name (photo.txt for photo.jpg) comes out as notes, e.g. for Fibo Edit Prompt's known facts. only can skip photos the batch has already saved, or pick up the ones QA Gate held for review.",
+            description="Loads one photo per run from a folder, in name order. Queue folder lines up a run for every photo, or with only on not finished, for each one that still needs it. With Run, index goes up by one after each run. A text file next to a photo with the same name (photo.txt for photo.jpg) comes out as notes, e.g. for Fibo Edit Prompt's known facts. Facts about every photo go in _folder.txt. only can skip photos the batch has already saved, or pick up the ones QA Gate held for review.",
             category=CATEGORY + "/pipeline",
             inputs=[
                 io.String.Input("folder", default="shoebox",
@@ -113,7 +114,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                                 tooltip="Where only looks for saved results: Output Names' folder, inside ComfyUI's output folder. Connect photo_name to Output Names so the names match, and the image too: a file name with no letters or digits, such as 写真.jpg, is named from the image."),
             ],
             outputs=[io.Image.Output(), io.String.Output(display_name="photo_name", tooltip="The file name without its extension, for Output Names. A suffix keeps photos that would share an output folder separate."),
-                     io.String.Output(display_name="notes", tooltip="The text file with the same name, or empty."),
+                     io.String.Output(display_name="notes", tooltip="The text of _folder.txt, if the folder has one, then of the text file with the photo's name. Empty without either."),
                      io.String.Output(display_name="report"),
                      io.Image.Output(display_name="held_take", tooltip="In held for review or review queue mode, the newest _2_review take. Connect to QA Gate's image to review without sampling again."),
                      io.String.Output(display_name="held_color_only", tooltip="Color Only's details from the held PNG, if present. Connect to color_only on QA Gate and Web Export when reviewing saved takes."),
@@ -202,9 +203,15 @@ class LoadPhotoFromFolder(io.ComfyNode):
         f = os.path.join(path, names[index])
         if only == "not finished" and not cls._can_reuse_load(batch_run, output_folder, f, photo_names[index]):
             return float("nan")
-        notes = os.path.splitext(f)[0] + ".txt"
+        notes = "|".join(f"{name}:{os.stat(os.path.join(path, name)).st_mtime_ns}" for name in cls._notes_files(path, names[index]))
         stamp = batch.file_stamp(f)
-        return f"{f}|{photo_names[index]}|{stamp}|{os.stat(notes).st_mtime_ns if os.path.isfile(notes) else ''}|{batch_run}"
+        return f"{f}|{photo_names[index]}|{stamp}|{notes}|{batch_run}"
+
+    @classmethod
+    def _notes_files(cls, path, name):
+        """The text files that say something about this photo: the folder's first, then its own."""
+        own = os.path.splitext(name)[0] + ".txt"
+        return [n for n in dict.fromkeys((cls.SHARED_NOTES, own)) if os.path.isfile(os.path.join(path, n))]
 
     @classmethod
     def _can_reuse_load(cls, batch_run, output_folder, scan, photo_name):
@@ -319,10 +326,14 @@ class LoadPhotoFromFolder(io.ComfyNode):
                 lines.append(f"using the input scan: {why}")
         if image is None:
             image = batch.read_scan(f)
-        notes_path = os.path.join(path, stem + ".txt")
-        notes = open(notes_path, encoding="utf-8-sig", errors="replace").read().strip() if os.path.isfile(notes_path) else ""
+        notes = {}
+        for name in cls._notes_files(path, names[index]):
+            with open(os.path.join(path, name), encoding="utf-8-sig", errors="replace") as file:
+                notes[name] = file.read().strip()
+        used = [name for name, text in notes.items() if text]
+        notes = "\n".join(notes[name] for name in used)
         lines = [f"{head} ({image.shape[2]}x{image.shape[1]})",
-                 f"notes: {stem}.txt" if notes else "no notes file"] + lines
+                 f"notes: {' + '.join(used)}" if used else f"no notes ({stem}.txt, or {cls.SHARED_NOTES} for every photo)"] + lines
         rep_text = _report(cls, lines)
         return io.NodeOutput(image, photo_name, notes, rep_text, held, held_color_only, review,
                              crop if crop is not None else image, crop is not None, ui=_ui(rep_text))
