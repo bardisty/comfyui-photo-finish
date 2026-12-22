@@ -2,22 +2,28 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
-## Unreleased
+## 0.8.1: Fuller captions, plus Claude Opus 5.6 and Sonnet 5.6
+
+Fibo Edit Prompt no longer drops details like props and clothing from its captions, so Fibo gets a fuller description of your photo. If you use Claude for captions, you can now choose Opus 5.6 or the new default, Sonnet 5.6. QA Gate keeps your choice if the connection drops, and video exports handle more clip sizes and kinds of audio. You don't need to do anything when you update.
 
 ### Before you update
 
-- **QA Gate** and **QA Video Gate** now check every pixel at 8-bit RGB precision. Video approval also checks every frame and the audio track. Approve previously saved results again. If QA Gate sets aside a replacement saved for a particular photo, verify the photo and use **Load image…** again.
+- Nothing to do. Your existing workflows still work and keep the Claude model they were saved with.
 
 ### New
 
-- **Fibo Edit Prompt** can write captions with Claude Opus 5.6 and Claude Sonnet 5.6, at the same prices as the 5.5 models. Sonnet 5.6 is the new default. On the eight sample prints it was about as accurate as Opus 5.5, the old default, for about half the cost. Saved workflows keep their model. Examples 02, 06, 07, 09 and 11 now start with Sonnet 5.6 when you switch `provider` to `claude`. If a reply doesn't fit the caption format, the node asks once more before it stops with an error.
+- **Fibo Edit Prompt** adds Claude Opus 5.6 and Claude Sonnet 5.6 to `claude_model` at the same prices as the 5.5 models. New nodes and Examples 02, 06, 07, 09 and 11 now use Sonnet 5.6 when you set `provider` to `claude`. In our test on the eight sample prints, Sonnet 5.6 was about as accurate as Opus 5.5, the old default, and cost roughly half as much (2 cents a photo instead of 4). Opus 5.6 was the most accurate, at about 5 cents a photo.
 
 ### Fixed
 
-- **QA Gate** keeps a confirmed approval or replacement after a reconnect. If the take changes during approval, the panel asks you to review it again.
-- **Load Photo From Folder** skips macOS sidecar files beginning with `._`. The loader, review queue and **Batch Status** flag newer held takes even when an older export exists.
-- **QA Video Gate** and **Web Export** pad odd dimensions for unscaled H.264 clips by repeating the last row or column. They convert audio to 48 kHz when the AAC encoder does not support the original rate.
-- **Fibo Edit Prompt** no longer cuts words out of a description. It removes a sentence or clause only when all of it is about the print, such as "visible scratches across the image", so details like "weathered wood grain" and a black-and-white dress stay as the vision model wrote them. It also keeps props described next to a person, such as "a chair behind the seated woman", which it used to count as another person and leave out, and it no longer takes a "sky blue" dress for a sky. The report lists the fields it shortened or removed.
+- **Fibo Edit Prompt** no longer cuts words out of the middle of a caption. Before, "a plain, light gray background that is softly out of focus behind the subject" could reach Fibo as "a plain". Now it removes a sentence or clause only when the whole thing is about the print, like "visible scratches across the image". The report lists what it shortened or removed.
+- **Fibo Edit Prompt** no longer leaves out a prop because its description mentions a person, like "a chair behind the seated woman". It doesn't mistake a "sky blue" dress for a sky anymore.
+- **QA Gate** keeps your approval or loaded image if the connection drops while your workflow is running. If the run leaves the queue or stops early, the buttons come back so you can try again.
+- **QA Gate** and **Face Identity Check** no longer report a face as added when that same face is already in the original photo but just under the `min_face` size.
+- **QA Video Gate** and **Web Export** turn rotated phone clips the right way up and keep every row and column of pixels when a clip has an odd width or height. They also handle more kinds of sound, like uncompressed audio and unusual sample rates.
+- **Load Photo From Folder** skips the hidden `._` files that macOS adds to shared folders. If a finished photo also has a newer held take, this node, the review queue and **Batch Status** now say so.
+- **Perspective Correct** now finds the photo in `auto: photo inside mount` when the card fills the scan and has uneven color, as on many aged cards. The corner editor also shows photos from subfolders on Windows.
+- **Fibo Edit Prompt** now tells you which API key file it can't read, for example one saved by an older Windows PowerShell. If that happens, save the file as UTF-8 text.
 
 ## 0.8.0: Check batch progress and resume safely
 
