@@ -32,7 +32,7 @@ class OutputNames(io.ComfyNode):
             category=CATEGORY + "/pipeline",
             inputs=[
                 io.String.Input("photo_name", default="",
-                                tooltip="A short name for this photo, e.g. \"maurice-1952\". Lowercased, accents dropped (é becomes e), and anything other than letters and digits becomes a dash. Empty: a short code from the image's content, the same every time for the same photo."),
+                                tooltip="A short name for this photo, e.g. \"maurice-1952\". Lowercased, accents dropped (é becomes e), and anything other than letters and digits becomes a dash. While it's the name of the file in Load Image, picking another photo changes it too. Empty: a short code from the image's content, the same every time for the same photo."),
                 io.String.Input("folder", default="photo_finish", tooltip="Folder inside ComfyUI's output folder."),
                 io.Image.Input("image", optional=True, tooltip="The original photo, for the automatic name."),
             ],
@@ -128,7 +128,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
     def _files(cls, folder, allow_empty=False):
         import folder_paths
         base = folder_paths.get_input_directory()
-        path = folder.strip()
+        path = folder.strip().strip("\"'")  # Windows' Copy as path adds quotes
         path = path if os.path.isabs(path) else os.path.join(base, path)
         if not os.path.isdir(path):
             if allow_empty:
@@ -252,11 +252,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
             skip = delivery.batch_skip(only, saved, photo_dir)
             if skip:
                 if batch.newer_hold(photo_dir, saved):
-                    lines.append("Newer held take, existing approval kept. Move the _2_after files aside to review it.")
+                    lines.append("Newer held take. The finished photo stays unless you approve the new one in Example 10.")
                 found = saved["after"] or saved["review"]
                 lines[:0] = [f"{head}, {skip}, skipped",
                              (f"saved: {where}/{found[-1]}" if found else f"nothing saved in {where}/")
-                             + {"held for review": "; set only to held for review to approve it",
+                             + {"held for review": "; open Example 10 to review it",
                                 # a finished photo needs no review, so the hint is only for a batch's resume
                                 "already finished": "; set only to every photo to run it again" if only == "not finished" else ""
                                 }.get(skip, "")]
@@ -358,7 +358,7 @@ class QAGate(io.ComfyNode):
                 io.Image.Input("original", optional=True, tooltip="The same frame before this step, for the slider and the face check."),
                 io.String.Input("text", optional=True, force_input=True, tooltip="Text to check and pass through, e.g. the video prompt."),
                 io.Float.Input("auto_approve_faces", default=0.0, min=0.0, max=1.0, step=0.01, advanced=True,
-                               tooltip="Pass without asking when every face is judged and scores at least this, and no face is missing, added or too small to judge (needs original). 0 always asks."),
+                               tooltip="Pass without asking when every face is judged and scores at least this, and no face is missing, added or too small to judge (needs original). 0 always asks, and so does the review queue."),
                 io.Int.Input("min_face", default=96, min=32, max=1024, advanced=True,
                              tooltip="Faces smaller than this (pixels in the original) are counted but not judged."),
                 # optional, so API prompts saved before them still validate
@@ -448,11 +448,14 @@ class QAGate(io.ComfyNode):
             key = review.key(delivery.saved_image_key(image), original_key, text)
             action, override = review_queue.decision(approval, key)
             context = {"filename": review.filename, "position": review.position, "total": review.total,
-                       "remaining": review.remaining, "reasons": review.reasons}
-            if action == "skip":
-                review.defer()
-                skipped = {"state": "skipped", "review": context, "key": key}
-                return io.NodeOutput(*[ExecutionBlocker(None)] * 6, ui={"qa": [skipped]})
+                       "remaining": review.remaining, "reasons": review.reasons, "retake": review.retake}
+            if action == "skip" or action == "keep" and review.retake:
+                if action == "skip":
+                    review.defer()
+                else:
+                    review.keep()
+                passed = {"state": "skipped" if action == "skip" else "kept", "review": context, "key": key}
+                return io.NodeOutput(*[ExecutionBlocker(None)] * 6, ui={"qa": [passed]})
             approval, set_aside = (key if action == "approve" else ""), ""
             auto_approve_faces = 0.0
         else:

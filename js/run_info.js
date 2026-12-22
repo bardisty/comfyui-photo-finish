@@ -13,6 +13,7 @@ const WITH_IMAGE = new Set(["PhotoFinishPerspectiveCorrect", "PhotoFinishFaceIde
 const LINE = 15;
 const BOX = 4 * LINE + 28; // four lines of 10 px monospace text, plus the box's padding and margin
 const MAX = 16 * LINE + 28;
+const TALL = new Set(["PhotoFinishBatchStatus"]); // the report is the whole node: one line per scan, so no height limit
 const FLAG = "photofinish_report_box";
 // fresh nodes big enough to use: Face Identity Check's photo (and the summary on it) readable, Fibo Edit Prompt's
 // text boxes more than a line each
@@ -67,7 +68,7 @@ function addBox(node, nodeType) {
   const box = boxOf(node);
   if (box?.options) {
     box.options.getMinHeight = () => BOX;
-    box.options.getMaxHeight = () => MAX;
+    if (!TALL.has(node.type)) box.options.getMaxHeight = () => MAX;
   }
   node.properties ??= {};
   node.properties[FLAG] = true;
@@ -97,6 +98,62 @@ api.addEventListener("executed", ({ detail }) => {
   if (node?.type === "PhotoFinishBatchStatus" && boxOf(node)?.value !== textOf(detail.output)) {
     showText(node, detail.output);
   }
+});
+
+// ComfyUI's own message for a failed node says only that it "threw an error during execution", and keeps the reason
+// behind View details. Show the reason on the node: in its report box, or where its panel puts it (onFailure). A run
+// stops at the first node that fails, so a workflow has at most one.
+const failures = new Map(); // workflow id -> the failure to show once that workflow's tab is open
+const shown = new Map(); // workflow id -> the node that shows one, until the next run starts
+const panels = new WeakMap();
+
+/** show(reason) puts a node's failure on its panel, and show(null) takes it off. */
+export function onFailure(node, show) {
+  panels.set(node, show);
+}
+
+// the server names a node inside a subgraph by its path, "12:2"
+function nodeAt(path) {
+  let graph = app.rootGraph ?? app.graph;
+  let node = null;
+  for (const id of path.split(":")) {
+    node = graph?.getNodeById?.(id);
+    graph = node?.subgraph;
+  }
+  return node?.type?.startsWith(PREFIX) ? node : null;
+}
+
+function showFailure() {
+  const workflow = (app.rootGraph ?? app.graph)?.id;
+  const failure = failures.get(workflow);
+  const node = failure && nodeAt(failure.node);
+  if (!node) return;
+  failures.delete(workflow);
+  shown.set(workflow, node);
+  if (panels.has(node)) panels.get(node)(failure.reason);
+  else if (boxOf(node)) {
+    setText(node, `This node failed.\n${failure.reason}`);
+    requestAnimationFrame(() => markOverflow(node));
+  } else {
+    app.extensionManager?.toast?.add({ severity: "error", summary: `${node.title || node.type} failed`, detail: failure.reason });
+  }
+}
+
+api.addEventListener("execution_error", ({ detail }) => {
+  const reason = String(detail?.exception_message ?? "").trim();
+  if (!reason || detail.node_id == null || !detail.node_type?.startsWith(PREFIX)) return;
+  failures.set(detail.workflow_id || (app.rootGraph ?? app.graph)?.id, { node: String(detail.node_id), reason });
+  setTimeout(showFailure, 0); // after QA Gate has put its panel back
+});
+
+api.addEventListener("execution_start", ({ detail }) => {
+  const workflow = detail?.workflow_id || (app.rootGraph ?? app.graph)?.id;
+  const node = shown.get(workflow);
+  failures.delete(workflow);
+  shown.delete(workflow);
+  if (!node) return;
+  if (panels.has(node)) panels.get(node)(null);
+  else if (boxOf(node)) setText(node, PLACEHOLDER);
 });
 
 // Nodes 2.0 lays the box out itself and would give it a tall node's spare height. Mark each Photo Finish node that
@@ -137,6 +194,16 @@ function titleTextBoxes(node, nodeData) {
 
 app.registerExtension({
   name: "PhotoFinish.RunInfo",
+  setup() {
+    // a run can fail while another workflow's tab is open
+    app.canvas?.canvas?.addEventListener("litegraph:set-graph", () => requestAnimationFrame(showFailure));
+  },
+  // A workflow opened afresh is a new copy, which the earlier copy's failure doesn't belong on.
+  afterConfigureGraph() {
+    const workflow = (app.rootGraph ?? app.graph)?.id;
+    failures.delete(workflow);
+    shown.delete(workflow);
+  },
   async beforeRegisterNodeDef(nodeType, nodeData) {
     if (!nodeData.name.startsWith(PREFIX)) return;
     const reports = !SKIP.has(nodeData.name) && !WITH_IMAGE.has(nodeData.name)

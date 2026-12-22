@@ -65,6 +65,10 @@ def test_linked_loader_and_grayscale_replacement(pipeline, tmp_path, monkeypatch
     os.utime(after, (100000, 100000))
     result = loader.execute("", 0, only="held for review")
     assert "Newer held take" in result.ui["text"][0]
+    quoted = f'"{tmp_path}"'  # Windows' Copy as path
+    assert loader._files(quoted)[:2] == (str(tmp_path), [name])
+    result = loader.execute(quoted, 0, only="not finished")
+    assert "already finished" in result.ui["text"][0]
 
 
 def test_small_face_does_not_hide_added_or_missing_face(monkeypatch):

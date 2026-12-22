@@ -187,7 +187,8 @@ def inspect_photo(directory, pid, scan, damaged=None, *, review_only=False):
     saved = delivery.saved_results(directory, pid, damaged, review_only=review_only)
     # A cold review queue shouldn't decode the original of every finished photo.
     # Keep the saved lists for the position count, including previously held photos.
-    if review_only and (not saved["review"] or saved["after"]):
+    # A take newer than the finished photo is still up for review, so its scan has to match.
+    if review_only and (not saved["review"] or saved["after"] and not newer_hold(directory, saved)):
         return saved
     recorded = recorded_key(directory)
     if recorded is not None:
@@ -233,7 +234,7 @@ def web_problem(directory):
 
 
 def newer_hold(directory, saved):
-    """A held retake never supersedes a finished result automatically."""
+    """A held retake never supersedes a finished result automatically. The review queue asks which one to use."""
     if not saved["review"] or not saved["after"]:
         return False
 
@@ -247,7 +248,7 @@ def status_report(names, saved_at):
     """One primary state per input. Web coverage and legacy results are separate from those counts."""
     counts = dict(finished=0, held=0, unprocessed=0, damaged=0, mismatched=0)
     missing_web = unverified = 0
-    rows = []
+    urgent, rows = [], []  # in a long list, the photos to do something about come first
     for index, name in enumerate(names):
         notes, damaged = [], []
         try:
@@ -284,7 +285,7 @@ def status_report(names, saved_at):
         counts[state] += 1
         detail = " — " + ", ".join(notes) if notes else ""
         label = "awaiting review" if state == "held" else state
-        rows.append(f"[{index}] {name} — {label}{detail}")
+        (urgent if state in ("held", "damaged", "mismatched") else rows).append(f"[{index}] {name} — {label}{detail}")
 
     total = "1 photo" if len(names) == 1 else f"{len(names)} photos"
     lines = [f"{total}, {counts['finished']} finished, {counts['held']} awaiting review",
@@ -295,4 +296,4 @@ def status_report(names, saved_at):
         lines.append("Check that the input and output folders belong to the same batch.")
     elif names and counts["unprocessed"] == len(names):
         lines.append("No results found. Check the batch output folder or run Example 07.")
-    return "\n".join(lines + [""] + rows)
+    return "\n".join(lines + [""] + urgent + [""] * bool(urgent and rows) + rows)

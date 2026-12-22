@@ -1,15 +1,16 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
 import torch
 from PIL import Image
 
-from photo_finish import delivery, review
+from photo_finish import batch, delivery, review
 
 
-@pytest.fixture
-def batch(tmp_path):
+@pytest.fixture(name="batch")
+def saved_batch(tmp_path):
     """Repeat the same disk discovery on each call, with no in-memory queue to resume from."""
     root = tmp_path / "output"
     names = ("A.jpg", "B.jpg", "C.jpg", "D.jpg", "E.jpg")
@@ -121,7 +122,7 @@ def test_failed_skip_leaves_old_order_intact(batch, monkeypatch):
     assert set(folder.iterdir()) == before and load()[0] == current
 
 
-@pytest.mark.parametrize("action", ["approve", "skip", "replace"])
+@pytest.mark.parametrize("action", ["approve", "skip", "keep", "replace"])
 def test_decision_never_follows_a_changed_take_scan_or_batch(batch, action):
     save, load = batch
     save("b")
@@ -206,16 +207,76 @@ def test_unreadable_image_based_name_does_not_block_the_queue(tmp_path):
     assert item is None and message.startswith("Review paused.") and "!!!.jpg" in message
 
 
-def test_newer_held_retake_keeps_approval_but_warns(batch):
-    import os
+def finish(save, pid, when):
+    """A finished photo with other pixels than the held take beside it, and the file time given."""
+    after = save(pid, "after")
+    Image.new("RGB", (32, 32), "white").save(after)
+    os.utime(after, (when, when))
+    return after
 
+
+def test_retake_of_a_finished_photo_waits_for_a_choice(batch):
     save, load = batch
-    after = save("a", "after")
-    os.utime(after, (100000, 100000))
-    save("a")
-    current, _, _, message = load(read=lambda *args: pytest.fail("already approved"))
-    assert current is None
-    assert "Newer held takes for A.jpg" in message
+    finish(save, "a", 100000)
+    take = save("a")
     save("b")
-    current, *_ = load(read=lambda *args, **kwargs: None)
-    assert current.filename == "B.jpg" and "Newer held takes for A.jpg" in current.warning
+    first, total = load()
+    assert (first.filename, first.retake, first.position, total, first.remaining) == ("A.jpg", True, 1, 2, 2)
+    save("a", "after", counter=2)  # approving saves the next _2_after, which is then the newest file
+    os.utime(take, (100000, 100000))
+    second, total = load()
+    assert (second.filename, second.retake, total, second.remaining) == ("B.jpg", False, 2, 1)
+    save("b", "after")
+    assert load() == (None, 2)
+
+
+def test_keeping_the_finished_photo_settles_only_that_take(batch):
+    save, load = batch
+    finish(save, "a", 100000)
+    save("a")
+    for pid in "bd":
+        save(pid)
+    load()[0].keep()
+    current, total = load()
+    assert (current.filename, total, current.remaining) == ("B.jpg", 3, 2)
+    current.defer()  # the skip order lives in the same file, and must not forget the choice
+    assert load()[0].filename == "D.jpg"
+    assert load("other")[0].filename == "A.jpg"
+    save("a", counter=2)
+    newer, _ = load()
+    assert (newer.filename, newer.retake) == ("A.jpg", True)
+    newer.keep()
+    assert [load()[0].filename, load()[1]] == ["D.jpg", 3]
+
+
+def test_an_approved_take_is_no_retake_after_a_copy_resets_file_times(batch):
+    save, load = batch
+    os.utime(save("a", "after"), (100000, 100000))  # the same pixels as the take, but an older file
+    save("a")
+    assert load() == (None, 1)
+
+
+def test_damaged_retake_leaves_the_photo_finished(batch):
+    save, load = batch
+    finish(save, "a", 100000)
+    save("a").write_bytes(b"truncated")
+    assert load(read=None) == (None, 1)
+
+
+def test_only_a_retake_is_checked_against_its_scan(tmp_path):
+    def photo(name, color):
+        scan = tmp_path / name
+        Image.new("RGB", (32, 32), color).save(scan)
+        return scan
+
+    directory = tmp_path / "out" / "a"
+    batch.reserve_source(directory, "a", batch.read_scan(photo("first.png", "tan")))
+    other = photo("a.png", "blue")
+    for kind, when in (("after", 200000), ("review", 100000)):
+        file = directory / f"a_2_{kind}_00001_.png"
+        Image.new("RGB", (32, 32)).save(file)
+        os.utime(file, (when, when))
+    assert batch.inspect_photo(directory, "a", other, review_only=True)["after"]
+    os.utime(file, (300000, 300000))
+    with pytest.raises(batch.SourceConflict):
+        batch.inspect_photo(directory, "a", other, review_only=True)

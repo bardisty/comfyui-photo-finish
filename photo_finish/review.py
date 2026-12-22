@@ -1,7 +1,8 @@
 """Queue of saved takes. The photos on disk decide what still needs approval.
 
-Only Skip for now needs extra state. Keep its order beside the batch, scoped to
-the input folder, without putting filenames or absolute paths in the file.
+Only two choices need extra state: Skip for now, and keeping a finished photo over
+a newer take. Keep them in one list beside the batch, scoped to the input folder,
+without putting filenames or absolute paths in the file.
 """
 import hashlib
 import json
@@ -9,10 +10,11 @@ import os
 import tempfile
 from dataclasses import dataclass, field
 
-from . import batch
+from . import batch, delivery
 
 
 MODE = "review queue"
+KEPT = "keep:"  # before the token of a take that lost to the finished photo; a bare token is a skipped take
 
 
 def _names(items):
@@ -23,7 +25,6 @@ def _names(items):
 class Problems:
     unreadable: list = field(default_factory=list)
     conflicts: list = field(default_factory=list)
-    retakes: list = field(default_factory=list)
 
     def warning(self):
         lines = []
@@ -31,8 +32,6 @@ class Problems:
             lines.append(f"Skipped {_names(self.conflicts)}. Check the batch input and output folders.")
         if self.unreadable:
             lines.append(f"Could not read {_names(self.unreadable)}. Check the files and press Run to retry.")
-        if self.retakes:
-            lines.append(f"Newer held takes for {_names(self.retakes)}. Move the existing _2_after files aside to review them.")
         return " ".join(lines)
 
 
@@ -51,6 +50,8 @@ class Review:
     token: str
     order_path: str
     deferred: list
+    kept: list = field(default_factory=list)
+    retake: bool = False  # the photo is already finished, and this take is newer
     reasons: list = field(default_factory=list)
     crop_key: str | None = None
     warning: str = ""
@@ -64,7 +65,14 @@ class Review:
         """Rotate this take to the back. Ignore entries already approved, replaced or removed."""
         if self.remaining <= 1:
             return
-        order = [k for k in self.deferred if k != self.token] + [self.token]
+        self._save([k for k in self.deferred if k != self.token] + [self.token], self.kept)
+
+    def keep(self):
+        """Stay with the finished photo. A later take has another token, so the queue offers that one."""
+        self._save(self.deferred, self.kept + [KEPT + self.token])
+
+    def _save(self, deferred, kept):
+        order = deferred + kept
         folder = os.path.dirname(self.order_path)
         temp = tempfile.NamedTemporaryFile("w", dir=folder, encoding="utf-8", delete=False)
         try:
@@ -85,9 +93,10 @@ def candidates(folder, names, output_dir, saved_at):
             order = json.load(f)
     except (FileNotFoundError, ValueError, RecursionError):
         order = []
+    order = [k for k in order if isinstance(k, str)] if isinstance(order, list) else []
 
     total = 0
-    pending = {}
+    pending, kept = {}, []
     problems = Problems()
     for i, name in enumerate(names):
         try:
@@ -95,28 +104,34 @@ def candidates(folder, names, output_dir, saved_at):
             if not saved["review"]:
                 continue
             total += 1
-            if saved["after"]:
-                if batch.newer_hold(directory, saved):
-                    problems.retakes.append(name)
+            retake = bool(saved["after"])
+            if retake and not batch.newer_hold(directory, saved):
                 continue
             take = os.path.join(directory, saved["review"][-1])
             token = _id(path, name, take, os.stat(take).st_mtime_ns)
+            if retake and KEPT + token in order:
+                kept.append(KEPT + token)
+                continue
+            if retake and not delivery.readable_result(take):
+                continue  # a damaged retake leaves the photo finished, with nothing to decide
+            if retake and batch.scan_key(take) == batch.scan_key(os.path.join(directory, saved["after"][-1])):
+                continue  # the take that was approved: copying a batch can make it the newer file
         except batch.SourceConflict as error:
             problems.conflicts.append(f"{name} ({error})")
             continue
         except batch.READ_ERRORS:
             problems.unreadable.append(name)
             continue
-        pending[token] = (i, name, total, take, saved.get("unverified", False))
+        pending[token] = (i, name, total, take, saved.get("unverified", False), retake)
 
     # First visit the unskipped photos in name order, then the skipped ones in FIFO order.
-    deferred = [k for k in order if isinstance(k, str) and k in pending] if isinstance(order, list) else []
+    deferred = [k for k in order if k in pending]
     waiting = set(deferred)
     tokens = [k for k in pending if k not in waiting] + list(dict.fromkeys(deferred))
     choices = []
     for token in tokens:
-        i, name, position, take, unverified = pending[token]
-        choices.append(Review(i, name, position, total, len(pending), take, token, order_path, deferred,
+        i, name, position, take, unverified, retake = pending[token]
+        choices.append(Review(i, name, position, total, len(pending), take, token, order_path, deferred, kept, retake,
                               unverified=unverified))
     return choices, total, problems
 
@@ -157,7 +172,7 @@ def decision(approval, key):
     if not isinstance(request, dict) or request.get("review") != key:
         return "", ""
     action = request.get("action")
-    if action in ("approve", "skip"):
+    if action in ("approve", "skip", "keep"):
         return action, ""
     replacement = request.get("replacement")
     if action == "replace" and isinstance(replacement, str) and replacement:

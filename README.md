@@ -72,14 +72,14 @@ When ComfyUI listens on the network, Manager can block packs flagged by its secu
 
 Find the result in `ComfyUI/output/photo_finish_examples/mother-and-children-1903-color-only/`.
 
-**To use your own restoration**, load your scan and its restoration in the two **Load Image** nodes. In **Perspective Correct**, click **Reset** for a full scan or drag the corners to match the restoration's crop. Change `photo_name` in **Output Names**.
+**To use your own restoration**, load your scan and its restoration in the two **Load Image** nodes. In **Perspective Correct**, click **Reset** for a full scan or drag the corners to match the restoration's crop. The result is named after your scan.
 
 ### Try a faded slide
 
 Open [Example 01](docs/examples.md#01-restore-the-color-of-a-faded-color-photo) in ComfyUI's template browser or drag the [workflow JSON](example_workflows/01_restore_the_color_of_a_faded_color_photo.json) onto the canvas. Click **Run**. In the [1974 slide](example_workflows/media/albuquerque_pennies_1974.jpg), the pavement should go from tan to gray and the mauve sky should turn bluer. Find the result in `ComfyUI/output/photo_finish_examples/albuquerque-pennies-1974/`.
 
 > [!TIP]
-> Click an empty spot on the canvas, then open the properties panel at the top right. Its **Parameters** tab lists the main controls. When you switch to your own photo, update **Output Names** and replace any sample **Known facts** and web caption.
+> Click an empty spot on the canvas, then open the properties panel at the top right. Its **Parameters** tab lists the main controls. When you load your own photo, the result is named after its file, and a message offers to clear anything that still describes the sample, such as **Known facts** and the web caption.
 >
 > For the comparison slider, enable **Settings → Comfy → Nodes 2.0 → Modern Node Design**. On the classic canvas, use the **Save Image** preview.
 
