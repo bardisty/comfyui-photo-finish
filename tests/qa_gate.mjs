@@ -37,6 +37,8 @@ const app = {
   extensionManager: { toast: { info: () => 1, dismiss() {} } },
 };
 
+const onFailure = () => {}; // js/run_info.js
+
 // INSERT EXTENSION
 
 const tick = () => new Promise(resolve => setTimeout(resolve, 0));

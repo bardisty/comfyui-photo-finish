@@ -103,6 +103,8 @@ New nodes use `auto: print` and find the corners when you run the workflow. Save
 
 Connect **Load Image** directly to see the photo before running. With another input node, run once to see it. To choose the crop yourself, switch to `manual` and drag the four handles. **Reset** returns the handles to the full frame.
 
+To adjust a crop that an auto mode found, press **Use these corners** after the run. It switches to `manual` and puts the handles on the found corners, so you only move the one that's off. The button appears when the photo comes straight from Load Image. In a batch, manual corners would crop every photo the same way.
+
 The handles stay where they are when Load Image picks another photo, so a re-scan with the same framing keeps its corners. In `manual` mode, an amber line under the editor says when the corners were set on a different file. It goes when you drag a handle or press **Reset**. A workflow saved with 0.4.1 or earlier has no record of the file, so the line can only appear once you've dragged a handle, moved one with the arrow keys or pressed **Reset** on the photo the corners belong to.
 
 <p align="center">
@@ -244,6 +246,7 @@ The detector requires stronger evidence near eyes to protect catchlights. When m
 
 Masks follow the scan's alignment and their edges are feathered. The `damage` output shows the combined mask.
 
+- **To avoid running the restoration again**, paint on a second **Load Image** that holds the saved `_1_before` crop, and connect its `MASK` straight to Color Only. [Example 06](examples.md#06-restore-a-damaged-family-photo) has the steps. The two ways below also work, but every change to the mask reruns the restoration.
 - On an unchanged scan, use the **Load Image** mask editor.
 - If [Perspective Correct](#perspective-correct) straightens the scan, pass the masks through its matching `mask` and `mask_2` inputs and outputs.
 - If **Pad Image** extends the scan, save and reload the padded image and draw on that. A different-sized mask stretches to fit `original` and the report notes it.
@@ -302,7 +305,7 @@ Face Identity Check and QA Gate compare the full scores. Labels show extra digit
 
 Open [Example 07b](examples.md#07b-check-batch-status) or add **Batch Status** to an empty workflow. Set `folder` to the input scans and `output_folder` to the batch output folder from [Example 07](examples.md#07-restore-a-shoebox-of-photos). Both default to `photo_finish_examples/shoebox`. Press **Run** once. No connections or models are needed. Checking files leaves the photos, results and review order untouched.
 
-The node shows totals and a line for every scan in the same order as [Load Photo From Folder](#load-photo-from-folder). The number in brackets is the loader's `index`. The `report` output carries the same text. Press **Run** again to refresh.
+The node shows totals and a line for every scan. Photos that are awaiting review, damaged or mismatched come first. The rest follow in the same order as [Load Photo From Folder](#load-photo-from-folder). The number in brackets is the loader's `index`. Drag the node taller to see more of a long list. The `report` output carries the same text. Press **Run** again to refresh.
 
 | Status | What to do |
 | --- | --- |
@@ -361,6 +364,8 @@ The review queue checks the saved files on each run, including when you click **
 ### Output Names
 
 Connect the outputs to save nodes' `filename_prefix` inputs. Each photo gets its own `<folder>/<photo>/` directory under ComfyUI's output folder. The default `folder` is `photo_finish`.
+
+While `photo_name` matches the file in **Load Image**, it changes when you pick another photo, so `wallin-family-1907` becomes `img-1234` for `IMG_1234.jpg`. A name you type yourself stays, and painting a mask on the photo doesn't change it. An empty name stays empty and gives a code made from the picture.
 
 <p align="center">
   <img src="images/node_output_names.webp" width="428" alt="Output Names node with its ten filename outputs, photo_name and folder fields, and the folder it reported">
@@ -428,7 +433,8 @@ Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output
 **Reviewing 2 of 7** means this is the second filename among the seven photos with a saved review take. Each keeps its number as you approve or skip photos. The remaining count includes the current photo. The original hold reason comes from the saved PNG and can differ from the fresh scores. When the reason is unavailable, QA Gate says so.
 
 - **Approve & continue** saves the displayed take. **Load image…** saves a replacement for this photo only. The queue always asks for a decision, even if the new scores meet `auto_approve_faces`. Keep the workflow open to advance automatically after saving.
-- **Skip for now** moves this take behind the others without saving an approval. Skipping the last remaining photo pauses review. The loader stores the skip order in a small `.photo-finish-review-*.json` file in the batch output folder. Removing it resets the order and leaves approvals intact.
+- **Keep finished photo** replaces **Skip for now** when the photo is already finished and this is a newer take of it. It leaves the finished photo as it is, and the queue won't offer that take again. Approving the take instead saves it as the next `_2_after` and replaces the web files.
+- **Skip for now** moves this take behind the others without saving an approval. Skipping the last remaining photo pauses review. The loader stores the skip order, and the takes you turned down for a finished photo, in a small `.photo-finish-review-*.json` file in the batch output folder. Removing it resets both and leaves approvals intact.
 - **Run** resumes from disk after a pause or restart. If the take changes while you're looking at it, the gate asks you to review the new one.
 
 If a scan or its newest held take is unreadable, the queue names the damaged file and moves on. It leaves that photo pending, even if an older take opens. When only damaged files remain, QA Gate says **Review paused**. Repair the files and press **Run** to try again. If the scan is intact, you can also resume [Example 07](examples.md#07-restore-a-shoebox-of-photos) to save a new numbered take alongside the damaged one.

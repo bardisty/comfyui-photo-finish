@@ -8,6 +8,8 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
      for the node types in report_widget.skip, which show their reports another way)
   4. opens every example workflow and checks none of the pack's nodes come up missing
   5. runs the smoke prompts and the runnable examples through the frontend, and checks the real reports show
+  6. loads another photo into an example, fails nodes, adopts found corners and opens models kept in subfolders
+  7. reviews a batch of held takes, and resumes one
 Any uncaught error from one of the pack's scripts fails the run.
 
 usage: python check_frontend.py --url http://127.0.0.1:8188 --pack-dir PATH --config compat.json [--shots DIR]
@@ -21,6 +23,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 from check_batch import check_batch
+from check_interactions import check_failures, check_model_subfolders, check_own_photo, check_use_corners
 from check_review import check_review
 
 MARK = "compat check: report line"
@@ -377,7 +380,8 @@ class Run:
                     self.fail(mode, f"ComfyUI did not finish loading in the browser: {e}")
                     continue
                 for step in (self.check_extensions, self.check_nodes, self.check_corner_modes, self.check_detected_corners,
-                             self.check_examples_load, self.run_graphs, self.check_review_queue, self.check_batch_resume):
+                             self.check_examples_load, self.run_graphs, self.check_interactions, self.check_review_queue,
+                             self.check_batch_resume):
                     try:
                         step(page, mode)
                     except Exception as e:  # noqa: BLE001
@@ -396,6 +400,10 @@ class Run:
             print(f"{len(self.fails)} problem(s)")
             sys.exit(1)
         print("Frontend checks passed.")
+
+    def check_interactions(self, page, mode):
+        for check in (check_own_photo, check_failures, check_use_corners, check_model_subfolders):
+            check(self, page, mode)
 
     def check_batch_resume(self, page, mode):
         check_batch(self, page, mode)

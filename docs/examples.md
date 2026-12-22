@@ -18,6 +18,7 @@ Pick a photo to open its walkthrough. For a first run, try [the faded slide](#01
 1. **Open the workflow.** Look under `photo-finish` in ComfyUI's template browser (`comfyui-photo-finish` for a manual clone). You can also open **Workflow JSON**, download the raw file and drag it onto the canvas.
 2. **Let it copy the samples.** As it opens, the example copies its [sample photos](../example_workflows/media/) into `ComfyUI/input/`, so **Load Image** shows the photo right away. Examples 07, 07b and 10 copy the four shoebox scans and their matching `.txt` files into `ComfyUI/input/photo_finish_examples/shoebox/`. A file that's already there is left as it is.
 3. **Check the Start here group.** It walks you through the first run and lists any models you need. Click an empty area of the canvas and open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs: the main settings and editable web captions.
+4. **Load your own photo.** Pick it in **Load Image**. `photo_name` in [Output Names](nodes.md#output-names) changes to match the file, unless you've typed a name of your own. If the known facts, web caption, crop corners or edit instruction still describe the sample, a message offers to clear them. **Clear them** can be undone with Ctrl+Z. Workflows you saved from an older version don't have the message, so open the example again to get it.
 
 The times in this guide are approximate. Each example uses its own settings, which can differ from the [node defaults](nodes.md).
 
@@ -40,7 +41,7 @@ The dyes in this 1974 slide faded unevenly, leaving red and magenta casts, milky
 
 Standard `white balance` applies one correction across all tones. Here it leaves yellow in the platform and lavender in the sky. [Smart Color Balance](nodes.md#smart-color-balance) in `faded color print` mode aligns each channel's black and white endpoints before white balancing. [Smart Tone](nodes.md#smart-tone) and [Smart Saturation](nodes.md#smart-saturation) restore contrast and color.
 
-**For your own slide**, replace the scan in **Load Image** and set `photo_name` in **Output Names**. It names the result's folder in `ComfyUI/output/photo_finish_examples/`, which is `albuquerque-pennies-1974/` for the sample. Use `faded color print` for dyes that have turned red, magenta or yellow. Choose `white balance` for a lighting cast. Strong intentional colors, such as a sunset, can look like dye fade to the first mode.
+**For your own slide**, replace the scan in **Load Image**. `photo_name` in **Output Names** follows the file. It names the result's folder in `ComfyUI/output/photo_finish_examples/`, which is `albuquerque-pennies-1974/` for the sample. Use `faded color print` for dyes that have turned red, magenta or yellow. Choose `white balance` for a lighting cast. Strong intentional colors, such as a sunset, can look like dye fade to the first mode.
 
 **For a black-and-white or sepia print**, set Smart Color Balance to `white balance`, or bypass it to keep the warm tone. Smart Saturation leaves nearly monochrome prints alone, and Smart Grain adds little or nothing when the scan already has texture.
 
@@ -58,7 +59,7 @@ At 100% you can see where [Smart Grain](nodes.md#smart-grain) adds 35mm ISO 400 
 
 ![Full-size crop of the face comparing the raw render with Photo Finish](images/generated_crop.jpg)
 
-**For your own render**, set `photo_name` in **Output Names** and adjust the grain at full size. Leave Smart Color Balance out when the lighting is intentional. Neutralizing this scene would cool the warm light of dusk.
+**For your own render**, load it in **Load Image** and adjust the grain at full size. Leave Smart Color Balance out when the lighting is intentional. Neutralizing this scene would cool the warm light of dusk.
 
 ### 04 Straighten a phone photo of a framed print
 
@@ -76,7 +77,7 @@ With `aspect_ratio` on `auto (recover from perspective)`, the node estimates the
 
 ![The angled phone photo beside the straightened and finished pilot portrait](images/example_framed.jpg)
 
-**For your own framed photo**, set `photo_name` in **Output Names** and keep `corners_mode` on `manual`. Automatic detection needs a flat background around the print. A wooden frame against a wall breaks up that background.
+**For your own framed photo**, clear the sample's corners when the message offers it, keep `corners_mode` on `manual` and drag the handles onto your print. Automatic detection needs a flat background around the print. A wooden frame against a wall breaks up that background.
 
 ### 07b Check batch status
 
@@ -100,7 +101,7 @@ Use the scan and the Fibo 2 result from [example 02](#02-restore-and-colorize-a-
 
 Fibo 2 scored `0.94` to `0.97` across the three faces, yet smoothed the skin and redrew the eyes and brows. [Color Only](nodes.md#color-only) restores the scan's fine detail in the faces, hair and paper while keeping the restoration's color, broad shading and repairs to dust and scratches. Scores rise to `0.97` to `0.98`. White in the damage mask shows where repairs replaced scan detail.
 
-**For your own restoration**, pair a full-resolution scan with the result from any tool, and set `photo_name` in **Output Names**.
+**For your own restoration**, pair a full-resolution scan with the result from any tool.
 
 - Crop the scan in **Perspective Correct** to match the restoration, or click **Reset** for a full scan. Color Only handles scaling, stretching and center crops automatically. Check its report for alignment warnings.
 - Lower `detail_size` if plain backgrounds pick up too much paper texture.
@@ -139,7 +140,7 @@ Turn **Use Color Only** off to finish Fibo's redraw directly. Either way, the Sm
   <img src="images/face_check.jpg" width="560" alt="Finished cabinet card with Face Identity Check boxes and similarity scores">
 </p>
 
-**For your own cabinet card**, try `corners_mode` set to `auto: photo inside mount`. It finds the card on the scanner lid, then the photo on the card. On this scan it lands within about 20 pixels of the hand-placed corners, under half a percent of the scan's width or height.
+**For your own cabinet card**, try `corners_mode` set to `auto: photo inside mount`. It finds the card on the scanner lid, then the photo on the card. If one corner is a little off, press **Use these corners** and drag it. On this scan it lands within about 20 pixels of the hand-placed corners, under half a percent of the scan's width or height.
 
 ![Full cabinet card workflow from Load Image through restoration, finishing and face scoring](images/workflow_restore.png)
 
@@ -165,12 +166,18 @@ Most of the seated young woman's face had flaked away. Color Only used Fibo's en
 
 > Two children are eating popsicles. The child on the left holds a popsicle near their mouth. The child on the right holds one down by their side.
 
-<details>
-<summary>Correct a missed tear or protect a face with a mask</summary>
+**To go back to an earlier take**, press **Load image…** in QA Gate. Each time the gate stops, the workflow saves the take as `_2_review` in the photo's folder, so a take you replaced with **New seed & run** is still there after a restart.
 
-1. Open the mask editor on the scan's **Load Image** node and paint the area.
-2. Connect `MASK` to Color Only's `protect_mask` to keep the scan's detail or `repair_mask` to take Fibo's repair where the detector missed a stain or tear. Load the scan a second time to draw both masks.
-3. If you move the corners in Perspective Correct, route the masks through its `mask` and `mask_2` inputs and matching outputs so they stay aligned.
+<details>
+<summary>Correct a missed tear or protect a face, without running Fibo again</summary>
+
+1. Run the workflow once. It saves the cropped scan as `_1_before` in the photo's folder in `ComfyUI/output/photo_finish_examples/`.
+2. Add a second **Load Image** node. Click **choose file to upload** and pick that `_1_before` PNG.
+3. Open the mask editor on the new node and paint the area.
+4. Connect its `MASK` straight to Color Only's `repair_mask` to take Fibo's repair where the detector missed a stain or tear, or to `protect_mask` to keep the scan's detail. For both, add a third Load Image.
+5. Press **Run**. While ComfyUI still has the restoration cached, only Color Only and the steps after it run. You can repaint as often as you like.
+
+Leave the first Load Image alone. Painting on it changes the file that everything else starts from, so the prompt and Fibo's 3-minute restoration run again, and Claude charges for a new prompt. The same goes for a mask that passes through Perspective Correct.
 
 </details>
 
@@ -191,6 +198,13 @@ In this run, three portraits passed at `0.96` or better. One face in the Wallin 
 To review every whole-face repair, turn on **hold_reconstructed_faces** in the Parameters panel. Leave **Use Color Only** and **remove_damage** on so the gate can check for reconstructions. The option is off by default.
 
 **For your own folder**, queue one run per photo. Set **Change: batch output folder** once for both the loader and [Output Names](nodes.md#output-names).
+
+**Check the crops first.** QA Gate compares each result with its own crop, so it can't tell when a crop cut someone off.
+
+1. Click **The scan** preview to select it, and set the batch count to the number of photos.
+2. Press the blue play button above the node. Only the loader, the crop and the preview run, in a second or two per photo, and nothing is saved in the batch folder.
+3. Look through the crops in ComfyUI's job list. It keeps the last 64 jobs by default, so check a big folder in parts.
+4. Set `index` back to `0` before the real run.
 
 **To check progress**, open [Example 07b](#07b-check-batch-status) in a separate tab and give it the same two folders. Press **Run** to see which photos need restoration or review.
 
@@ -266,7 +280,7 @@ Both the scan and the restored portrait from [example 02](#02-restore-and-colori
   <img src="images/qa_gate.webp" width="620" alt="Selecting the mother's score of 0.97, comparing her face with the scan and returning to the group">
 </p>
 
-**For your own portrait**, replace both images, set `photo_name` in **Output Names** and edit the web caption. [Web Export](nodes.md#web-export) writes matched before-and-after stills, a streamable MP4, a poster and a JSON manifest with the face scores and approval record.
+**For your own portrait**, replace both images, then write your own animation idea and web caption. [Web Export](nodes.md#web-export) writes matched before-and-after stills, a streamable MP4, a poster and a JSON manifest with the face scores and approval record.
 
 <a id="12-approve-held-photos-from-a-batch"></a><!-- its number until 0.5.0; the 0.4.0 release notes link here -->
 
@@ -286,6 +300,7 @@ Run [example 07](#07-restore-a-shoebox-of-photos) first. Open a fresh copy of Ex
 2. Read the saved reason for review, then click a face score or **Reconstructed** button to compare the result with the scan. Older PNGs and files saved without metadata may lack the reason or repair markers. QA Gate still scores the faces again.
 3. Choose **Approve & continue** to save the take or **Load image…** to save a replacement for this photo. The workflow writes the web files first, then saves `_2_after` and opens the next held photo. If either step fails, fix the error and press **Run** to review the same photo again.
 4. Choose **Skip for now** to move a photo to the back of the queue. With one photo left, this pauses review. Press **Run** to resume, even after restarting ComfyUI.
+5. If you ran a finished photo again and QA Gate held the new take, the queue offers that take too. **Approve & continue** uses it. **Keep finished photo** leaves the photo as it is, and the queue won't offer that take again.
 
 **For your own batch**, set `folder` and **Change: batch output folder** to the input and output folders from Example 07. Keep the saved `_1_before` PNGs alongside the held takes. The loader checks the pixels, so the file counters can differ.
 

@@ -290,4 +290,12 @@ def check_review(run, page, mode):
     wait(warning)
     button("Approve & continue").click()
     wait("Review paused. " + warning)
+    # A newer take of the finished photo a waits for a choice. Keeping the finished one settles it.
+    upload(batch + "/a", "a_2_review_00001_.png", held, "output")
+    retake = open_queue()["4"]["qa"][0]["review"]
+    assert retake["filename"] == "a.png" and retake["retake"]
+    button("Keep finished photo").click()
+    wait("Review paused. " + warning)
+    assert not page.request.get(run.url + "/view", params={"type": "output", "subfolder": batch + "/a",
+                                "filename": "a_2_after_00002_.png"}).ok
     print(f"[{mode}] reviewed, skipped, resumed, approved and replaced held takes")

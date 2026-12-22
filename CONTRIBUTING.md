@@ -10,7 +10,7 @@ For security issues, use [GitHub's private advisory form](https://github.com/bar
 | --- | --- |
 | `__init__.py` | ComfyUI entry point (`comfy_entrypoint` and `WEB_DIRECTORY`). |
 | `photo_finish/` | ComfyUI node definitions (`finish.py`, `restore.py`, `pipeline.py`) and the Python/PyTorch modules behind them. |
-| `js/` | Frontend scripts that ComfyUI serves directly as ES modules (`claude_settings.js`, `corner_pin.js`, `qa_gate.js`, `run_info.js`, `samples.js`). |
+| `js/` | Frontend scripts that ComfyUI serves directly as ES modules (`claude_settings.js`, `corner_pin.js`, `models.js`, `own_photo.js`, `qa_gate.js`, `run_info.js`, `samples.js`). |
 | `example_workflows/` | Example workflows (`.json`), template thumbnails (`.jpg`), and sample photos in `example_workflows/media/`. |
 | `docs/` | Detailed examples guide (`docs/examples.md`), node reference (`docs/nodes.md`), and documentation media in `docs/images/` (images are excluded from the registry package by `.comfyignore`). |
 | `tests/` | Pytest and Hypothesis tests for the standalone modules, plus JavaScript checks for corner-pin geometry and QA Gate queue events. |
@@ -59,13 +59,14 @@ done
 
 ## Example workflows and media
 
-`python .github/scripts/check_examples.py` checks every workflow in `example_workflows/*.json` for six things:
+`python .github/scripts/check_examples.py` checks every workflow in `example_workflows/*.json` for seven things:
 
 - A matching `.jpg` template thumbnail next to the `.json` file.
 - `properties.cnr_id` set on every Photo Finish (`photo-finish`) and MiniMax H3 Pro (`minimax-h3-pro`) node, so ComfyUI's missing-node dialog points to the right pack.
 - Hugging Face download links in `properties.models` for any model files a node loads, so ComfyUI's missing-models dialog can download them.
 - Favorited inputs (`extra.favoritedWidgets`) for the settings users are meant to change, on blue **Change:** nodes. Keep editable captions favorited on the red **Web Export** node.
 - A sample in `extra.photo_finish_samples` for every **Load Image**, **Load Photo From Folder** and **Batch Status** node, shipped in `example_workflows/media/` (see below).
+- Each text that describes the sample photo, such as known facts, a web caption or crop corners, in `extra.photo_finish_sample_text` with a short label. `js/own_photo.js` offers to clear those when someone loads their own photo. The entry repeats the text, so update both when you change it.
 - No `null` where ComfyUI's workflow schema expects a value or no key at all, such as an output's `slot_index`, `floatingLinks`, `definitions` or `extra.reroutes`. The frontend reports those workflows as invalid when the template opens. Some tools that re-save a workflow write them back, so run the check after any bulk edit.
 
 Edit the checked-in workflow JSON directly. Preserve the graph, widget values and layout when changing presentation. Use a **Start here** group and a Markdown note with numbered steps, linked sample files and guidance for other photos. For workflows with more than one node besides the note, include a legend table with an emoji and a written color name for each node color. Keep both copies of note text in sync.

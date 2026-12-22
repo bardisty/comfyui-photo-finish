@@ -201,7 +201,8 @@ def test_cold_review_queue_checks_only_pending_scans(tmp_path, monkeypatch):
         if pid in "ab":
             scan(root / pid / f"{pid}_2_after_00001_.png", "white")
         if pid in "bc":
-            scan(root / pid / f"{pid}_2_review_00001_.png", "gray")
+            held = scan(root / pid / f"{pid}_2_review_00001_.png", "gray")
+            os.utime(held, (100000, 100000))  # b was approved after this take was held
 
     checked, decoded = [], []
     scan_key = batch.scan_key

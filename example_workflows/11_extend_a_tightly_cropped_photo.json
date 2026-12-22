@@ -1,8 +1,8 @@
 {
  "id": "f9bddd5c-9751-4b24-8943-873aa0263f0a",
  "revision": 0,
- "last_node_id": 39,
- "last_link_id": 67,
+ "last_node_id": 41,
+ "last_link_id": 71,
  "nodes": [
   {
    "id": 1,
@@ -13,7 +13,7 @@
    ],
    "size": [
     575,
-    700
+    725
    ],
    "flags": {},
    "order": 0,
@@ -24,10 +24,10 @@
    "outputs": [],
    "title": "Photo Finish / Example 11",
    "widgets_values": [
-    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/example_workflows/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. If it invents details, lower **max megapixels** (try 2) or change the seed. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
+    "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/example_workflows/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. If it invents details, lower **max megapixels** (try 2) or change the seed. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nLoad your scan. The result is named after your file, and a message offers to clear the sample's facts, instruction and caption. Crop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, and say in `instruction` what should continue past each edge. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    ],
    "widgets_values_named": {
-    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/example_workflows/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. If it invents details, lower **max megapixels** (try 2) or change the seed. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nCrop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, output name, known facts and web caption, and rewrite `instruction`: the sample’s asks for clouds, sea and a wooden post. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
+    "text": "## Extend a tightly cropped photo\nExtend the sky, painted sea and post around a tightly framed portrait.\n\n### Run the example\n1. Opening the example copies [francelia_billington_1917.jpg](https://github.com/bardisty/comfyui-photo-finish/raw/main/example_workflows/media/francelia_billington_1917.jpg) to `ComfyUI/input/`.\n2. Check **Models and prompt setup** below. Keep the full scan for this example.\n3. **Pad Image** adds 256 px above, 168 px on each side and 128 px below.\n4. Run Fibo 2 Dev at up to 3.3 MP for 50 steps. If it invents details, lower **max megapixels** (try 2) or change the seed. At **QA Gate**, compare the result with the scan. Press **Approve & continue** to save the finished photo and web files.\n\n### Extend the backdrop\nKeep `subject_detail` on `portrait` so the writer describes the costume. Describe the backdrop in **Known facts**. In **Fibo Edit Prompt**, set `instruction` to say what should continue past each edge. **Use Color Only** keeps the scan's face and fine detail, and fades the scan's grain and paper texture out near the new edges so they join without a seam.\n\n### Use your own photo\nLoad your scan. The result is named after your file, and a message offers to clear the sample's facts, instruction and caption. Crop just inside pale borders so Fibo extends the scene instead of drawing a mount. Change the padding, and say in `instruction` what should continue past each edge. Start with simple edges like sky or a plain backdrop.\n\nWith no node selected, open the properties panel at the top right. Its **Parameters** tab lists the favorited inputs.\n\n| Node color | What it does |\n| --- | --- |\n| **🔵 Blue** | Start with **Change:** nodes to adapt the example. |\n| **🟢 Green** | Check temporary previews and comparisons. |\n| **🔴 Red** | Save files to the output folder. |\n| **🟠 Orange** | Run the sampler to generate or refine the result. |\n| **⚫ Black** | Load models and weights. |\n| **⚙️ Gray** | Process the image or route data between steps. |\n| **🟤 Brown** | Read setup instructions and troubleshooting tips. |\n\n*Francelia Billington, 1917. J. Willis Sayre Collection of Theatrical Photographs, Wikimedia Commons, public domain.*"
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -37,7 +37,7 @@
    "type": "MarkdownNote",
    "pos": [
     50,
-    875
+    900
    ],
    "size": [
     575,
@@ -543,7 +543,9 @@
      "shape": null,
      "type": "STRING",
      "pos": null,
-     "links": null
+     "links": [
+      71
+     ]
     }
    ],
    "title": "Change: Output Names (the photo's name)",
@@ -3765,7 +3767,7 @@
    ],
    "size": [
     575,
-    150
+    200
    ],
    "flags": {},
    "order": 8,
@@ -3776,10 +3778,10 @@
    "outputs": [],
    "title": "Review before saving",
    "widgets_values": [
-    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If a seam shows where the scan's texture ends, raise `edge_transition`, an advanced input on **Color Only**.\n\nPress **Approve & continue** to save the approved result."
+    "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If a seam shows where the scan's texture ends, raise `edge_transition`, an advanced input on **Color Only**.\n\nPress **Approve & continue** to save the approved result.\n\nEach take is also saved as `_2_review` when the gate stops. To go back to one, press **Load image…** and choose it from the photo's folder in `ComfyUI/output/photo_finish_examples/`."
    ],
    "widgets_values_named": {
-    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If a seam shows where the scan's texture ends, raise `edge_transition`, an advanced input on **Color Only**.\n\nPress **Approve & continue** to save the approved result."
+    "text": "### Check the result\n1. Drag the **QA Gate** slider and inspect face scores.\n2. Inspect all four new edges by eye. The score covers faces only. If a seam shows where the scan's texture ends, raise `edge_transition`, an advanced input on **Color Only**.\n\nPress **Approve & continue** to save the approved result.\n\nEach take is also saved as `_2_review` when the gate stops. To go back to one, press **Load image…** and choose it from the photo's folder in `ComfyUI/output/photo_finish_examples/`."
    },
    "color": "#302219",
    "bgcolor": "#3c3023"
@@ -3963,7 +3965,9 @@
      "shape": null,
      "type": "IMAGE",
      "pos": null,
-     "links": null
+     "links": [
+      68
+     ]
     },
     {
      "color_off": null,
@@ -3993,7 +3997,9 @@
      "shape": null,
      "type": "BOOLEAN",
      "pos": null,
-     "links": null
+     "links": [
+      69
+     ]
     },
     {
      "color_off": null,
@@ -4905,6 +4911,165 @@
    "widgets_values_named": {
     "switch": true
    }
+  },
+  {
+   "id": 40,
+   "type": "PhotoFinishRunIf",
+   "pos": [
+    7275,
+    2305
+   ],
+   "size": [
+    300,
+    100
+   ],
+   "flags": {},
+   "order": 38,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "value",
+     "locked": null,
+     "name": "value",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "*",
+     "pos": null,
+     "link": 68
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "condition",
+     "locked": null,
+     "name": "condition",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "BOOLEAN",
+     "widget": {
+      "name": "condition"
+     },
+     "link": 69
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "value",
+     "locked": null,
+     "name": "value",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "links": [
+      70
+     ]
+    }
+   ],
+   "title": "Only if held",
+   "properties": {
+    "Node name for S&R": "PhotoFinishRunIf",
+    "cnr_id": "photo-finish"
+   },
+   "widgets_values": [
+    true
+   ],
+   "widgets_values_named": {
+    "condition": true
+   }
+  },
+  {
+   "id": 41,
+   "type": "SaveImage",
+   "pos": [
+    7275,
+    2505
+   ],
+   "size": [
+    425,
+    400
+   ],
+   "flags": {},
+   "order": 39,
+   "mode": 0,
+   "showAdvanced": null,
+   "inputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "link": 70
+    },
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "filename_prefix",
+     "locked": null,
+     "name": "filename_prefix",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "STRING",
+     "widget": {
+      "name": "filename_prefix"
+     },
+     "link": 71
+    }
+   ],
+   "outputs": [
+    {
+     "color_off": null,
+     "color_on": null,
+     "dir": null,
+     "label": null,
+     "localized_name": "images",
+     "locked": null,
+     "name": "images",
+     "nameLocked": null,
+     "removable": null,
+     "shape": null,
+     "type": "IMAGE",
+     "pos": null,
+     "links": null
+    }
+   ],
+   "title": "Save: held takes",
+   "properties": {
+    "cnr_id": "comfy-core"
+   },
+   "widgets_values": [
+    "ComfyUI"
+   ],
+   "widgets_values_named": {
+    "filename_prefix": "ComfyUI"
+   },
+   "color": "#52282b",
+   "bgcolor": "#71373b"
   }
  ],
  "links": [
@@ -5355,6 +5520,38 @@
    29,
    6,
    "STRING"
+  ],
+  [
+   68,
+   29,
+   2,
+   40,
+   0,
+   "IMAGE"
+  ],
+  [
+   69,
+   29,
+   4,
+   40,
+   1,
+   "BOOLEAN"
+  ],
+  [
+   70,
+   40,
+   0,
+   41,
+   0,
+   "IMAGE"
+  ],
+  [
+   71,
+   5,
+   9,
+   41,
+   1,
+   "STRING"
   ]
  ],
  "groups": [
@@ -5365,7 +5562,7 @@
     0,
     0,
     675,
-    1225
+    1250
    ],
    "color": "#b58b2a",
    "flags": {}
@@ -5461,7 +5658,7 @@
     7225,
     1200,
     525,
-    1100
+    1800
    ],
    "color": "#b06634",
    "flags": {}
@@ -5543,6 +5740,26 @@
     "files": [
      "media/francelia_billington_1917.jpg"
     ]
+   }
+  ],
+  "photo_finish_sample_text": [
+   {
+    "nodeId": 11,
+    "widget": "value",
+    "label": "known facts",
+    "text": "Studio portrait, 1917. One woman wearing a patriotic red, white and blue costume with three white stars across her chest and a peaked cap. She stands on a wooden post in front of a painted studio backdrop depicting clouds and the sea. The painted horizon is level with her knees."
+   },
+   {
+    "nodeId": 13,
+    "widget": "instruction",
+    "label": "edit instruction",
+    "text": "Extend the painted studio backdrop to all four edges. Continue the cloudy sky above the cap, the clouds and sea on both sides, and the wooden post and water below the shoes. Fill the entire canvas with the scene. Restore and colorize the photograph, removing scratches, stains, dust and fading."
+   },
+   {
+    "nodeId": 31,
+    "widget": "caption",
+    "label": "web caption",
+    "text": "Francelia Billington, American film actress, 1917"
    }
   ]
  },

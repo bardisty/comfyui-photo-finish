@@ -61,6 +61,9 @@ def test_status_counts_once_and_reads_without_changing_the_queue(tmp_path):
     assert "f.png — mismatched — source mismatch" in report
     assert "g.png — damaged" in report
     assert "h.png — unprocessed" in report
+    # Photos that need something done come first. Each keeps the loader's index.
+    rows = [line[1] for line in report.split("\n\n", 1)[1].split("\n") if line]
+    assert rows == list("12356047"), report
     export(root / "e")
     assert "0 finished with missing or incomplete web exports" in status()
 

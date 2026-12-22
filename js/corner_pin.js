@@ -1,6 +1,7 @@
 // The widget's value is JSON [[x, y] x4], normalized, ordered TL TR BR BL.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
+import { onFailure } from "./run_info.js";
 
 const NODE = "PhotoFinishPerspectiveCorrect";
 const FULL = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -11,8 +12,8 @@ const CORNER_NAMES = ["top left", "top right", "bottom right", "bottom left"];
 const HINT = "Drag the handles onto the print's corners";
 const DETECTED = "#ffb74d";
 const AUTO_HINTS = {
-  waiting: "Auto corners: found when the workflow runs. The handles are the fallback",
-  found: "Orange: the corners found on the last run. The handles are only the fallback",
+  waiting: "Auto corners: found when the workflow runs",
+  found: "Orange: found on the last run",
   fallback: "Nothing found on the last run, so these handles were used",
 };
 // node property: the source file the handles were placed on, saved with the workflow
@@ -312,13 +313,19 @@ function createEditor(node, inputName) {
   const reset = document.createElement("button");
   reset.textContent = "Reset";
   reset.title = "Put the handles back on the frame corners";
-  reset.style.cssText = "padding:2px 10px;font:11px sans-serif;color:var(--input-text, #ddd);background:var(--comfy-input-bg, #2a2a2a);border:1px solid var(--border-color, #555);border-radius:4px;cursor:pointer;";
-  bar.append(hint, reset);
+  const adopt = document.createElement("button");
+  adopt.textContent = "Use these corners";
+  adopt.title = "Set corners_mode to manual and move the handles to the corners that were found, so you can adjust one";
+  reset.style.cssText = adopt.style.cssText = "flex:none;padding:2px 10px;font:11px sans-serif;color:var(--input-text, #ddd);background:var(--comfy-input-bg, #2a2a2a);border:1px solid var(--border-color, #555);border-radius:4px;cursor:pointer;";
+  adopt.style.display = "none";
+  bar.append(hint, adopt, reset);
   const report = document.createElement("div");
-  // two lines reserved from the start, so the editor doesn't shrink when the first report arrives
+  // three lines reserved from the start, so the editor doesn't shrink when the first report arrives
   report.style.cssText = "font:10px monospace;line-height:1.35;color:var(--descrip-text, #999);white-space:pre-wrap;"
-    + "overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;height:2.7em;flex:none;";
+    + "overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;height:4.05em;flex:none;";
   root.append(box, bar, report);
+  let failure = null; // why the last run stopped at this node
+  onFailure(node, (reason) => { failure = reason; });
 
   const commit = () => {
     widget.callback?.(widget.value);
@@ -338,6 +345,8 @@ function createEditor(node, inputName) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     msg.style.display = img ? "none" : "flex";
+    // Only for a file: manual corners stay put, so in a batch they would crop every photo after this one.
+    adopt.style.display = sourceFile() && autoState()?.state === "found" ? "" : "none";
     if (!img) {
       const slot = node.inputs?.findIndex((i) => i.name === "image") ?? -1;
       const linked = slot >= 0 && !!node.isInputConnected?.(slot);
@@ -552,7 +561,22 @@ function createEditor(node, inputName) {
     clearTimeout(keyCommit);
     keyCommit = setTimeout(() => { reorder(pts[sel]); markSetOn(); draw(); commit(); }, 250);
   });
-  reset.addEventListener("pointerdown", (e) => e.stopPropagation());
+  for (const b of [adopt, reset]) b.addEventListener("pointerdown", (e) => e.stopPropagation());
+  adopt.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const found = autoState()?.corners;
+    const mode = node.widgets?.find((w) => w.name === "corners_mode");
+    if (!found || !mode) return;
+    const graph = node.graph ?? app.graph;
+    graph.beforeChange?.(); // one step for undo, mode and corners together
+    pts = found.map((q) => [...q]);
+    mode.value = "manual";
+    mode.callback?.(mode.value);
+    markSetOn();
+    commit();
+    graph.afterChange?.();
+    draw();
+  });
   reset.addEventListener("click", (e) => {
     e.stopPropagation();
     pts = FULL.map((q) => [...q]);
@@ -668,8 +692,12 @@ function createEditor(node, inputName) {
     showingRunSource = !!url && url === runSourceUrl(node);
     const state = JSON.stringify([autoState(), setOnOther()]);
     if (state !== lastState) { lastState = state; draw(); }
-    const text = !img ? "" : [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n");
-    if (report.textContent !== text) { report.textContent = text; report.title = text; }
+    const text = failure ?? (!img ? "" : [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n"));
+    if (report.textContent !== text) {
+      report.textContent = text;
+      report.title = text;
+      report.style.color = failure ? errorColor() : "var(--descrip-text, #999)";
+    }
     syncPreview().catch((err) => console.warn("[PhotoFinish] corner pin preview:", err));
   }, 400);
   new ResizeObserver(draw).observe(box);

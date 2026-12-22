@@ -1,7 +1,8 @@
 """Every node names its pack (comfy-core for ComfyUI's own), so ComfyUI's missing-node dialog can offer to install or
 update it. Every model file a node loads carries a download link for the missing-models dialog. The settings to check
 before a run are favorited (listed in the properties panel). Every photo an example opens with is listed in
-extra.photo_finish_samples, which js/samples.js copies into ComfyUI/input/ when the example opens. Nothing is null where
+extra.photo_finish_samples, which js/samples.js copies into ComfyUI/input/ when the example opens. Every text that
+describes the sample is listed in extra.photo_finish_sample_text, which js/own_photo.js offers to clear. Nothing is null where
 ComfyUI's workflow schema allows a value or no key at all: the frontend reports such a workflow as invalid when the
 template opens."""
 
@@ -75,6 +76,30 @@ def check_samples(name, wf, nodes, problems):
     return listed
 
 
+FULL_FRAME = "[[0,0],[1,0],[1,1],[0,1]]"
+ABOUT_THE_SAMPLE = {"PrimitiveStringMultiline": "value", "PhotoFinishWebExport": "caption",
+                    "PhotoFinishPerspectiveCorrect": "corners"}
+
+
+def check_sample_text(name, wf, nodes, problems):
+    listed = set()
+    for t in (wf.get("extra") or {}).get("photo_finish_sample_text") or []:
+        node, widget = nodes.get(str(t.get("nodeId"))), t.get("widget")
+        value = ((node or {}).get("widgets_values_named") or {}).get(widget)
+        listed.add((str(t.get("nodeId")), widget))
+        if not t.get("label") or not t.get("text") or t["text"] != value:
+            problems.append("%s: sample text entry for node %s's %s needs a label and the text the node holds now: %r"
+                            % (name, t.get("nodeId"), widget, value))
+    if not any(n["type"] == "LoadImage" for n in nodes.values()):
+        return
+    for node in nodes.values():
+        widget = ABOUT_THE_SAMPLE.get(node["type"])
+        value = (node.get("widgets_values_named") or {}).get(widget)
+        if widget and value and value != FULL_FRAME and (str(node["id"]), widget) not in listed:
+            problems.append("%s: node %s's %s describes the sample, but extra.photo_finish_sample_text doesn't list it"
+                            % (name, node["id"], widget))
+
+
 problems = []
 used_media = set()
 examples = sorted(WORKFLOWS.glob("*.json"))
@@ -142,6 +167,7 @@ for path in examples:
         if not export_caption and (node.get("color"), node.get("bgcolor")) != BLUE:
             problems.append("%s: favorited input %r needs a blue settings node" % (path.name, fav))
     used_media |= check_samples(path.name, wf, nodes, problems)
+    check_sample_text(path.name, wf, nodes, problems)
 
 for f in sorted((WORKFLOWS / "media").rglob("*")):
     rel = f.relative_to(WORKFLOWS).as_posix()
