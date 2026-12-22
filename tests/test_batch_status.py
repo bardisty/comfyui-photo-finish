@@ -101,3 +101,39 @@ def test_web_status_checks_local_files_and_rejects_arbitrary_paths(tmp_path):
     assert not batch.web_problem(directory)
     (manifest.parent / "a_after.webp").write_bytes(b"damaged")
     assert batch.web_problem(directory) == "missing or unreadable web after"
+
+
+def test_queue_folder_runs_only_the_photos_that_need_it(tmp_path):
+    names = [f"{n}.png" for n in "abcdef"]
+    for name in names:
+        save(tmp_path / name)
+    root = tmp_path / "out"
+    save(root / "a/a_2_after_00001_.png")
+    for pid in "bc":
+        save(root / f"{pid}/{pid}_2_review_00001_.png")
+    save(root / "d/d_2_review_00001_.png").write_bytes(b"bad")
+    batch.reserve_source(root / "e", "e", batch.read_scan(tmp_path / "e.png"))
+    Image.new("RGB", (16, 12), "red").save(tmp_path / "e.png")
+
+    def saved_at(index, damaged=None):
+        pid = names[index][0]
+        saved = batch.inspect_photo(root / pid, pid, tmp_path / names[index], damaged)
+        return pid, root / pid, dict(saved, retake=pid == "c")
+
+    whole = batch.runs_needed(names, saved_at)
+    assert whole == dict(total=6, next=None, runs=[2, 3, 5], retakes=[2], queued=0, finished=1, held=1, problems=1)
+    # Checked in parts, each one from where the last stopped, it finds the same photos.
+    parts, start = [], 0
+    while start is not None:
+        parts.append(batch.runs_needed(names, saved_at, start, seconds=0))
+        start = parts[-1]["next"]
+    assert [p["next"] for p in parts] == [1, 2, 3, 4, 5, None]
+    for key in ("runs", "retakes"):
+        assert sum((p[key] for p in parts), []) == whole[key]
+    for key in ("finished", "held", "problems"):
+        assert sum(p[key] for p in parts) == whole[key]
+    assert batch.runs_needed(names, saved_at, 6)["next"] is None
+
+    report = batch.status_report(names, saved_at)
+    assert "6 photos, 1 finished, 1 awaiting review\n1 marked for retake. Press Queue folder" in report
+    assert "[2] c.png — marked for retake" in report

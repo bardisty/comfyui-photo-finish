@@ -183,6 +183,8 @@ def saved_results(photo_dir, pid, damaged=None, *, review_only=False):
 def batch_skip(only, saved, photo_dir):
     """Why the batch filter passes over this photo, or None to load it."""
     if only == "not finished":
+        if saved.get("retake"):  # turned down in the review queue
+            return None
         if saved["after"]:
             return "already finished"
         # Example 10 only offers the newest take. If that one is damaged,

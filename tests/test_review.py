@@ -31,7 +31,7 @@ def saved_batch(tmp_path):
 
         if read:
             return review.next_review(tmp_path / folder, sources, root, saved_at, read)
-        choices, total, _ = review.candidates(tmp_path / folder, sources, root, saved_at)
+        choices, total, *_ = review.candidates(tmp_path / folder, sources, root, saved_at)
         return (choices[0] if choices else None), total
 
     return save, load
@@ -122,7 +122,7 @@ def test_failed_skip_leaves_old_order_intact(batch, monkeypatch):
     assert set(folder.iterdir()) == before and load()[0] == current
 
 
-@pytest.mark.parametrize("action", ["approve", "skip", "keep", "replace"])
+@pytest.mark.parametrize("action", ["approve", "skip", "keep", "retake", "replace"])
 def test_decision_never_follows_a_changed_take_scan_or_batch(batch, action):
     save, load = batch
     save("b")
@@ -221,11 +221,11 @@ def test_retake_of_a_finished_photo_waits_for_a_choice(batch):
     take = save("a")
     save("b")
     first, total = load()
-    assert (first.filename, first.retake, first.position, total, first.remaining) == ("A.jpg", True, 1, 2, 2)
+    assert (first.filename, first.finished, first.position, total, first.remaining) == ("A.jpg", True, 1, 2, 2)
     save("a", "after", counter=2)  # approving saves the next _2_after, which is then the newest file
     os.utime(take, (100000, 100000))
     second, total = load()
-    assert (second.filename, second.retake, total, second.remaining) == ("B.jpg", False, 2, 1)
+    assert (second.filename, second.finished, total, second.remaining) == ("B.jpg", False, 2, 1)
     save("b", "after")
     assert load() == (None, 2)
 
@@ -244,7 +244,7 @@ def test_keeping_the_finished_photo_settles_only_that_take(batch):
     assert load("other")[0].filename == "A.jpg"
     save("a", counter=2)
     newer, _ = load()
-    assert (newer.filename, newer.retake) == ("A.jpg", True)
+    assert (newer.filename, newer.finished) == ("A.jpg", True)
     newer.keep()
     assert [load()[0].filename, load()[1]] == ["D.jpg", 3]
 
@@ -280,3 +280,46 @@ def test_only_a_retake_is_checked_against_its_scan(tmp_path):
     os.utime(file, (300000, 300000))
     with pytest.raises(batch.SourceConflict):
         batch.inspect_photo(directory, "a", other, review_only=True)
+
+
+def wants_retake(tmp_path, name, folder="scans"):
+    pid = name[0].lower()
+    directory = tmp_path / "output" / pid
+    return review.wants_retake(tmp_path / folder / name, tmp_path / "output", directory, delivery.saved_results(directory, pid))
+
+
+def test_retake_hands_the_photo_back_to_the_batch(batch, tmp_path):
+    save, load = batch
+    for pid in "bde":
+        save(pid)
+    load()[0].defer()  # the skip order and the retakes share a file, and neither may forget the other
+    second, _ = load()
+    second.redo()
+    current, total = load()
+    assert (current.filename, current.position, total, current.remaining) == ("E.jpg", 3, 3, 2)
+    current.defer()
+    assert load()[0].filename == "B.jpg"
+    assert wants_retake(tmp_path, "D.jpg") and not wants_retake(tmp_path, "B.jpg")
+    assert not wants_retake(tmp_path, "D.jpg", folder="other") and not wants_retake(tmp_path, "A.jpg")
+    saved = delivery.saved_results(tmp_path / "output/d", "d")
+    assert delivery.batch_skip("not finished", saved, tmp_path / "output/d") == "held for review"
+    assert delivery.batch_skip("not finished", dict(saved, retake=True), tmp_path / "output/d") is None
+
+    save("b", "after")
+    save("e", "after")
+    *_, message = load(read=lambda path, with_details=False: path)
+    assert message == ("Review complete. 2 approved, 1 marked for retake. "
+                       "Press Queue folder in Example 07 to restore it again.")
+    # The new take needs a decision of its own.
+    save("d", counter=2)
+    assert load()[0].filename == "D.jpg" and not wants_retake(tmp_path, "D.jpg")
+
+
+def test_retake_of_a_finished_photo_ends_when_a_newer_result_is_saved(batch, tmp_path):
+    save, load = batch
+    finish(save, "a", 100000)
+    save("a")
+    load()[0].redo()
+    assert load() == (None, 1) and wants_retake(tmp_path, "A.jpg")
+    os.utime(save("a", "after", counter=2), (2**32, 2**32))  # auto-approved, so the take that was turned down is still the newest
+    assert load() == (None, 1) and not wants_retake(tmp_path, "A.jpg")

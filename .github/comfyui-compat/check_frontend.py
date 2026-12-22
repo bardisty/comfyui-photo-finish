@@ -9,7 +9,7 @@ For each node layout (the classic canvas, and Nodes 2.0 where the frontend has i
   4. opens every example workflow and checks none of the pack's nodes come up missing
   5. runs the smoke prompts and the runnable examples through the frontend, and checks the real reports show
   6. loads another photo into an example, fails nodes, adopts found corners and opens models kept in subfolders
-  7. reviews a batch of held takes, and resumes one
+  7. reviews a batch of held takes, resumes one, and queues a whole folder
 Any uncaught error from one of the pack's scripts fails the run.
 
 usage: python check_frontend.py --url http://127.0.0.1:8188 --pack-dir PATH --config compat.json [--shots DIR]
@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from check_batch import check_batch
+from check_batch import check_batch, check_folder
 from check_interactions import check_failures, check_model_subfolders, check_own_photo, check_use_corners
 from check_review import check_review
 
@@ -407,6 +407,7 @@ class Run:
 
     def check_batch_resume(self, page, mode):
         check_batch(self, page, mode)
+        check_folder(self, page, mode)
 
     def check_review_queue(self, page, mode):
         check_review(self, page, mode)

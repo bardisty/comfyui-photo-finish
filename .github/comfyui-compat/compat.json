@@ -10,7 +10,7 @@
   ],
   "frontend": {
     "extensions": ["PhotoFinish.ClaudeSettings", "PhotoFinish.CornerPin", "PhotoFinish.Models", "PhotoFinish.OwnPhoto",
-                   "PhotoFinish.QAGate", "PhotoFinish.RunInfo", "PhotoFinish.Samples"],
+                   "PhotoFinish.QAGate", "PhotoFinish.QueueFolder", "PhotoFinish.RunInfo", "PhotoFinish.Samples"],
     "report_widget": {
       "prefix": "PhotoFinish",
       "widget": "preview_text",
@@ -19,6 +19,7 @@
     },
     "on_executed": [],
     "widgets_on_create": {
+      "PhotoFinishLoadPhotoFromFolder": {"queue_folder": "button"},
       "PhotoFinishPerspectiveCorrect": {"corners": "PHOTOFINISH_CORNER_PIN"},
       "PhotoFinishQAGate": {"approval": "PHOTOFINISH_QA"},
       "PhotoFinishQAVideoGate": {"approval": "PHOTOFINISH_QA"}

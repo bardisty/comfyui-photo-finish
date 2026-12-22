@@ -222,7 +222,7 @@ def test_cold_review_queue_checks_only_pending_scans(tmp_path, monkeypatch):
 
     monkeypatch.setattr(batch, "scan_key", track)
     monkeypatch.setattr(delivery, "readable_result", track_result)
-    choices, total, _ = review.candidates(tmp_path, names, root, saved_at)
+    choices, total, *_ = review.candidates(tmp_path, names, root, saved_at)
     assert checked == ["c.png"]
     assert decoded == ["b_2_after_00001_.png"]
     assert total == 2 and [c.filename for c in choices] == ["c.png"]

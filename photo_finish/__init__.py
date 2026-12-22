@@ -5,6 +5,11 @@ from comfy_api.latest import ComfyExtension, io
 
 class PhotoFinishExtension(ComfyExtension):
     @override
+    async def on_load(self) -> None:
+        from . import routes
+        routes.add()
+
+    @override
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
         from . import finish, pipeline, restore
         return [*restore.NODES, *finish.NODES, *pipeline.NODES]

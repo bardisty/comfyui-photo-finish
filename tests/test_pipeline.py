@@ -1,4 +1,5 @@
 """Exercise the node entry points without starting a ComfyUI server."""
+import asyncio
 import importlib
 import json
 import math
@@ -69,6 +70,42 @@ def test_linked_loader_and_grayscale_replacement(pipeline, tmp_path, monkeypatch
     assert loader._files(quoted)[:2] == (str(tmp_path), [name])
     result = loader.execute(quoted, 0, only="not finished")
     assert "already finished" in result.ui["text"][0]
+
+    # Mark for retake in the review queue sends the photo through the batch again.
+    batch_folder = str(tmp_path / "photo_finish")
+    Image.new("RGB", (8, 8), "tan").save(held)
+    skipped = {"total": 1, "next": None, "runs": [], "retakes": [], "queued": 0, "finished": 1, "held": 0, "problems": 0}
+    assert loader.runs_needed(quoted, "not finished", "") == skipped
+    choice = pipeline.review_queue.candidates(str(tmp_path), [name], batch_folder,
+                                              lambda i: loader._saved(str(tmp_path / name), "scan", "", review_only=True))[0][0]
+    choice.redo()
+    assert loader.runs_needed(quoted, "not finished", "") == dict(skipped, runs=[0], retakes=[0], finished=0)
+    result = loader.execute(quoted, 0, only="not finished")
+    assert "marked for retake. Generating a new take." in result.ui["text"][0] and result.values[1] == "scan"
+    assert loader.runs_needed(quoted, "every photo", "")["runs"] == [0]
+
+    # The route behind the button: photos it already has in the queue stay out, and a refused folder says why.
+    folder = {"folder": quoted, "only": "not finished", "output_folder": ""}
+    loaded = {"class_type": "PhotoFinishLoadPhotoFromFolder", "inputs": {"index": 0}}
+    prompts = []
+    server = NS(prompt_queue=NS(get_current_queue_volatile=lambda: ([], [(0, "id", {"3": p}) for p in prompts])))
+    monkeypatch.setitem(sys.modules, "server", NS(PromptServer=NS(instance=server)))
+    monkeypatch.setitem(sys.modules, "aiohttp", NS(web=NS(json_response=lambda data, status=200: (status, data))))
+    routes = importlib.import_module("photo_finish.routes")
+    monkeypatch.delitem(sys.modules, "photo_finish.routes")
+
+    def ask(**query):
+        return asyncio.run(routes.runs_needed(NS(query={**folder, **query})))
+
+    for other in ({}, {"_meta": {"title": "Load"}}, {"_meta": {"photo_finish_folder": dict(folder, only="every photo")}}):
+        prompts.append({**loaded, **other})  # one crop, another folder's run, or the same folder with other settings
+    assert ask() == (200, dict(skipped, runs=[0], retakes=[0], finished=0))
+    prompts.append({**loaded, "_meta": {"photo_finish_folder": folder}})
+    assert ask() == (200, dict(skipped, queued=1, finished=0))
+    status, answer = ask(output_folder="../x")
+    assert status == 400 and "output_folder" in answer["error"]
+    status, answer = ask(folder="missing")
+    assert status == 400 and "no folder at" in answer["error"]
 
 
 def test_small_face_does_not_hide_added_or_missing_face(monkeypatch):

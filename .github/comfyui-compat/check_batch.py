@@ -6,20 +6,13 @@ import uuid
 from check_review import png, remove_queued_prompt, upload_png
 
 
-def check_batch(run, page, mode):
-    batch = "photo_finish_batch_" + uuid.uuid4().hex
-    scan = png("gray")
-    for name in ("a", "b"):
-        upload_png(run, page, batch, name + ".png", scan, "input")
-    upload_png(run, page, batch + "/a", "a_2_review_00001_.png", png("white"), "output")
-    upload_png(run, page, batch + "/a", "a_2_review_00002_.png", scan[:45], "output")
-
-    # Keep the template's real loader, shared output folder, gate, save branches and web export.
-    # A seeded noise filter stands in for the sampler so the gate's retake button also works.
+def open_example_07(run, page, batch, tab):
+    """Keep the template's real loader, shared output folder, gate, save branches and web export.
+    A seeded noise filter stands in for the sampler so the gate's new seed button also works."""
     workflow = json.loads(next(run.examples_dir.glob("07_*.json")).read_text(encoding="utf-8"))
-    page.evaluate("""async ([data, batch]) => {
+    page.evaluate("""async ([data, batch, tab]) => {
       const a = window.app;
-      await a.loadGraphData(data, true, true, "batch-resume");
+      await a.loadGraphData(data, true, true, tab);
       const g = a.graph, node = id => g.getNodeById(id);
       for (const n of [...g.nodes]) {
         if (![3, 6, 27, 28, 29, 30, 31, 38, 40].includes(+n.id)) g.remove(n);
@@ -36,8 +29,19 @@ def check_batch(run, page, mode):
       a.canvas.ds.scale = 0.9;
       a.canvas.ds.offset = [450 - node(27).pos[0], 90 - node(27).pos[1]];
       a.canvas.setDirty(true, true);
-    }""", [workflow, batch])
+    }""", [workflow, batch, tab])
     page.keyboard.press("Escape")
+
+
+def check_batch(run, page, mode):
+    batch = "photo_finish_batch_" + uuid.uuid4().hex
+    scan = png("gray")
+    for name in ("a", "b"):
+        upload_png(run, page, batch, name + ".png", scan, "input")
+    upload_png(run, page, batch + "/a", "a_2_review_00001_.png", png("white"), "output")
+    upload_png(run, page, batch + "/a", "a_2_review_00002_.png", scan[:45], "output")
+
+    open_example_07(run, page, batch, "batch-resume")
     held = run.queue_current(page, mode, "retry damaged hold", 120)
     assert held and "a_2_review_00002_.png" in str(held["outputs"]["3"]["text"])
     assert held["outputs"]["30"]["images"][0]["filename"] == "a_2_review_00003_.png"
@@ -215,3 +219,81 @@ def check_editor_retry(run, page, prompt, batch, scan, sampler):
     resumed = queue(2, prefix)
     assert "Generating a new take" in resumed["outputs"]["3"]["text"][0]
     assert resumed["outputs"]["30"]["images"][0]["filename"] == "c_2_review_00003_.png"
+
+
+def check_folder(run, page, mode):
+    """Queue folder runs what still needs it, and a photo marked for retake gets a new seed."""
+    batch = "photo_finish_folder_" + uuid.uuid4().hex
+    for name in ("a", "b", "c"):
+        upload_png(run, page, batch, name + ".png", png("gray"), "input")
+    upload_png(run, page, batch + "/a", "a_2_after_00001_.png", png("white"), "output")
+    state = """() => {
+      const g = window.app.graph, noise = g.nodes.find(n => n.type === "ImageAddNoise");
+      const w = (node, name) => node.widgets.find(w => w.name === name);
+      return [w(g.getNodeById(3), "index").value, w(noise, "seed").value];
+    }"""
+
+    def queue_folder():
+        """Press the button. The runs it sent, as (index, seed, saved review file)."""
+        replies = []
+
+        def collect(response):
+            if response.url.endswith("/prompt") and response.request.method == "POST":
+                replies.append(response)
+
+        page.on("response", collect)
+        page.evaluate("""() => {
+          const g = window.app.graph, noise = g.nodes.find(n => n.type === "ImageAddNoise");
+          const w = (node, name) => node.widgets.find(w => w.name === name);
+          w(g.getNodeById(3), "index").value = 5;
+          w(noise, "seed").value = 7;
+          w(noise, "control_after_generate").value = "fixed";
+          w(g.getNodeById(3), "queue_folder").callback();
+        }""")
+        page.wait_for_function("""() => window.app.graph.getNodeById(3).widgets.find(w => w.name === "queue_folder")
+            .label === "Queue folder" """, timeout=60000)
+        page.remove_listener("response", collect)
+        assert page.evaluate(state) == [5, 7], "Queue folder left the index or the seed changed"
+        runs = []
+        for reply in replies:
+            entry = run.wait_for_entry(reply.json()["prompt_id"], 120)
+            prompt = entry["prompt"][2]
+            assert prompt["3"]["_meta"]["photo_finish_folder"] == {"folder": batch, "only": "not finished", "output_folder": batch}
+            seed = next(n["inputs"]["seed"] for n in prompt.values() if n["class_type"] == "ImageAddNoise")
+            runs.append((prompt["3"]["inputs"]["index"], seed, entry["outputs"]["30"]["images"][0]["filename"]))
+        return runs
+
+    open_example_07(run, page, batch, "queue-folder")
+    assert queue_folder() == [(1, 7, "b_2_review_00001_.png"), (2, 7, "c_2_review_00001_.png")]
+    assert queue_folder() == []
+
+    review = json.loads(next(run.examples_dir.glob("10_*.json")).read_text(encoding="utf-8"))
+    for node in review["nodes"]:
+        if node["type"] in ("PhotoFinishLoadPhotoFromFolder", "PrimitiveString"):
+            key = "folder" if node["type"] == "PhotoFinishLoadPhotoFromFolder" else "value"
+            node["widgets_values"][0] = node["widgets_values_named"][key] = batch
+    page.evaluate("""async data => {
+      const a = window.app;
+      await a.loadGraphData(data, true, true, "queue-folder-review");
+      const gate = a.graph.getNodeById(4);
+      a.canvas.ds.scale = 0.9;
+      a.canvas.ds.offset = [450 - gate.pos[0], 90 - gate.pos[1]];
+      a.canvas.setDirty(true, true);
+    }""", review)
+    page.keyboard.press("Escape")
+    assert page.evaluate("() => window.app.graph.getNodeById(2).widgets.find(w => w.name === 'queue_folder').hidden")
+    assert run.queue_current(page, mode, "review the folder", 120)
+
+    def decide(action, then):
+        page.get_by_role("button", name=action, exact=True).first.click()
+        page.get_by_text(then).first.wait_for(timeout=60_000)
+
+    page.get_by_text("Reviewing 1 of 2 — b.png").first.wait_for(timeout=60_000)
+    decide("Mark for retake", "Reviewing 2 of 2 — c.png")
+    decide("Approve & continue", "Review complete. 1 approved, 1 marked for retake.")
+
+    open_example_07(run, page, batch, "queue-folder-again")
+    (index, seed, file), = queue_folder()
+    assert (index, file) == (1, "b_2_review_00002_.png") and seed != 7
+    assert queue_folder() == [], "the new take waits for review, so nothing is left to run"
+    print(f"[{mode}] queue folder, retake and new seed passed")
