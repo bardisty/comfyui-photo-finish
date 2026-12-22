@@ -8,6 +8,10 @@ What changed in each Photo Finish release, newest first. Each release's [GitHub 
 
 - **QA Gate** and **QA Video Gate** now check every pixel at 8-bit RGB precision. Video approval also checks every frame and the audio track. Approve previously saved results again. If QA Gate sets aside a replacement saved for a particular photo, verify the photo and use **Load image…** again.
 
+### New
+
+- **Fibo Edit Prompt** can write captions with Claude Opus 5.6 and Claude Sonnet 5.6, at the same prices as the 5.5 models. Opus 5.5 stays the default. If a reply doesn't fit the caption format, the node asks once more before it stops with an error.
+
 ### Fixed
 
 - **QA Gate** keeps a confirmed approval or replacement after a reconnect. If the take changes during approval, the panel asks you to review it again.
