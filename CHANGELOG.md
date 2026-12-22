@@ -2,6 +2,35 @@
 
 What changed in each Photo Finish release, newest first. Each release's [GitHub release page](https://github.com/bardisty/comfyui-photo-finish/releases) shows the same notes, with the list of merged pull requests under them. Releases before 0.3.1 are only on that page.
 
+## 0.9.0: Queue a whole folder and change the finish in seconds
+
+Load Photo From Folder adds a Queue folder button to run every photo that still needs work, without setting a batch count. Example 07 now reuses saved Fibo results, so you can give a batch a new finish in seconds per photo. You can also mark held photos for a retake and see automatic crops before you run. Restart ComfyUI, reload the page and open fresh copies of the updated examples. Example 05 needs MiniMax H3 Pro 0.9.0 or later.
+
+### Before you update
+
+- **Restart ComfyUI and reload the page.** The new buttons and the early crop preview don't work until you do.
+- **Examples 06, 07, 09 and 11** have new connections. Saved copies work as before, so open fresh copies to get them. Example 07 can then reuse its Fibo results, and batches made with an older copy need one more Fibo run first. Examples 06, 09 and 11 save each take as one more full-size PNG (`_2_review`) whenever QA Gate stops.
+- **Example 05** needs MiniMax H3 Pro 0.9.0 or later. In a saved copy, pick `Hi-res pass: Euler, 12 steps` again in **Hi-res sampling**.
+- **QA Gate** changes the seed only for the photo on screen when you press **New seed & run** in a batch. The seed on the node stays the same for the other photos.
+
+### New
+
+- **Load Photo From Folder** adds a **Queue folder** button that queues one run per photo, past ComfyUI's batch limit of 100, and leaves `index` alone. With `only` set to `not finished`, it queues just the photos that still need a run and tells you how many are finished or waiting for review. Press **Queue folder** again to resume. The loader also reads `_folder.txt` for facts about the whole album, such as "Sweden, around 1900", and puts them before each photo's own notes.
+- **Reuse Restoration** is a new node that saves the restore model's result and loads it again whenever the result would come out the same, even after a restart. When it loads a saved result, Fibo, the local prompt writer and Claude don't run. To give a batch a new finish in Example 07, change the finishing nodes, set `only` to `every photo` and press **Queue folder**. In our test, that took 6 to 12 seconds per photo on an RTX 5080 instead of about 3 minutes.
+- **QA Gate** adds a **Mark for retake** button in the review queue. The next time you press **Queue folder** in Example 07 with `only` set to `not finished`, the marked photos are restored again with a new seed. Each photo keeps its own seed on later runs.
+- **Batch Status** shows which photos are marked for a retake, and lists photos that need attention first.
+- **Perspective Correct** shows the crop for an auto mode as soon as you pick a photo in Load Image. Press **Use these corners** to put the handles on the detected corners, so you can move only the one that's off.
+- **Fibo Edit Prompt** bypasses the local vision model's loader when you switch `provider` to `claude`, so ComfyUI no longer asks for the 7.3 GB Qwen3.5 9B download. Switching back turns the loader on again.
+- **Example workflows** now show a message when you replace the sample photo in a fresh copy. It offers to clear text that describes the sample, such as the known facts and the web caption. In **Output Names**, `photo_name` follows the new file, and a name you typed yourself is never changed.
+
+### Fixed
+
+- **Failed Photo Finish nodes** show the reason on the node or in a message. ComfyUI's own message says only that the node threw an error.
+- **Perspective Correct** no longer freezes the browser while you drag a corner of a large photo, or for up to 2 seconds after you let go.
+- **QA Gate** keeps **Approve & continue** and **New seed & run** working in a batch after ComfyUI clears its cache, which it does when RAM runs low. Before, the run could end before it reached the gate. In the review queue, the gate now offers a held take that is newer than the finished photo instead of skipping it and counting the photo as approved. Press **Keep finished photo** to leave the photo as it is.
+- **Models in subfolders** are found when you open a workflow that uses Photo Finish. Before, ComfyUI could offer to download files you already had.
+- **Load Photo From Folder** accepts a folder path pasted with quotes, such as one copied with Windows' Copy as path.
+
 ## 0.8.1: Fuller captions, plus Claude Opus 5.6 and Sonnet 5.6
 
 Fibo Edit Prompt no longer drops details like props and clothing from its captions, so Fibo gets a fuller description of your photo. If you use Claude for captions, you can now choose Opus 5.6 or the new default, Sonnet 5.6. QA Gate keeps your choice if the connection drops, and video exports handle more clip sizes and kinds of audio. You don't need to do anything when you update.
