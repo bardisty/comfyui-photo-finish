@@ -205,8 +205,8 @@ class Run:
             self.fail(mode, f"Perspective Correct modes {results}, expected {expected}")
 
     def check_detected_corners(self, page, mode):
-        # Load Image may display a 1024 px thumbnail. The editor still needs to match
-        # the run's full-size image and draw the detected outline on the source.
+        # Load Image may display a 1024 px thumbnail. The editor still needs to match the full-size
+        # image and draw the outline on the source: first what the server found, then what the run used.
         prompt = {
             "1": {"class_type": "LoadImage", "inputs": {"image": "albuquerque_pennies_1974.jpg"}},
             "2": {"class_type": "PhotoFinishPerspectiveCorrect",
@@ -220,7 +220,7 @@ class Run:
           const editor = node.widgets.find(w => w.name === "corners").element;
           return editor.querySelector("span")?.textContent.startsWith(prefix);
         }"""
-        page.wait_for_function(hint_matches, arg="Auto corners:", timeout=15000)
+        page.wait_for_function(hint_matches, arg="Orange: the run crops here", timeout=30000)
         entry = self.queue_current(page, mode, "auto-corners", 120)
         if not entry:
             return
@@ -228,7 +228,7 @@ class Run:
         if not detected["corners"]:
             self.fail(mode, "Perspective Correct found no corners on the sample slide")
             return
-        page.wait_for_function(hint_matches, arg="Orange:", timeout=15000)
+        page.wait_for_function(hint_matches, arg="Orange: found on the last run", timeout=15000)
 
     def check_examples_load(self, page, mode):
         prefix = self.cfg.get("node_prefix", "\0")

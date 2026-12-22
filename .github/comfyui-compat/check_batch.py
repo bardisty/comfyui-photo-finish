@@ -35,6 +35,12 @@ def open_example_07(run, page, batch, tab):
     page.keyboard.press("Escape")
 
 
+def restored_again(entry, sampler):
+    """Whether the sampler ran. Otherwise its result came from ComfyUI's cache or, when RAM was low, from disk."""
+    cached = any(m == "execution_cached" and sampler in d["nodes"] for m, d in entry["status"]["messages"])
+    return not cached and not entry["outputs"]["21"]["text"][0].startswith("Reused ")
+
+
 def check_batch(run, page, mode):
     batch = "photo_finish_batch_" + uuid.uuid4().hex
     scan = png("gray")
@@ -69,6 +75,10 @@ def check_batch(run, page, mode):
     assert retake and retake["outputs"]["30"]["images"][0]["filename"] == "a_2_review_00004_.png"
     assert retake["outputs"]["27"]["qa"][0]["key"] != held["outputs"]["27"]["qa"][0]["key"]
     remove_queued_prompt(page, "Approve & continue", "The run left the queue before reaching this gate. Try again.")
+    # ComfyUI drops cached results when RAM runs low. The photo on screen is saved as held by now, and the loader must
+    # still load it for the gate's button, not skip it like a plain run.
+    assert page.request.post(run.url + "/free", data={"free_memory": True}).ok
+    page.wait_for_timeout(1500)
     approved = replay("Approve & continue")
     assert approved and approved["outputs"]["28"]["images"][0]["filename"] == "a_2_after_00001_.png"
     assert "31" in approved["outputs"] and "30" not in approved["outputs"]
@@ -107,7 +117,7 @@ def check_batch(run, page, mode):
     retried = submit()
     assert retried and retried["outputs"]["28"]["images"][0]["filename"] == "b_2_after_00001_.png"
     sampler = next(k for k, n in prompt.items() if n["class_type"] == "ImageAddNoise")
-    assert any(m == "execution_cached" and sampler in d["nodes"] for m, d in retried["status"]["messages"])
+    assert not restored_again(retried, sampler)
     already_finished(submit())
     retry_prompt = copy.deepcopy(prompt)
     # Leave c held, then point the same workflow at an album with unrelated b and c scans.
@@ -207,7 +217,7 @@ def check_editor_retry(run, page, prompt, batch, scan, sampler):
         assert retried["status"]["status_str"] == "success"
         if index == 0:
             assert retried["outputs"]["28"]["images"][0]["filename"] == "a_2_after_00001_.png"
-            assert any(m == "execution_cached" and sampler in d["nodes"] for m, d in retried["status"]["messages"])
+            assert not restored_again(retried, sampler)
         else:
             assert "already finished" in str(retried["outputs"]["3"]["text"])
             assert "28" not in retried["outputs"] and "31" not in retried["outputs"]

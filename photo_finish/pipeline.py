@@ -213,9 +213,9 @@ class LoadPhotoFromFolder(io.ComfyNode):
         if batch_run and not str(batch_run).startswith("resume-"):
             return True
         prompt = _running_prompt() if batch_run or output_folder is None else {}
-        loader = prompt.get(str(cls.hidden.unique_id), {})
-        if batch_run and loader.get("_meta", {}).get("photo_finish_replay") is True:
+        if batch_run and cls._is_replay(prompt):
             return True
+        loader = prompt.get(str(cls.hidden.unique_id), {})
         if output_folder is None:
             # Example 07 shares one PrimitiveString between both nodes. If a
             # dynamic link can't be resolved here, let execute check it normally.
@@ -229,6 +229,11 @@ class LoadPhotoFromFolder(io.ComfyNode):
             return delivery.batch_skip("not finished", saved, directory) is None
         except batch.READ_ERRORS:
             return False  # execute reports a source conflict or an unreadable file
+
+    @classmethod
+    def _is_replay(cls, prompt):
+        """A QA Gate button runs the photo on screen again (js/qa_gate.js)."""
+        return prompt.get(str(cls.hidden.unique_id), {}).get("_meta", {}).get("photo_finish_replay") is True
 
     @classmethod
     def execute(cls, folder, index, only="every photo", output_folder="photo_finish", **kwargs) -> io.NodeOutput:
@@ -271,7 +276,10 @@ class LoadPhotoFromFolder(io.ComfyNode):
             if saved.get("unverified"):
                 lines.append(batch.UNVERIFIED)
             skip = delivery.batch_skip(only, saved, photo_dir)
-            if skip:
+            # The gate's photo is usually still cached, but ComfyUI drops results when RAM runs low. By then its take is
+            # saved, which mustn't make the button skip it.
+            replay = only == "not finished" and kwargs.get("batch_run") and cls._is_replay(_running_prompt())
+            if skip and not replay:
                 if batch.newer_hold(photo_dir, saved):
                     lines.append("Newer held take. The finished photo stays unless you approve the new one in Example 10.")
                 found = saved["after"] or saved["review"]
@@ -283,7 +291,7 @@ class LoadPhotoFromFolder(io.ComfyNode):
                                 }.get(skip, "")]
                 rep_text = _report(cls, lines)
                 return io.NodeOutput(*[ExecutionBlocker(None)] * 9, ui=_ui(rep_text))
-            if only == "not finished" and saved["review"]:
+            if only == "not finished" and saved["review"] and not replay:
                 why = "marked for retake" if saved["retake"] else f"Could not read {saved['review'][-1]}"
                 lines.append(f"{why}. Generating a new take.")
             if only == "held for review":

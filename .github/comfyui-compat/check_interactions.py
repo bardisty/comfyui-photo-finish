@@ -98,7 +98,7 @@ def check_failures(run, page, mode):
 
 
 def check_use_corners(run, page, mode):
-    """Use these corners turns the corners a run found into manual ones."""
+    """The editor shows an auto mode's crop before a run, and Use these corners turns it into manual corners."""
     prompt = {
         "1": {"class_type": "LoadImage", "inputs": {"image": "albuquerque_pennies_1974.jpg"}},
         "2": {"class_type": "PhotoFinishPerspectiveCorrect",
@@ -108,15 +108,32 @@ def check_use_corners(run, page, mode):
     }
     page.evaluate("async p => await window.app.loadApiJson(p, 'use-corners')", prompt)
     button = "() => [...app.rootGraph.getNodeById(2).widgets.find(w => w.name === 'corners').element.querySelectorAll('button')].find(b => b.textContent === 'Use these corners')"
-    assert page.evaluate(f"() => ({button})().style.display") == "none", "the button shows before a run"
+    page.wait_for_function(f"() => ({button})().style.display !== 'none'", timeout=30000)
+    # The straightened preview, which a worker makes, has the size the run will give.
+    preview = page.evaluate("""async () => {
+      const store = document.querySelector("#vue-app").__vue_app__.config.globalProperties.$pinia._s.get("nodeOutput");
+      for (let i = 0; i < 100; i++) {
+        const file = store.getNodeOutputs(app.rootGraph.getNodeById(2))?.images?.[0];
+        if (file) {
+          const photo = await createImageBitmap(await (await fetch("/api/view?" + new URLSearchParams(file))).blob());
+          return [photo.width, photo.height];
+        }
+        await new Promise(r => setTimeout(r, 300));
+      }
+    }""")
+    assert preview, "no straightened preview before a run"
     entry = run.queue_current(page, mode, "use corners", 120)
     assert entry
     found = entry["outputs"]["2"]["corner_pin_detected"][0]["corners"]
-    page.wait_for_function(f"() => ({button})().style.display !== 'none'", timeout=15000)
+    assert f"{preview[0]}x{preview[1]}," in entry["outputs"]["2"]["text"][0], (preview, entry["outputs"]["2"]["text"])
+
+    # A fresh copy again, so the corners can only come from before a run.
+    page.evaluate("async p => await window.app.loadApiJson(p, 'use-corners-early')", prompt)
+    page.wait_for_function(f"() => ({button})().style.display !== 'none'", timeout=30000)
     page.evaluate(f"() => ({button})().click()")
     values = page.evaluate("""() => Object.fromEntries(app.rootGraph.getNodeById(2).widgets.map(w => [w.name, w.value]))""")
-    assert values["corners_mode"] == "manual" and json.loads(values["corners"]) == found, values
-    print(f"[{mode}] found corners became manual ones")
+    assert values["corners_mode"] == "manual" and json.loads(values["corners"]) == found, (values, found)
+    print(f"[{mode}] corners shown before a run match the run and became manual ones")
 
 
 def check_model_subfolders(run, page, mode):

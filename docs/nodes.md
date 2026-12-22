@@ -100,11 +100,11 @@ Add grain mainly in the midtones. The node measures fine noise in the flattest a
 
 ### Perspective Correct
 
-New nodes use `auto: print` and find the corners when you run the workflow. Saved workflows keep their selected mode. Older workflows and API prompts that omit `corners_mode` use `manual`.
+New nodes use `auto: print` and find the corners on their own. Saved workflows keep their selected mode. Older workflows and API prompts that omit `corners_mode` use `manual`.
 
-Connect **Load Image** directly to see the photo before running. With another input node, run once to see it. To choose the crop yourself, switch to `manual` and drag the four handles. **Reset** returns the handles to the full frame.
+Connect **Load Image** directly to see the photo before you run. In an auto mode, the editor then also shows the crop: orange lines where the run will cut, and the straightened photo under the settings. It takes a moment after you pick a photo. With another input node, run once to see both. To choose the crop yourself, switch to `manual` and drag the four handles. **Reset** returns the handles to the full frame.
 
-To adjust a crop that an auto mode found, press **Use these corners** after the run. It switches to `manual` and puts the handles on the found corners, so you only move the one that's off. The button appears when the photo comes straight from Load Image. In a batch, manual corners would crop every photo the same way.
+To adjust a crop that an auto mode found, press **Use these corners**. It switches to `manual` and puts the handles on the found corners, so you only move the one that's off. The button appears when the photo comes straight from Load Image. In a batch, manual corners would crop every photo the same way.
 
 The handles stay where they are when Load Image picks another photo, so a re-scan with the same framing keeps its corners. In `manual` mode, an amber line under the editor says when the corners were set on a different file. It goes when you drag a handle or press **Reset**. A workflow saved with 0.4.1 or earlier has no record of the file, so the line can only appear once you've dragged a handle, moved one with the arrow keys or pressed **Reset** on the photo the corners belong to.
 
@@ -129,7 +129,7 @@ On every run, the node reads the background color at the frame border for each i
 
 If neither a print nor a card stands out against a uniform background, both auto modes check each side of the scan separately. The node needs at least two straight edges. A clear edge on one side lets it pick up a fainter one on an adjacent side, such as white trim against a pale sky. It keeps the full extent of any side without a detected edge. The report says `print found along the scan margins`.
 
-After the run, orange handles marked *detected* show the crop above the straightened preview. Detection leaves your saved handles editable and unchanged. The next photo gets its own detection.
+Orange lines marked *detected* show the crop above the straightened preview, before the run for a photo in Load Image and after it for any other. Detection leaves your saved handles editable and unchanged. The next photo gets its own detection.
 
 If detection is uncertain, the node falls back to your handles or the full frame if you never moved them. The report explains why, for example `auto: no flat background around the edges, used the saved corners`. Expect this for an already cropped scan, a white print on a white lid or a print that runs off the edge.
 

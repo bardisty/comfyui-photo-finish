@@ -1,6 +1,7 @@
 // The widget's value is JSON [[x, y] x4], normalized, ordered TL TR BR BL.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
+import { homography } from "./corner_warp.js";
 import { onFailure } from "./run_info.js";
 
 const NODE = "PhotoFinishPerspectiveCorrect";
@@ -13,9 +14,15 @@ const HINT = "Drag the handles onto the print's corners";
 const DETECTED = "#ffb74d";
 const AUTO_HINTS = {
   waiting: "Auto corners: found when the workflow runs",
+  looking: "Looking for the print…",
   found: "Orange: found on the last run",
   fallback: "Nothing found on the last run, so these handles were used",
+  willUse: "Orange: the run crops here",
+  willFallBack: "Nothing found: the run uses these handles",
 };
+// Nodes that load one file by name, so the server can look for the print in it before a run.
+const FILE_LOADERS = new Set(["LoadImage", "LoadImageOutput"]);
+const VIEW = 2048; // long side of the copy the editor draws. Drawing the photo itself takes 70 ms a move at 12 MP
 // node property: the source file the handles were placed on, saved with the workflow
 const SET_ON = "corner_pin_set_on";
 const OTHER_PHOTO = "Corners set on another photo. Drag them or press Reset.";
@@ -42,32 +49,6 @@ function parse(v) {
 }
 
 const serialize = (pts) => JSON.stringify(pts.map(([x, y]) => [+x.toFixed(5), +y.toFixed(5)]));
-
-function homography(quad) {
-  const src = [[0, 0], [1, 0], [1, 1], [0, 1]];
-  const A = [];
-  src.forEach(([x, y], i) => {
-    const [u, v] = quad[i];
-    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y, u]);
-    A.push([0, 0, 0, x, y, 1, -v * x, -v * y, v]);
-  });
-  for (let c = 0; c < 8; c++) {
-    let p = c;
-    for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
-    [A[c], A[p]] = [A[p], A[c]];
-    if (Math.abs(A[c][c]) < 1e-12) return null;
-    for (let r = 0; r < 8; r++) {
-      if (r === c) continue;
-      const f = A[r][c] / A[c][c];
-      for (let k = c; k < 9; k++) A[r][k] -= f * A[c][k];
-    }
-  }
-  const h = A.map((row, i) => row[8] / row[i]);
-  return (x, y) => {
-    const w = h[6] * x + h[7] * y + 1;
-    return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w];
-  };
-}
 
 // A line-for-line port of perspective.py, so that the live preview has exactly the size that the server will
 // produce. Crop coordinates downstream depend on the two agreeing.
@@ -155,42 +136,19 @@ function outputGeometry(corners, W, H, aspectLabel, aspectLabels, margin) {
   return { quad, w, h };
 }
 
-function renderPreview(img, geo, margin) {
-  const W = img.naturalWidth, H = img.naturalHeight;
-  const src = document.createElement("canvas");
-  src.width = W; src.height = H;
-  const sctx = src.getContext("2d", { willReadFrequently: true });
-  sctx.drawImage(img, 0, 0);
-  const sd = sctx.getImageData(0, 0, W, H).data;
-  const map = homography(geo.quad);
-  if (!map) return null;
-  const out = document.createElement("canvas");
-  out.width = geo.w; out.height = geo.h;
-  const octx = out.getContext("2d");
-  const od = octx.createImageData(geo.w, geo.h);
-  const d = od.data;
-  const span = 1 + 2 * margin;
-  for (let j = 0; j < geo.h; j++) {
-    const v = (j + 0.5) / geo.h * span - margin;
-    for (let i = 0; i < geo.w; i++) {
-      const u = (i + 0.5) / geo.w * span - margin;
-      let [x, y] = map(u, v);
-      x = Math.min(W - 1, Math.max(0, x - 0.5));
-      y = Math.min(H - 1, Math.max(0, y - 0.5));
-      const x0 = x | 0, y0 = y | 0, x1 = Math.min(W - 1, x0 + 1), y1 = Math.min(H - 1, y0 + 1);
-      const fx = x - x0, fy = y - y0;
-      const a = (y0 * W + x0) * 4, b = (y0 * W + x1) * 4, c = (y1 * W + x0) * 4, e = (y1 * W + x1) * 4;
-      const o = (j * geo.w + i) * 4;
-      for (let k = 0; k < 3; k++) {
-        const top = sd[a + k] + (sd[b + k] - sd[a + k]) * fx;
-        const bot = sd[c + k] + (sd[e + k] - sd[c + k]) * fx;
-        d[o + k] = top + (bot - top) * fy;
-      }
-      d[o + 3] = 255;
-    }
+// The straightened photo as a JPEG. A worker warps it (js/corner_warp.js): at 24 MP that takes about a second, which
+// used to freeze the page after every edit.
+async function renderPreview(file, geo, margin) {
+  const worker = new Worker(new URL("./corner_warp.js", import.meta.url), { type: "module" });
+  try {
+    return await new Promise((resolve, reject) => {
+      worker.onmessage = ({ data }) => (data.blob ? resolve(data.blob) : reject(new Error(data.error)));
+      worker.onerror = (e) => reject(new Error(e.message || "the preview's worker didn't start"));
+      worker.postMessage({ file, geo, margin });
+    });
+  } finally {
+    worker.terminate();
   }
-  octx.putImageData(od, 0, 0);
-  return out;
 }
 
 // The frontend's node-output store, which the core crop widget reads its image from
@@ -243,7 +201,9 @@ function sourceUrl(node) {
 
 function createEditor(node, inputName) {
   let pts = FULL.map((q) => [...q]);
-  let img = null;
+  let img = null; // the photo, decoded, for the magnifier
+  let view = null; // a smaller copy, for the editor
+  let file = null; // the photo as it was downloaded, for the preview
   let url = null;
   let imgUrl = null; // the source img was loaded from: until it matches url, the new source is still loading
   let drag = -1;
@@ -258,18 +218,26 @@ function createEditor(node, inputName) {
   // the last auto run's result (corners null when it fell back). It's drawn, never written to the widget: the saved corners stay the fallback, and a
   // batch's next photo can't inherit it
   let detected = null;
+  let looked = null; // what the server found in this photo before a run, as {key, mode, corners, size, reason, confidence}
+  let asked = null; // the photo and mode it was last asked about
   let showingRunSource = false; // the picture is the copy the run sent back, so it's the one the run used
   // whether the run found its corners on the picture shown: not on the previous one while a new source loads, nor on
   // another file picked in Load Image since: a new editor, after a workflow switch, gets the last run's result back
   // whatever file is loaded now. A run that names no file (its source isn't a file name in the prompt) is checked by
   // size alone
-  const ranOn = (run) => !!img && imgUrl === url && run.size?.[0] === img.naturalWidth && run.size?.[1] === img.naturalHeight
+  const ranOn = (run) => !!img && imgUrl === url && run.size?.[0] === img.width && run.size?.[1] === img.height
     && (showingRunSource || run.file == null || run.file === fileWidget(sourceNode(node))?.value);
   const autoState = () => {
     const mode = node.widgets?.find((w) => w.name === "corners_mode")?.value;
     if (typeof mode !== "string" || mode === "manual") return null;
-    if (detected?.mode !== mode || !ranOn(detected)) return { state: "waiting", mode };
-    return detected.corners ? { state: "found", mode, corners: detected.corners } : { state: "fallback", mode };
+    if (detected?.mode === mode && ranOn(detected)) {
+      return detected.corners ? { state: "found", mode, corners: detected.corners } : { state: "fallback", mode };
+    }
+    const key = `${mode}|${url}`;
+    if (looked?.key === key && ranOn(looked)) {
+      return looked.corners ? { state: "willUse", mode, corners: looked.corners } : { state: "willFallBack", mode };
+    }
+    return { state: asked === key && !looked ? "looking" : "waiting", mode };
   };
   // The corners stay put when Load Image picks another photo, also from the Parameters panel, where the editor isn't
   // shown: a re-scan with the same framing keeps them. So the editor records the file they were placed on and says
@@ -346,7 +314,7 @@ function createEditor(node, inputName) {
     ctx.clearRect(0, 0, cw, ch);
     msg.style.display = img ? "none" : "flex";
     // Only for a file: manual corners stay put, so in a batch they would crop every photo after this one.
-    adopt.style.display = sourceFile() && autoState()?.state === "found" ? "" : "none";
+    adopt.style.display = sourceFile() && autoState()?.corners ? "" : "none";
     if (!img) {
       const slot = node.inputs?.findIndex((i) => i.name === "image") ?? -1;
       const linked = slot >= 0 && !!node.isInputConnected?.(slot);
@@ -362,15 +330,15 @@ function createEditor(node, inputName) {
     }
 
     const pad = 12;
-    const s = Math.min((cw - 2 * pad) / img.naturalWidth, (ch - 2 * pad) / img.naturalHeight);
-    layout = { w: img.naturalWidth * s, h: img.naturalHeight * s };
+    const s = Math.min((cw - 2 * pad) / img.width, (ch - 2 * pad) / img.height);
+    layout = { w: img.width * s, h: img.height * s };
     layout.x = (cw - layout.w) / 2;
     layout.y = (ch - layout.h) / 2;
-    ctx.drawImage(img, layout.x, layout.y, layout.w, layout.h);
+    ctx.drawImage(view, layout.x, layout.y, layout.w, layout.h);
 
     const toCanvas = ([x, y]) => [layout.x + x * layout.w, layout.y + y * layout.h];
     const P = pts.map(toCanvas);
-    const valid = isConvex(orderCorners(pts).map(([x, y]) => [x * img.naturalWidth, y * img.naturalHeight]));
+    const valid = isConvex(orderCorners(pts).map(([x, y]) => [x * img.width, y * img.height]));
     // the outline, shade and grid follow the corners in TL TR BR BL order, as the server reads them, so handles that
     // were dragged past each other (or saved that way) don't draw a bowtie; the handles stay where they are
     const Q = valid ? orderCorners(P) : P;
@@ -451,7 +419,7 @@ function createEditor(node, inputName) {
     const far = () => [px < cw / 2 ? cw - LOUPE - 8 : 8, py < ch / 2 ? ch - LOUPE - 8 : 8];
     if (!loupeAt || Math.hypot(px - (loupeAt[0] + r), py - (loupeAt[1] + r)) < r + 16) loupeAt = far();
     const [lx, ly] = loupeAt;
-    const srcSize = (LOUPE / ZOOM) / layout.w * img.naturalWidth;
+    const srcSize = (LOUPE / ZOOM) / layout.w * img.width;
     ctx.save();
     ctx.beginPath();
     ctx.arc(lx + r, ly + r, r, 0, Math.PI * 2);
@@ -459,7 +427,7 @@ function createEditor(node, inputName) {
     ctx.fillStyle = "#000";
     ctx.fillRect(lx, ly, LOUPE, LOUPE);
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(img, nx * img.naturalWidth - srcSize / 2, ny * img.naturalHeight - srcSize / 2, srcSize, srcSize,
+    ctx.drawImage(img, nx * img.width - srcSize / 2, ny * img.height - srcSize / 2, srcSize, srcSize,
       lx, ly, LOUPE, LOUPE);
     ctx.strokeStyle = "#4fc3f7";
     ctx.lineWidth = 1;
@@ -493,7 +461,7 @@ function createEditor(node, inputName) {
   // handle selected
   const reorder = (moved) => {
     const ordered = orderCorners(pts);
-    if (!isConvex(ordered.map(([x, y]) => [x * img.naturalWidth, y * img.naturalHeight]))) return;
+    if (!isConvex(ordered.map(([x, y]) => [x * img.width, y * img.height]))) return;
     pts = ordered;
     sel = pts.indexOf(moved);
   };
@@ -628,9 +596,9 @@ function createEditor(node, inputName) {
     const aspectW = node.widgets?.find((w) => w.name === "aspect_ratio");
     const marginW = node.widgets?.find((w) => w.name === "margin");
     const margin = Number(marginW?.value) || 0;
-    // in an auto mode, nothing until a run says which corners it used: a preview of the handles could be the wrong crop
+    // in an auto mode, nothing until the corners are known: a preview of the handles could be the wrong crop
     const auto = autoState();
-    if (auto?.state === "waiting") {
+    if (auto?.state === "waiting" || auto?.state === "looking") {
       if (previewSig !== "auto") { clearPreview(); previewSig = "auto"; }
       return;
     }
@@ -644,11 +612,11 @@ function createEditor(node, inputName) {
     inFlight = true;
     try {
       const labels = aspectW?.options?.values ?? [];
-      const geo = outputGeometry(corners, img.naturalWidth, img.naturalHeight, aspectW?.value, labels, margin);
+      const geo = outputGeometry(corners, img.width, img.height, aspectW?.value, labels, margin);
       if (!geo) return; // the outline is drawn red until the handles outline a print again
-      const canvas = renderPreview(img, geo, margin);
-      if (!canvas) return;
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+      previewSig = sig; // also if it fails: the same edit wouldn't do better a moment later
+      previewFile = null;
+      const blob = await renderPreview(file, geo, margin);
       const body = new FormData();
       body.append("image", new File([blob], `cornerpin_${token}_${node.id}_${++rev}.jpg`, { type: "image/jpeg" }));
       body.append("type", "temp");
@@ -657,20 +625,54 @@ function createEditor(node, inputName) {
       const resp = await api.fetchApi("/upload/image", { method: "POST", body });
       if (resp.status !== 200) return;
       const f = await resp.json();
-      const file = { filename: f.name, subfolder: f.subfolder ?? "photofinish", type: "temp" };
+      const uploaded = { filename: f.name, subfolder: f.subfolder ?? "photofinish", type: "temp" };
       await new Promise((done) => {   // load it first, so the node shows it as soon as it's published
         const im = new Image();
         im.onload = im.onerror = done;
-        im.src = api.apiURL(`/view?filename=${encodeURIComponent(file.filename)}&type=temp&subfolder=${encodeURIComponent(file.subfolder)}`);
+        im.src = api.apiURL(`/view?filename=${encodeURIComponent(uploaded.filename)}&type=temp&subfolder=${encodeURIComponent(uploaded.subfolder)}`);
       });
-      if (!onScreen()) return; // switched away while it rendered: the next tick on screen publishes it again
-      previewFile = file;
-      previewSig = sig;
+      if (previewSig !== sig) return; // another photo or mode, or a restarted server, since
+      previewFile = uploaded;
+      if (!onScreen()) return; // switched away while it rendered: the next tick on screen publishes it
       store.setNodeOutputImages(node, [previewFile]);
       redraw();
     } finally {
       inFlight = false;
     }
+  }
+
+  // Both copies come from the downloaded file: decoding and shrinking that happens off the page's thread.
+  async function load(from) {
+    const response = await fetch(from);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const blob = await response.blob();
+    const full = await createImageBitmap(blob);
+    const { width, height } = full;
+    const small = VIEW / Math.max(width, height);
+    const copy = small < 1 ? await createImageBitmap(blob, { resizeWidth: Math.round(width * small),
+      resizeHeight: Math.round(height * small), resizeQuality: "high" }) : full;
+    return { img: full, view: copy, file: blob };
+  }
+  function show(next, from = null) {
+    img?.close();
+    view?.close(); // the same bitmap for a small photo: closing it twice is fine
+    ({ img, view, file } = next ?? { img: null, view: null, file: null });
+    imgUrl = from;
+  }
+
+  // Where an auto mode will crop, before the run: ask the server, which looks the way the run does. A server that can't
+  // say (an older one, or a file it can't open) leaves it to the run.
+  async function lookForCorners() {
+    if (autoState()?.state !== "waiting" || !img || imgUrl !== url || !onScreen()) return;
+    const src = sourceNode(node), image = fileWidget(src)?.value;
+    const mode = node.widgets.find((w) => w.name === "corners_mode").value;
+    const key = `${mode}|${url}`;
+    if (!FILE_LOADERS.has(src?.type) || !image || asked === key) return;
+    asked = key;
+    looked = null;
+    const response = await api.fetchApi(`/photo_finish/find_corners?${new URLSearchParams({ image, mode })}`);
+    const found = response.ok ? await response.json() : {};
+    if (asked === key) looked = { key, mode, ...found };
   }
 
   let lastState = null;
@@ -680,24 +682,30 @@ function createEditor(node, inputName) {
     if (u !== url) {
       url = u;
       missing = false;
-      if (!u) { img = null; imgUrl = null; clearPreview(); draw(); return; }
-      const next = new Image();
-      next.crossOrigin = "anonymous";
-      next.onload = () => { if (url === u) { img = next; imgUrl = u; draw(); } };
-      next.onerror = () => { if (url === u) { img = null; imgUrl = null; missing = true; clearPreview(); draw(); } };
-      next.src = u;
+      if (!u) { show(null); clearPreview(); draw(); return; }
+      load(u).then((next) => {
+        if (url !== u) { next.img.close(); next.view.close(); return; } // another photo since
+        show(next, u);
+        draw();
+      }, () => {
+        if (url === u) { show(null); missing = true; clearPreview(); draw(); }
+      });
       return;
     }
     detected = app.nodeOutputs?.[String(node.id)]?.corner_pin_detected?.[0] ?? null;
     showingRunSource = !!url && url === runSourceUrl(node);
     const state = JSON.stringify([autoState(), setOnOther()]);
     if (state !== lastState) { lastState = state; draw(); }
-    const text = failure ?? (!img ? "" : [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n"));
+    // before a run, what the server found in this photo, not the last run's report on another one
+    const early = { willUse: () => `auto: ${looked.reason} (confidence ${looked.confidence.toFixed(2)})`,
+                    willFallBack: () => `auto: ${looked.reason}` }[autoState()?.state]?.();
+    const text = failure ?? (!img ? "" : early ?? [app.nodeOutputs?.[String(node.id)]?.text ?? []].flat().join("\n"));
     if (report.textContent !== text) {
       report.textContent = text;
       report.title = text;
       report.style.color = failure ? errorColor() : "var(--descrip-text, #999)";
     }
+    lookForCorners().catch((err) => console.warn("[PhotoFinish] looking for the print:", err));
     syncPreview().catch((err) => console.warn("[PhotoFinish] corner pin preview:", err));
   }, 400);
   new ResizeObserver(draw).observe(box);
@@ -706,6 +714,7 @@ function createEditor(node, inputName) {
   const onRemoved = node.onRemoved;
   node.onRemoved = function () {
     removed = true;
+    show(null);
     themeWatch.disconnect();
     clearInterval(timer);
     api.removeEventListener("reconnected", onReconnect);
