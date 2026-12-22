@@ -116,12 +116,17 @@ function seededUpstream(node) {
   return found;
 }
 
-// A retake in a batch gets the seeds New seed & run would change (js/queue_folder.js).
+// A retake in a batch gets the seeds New seed & run would change (js/queue_folder.js), as [{node, widget}].
 export function gateSeeds(graph) {
   const gates = (graph?.nodes ?? []).filter((n) => n.type === NODE);
-  return [...new Set(gates.flatMap((n) => seedTarget(n).targets.map((t) => t.widget)))];
+  return [...new Map(gates.flatMap((n) => seedTarget(n).targets.map((t) => [t.widget, t]))).values()];
 }
 export const newSeed = () => Math.floor(Math.random() * 2 ** 48);
+
+// In a batch the seeds on the nodes are for every photo, so a retake's new seed goes on its own run only. The run notes
+// it, as {"19.seed": [the batch's seed, its own]}, and its PNGs carry the note (own_seeds in photo_finish/batch.py).
+// When Queue folder runs that photo again, it keeps its own seed for as long as the batch's stays the same.
+export const seedKey = (node, widget) => `${node.id}.${widget.name}`;
 
 const nodeName = (n) => n.title || n.type;
 
@@ -231,9 +236,9 @@ function tagBatchLoads(output, replay, from) {
 
 // Queue folder's runs say which folder they belong to (js/queue_folder.js), so that pressing the button again can leave
 // out the photos already in the queue. Outside the inputs, like the replay mark above.
-let folderRuns = null;
-export function markFolderRuns(id, batch) {
-  folderRuns = id == null ? null : { id, batch };
+let folderRuns = null; // {id: the loader's, batch, seeds: the next run's own}
+export function markFolderRuns(runs) {
+  folderRuns = runs;
 }
 
 let lastSent;
@@ -251,6 +256,10 @@ api.queuePrompt = function (number, data) {
   const submitted = tagBatchLoads(data?.output, replay?.keys, from);
   const loader = data?.output?.[folderRuns?.id];
   if (loader) loader._meta = { ...loader._meta, photo_finish_folder: folderRuns.batch };
+  const seeds = replay?.seeds ?? (loader && folderRuns.seeds);
+  for (const entry of seeds ? Object.values(data?.output ?? {}) : []) {
+    if (entry.class_type === BATCH_LOADER) entry._meta = { ...entry._meta, photo_finish_seeds: seeds };
+  }
   if (request && !request.sent && inOpenWorkflow(request.node)) {
     const gate = data.output?.[String(request.node.id)];
     if (gate?.class_type === NODE && gate.inputs?.review) {
@@ -397,13 +406,20 @@ async function queue() {
 
 // Queue the run the gate is showing again, not the next one. A widget with a control after generate (Load Photo From
 // Folder's index, a randomized seed) has already moved on since that run was queued, so it would bring in the next
-// photo or a new take. Widgets in `except` (the seeds New seed & run just changed) keep their new values.
+// photo or a new take. Widgets in `except` (the seeds New seed & run just changed) keep their new values. `once` has
+// the seeds for this run only, as [node, widget, seed]: New seed & run in a batch.
 // Return the prompt ID on success, or "switched" when another workflow tab was open by the time the history loaded (the queue
 // goes to the workflow open now, so nothing is queued); "refused" when the server didn't take the prompt, which the
 // frontend reports itself without throwing.
 const shownFile = (q) => (q?.video ?? q?.result)?.filename;
-async function queueReplay(node, promptId, shown, isCurrent, except = new Set()) {
+async function queueReplay(node, promptId, shown, isCurrent, { except = new Set(), once = [] } = {}) {
   const held = [];
+  const hold = (w, value) => {
+    const control = w.linkedWidgets?.find((l) => l.name === "control_after_generate");
+    held.push([w, w.value, control, control?.value]);
+    w.value = value;
+    if (control) control.value = "fixed";
+  };
   let prompt = null;
   try {
     if (promptId) {
@@ -424,19 +440,22 @@ async function queueReplay(node, promptId, shown, isCurrent, except = new Set())
   if (!isCurrent()) return "cancelled";
   if (!inOpenWorkflow(node)) return "switched";
   if (!prompt && (promptId || originalMoves(node))) return "missing";
+  // The take on screen can have a seed of its own already: note that one too, or its approved photo would forget it.
+  let seeds = Object.values(prompt ?? {}).find((n) => n._meta?.photo_finish_seeds)?._meta.photo_finish_seeds;
+  if (once.length) seeds = { ...seeds, ...Object.fromEntries(once.map(([n, w, v]) => [seedKey(n, w), [w.value, v]])) };
+  for (const [, w, v] of once) hold(w, v);
   for (const n of prompt ? app.graph._nodes : []) {
     const inputs = prompt[String(n.id)]?.inputs;
     for (const w of inputs ? n.widgets ?? [] : []) {
       const control = w.linkedWidgets?.find((l) => l.name === "control_after_generate");
       const used = inputs[w.name];
-      if (!control || except.has(w) || used === undefined || typeof used === "object") continue;
-      held.push([w, w.value, control, control.value]);
-      w.value = used;
-      control.value = "fixed";
+      const moves = control || seeds?.[seedKey(n, w)];
+      if (!moves || except.has(w) || used === undefined || typeof used === "object" || once.some(([, o]) => o === w)) continue;
+      hold(w, used);
     }
   }
   const from = workflowKey(node.graph);
-  const replay = { isCurrent, keys: prompt ? replayKeys(prompt, node) : null };
+  const replay = { isCurrent, seeds, keys: prompt ? replayKeys(prompt, node) : null };
   batchReplays.set(from, replay);
   try {
     await queue();
@@ -446,7 +465,10 @@ async function queueReplay(node, promptId, shown, isCurrent, except = new Set())
     return "refused";
   } finally {
     if (batchReplays.get(from) === replay) batchReplays.delete(from);
-    for (const [w, value, control, mode] of held) { w.value = value; control.value = mode; }
+    for (const [w, value, control, mode] of held) {
+      w.value = value;
+      if (control) control.value = mode;
+    }
   }
 }
 
@@ -966,14 +988,14 @@ function createPanel(node, inputName) {
       putBack(job.was, "The run ended before reaching this gate. Check the upstream nodes and try again.");
     }
   }
-  async function replayFrom(was, source, shown, again, { except, approving = false } = {}) {
+  async function replayFrom(was, source, shown, again, { except, once, approving = false } = {}) {
     newest = ++heard;
     disconnectedReplay = null;
     const seeds = was.seeds.map(([widget, previous]) => [widget, previous, widget.value]);
     const job = { was, key: approved, approving, override, overrideFor, seeds, ends: new Set(), results: new Map() };
     replay = job;
     try {
-      const sent = await queueReplay(node, source, shown, () => replay === job, except);
+      const sent = await queueReplay(node, source, shown, () => replay === job, { except, once });
       job.id = sent.id;
       if (disconnectedReplay === job) {
         if (job.id && job.results.has(job.id)) showResult(job.id, job.results.get(job.id));
@@ -1122,21 +1144,23 @@ function createPanel(node, inputName) {
     const { targets, stale } = seedTarget(node);
     if (!targets.length) { note.textContent = "No seeded node upstream: change the seed or prompt yourself and run."; return; }
     if (stale) refreshSeedPick(true);
-    const was = snapshot(targets.map((c) => [c.widget, c.widget.value]));
+    const inBatch = originalMoves(node);
+    const seeds = targets.map((c) => [c.node, c.widget, newSeed()]);
+    const was = snapshot(inBatch ? [] : seeds.map(([, widget]) => [widget, widget.value]));
     override = "";                                    // a new take replaces any loaded image
     overrideFor = "";
-    for (const { widget } of targets) {
-      const v = newSeed();
+    for (const [, widget, v] of inBatch ? [] : seeds) {
       widget.value = v;
       widget.callback?.(v);
     }
-    note.textContent = targets.length === 1
-      ? `New seed ${targets[0].widget.value} on "${nodeName(targets[0].node)}".`
-      : `New seeds on ${targets.map((c) => `"${nodeName(c.node)}"`).join(", ")}.`;
+    const names = seeds.map(([n]) => `"${nodeName(n)}"`).join(", ");
+    note.textContent = (seeds.length === 1 ? `New seed ${seeds[0][2]} on ${names}` : `New seeds on ${names}`)
+      + (inBatch ? ", for this photo only." : ".");
     state = "running";
     render();
     app.graph.setDirtyCanvas(true, true);
-    await replayFrom(was, promptId, info, "Press New seed & run again.", { except: new Set(targets.map((c) => c.widget)) });
+    await replayFrom(was, promptId, info, "Press New seed & run again.",
+      inBatch ? { once: seeds } : { except: new Set(targets.map((c) => c.widget)) });
   });
 
   loadBtn.addEventListener("click", (e) => {

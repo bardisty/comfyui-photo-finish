@@ -7,7 +7,7 @@ from check_review import png, remove_queued_prompt, upload_png
 
 
 def open_example_07(run, page, batch, tab):
-    """Keep the template's real loader, shared output folder, gate, save branches and web export.
+    """Keep the template's real loader, shared output folder, restoration save, gate, save branches and web export.
     A seeded noise filter stands in for the sampler so the gate's new seed button also works."""
     workflow = json.loads(next(run.examples_dir.glob("07_*.json")).read_text(encoding="utf-8"))
     page.evaluate("""async ([data, batch, tab]) => {
@@ -15,7 +15,7 @@ def open_example_07(run, page, batch, tab):
       await a.loadGraphData(data, true, true, tab);
       const g = a.graph, node = id => g.getNodeById(id);
       for (const n of [...g.nodes]) {
-        if (![3, 6, 27, 28, 29, 30, 31, 38, 40].includes(+n.id)) g.remove(n);
+        if (![3, 6, 21, 27, 28, 29, 30, 31, 38, 40].includes(+n.id)) g.remove(n);
       }
       const set = (id, name, value) => node(id).widgets.find(w => w.name === name).value = value;
       set(38, "value", batch);
@@ -24,7 +24,9 @@ def open_example_07(run, page, batch, tab):
       const noise = window.LiteGraph.createNode("ImageAddNoise");
       g.add(noise);
       node(3).connect(0, noise, 0);
-      noise.connect(0, node(27), 0);
+      noise.connect(0, node(21), 0);
+      node(3).connect(0, node(21), 1);
+      node(21).connect(0, node(27), 0);
       node(3).connect(0, node(31), 0);
       a.canvas.ds.scale = 0.9;
       a.canvas.ds.offset = [450 - node(27).pos[0], 90 - node(27).pos[1]];
@@ -233,8 +235,8 @@ def check_folder(run, page, mode):
       return [w(g.getNodeById(3), "index").value, w(noise, "seed").value];
     }"""
 
-    def queue_folder():
-        """Press the button. The runs it sent, as (index, seed, saved review file)."""
+    def queue_folder(only="not finished"):
+        """Press the button. The runs it sent, as (index, seed, saved review file, whether the restoration was reused)."""
         replies = []
 
         def collect(response):
@@ -242,14 +244,15 @@ def check_folder(run, page, mode):
                 replies.append(response)
 
         page.on("response", collect)
-        page.evaluate("""() => {
+        page.evaluate("""only => {
           const g = window.app.graph, noise = g.nodes.find(n => n.type === "ImageAddNoise");
           const w = (node, name) => node.widgets.find(w => w.name === name);
+          w(g.getNodeById(3), "only").value = only;
           w(g.getNodeById(3), "index").value = 5;
           w(noise, "seed").value = 7;
           w(noise, "control_after_generate").value = "fixed";
           w(g.getNodeById(3), "queue_folder").callback();
-        }""")
+        }""", only)
         page.wait_for_function("""() => window.app.graph.getNodeById(3).widgets.find(w => w.name === "queue_folder")
             .label === "Queue folder" """, timeout=60000)
         page.remove_listener("response", collect)
@@ -258,13 +261,16 @@ def check_folder(run, page, mode):
         for reply in replies:
             entry = run.wait_for_entry(reply.json()["prompt_id"], 120)
             prompt = entry["prompt"][2]
-            assert prompt["3"]["_meta"]["photo_finish_folder"] == {"folder": batch, "only": "not finished", "output_folder": batch}
+            assert prompt["3"]["_meta"]["photo_finish_folder"] == {"folder": batch, "only": only, "output_folder": batch}
             seed = next(n["inputs"]["seed"] for n in prompt.values() if n["class_type"] == "ImageAddNoise")
-            runs.append((prompt["3"]["inputs"]["index"], seed, entry["outputs"]["30"]["images"][0]["filename"]))
+            report = entry["outputs"]["21"]["text"][0]
+            assert report.startswith(("Saved ", "Reused ")), report
+            runs.append((prompt["3"]["inputs"]["index"], seed, entry["outputs"]["30"]["images"][0]["filename"],
+                         report.startswith("Reused ")))
         return runs
 
     open_example_07(run, page, batch, "queue-folder")
-    assert queue_folder() == [(1, 7, "b_2_review_00001_.png"), (2, 7, "c_2_review_00001_.png")]
+    assert queue_folder() == [(1, 7, "b_2_review_00001_.png", False), (2, 7, "c_2_review_00001_.png", False)]
     assert queue_folder() == []
 
     review = json.loads(next(run.examples_dir.glob("10_*.json")).read_text(encoding="utf-8"))
@@ -293,7 +299,10 @@ def check_folder(run, page, mode):
     decide("Approve & continue", "Review complete. 1 approved, 1 marked for retake.")
 
     open_example_07(run, page, batch, "queue-folder-again")
-    (index, seed, file), = queue_folder()
-    assert (index, file) == (1, "b_2_review_00002_.png") and seed != 7
+    (index, seed, file, reused), = queue_folder()
+    assert (index, file, reused) == (1, "b_2_review_00002_.png", False) and seed != 7
     assert queue_folder() == [], "the new take waits for review, so nothing is left to run"
-    print(f"[{mode}] queue folder, retake and new seed passed")
+    # The whole folder again. a's result came from elsewhere, c has its first restoration, and b keeps its retake.
+    again = [(0, 7, "a_2_review_00001_.png", False), (1, seed, "b_2_review_00003_.png", True), (2, 7, "c_2_review_00002_.png", True)]
+    assert queue_folder("every photo") == again
+    print(f"[{mode}] queue folder, retake, own seed and reused restorations passed")

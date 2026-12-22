@@ -286,6 +286,7 @@ Chain the nodes you need in the order below. Put **Smart Grain** last, after res
 | [Load Photo From Folder](docs/nodes.md#load-photo-from-folder) | Loads one photo and its matching `.txt` notes per run. **Queue folder** lines up every photo that still needs one. |
 | [Batch Status](docs/nodes.md#batch-status) | Checks a folder without running models. Find unfinished photos, held takes, source mismatches and missing web exports. |
 | [Output Names](docs/nodes.md#output-names) | Keeps each photo's intermediate files, review copies and final exports together with consistent filenames. |
+| [Reuse Restoration](docs/nodes.md#reuse-restoration) | Saves the restore model's result and uses it again when only the finish changed, so a batch gets a new finish in seconds per photo. |
 | [QA Gate](docs/nodes.md#qa-gate) | Pauses for a before-and-after comparison or auto-approves by face score. Records how each photo was approved. |
 | [QA Video Gate](docs/nodes.md#qa-video-gate) | Lets you watch a clip with audio and request another take before upscaling. |
 | [Web Export](docs/nodes.md#web-export) | Writes matched before-and-after stills, a JSON manifest with review and repair details, and optional H.264 video and poster. |

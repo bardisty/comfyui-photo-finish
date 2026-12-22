@@ -245,32 +245,60 @@ def newer_hold(directory, saved):
     return modified("review") > modified("after")
 
 
-def folder_check(total, runs=()):
-    return {"total": total, "next": None, "runs": list(runs), "retakes": [], "queued": 0, "finished": 0, "held": 0,
-            "problems": 0}
+def own_seeds(directory):
+    """The seeds that only this photo's result was made with, as js/qa_gate.js marked its run: {"19.seed": [the batch's,
+    its own]}. They come from the prompt inside the finished photo. One approved in the review queue has that workflow's
+    prompt instead, so look at the held take it came from: the newest saved before it."""
+    files = sorted((kind, counter, name) for kind, counter, name in delivery.result_files(directory, os.path.basename(directory)))
+    after = [os.path.join(directory, name) for kind, _, name in files if kind == "after"][-1:]
+    held = [os.path.join(directory, name) for kind, _, name in files if kind == "review"][::-1]
+    try:
+        if after:
+            approved = os.stat(after[0]).st_mtime_ns
+            held = [path for path in held if os.stat(path).st_mtime_ns <= approved]
+        for path in after + held:
+            with Image.open(path) as im:
+                prompt = json.loads(im.info.get("prompt", "{}"))
+            loader = next((n for n in prompt.values() if n.get("class_type") == "PhotoFinishLoadPhotoFromFolder"), None)
+            if loader and loader["inputs"].get("only") not in ("review queue", "held for review"):
+                seeds = (loader.get("_meta") or {}).get("photo_finish_seeds") or {}
+                # A PNG can come from anywhere, and the editor puts these into the workflow: whole numbers for seeds only.
+                return {key: pair for key, pair in seeds.items() if re.fullmatch(r"\w+\.(noise_)?seed", key)
+                        and isinstance(pair, list) and [type(seed) for seed in pair] == [int, int]}
+    except (*READ_ERRORS, AttributeError, KeyError, TypeError, RecursionError):
+        pass  # someone else's metadata: the batch's own seed is as good as any
+    return {}
 
 
-def runs_needed(names, saved_at, start=0, seconds=1.0):
-    """The photos Queue folder has to run, by index. Stops after about a second at `next`, so the button can count along
-    and a closed page ends the check: resuming reads every finished photo and its scan."""
-    found = folder_check(len(names))
+def runs_needed(names, saved_at, start=0, seeds_at=lambda i: {}, seconds=1.0):
+    """The photos Queue folder has to run, by index, and the seeds a retake left them. Without saved_at, every photo runs.
+    Stops after about a second at `next`, so the button can count along and a closed page ends the check: resuming reads
+    every finished photo and its scan."""
+    found = {"total": len(names), "next": None, "runs": [], "retakes": [], "seeds": {}, "queued": 0, "finished": 0,
+             "held": 0, "problems": 0}
     deadline = time.monotonic() + seconds
     for i in range(start, len(names)):
         if i > start and time.monotonic() >= deadline:
             found["next"] = i
             break
         try:
-            _, directory, saved = saved_at(i)
-            skip = delivery.batch_skip("not finished", saved, directory)
+            if saved_at:
+                _, directory, saved = saved_at(i)
+                skip = delivery.batch_skip("not finished", saved, directory)
+                if skip:
+                    found["finished" if skip == "already finished" else "held"] += 1
+                    continue
+            seeds = seeds_at(i)
         except READ_ERRORS:  # a source mismatch too; Batch Status explains each one
-            found["problems"] += 1
-            continue
-        if skip:
-            found["finished" if skip == "already finished" else "held"] += 1
-            continue
+            if saved_at:
+                found["problems"] += 1
+                continue
+            seeds = {}  # every photo is asked for, and its own run will say what's wrong
         found["runs"].append(i)
-        if saved.get("retake"):
+        if saved_at and saved.get("retake"):
             found["retakes"].append(i)
+        if seeds:
+            found["seeds"][i] = seeds
     return found
 
 

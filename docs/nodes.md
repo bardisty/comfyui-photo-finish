@@ -13,6 +13,7 @@
 | [Smart Grain](#smart-grain) | [Color Only](#color-only) | [Web Export](#web-export) |
 |  | [Face Identity Check](#face-identity-check) | [Run If](#run-if) |
 |  |  | [Batch Status](#batch-status) |
+|  |  | [Reuse Restoration](#reuse-restoration) |
 
 Search this page for a node or input name. In ComfyUI, hover over an input or output for its tooltip. Defaults below apply to freshly added nodes. The [example workflows](examples.md) include their own presets.
 
@@ -354,9 +355,9 @@ If a different scan uses that name, `not finished` and `held for review` stop th
 
 In `not finished` mode, **Run** checks the saved files each time, even if ComfyUI still has that photo cached. A readable `_2_after` marks the photo finished. Otherwise, only the newest `_2_review` counts. If that file is damaged, [Example 07](examples.md#07-restore-a-shoebox-of-photos) generates a new take and keeps the damaged file.
 
-If Web Export fails before the photo is saved, fix the export settings and reset `index` to the same photo. Keep the seed and restoration settings unchanged. ComfyUI can reuse the cached restoration while the photo is still unfinished. This works with a typed `output_folder` or a shared String node as in Example 07. A new finished or held result still causes a skip.
+If Web Export fails before the photo is saved, fix the export settings and reset `index` to the same photo. Keep the seed and restoration settings unchanged. ComfyUI can reuse the cached restoration while the photo is still unfinished, and [Reuse Restoration](#reuse-restoration) loads the saved one after a restart. This works with a typed `output_folder` or a shared String node as in Example 07. A new finished or held result still causes a skip.
 
-**Approve & continue** and **New seed & run** replay the photo shown in QA Gate while ComfyUI still has the run cached. If the cache has cleared, use [Example 10](examples.md#10-approve-held-photos-from-a-batch) to approve a saved take or mark it for retake.
+**Approve & continue** and **New seed & run** replay the photo shown in QA Gate. Steps that ComfyUI no longer has in its cache run again, except a restoration that [Reuse Restoration](#reuse-restoration) saved. If the run itself is gone, for example after a restart, use [Example 10](examples.md#10-approve-held-photos-from-a-batch) to approve a saved take or mark it for retake.
 
 **API clients** can omit `batch_run` on the loader for normal runs and retries. To approve a take from the cache, send a unique `batch_run` string such as a UUID with the original `not finished` prompt and reuse it only for that take's replay. Reusing the key can bypass the saved-file check. The editor reserves keys beginning with `resume-`.
 
@@ -383,6 +384,30 @@ While `photo_name` matches the file in **Load Image**, it changes when you pick 
 | `web` | The `web/<photo>` prefix for [Web Export](#web-export). |
 | `photo_id` | The name alone, for example to use in a caption. |
 
+### Reuse Restoration
+
+Change the finish of a photo or a whole batch without running the restore model again. The node takes the place of the **Save Image** after VAE Decode. It saves each result, and the next time the result would come out the same, it loads that file. The restore model, its prompt writer and Claude don't run, even after a restart. [Example 07](examples.md#07-restore-a-shoebox-of-photos) uses it for Fibo.
+
+| Input | What to connect |
+| --- | --- |
+| `restored` | The restore model's result, from VAE Decode. |
+| `original` | The photo that goes into the restore model, such as the cropped scan. |
+| `filename_prefix` | [Output Names](#output-names)' `fibo` output. |
+| `known_facts` | In a batch, the loader's `notes`. |
+| `reuse` | Turn off to run the restore model every time. |
+
+A saved result counts only if all of this is the same as when it was made:
+
+- the pixels of `original`, so another scan or crop needs a new restoration
+- the known facts
+- every setting of the nodes before this one, such as the model names, the prompt writer's instructions and the seed
+
+Changes after this node don't matter. The report says which file it reused or saved. Results saved by other nodes, or by Example 07 before it had this node, aren't reused, because they don't carry this information. It's stored in the PNG, so a copy that lost its metadata isn't reused either.
+
+The node compares file names, not the files behind them. If you replace a model or a second reference image with another file of the same name, turn `reuse` off for one run.
+
+Connect `is_new` to [Run If](#run-if) for extras that should run only with the restore model, such as a preview of the prompt. The `image` output is the saved 8-bit picture on every run, so a reused result is identical to a new one.
+
 ### QA Gate
 
 Pause to review an image and optional text. Connect `original` for a before-and-after slider and face scores. Click a score to inspect the face without boxes, then **Full photo** to return. Double-click the preview to open the restored image in a new tab at up to 2560 pixels on the long side.
@@ -392,7 +417,7 @@ When a run stops at a gate whose banner you can't read on screen, a notification
 | Control | What happens |
 | --- | --- |
 | **Approve & continue** | Replays the workflow so the nodes after the gate run. While the replay runs, the panel stays on this take even if other batch photos finish. Upstream work comes from the cache where ComfyUI can reuse it. Changing the reviewed image or text requires fresh approval. Regenerating instead of using a cached result can change even one 8-bit RGB value and prompt another check. If that happens, review the new result before approving again. If caching is disabled and every run produces different pixels, save the take and approve the saved image in [Example 10](examples.md#10-approve-held-photos-from-a-batch). |
-| **New seed & run** | Changes the seed selected under **New seed on** and runs again. Both are hidden when nothing upstream has a seed to change, such as a gate fed by a loaded photo. |
+| **New seed & run** | Changes the seed selected under **New seed on** and runs again. In a batch, the new seed is for this photo only, and the seed on the node stays the same for the others. Both are hidden when nothing upstream has a seed to change, such as a gate fed by a loaded photo. |
 | **Load image…** | Uses an image from disk without rerunning upstream image generation. In a batch, run once first so the gate knows which photo the replacement belongs to. |
 
 Each button queues one run for the photo the gate shows, whatever the batch count in the **Run** menu. In the [review queue](#review-a-batch), a successful save also opens the next photo.
@@ -436,7 +461,7 @@ Connect QA Gate's approved `image` to **Save Image** with [Output Names](#output
 **Reviewing 2 of 7** means this is the second filename among the seven photos with a saved review take. Each keeps its number as you approve or skip photos. The remaining count includes the current photo. The original hold reason comes from the saved PNG and can differ from the fresh scores. When the reason is unavailable, QA Gate says so.
 
 - **Approve & continue** saves the displayed take. **Load image…** saves a replacement for this photo only. The queue always asks for a decision, even if the new scores meet `auto_approve_faces`. Keep the workflow open to advance automatically after saving.
-- **Mark for retake** turns this take down and opens the next photo. The next time you press **Queue folder** on the batch's loader, set to `not finished`, it restores the photo again with a new seed. It changes the seed that **New seed on** selects in the batch's own QA Gate, for that run only. If you use **Run** instead, change the seed yourself, or you get the same result. The new take is approved or held like any other, and the old one stays on disk.
+- **Mark for retake** turns this take down and opens the next photo. The next time you press **Queue folder** on the batch's loader, set to `not finished`, it restores the photo again with a new seed. It changes the seed that **New seed on** selects in the batch's own QA Gate, for that photo only. Later **Queue folder** runs give the photo the same seed again, unless you change the seed on the node. If you use **Run** instead, change the seed yourself, or you get the same result. The new take is approved or held like any other, and the old one stays on disk.
 - **Keep finished photo** replaces **Skip for now** when the photo is already finished and this is a newer take of it. It leaves the finished photo as it is, and the queue won't offer that take again. Approving the take instead saves it as the next `_2_after` and replaces the web files.
 - **Skip for now** moves this take behind the others without saving an approval. Skipping the last remaining photo pauses review. The loader stores the skip order and the takes you turned down in a small `.photo-finish-review-*.json` file in the batch output folder. Removing it puts those takes back in the queue and leaves approvals intact.
 - **Run** resumes from disk after a pause or restart. If the take changes while you're looking at it, the gate asks you to review the new one.

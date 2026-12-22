@@ -17,7 +17,7 @@ BLUE = ("#223544", "#2c4557")
 ROLES = {
     ("#302219", "#3c3023"): {"MarkdownNote", "Note"},
     ("#21382b", "#2c4c3a"): {"PreviewImage", "PreviewAny", "MaskPreview", "ImageCompare"},
-    ("#52282b", "#71373b"): {"SaveImage", "SaveVideo", "PhotoFinishWebExport"},
+    ("#52282b", "#71373b"): {"SaveImage", "SaveVideo", "PhotoFinishWebExport", "PhotoFinishReuseRestoration"},
     ("#222", "#000"): {"CLIPLoader", "UNETLoader", "VAELoader", "LatentUpscaleModelLoader"},
     ("#50321f", "#764723"): {"KSampler", "SamplerCustomAdvanced"},
 }

@@ -4,7 +4,7 @@
 // open another workflow, and the button's hooks set index before each run.
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-import { gateSeeds, inOpenWorkflow, markFolderRuns, newSeed } from "./qa_gate.js";
+import { gateSeeds, inOpenWorkflow, markFolderRuns, newSeed, seedKey } from "./qa_gate.js";
 
 const NODE = "PhotoFinishLoadPhotoFromFolder";
 const LABEL = "Queue folder";
@@ -31,13 +31,14 @@ async function readLoader(node) {
 }
 
 async function check(node, button, batch) {
-  const all = { runs: [], retakes: [], queued: 0, finished: 0, held: 0, problems: 0 };
+  const all = { runs: [], retakes: [], seeds: {}, queued: 0, finished: 0, held: 0, problems: 0 };
   for (let start = 0; start != null;) {
     const r = await api.fetchApi(`/photo_finish/runs_needed?${new URLSearchParams({ ...batch, start })}`);
     const part = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(part.error ?? `Couldn't check the folder (HTTP ${r.status}). Restart ComfyUI and reload this page.`);
     if (!inOpenWorkflow(node)) throw new Error("Another workflow was opened, so nothing was queued.");
     for (const key of ["runs", "retakes"]) all[key].push(...part[key]);
+    Object.assign(all.seeds, part.seeds);
     for (const key of ["queued", "finished", "held", "problems"]) all[key] += part[key];
     start = part.next;
     if (start != null) button.label = `Checking ${start} of ${part.total}…`;
@@ -46,20 +47,30 @@ async function check(node, button, batch) {
   return all;
 }
 
+// The seeds for one photo's run, as [node, widget, seed]: new ones for a retake, and later its own again.
+function seedsFor(photo, { graph, targets, retakes, seeds }) {
+  if (retakes.has(photo)) return targets.map(({ node, widget }) => [node, widget, newSeed()]);
+  return Object.entries(seeds[photo] ?? {}).flatMap(([key, [batch, own]]) => {
+    const node = graph.nodes.find((n) => key.startsWith(`${n.id}.`));
+    const widget = node?.widgets?.find((w) => seedKey(node, w) === key);
+    return widget?.value === batch ? [[node, widget, own]] : []; // you changed the batch's seed: that one counts
+  });
+}
+
 function putBack(changed) {
   // a seed set to change by itself has moved on already
   for (const [widget, was, set] of changed.splice(0)) if (widget.value === set) widget.value = was;
 }
 
 // What ComfyUI's own "5 jobs added to queue" leaves out, or nothing.
-function describe({ runs, retakes, queued, finished, held, problems }, seeds) {
+function describe({ runs, retakes, queued, finished, held, problems }, targets) {
   const lines = [runs.length ? `Queued ${photos(runs.length)}.` : "Nothing to queue."];
   if (queued) lines.push(`${queued} already in the queue.`);
   if (finished) lines.push(`${finished} finished.`);
   if (held) lines.push(`${held} waiting for review in Example 10.`);
   if (problems) lines.push(`${problems} can't be matched or read. Example 07b says why.`);
   if (retakes.length) {
-    lines.push(seeds.length ? `${photos(retakes.length)} marked for retake, with a new seed.`
+    lines.push(targets.length ? `${photos(retakes.length)} marked for retake, with a new seed.`
       : `${photos(retakes.length)} marked for retake, but QA Gate has no seed to change. Change your sampler's seed, or the result will be the same.`);
   }
   return runs.length && lines.length === 1 ? "" : lines.join(" ");
@@ -75,13 +86,13 @@ async function queueFolder(node, button) {
     button.label = "Checking…";
     const { id, batch } = await readLoader(node);
     const found = await check(node, button, batch);
-    const { runs, retakes } = found;
-    const seeds = retakes.length ? gateSeeds(node.graph) : [];
-    Object.assign(job, { runs, retakes: new Set(retakes), seeds, index, start });
-    markFolderRuns(id, batch);
+    const { runs, retakes, seeds } = found;
+    const targets = retakes.length ? gateSeeds(node.graph) : [];
+    Object.assign(job, { runs, retakes: new Set(retakes), seeds, targets, graph: node.graph, index, start, mark: { id, batch } });
+    markFolderRuns(job.mark);
     if (runs.length) await app.queuePrompt(0, runs.length);
     // ComfyUI has already said why a batch stopped early
-    const detail = job.queued === runs.length ? describe(found, seeds) : "";
+    const detail = job.queued === runs.length ? describe(found, targets) : "";
     if (detail) toast(found.problems ? "warn" : "info", detail);
   } catch (err) {
     toast("error", err.message);
@@ -107,11 +118,11 @@ app.registerExtension({
     button.beforeQueued = () => {
       if (job?.node !== node || job.queued === job.runs.length) return;
       const photo = job.index.value = job.runs[job.queued];
-      if (!job.retakes.has(photo)) return;
-      for (const widget of job.seeds) {
-        const was = widget.value;
-        widget.value = newSeed();
-        job.changed.push([widget, was, widget.value]);
+      const own = seedsFor(photo, job);
+      job.mark.seeds = own.length ? Object.fromEntries(own.map(([n, w, seed]) => [seedKey(n, w), [w.value, seed]])) : undefined;
+      for (const [, widget, seed] of own) {
+        job.changed.push([widget, widget.value, seed]);
+        widget.value = seed;
       }
     };
     button.afterQueued = () => {
