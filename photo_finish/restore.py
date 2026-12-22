@@ -201,10 +201,10 @@ def _provider_inputs():
     return [
         io.Combo.Input("provider", options=claude_llm.PROVIDERS, default=claude_llm.PROVIDERS[0],
                        tooltip="Who writes the prompt: the local vision model on the clip input, or Claude through the Anthropic API (needs an API key in ComfyUI/user/anthropic_api_key.txt, or the ANTHROPIC_API_KEY environment variable; billed to that key's account)."),
-        io.Combo.Input("claude_model", options=claude_llm.MODELS, default=claude_llm.MODELS[0],
+        io.Combo.Input("claude_model", options=claude_llm.MODELS, default=claude_llm.DEFAULT_MODEL,
                        tooltip="Claude model, when provider is claude. USD per million tokens in / out: "
                                + ", ".join(f"{m.removeprefix('claude-')} {i:g} / {o:g}" for m, (i, o) in claude_llm.PRICES.items())
-                               + ". The report gives each run's cost."),
+                               + ". The report gives each run's cost. opus-5-6 was the most accurate on the sample prints. haiku-5-5 often left clothing or the background out. opus-5-6 and fable-5-2 need Anthropic's standard 30-day data retention."),
         io.Combo.Input("claude_effort", options=claude_llm.EFFORTS, default="medium",
                        tooltip="How hard Claude thinks before answering. medium suits prompt writing; higher costs more and takes longer."),
         io.String.Input("claude_model_custom", default="", advanced=True,
@@ -282,7 +282,7 @@ class FiboEditPrompt(io.ComfyNode):
     @classmethod
     def execute(cls, image, known_facts, instruction, subject_detail, verify=True, detect_borders=True,
                 megapixels=0.6, portrait_instructions=caption.PORTRAIT, scene_instructions=caption.SCENE, clip=None,
-                provider=claude_llm.PROVIDERS[0], claude_model=claude_llm.MODELS[0], claude_effort="medium",
+                provider=claude_llm.PROVIDERS[0], claude_model=claude_llm.DEFAULT_MODEL, claude_effort="medium",
                 claude_model_custom="", claude_megapixels=2.0, output="color") -> io.NodeOutput:
         import re
         from comfy_extras.nodes_textgen import TextGenerateV2

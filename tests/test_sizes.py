@@ -1,4 +1,7 @@
 import math
+import sys
+from contextlib import nullcontext
+from types import SimpleNamespace as NS
 
 import pytest
 from hypothesis import given, strategies as st
@@ -65,11 +68,62 @@ def test_model_specific_cache_read_prices(monkeypatch):
 
     cached.last = {"cached": 1_000_000}
     monkeypatch.setattr(claude_llm, "ask", cached)
-    for model, rate in [("claude-fable-5-2", 0.20), ("claude-opus-5-5", 0.20),
-                        ("claude-sonnet-5-5", 0.10), ("claude-opus-5", 0.50)]:
+    for model, rate in [("claude-fable-5-2", 0.20), ("claude-opus-5-6", 0.20), ("claude-opus-5-5", 0.20),
+                        ("claude-sonnet-5-6", 0.10), ("claude-sonnet-5-5", 0.10), ("claude-opus-5", 0.50)]:
         session = claude_llm.Session(model, "medium")
         session.ask("system", "caption")
         assert f"about ${rate:.3f}" in session.summary()
+
+
+def test_every_listed_model_has_a_price():
+    assert set(claude_llm.PRICES) == set(claude_llm.MODELS)
+    assert claude_llm.DEFAULT_MODEL in claude_llm.MODELS
+    assert claude_llm.FALLBACK_MODELS >= {"claude-opus-5-6", "claude-sonnet-5-6"}
+
+
+@pytest.fixture
+def claude(monkeypatch):
+    """ask() against scripted replies: each is (stop reason, text). Returns the requests it sent."""
+    def start(*replies):
+        replies, sent = iter(replies), []
+
+        def stream(**request):
+            sent.append(request)
+            stop, text = next(replies)
+            usage = NS(input_tokens=1000, cache_creation_input_tokens=None, cache_read_input_tokens=200, output_tokens=50)
+            msg = NS(stop_reason=stop, stop_details=None, model=request["model"], usage=usage, content=[NS(type="text", text=text)])
+            return nullcontext(NS(get_final_message=lambda: msg))
+
+        errors = ("Authentication", "PermissionDenied", "NotFound", "RateLimit", "BadRequest", "APIStatus", "APIConnection")
+        monkeypatch.setitem(sys.modules, "anthropic", NS(**{f"{name}Error": type(name, (Exception,), {}) for name in errors}))
+        monkeypatch.setattr(claude_llm, "key_file_path", lambda: "anthropic_api_key.txt")
+        monkeypatch.setattr(claude_llm, "client", lambda: NS(beta=NS(messages=NS(stream=stream))))
+        return sent
+    return start
+
+
+def test_a_reply_that_misses_the_schema_is_asked_for_again(claude):
+    sent = claude(("schema_enforcement_failed", '{"short_desc'), ("end_turn", '{"short_description": "A dog."}'))
+    bot = claude_llm.Session("claude-opus-5-6", "medium")
+    assert bot.ask("system", "caption", schema=claude_llm.FIBO_CAPTION) == '{"short_description": "A dog."}'
+    assert len(sent) == 2 and sent[0] == sent[1]
+    assert sent[0]["model"] == "claude-opus-5-6" and sent[0]["fallbacks"] == "default"
+    assert bot.tokens_in == 2400 and bot.tokens_out == 100   # both replies are billed
+
+
+def test_a_schema_that_keeps_failing_stops_the_run(claude):
+    sent = claude(*[("schema_enforcement_failed", "")] * 3)
+    with pytest.raises(claude_llm.ClaudeError, match="claude-sonnet-5-6 replied twice"):
+        claude_llm.ask("system", "caption", model="claude-sonnet-5-6", schema=claude_llm.FIBO_CAPTION)
+    assert len(sent) == 2
+
+
+def test_other_replies_are_not_asked_for_again(claude):
+    sent = claude(("end_turn", "yes"), ("refusal", ""))
+    assert claude_llm.ask("", "yes or no?") == "yes" and len(sent) == 1
+    with pytest.raises(claude_llm.ClaudeError, match="declined"):
+        claude_llm.ask("", "yes or no?")
+    assert len(sent) == 2
 
 
 def test_a_key_file_in_another_encoding_is_named(tmp_path, monkeypatch):

@@ -7,7 +7,11 @@ import sys
 import numpy as np
 
 PROVIDERS = ["local (Qwen via clip)", "claude"]
+# On the eight sample prints, Sonnet 5.6 described the photo as accurately as Opus 5.5 for about half the cost.
+DEFAULT_MODEL = "claude-sonnet-5-6"
 MODELS = [
+    "claude-opus-5-6",
+    "claude-sonnet-5-6",
     "claude-opus-5-5",
     "claude-sonnet-5-5",
     "claude-haiku-5-5",
@@ -18,14 +22,17 @@ MODELS = [
 ]
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 PRICES = {  # USD per million tokens (in, out)
+    "claude-opus-5-6": (4, 20), "claude-sonnet-5-6": (2, 10),
     "claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.1, 0.5),
     "claude-fable-5-2": (8, 40), "claude-opus-5": (5, 25), "claude-sonnet-5": (2, 10), "claude-opus-4-8": (5, 25),
 }
 # what cached input costs, as a share of the input price: a 5-minute cache write, and a cache read
 CACHE_WRITE = 1.25
-CACHE_READ = {"claude-fable-5-2": 0.025, "claude-opus-5-5": 0.05, "claude-sonnet-5-5": 0.05}
+CACHE_READ = {"claude-fable-5-2": 0.025, "claude-opus-5-6": 0.05, "claude-sonnet-5-6": 0.05, "claude-opus-5-5": 0.05,
+              "claude-sonnet-5-5": 0.05}
 # models that accept server-side refusal fallbacks in "default" mode
-FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1", "claude-sonnet-5-5"}
+FALLBACK_MODELS = {"claude-opus-5-6", "claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1",
+                   "claude-sonnet-5-6", "claude-sonnet-5-5"}
 # Claude 4.7 and later read images up to 2576 px on the long edge (older models 1568) and 4784 visual tokens, one
 # per 28 x 28 px patch (about 3.75 MP)
 LONG_SIDE = 2576
@@ -95,7 +102,7 @@ def image_block(image, megapixels=None):
                                         "data": base64.standard_b64encode(buf.getvalue()).decode("ascii")}}
 
 
-def ask(system, user, image=None, model="claude-opus-5-5", effort="medium", schema=None, max_tokens=32000,
+def ask(system, user, image=None, model=DEFAULT_MODEL, effort="medium", schema=None, max_tokens=32000,
         megapixels=None):
     """One question to Claude; returns the reply text (JSON text when a schema is given)."""
     try:
@@ -120,9 +127,21 @@ def ask(system, user, image=None, model="claude-opus-5-5", effort="medium", sche
     no_key = (f"No Claude credentials found. Paste an API key into {key_file_path()} (only ComfyUI reads it), or set "
               "the ANTHROPIC_API_KEY environment variable, which other programs on this PC may also use. Or set "
               "provider to local.")
+    # input_tokens counts only uncached input: the system prompt is in cache_creation on a first call and in
+    # cache_read on a repeat within 5 minutes
+    counts = {"input": "input_tokens", "written": "cache_creation_input_tokens", "cached": "cache_read_input_tokens",
+              "output": "output_tokens"}
+    used = dict.fromkeys(counts, 0)
     try:
-        with client().beta.messages.stream(**request) as stream:
-            msg = stream.get_final_message()
+        # Models after Claude 5.5 can end a reply that doesn't fit the schema with this stop reason and an HTTP 200.
+        # Asking again can work, and both replies are billed.
+        for _ in range(2):
+            with client().beta.messages.stream(**request) as stream:
+                msg = stream.get_final_message()
+            for name, field in counts.items():
+                used[name] += getattr(msg.usage, field, 0) or 0
+            if msg.stop_reason != "schema_enforcement_failed":
+                break
     except TypeError as e:  # the SDK only finds out there are no credentials when it builds the request
         if "authentication" in str(e).lower() or "api_key" in str(e):
             raise ClaudeError(no_key) from e
@@ -146,17 +165,14 @@ def ask(system, user, image=None, model="claude-opus-5-5", effort="medium", sche
     if msg.stop_reason == "refusal":
         why = getattr(getattr(msg, "stop_details", None), "explanation", None)
         raise ClaudeError(f"Claude declined this request{': ' + why if why else ''}. Switch the provider to local for this photo.")
+    if msg.stop_reason == "schema_enforcement_failed":
+        raise ClaudeError(f"{model} replied twice without a usable caption. Run again, or choose another claude_model.")
     if msg.stop_reason == "max_tokens":
         raise ClaudeError(f"Claude ran out of room ({max_tokens} tokens); lower the effort and try again.")
     text = "".join(b.text for b in msg.content if b.type == "text").strip()
     if not text:
         raise ClaudeError("Claude returned an empty reply.")
-    usage = getattr(msg, "usage", None)
-    # input_tokens counts only uncached input: the system prompt is in cache_creation on a first call and in
-    # cache_read on a repeat within 5 minutes
-    ask.last = {"model": getattr(msg, "model", model), "input": getattr(usage, "input_tokens", 0) or 0,
-                "written": getattr(usage, "cache_creation_input_tokens", 0) or 0,
-                "cached": getattr(usage, "cache_read_input_tokens", 0) or 0, "output": getattr(usage, "output_tokens", 0) or 0}
+    ask.last = {"model": getattr(msg, "model", model), **used}
     return text
 
 
