@@ -7,7 +7,8 @@ import sys
 import numpy as np
 
 PROVIDERS = ["local (Qwen via clip)", "claude"]
-DEFAULT_MODEL = "claude-opus-5-5"
+# On the eight sample prints, Sonnet 5.6 described the photo as accurately as Opus 5.5 for about half the cost.
+DEFAULT_MODEL = "claude-sonnet-5-6"
 MODELS = [
     "claude-opus-5-6",
     "claude-sonnet-5-6",

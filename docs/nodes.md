@@ -167,7 +167,7 @@ Write a structured JSON (VGL) caption describing the finished photo and a short 
 | Input | Default | What to adjust |
 | --- | --- | --- |
 | `provider` | `local (Qwen via clip)` | Choose `claude` to use the Anthropic API. Its settings (`claude_model`, `claude_model_custom`, `claude_effort` and `claude_megapixels`) appear on the node when you do. See the setup below. |
-| `claude_model` | `claude-opus-5-5` | Choose a Claude model. Its tooltip lists the prices, and the report gives each run's cost. Claude Opus 5.6 and Claude Fable 5.2 need an account with Anthropic's standard 30-day data retention. Under zero data retention they return an error unless Anthropic has approved your organization. |
+| `claude_model` | `claude-sonnet-5-6` | Choose a Claude model. On the eight sample prints, Sonnet 5.6 cost about 2 cents a photo and was about as accurate as Opus 5.5 at 4 cents. Opus 5.6 was the most accurate, at about 5 cents. Haiku 5.5 cost a tenth of a cent, but three of its eight captions left out clothing or other fields. The report gives each run's cost. Claude Opus 5.6 and Claude Fable 5.2 need an account with Anthropic's standard 30-day data retention. Under zero data retention they return an error unless Anthropic has approved your organization. |
 | `known_facts` | Empty | Override guesses about people, objects, colors or era. See [example 06](examples.md#06-restore-a-damaged-family-photo). |
 | `instruction` | Built-in | Explain what should change, such as how to continue each edge in [example 11](examples.md#11-extend-a-tightly-cropped-photo). |
 | `subject_detail` | `auto` | Describe portraits closely and groups or distant people more generally. Too much detail can make Fibo invent extra people. |

@@ -10,7 +10,7 @@ What changed in each Photo Finish release, newest first. Each release's [GitHub 
 
 ### New
 
-- **Fibo Edit Prompt** can write captions with Claude Opus 5.6 and Claude Sonnet 5.6, at the same prices as the 5.5 models. Opus 5.5 stays the default. If a reply doesn't fit the caption format, the node asks once more before it stops with an error.
+- **Fibo Edit Prompt** can write captions with Claude Opus 5.6 and Claude Sonnet 5.6, at the same prices as the 5.5 models. Sonnet 5.6 is the new default. On the eight sample prints it was about as accurate as Opus 5.5, the old default, for about half the cost. Saved workflows keep their model. Examples 02, 06, 07, 09 and 11 now start with Sonnet 5.6 when you switch `provider` to `claude`. If a reply doesn't fit the caption format, the node asks once more before it stops with an error.
 
 ### Fixed
 
