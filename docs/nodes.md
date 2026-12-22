@@ -327,6 +327,8 @@ Load one photo per run in alphabetical order. **Queue folder** queues a run for 
 
 **Run** loads the photo at `index`, which goes up by one after each run. To review saved takes, use the [review queue](#review-a-batch) and press **Run** once. If a photo has a matching `.txt` file, connect `notes` to [Fibo Edit Prompt](#fibo-edit-prompt)'s `known_facts` to pass along the text.
 
+Put facts about every photo in a file named `_folder.txt` in the same folder. Its text comes before each photo's own notes, and the report names the files it used. Keep to what's true of the whole album, such as the place, the period or the event: "two women" would be added to every photo. With [Reuse Restoration](#reuse-restoration), a change in this file makes a new restoration for each photo.
+
 To resume a batch or review held photos, set `output_folder` to the `folder` used by [Output Names](#output-names). Examples 07 and 10 feed both from one string node, so they can't drift apart. Connect both `photo_name` and the original image to Output Names so both nodes derive the same name. If removing accents and non-ASCII characters leaves no letters or digits in the stem, as with `写真.jpg`, the image normally supplies the name.
 
 | `only` | Which photos run |
