@@ -232,6 +232,17 @@ def web_problem(directory):
     return ""
 
 
+def newer_hold(directory, saved):
+    """A held retake never supersedes a finished result automatically."""
+    if not saved["review"] or not saved["after"]:
+        return False
+
+    def modified(kind):
+        return os.stat(os.path.join(directory, saved[kind][-1])).st_mtime_ns
+
+    return modified("review") > modified("after")
+
+
 def status_report(names, saved_at):
     """One primary state per input. Web coverage and legacy results are separate from those counts."""
     counts = dict(finished=0, held=0, unprocessed=0, damaged=0, mismatched=0)
@@ -244,6 +255,8 @@ def status_report(names, saved_at):
             skip = delivery.batch_skip("not finished", saved, directory)
             if skip == "already finished":
                 state = "finished"
+                if newer_hold(directory, saved):
+                    notes.append("newer held take, existing approval kept")
                 problem = web_problem(directory)
                 if problem:
                     missing_web += 1

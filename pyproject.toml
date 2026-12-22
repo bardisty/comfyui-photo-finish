@@ -18,8 +18,8 @@ Icon = "https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/doc
 Banner = "https://raw.githubusercontent.com/bardisty/comfyui-photo-finish/main/docs/images/banner.png"
 
 [dependency-groups]
-# tests only: `pip install --group dev` (pip 25.1+), or `pip install pytest hypothesis`
-dev = ["pytest>=8", "hypothesis>=6.100"]
+# tests only: `pip install --group dev` (pip 25.1+), or `pip install pytest hypothesis "av>=16"`
+dev = ["pytest>=8", "hypothesis>=6.100", "av>=16"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

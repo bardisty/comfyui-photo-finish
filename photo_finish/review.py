@@ -23,6 +23,7 @@ def _names(items):
 class Problems:
     unreadable: list = field(default_factory=list)
     conflicts: list = field(default_factory=list)
+    retakes: list = field(default_factory=list)
 
     def warning(self):
         lines = []
@@ -30,6 +31,8 @@ class Problems:
             lines.append(f"Skipped {_names(self.conflicts)}. Check the batch input and output folders.")
         if self.unreadable:
             lines.append(f"Could not read {_names(self.unreadable)}. Check the files and press Run to retry.")
+        if self.retakes:
+            lines.append(f"Newer held takes for {_names(self.retakes)}. Move the existing _2_after files aside to review them.")
         return " ".join(lines)
 
 
@@ -93,6 +96,8 @@ def candidates(folder, names, output_dir, saved_at):
                 continue
             total += 1
             if saved["after"]:
+                if batch.newer_hold(directory, saved):
+                    problems.retakes.append(name)
                 continue
             take = os.path.join(directory, saved["review"][-1])
             token = _id(path, name, take, os.stat(take).st_mtime_ns)
@@ -132,12 +137,14 @@ def next_review(folder, names, output_dir, saved_at, read):
         review.warning = problems.warning()
         return review, image, take, ""
 
-    if problems.warning():
-        message = "Review paused. " + problems.warning()
+    if problems.conflicts or problems.unreadable:
+        message = "Review paused."
     elif not total:
         message = "No held photos found. Check the batch output folder."
     else:
         message = "Review complete. One photo approved." if total == 1 else f"Review complete. All {total} approved."
+    if warning := problems.warning():
+        message += " " + warning
     return None, None, None, message
 
 

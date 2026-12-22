@@ -164,7 +164,8 @@ def test_review_checks_every_pixel_and_the_text_on_the_same_take(batch):
     image = torch.full((1, 256, 256, 3), 0.49)
     edited = image.clone()
     edited[0, 0, 0] = 0
-    assert delivery.qa_key(image) == delivery.qa_key(edited)
+    assert delivery.qa_key(image) != delivery.qa_key(edited)
+    assert delivery.qa_key(image, "first") != delivery.qa_key(image, "changed")
     key = current.key(delivery.saved_image_key(image), "scan", "first")
     assert current.key(delivery.saved_image_key(edited), "scan", "first") != key
     assert current.key(delivery.saved_image_key(image), "scan", "changed") != key
@@ -203,3 +204,18 @@ def test_unreadable_image_based_name_does_not_block_the_queue(tmp_path):
 
     item, _, _, message = review.next_review(tmp_path, ("!!!.jpg",), tmp_path, damaged_scan, None)
     assert item is None and message.startswith("Review paused.") and "!!!.jpg" in message
+
+
+def test_newer_held_retake_keeps_approval_but_warns(batch):
+    import os
+
+    save, load = batch
+    after = save("a", "after")
+    os.utime(after, (100000, 100000))
+    save("a")
+    current, _, _, message = load(read=lambda *args: pytest.fail("already approved"))
+    assert current is None
+    assert "Newer held takes for A.jpg" in message
+    save("b")
+    current, *_ = load(read=lambda *args, **kwargs: None)
+    assert current.filename == "B.jpg" and "Newer held takes for A.jpg" in current.warning

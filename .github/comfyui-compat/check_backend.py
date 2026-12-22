@@ -56,7 +56,7 @@ def main():
     pack = Path(args.pack_dir).resolve()
     name = args.pack_name or pack.name
     cfg_path = Path(args.config)
-    cfg = json.loads(cfg_path.read_text())
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
     fails, warns = [], []
 
     def fail(msg):
@@ -100,7 +100,7 @@ def main():
         print(f"{len(listed)} workflow templates listed")
     for wf in workflows:
         try:
-            types = node_types(json.loads(wf.read_text()))
+            types = node_types(json.loads(wf.read_text(encoding="utf-8")))
         except Exception as e:  # noqa: BLE001
             fail(f"{wf.name} is not readable JSON: {e}")
             continue
@@ -128,7 +128,7 @@ def main():
 
     for item in cfg.get("smoke_prompts", []):
         path = cfg_path.parent / item["file"]
-        prompt = json.loads(path.read_text())
+        prompt = json.loads(path.read_text(encoding="utf-8"))
         client = str(uuid.uuid4())
         res = post(url + "/prompt", {"prompt": prompt, "client_id": client})
         if "prompt_id" not in res or res.get("node_errors"):

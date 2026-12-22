@@ -116,9 +116,9 @@ def channel_levels(img, strength=1.0, max_gain=1.25, lo_p=0.005, hi_p=0.995):
     new_lo = lo + strength * (lo.mean() - lo)
     new_hi = hi + strength * (hi.mean() - hi)
     slope = ((new_hi - new_lo) / span).clamp(1 / max_gain, max_gain)
-    out = ((img - lo) * slope + new_lo).clamp(0, 1)
+    out = img if strength == 0 else ((img - lo) * slope + new_lo).clamp(0, 1)
     r = lambda t: tuple(round(float(v), 3) for v in t)
-    return out, {"black_before": r(lo), "white_before": r(hi), "black_after": r(new_lo), "white_after": r(new_lo + span * slope)}
+    return out, {"black_before": r(lo), "white_before": r(hi), "black_after": r(new_lo), "white_after": r(hi if strength == 0 else new_lo + span * slope)}
 
 
 def color_balance(img, strength=0.7, max_gain=1.25, faded=False):
@@ -212,7 +212,7 @@ def saturation(img, target=0.12, strength=0.85, min_gain=0.5, max_gain=1.25, vib
     """
     s_lab = srgb_to_oklab(stats_sample(img))
     c90 = colorfulness(s_lab)
-    if c90 < mono_threshold:
+    if c90 == 0 or c90 < mono_threshold:
         return img, {"c90_before": c90, "c90_after": c90, "gain": 1.0, "skipped": "near-monochrome"}
 
     g = min(max((target / c90) ** strength, min_gain), max_gain)

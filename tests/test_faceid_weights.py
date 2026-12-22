@@ -64,3 +64,54 @@ def test_refuses_a_truncated_file(tmp_path):
     path.write_bytes(path.read_bytes()[:-40])
     with pytest.raises(RuntimeError, match="truncated"):
         faceid.load_legacy_state_dict(path)
+
+
+def test_download_is_verified_before_installation(tmp_path, monkeypatch):
+    import hashlib
+    from pathlib import Path
+
+    target = tmp_path / "facenet" / "model.pt"
+    contents = iter([b"partial", b"verified"])
+
+    def download(url, path, **kwargs):
+        assert not target.exists()
+        assert Path(path).parent == target.parent
+        Path(path).write_bytes(next(contents))
+
+    monkeypatch.setattr(torch.hub, "download_url_to_file", download)
+    monkeypatch.setattr(faceid, "WEIGHTS_SHA256", hashlib.sha256(b"verified").hexdigest())
+    with pytest.raises(RuntimeError, match="checksum"):
+        faceid._ensure_weights(target)
+    assert not list(target.parent.iterdir())
+    faceid._ensure_weights(target)
+    assert target.read_bytes() == b"verified"
+    faceid._ensure_weights(target)
+    target.write_bytes(b"local file")
+    with pytest.raises(RuntimeError, match="checksum"):
+        faceid._ensure_weights(target)
+    assert target.read_bytes() == b"local file"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows file sharing")
+@pytest.mark.parametrize("installed", [b"verified", b"incomplete"])
+def test_concurrent_install_while_weights_are_in_use(tmp_path, monkeypatch, installed):
+    import hashlib
+    from contextlib import ExitStack
+    from pathlib import Path
+
+    target = tmp_path / "model.pt"
+    with ExitStack() as stack:
+        def download(url, path, **kwargs):
+            Path(path).write_bytes(b"verified")
+            target.write_bytes(installed)
+            stack.enter_context(target.open("rb"))
+
+        monkeypatch.setattr(torch.hub, "download_url_to_file", download)
+        monkeypatch.setattr(faceid, "WEIGHTS_SHA256", hashlib.sha256(b"verified").hexdigest())
+        if installed == b"verified":
+            faceid._ensure_weights(target)
+        else:
+            with pytest.raises(PermissionError):
+                faceid._ensure_weights(target)
+    assert list(tmp_path.iterdir()) == [target]
+    assert target.read_bytes() == installed

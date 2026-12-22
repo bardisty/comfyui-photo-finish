@@ -188,7 +188,7 @@ API keys are never saved into workflows or image metadata.
 
 ### Fibo Fast Sampling
 
-Place **Fibo Fast Sampling** between **Load Diffusion Model** and **KSampler**. Set the step count in **KSampler**. The node reports preset ranges as percentages and calculates the step indices when sampling starts. CFG optimizations start at 8 steps and velocity forecasting starts at 12.
+Place **Fibo Fast Sampling** between **Load Diffusion Model** and **KSampler**. Set the step count in **KSampler**. The presets assume one model evaluation per step, as in Euler. With multi-evaluation samplers such as Heun, the acceleration windows end earlier because each evaluation advances the counter. The node reports preset ranges as percentages and calculates the step indices when sampling starts. CFG optimizations start at 8 steps and velocity forecasting starts at 12.
 
 The speed estimates below come from a 50-step benchmark on an RTX 5080. The default `balanced` preset cut a 3.4 MP render from about 6 minutes 15 seconds to 2 minutes 20 seconds with no visible quality loss on the test images.
 
@@ -382,7 +382,7 @@ When a run stops at a gate whose banner you can't read on screen, a notification
 
 | Control | What happens |
 | --- | --- |
-| **Approve & continue** | Replays the workflow so the nodes after the gate run. Upstream work comes from the cache where ComfyUI can reuse it. Changing the reviewed image or text requires fresh approval. |
+| **Approve & continue** | Replays the workflow so the nodes after the gate run. While the replay runs, the panel stays on this take even if other batch photos finish. Upstream work comes from the cache where ComfyUI can reuse it. Changing the reviewed image or text requires fresh approval. Regenerating instead of using a cached result can change even one 8-bit RGB value and prompt another check. If that happens, review the new result before approving again. If caching is disabled and every run produces different pixels, save the take and approve the saved image in [Example 10](examples.md#10-approve-held-photos-from-a-batch). |
 | **New seed & run** | Changes the seed selected under **New seed on** and runs again. Both are hidden when nothing upstream has a seed to change, such as a gate fed by a loaded photo. |
 | **Load image…** | Uses an image from disk without rerunning upstream image generation. In a batch, run once first so the gate knows which photo the replacement belongs to. |
 
@@ -480,11 +480,15 @@ The gate emits `qa` even when a photo is held. You can save it with the held tak
 
 ### QA Video Gate
 
+The gate checks every frame at 8-bit RGB precision, the frame rate and the audio samples. Re-encoding can require a new approval.
+
 Connect the draft clip to `video` to review motion with audio. Use the same approval and reseed controls as [QA Gate](#qa-gate) before starting a slower upscale. [Example 05](examples.md#05-approve-animate-and-publish-a-restored-photo) shows both review stages.
 
 ### Web Export
 
 Connect the cropped scan to `before`, the finished photo to `after` and [Output Names](#output-names)' `web` output to `prefix`. The last path segment of `prefix` becomes `<name>`. The `manifest` output gives the path to the JSON file. The `exported` output becomes true once Web Export has written all the files, including the manifest.
+
+Use the manifest to select files for publication. When you change formats or disconnect the video, files from earlier exports with different names stay on disk.
 
 Web Export builds the new files in a temporary folder before replacing the previous export. It installs the manifest last. If replacement fails, it restores the previous files. If the system prevents recovery, the error gives the backup folder to check. Leave room for the new files while exporting, especially for video.
 
@@ -500,7 +504,7 @@ Web Export builds the new files in a temporary folder before replacing the previ
 | `long_side` | `2048` | Set the stills' long side in pixels, capped at the finished image's size. |
 | `image_format` | `avif` | Choose `avif`, `webp` or `jpeg` for stills and the poster. |
 | `quality` | `80` | Raise for higher still image quality. |
-| `video_long_side` | `1920` | Downsize larger clips to this long side. Zero keeps the original size. |
+| `video_long_side` | `1920` | Downsize larger clips to this long side. Zero keeps the original size. For unscaled clips, the encoder repeats the last row or column when H.264 needs even dimensions. Audio at sample rates unsupported by AAC is converted to 48 kHz. |
 | `video_crf` | `24` | Lower for higher video quality and larger files. |
 
 Connect QA Gate's `qa` output to `details` to include the approval record. Web Export accepts a JSON object with `state` set to `approved`, `auto`, `override` or `held` and keeps only QA Gate's top-level fields. It omits invalid input, such as text passed through a bypassed gate, and explains why in the report.

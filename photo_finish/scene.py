@@ -35,6 +35,8 @@ VERIFY = {
               "Is there water, such as a river, lake, sea or pool, visible in this photo? Answer yes or no."),
     "snow": (r"\bsnow\b", "Is there snow visible in this photo? Answer yes or no."),
 }
+# In front of one of the patterns: in a caption, "a sky blue dress" is a color and no reason to look for a sky.
+NOT_A_COLOR = r"(?!(?:sky|sea|ocean|water)[- ](?:blue|green)\b|snow[- ]white\b)"
 
 BANNED = re.compile(r"\b(" + "|".join([
     r"people|persons?|man|men|woman|women|boys?|girls?|child|children|kids?|bab(y|ies)|toddlers?|family|crowd",

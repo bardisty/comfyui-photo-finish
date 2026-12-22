@@ -13,7 +13,7 @@ For security issues, use [GitHub's private advisory form](https://github.com/bar
 | `js/` | Frontend scripts that ComfyUI serves directly as ES modules (`claude_settings.js`, `corner_pin.js`, `qa_gate.js`, `run_info.js`, `samples.js`). |
 | `example_workflows/` | Example workflows (`.json`), template thumbnails (`.jpg`), and sample photos in `example_workflows/media/`. |
 | `docs/` | Detailed examples guide (`docs/examples.md`), node reference (`docs/nodes.md`), and documentation media in `docs/images/` (images are excluded from the registry package by `.comfyignore`). |
-| `tests/` | Pytest and Hypothesis tests for the standalone modules, plus a parity test that checks `js/corner_pin.js` against `photo_finish/perspective.py`. |
+| `tests/` | Pytest and Hypothesis tests for the standalone modules, plus JavaScript checks for corner-pin geometry and QA Gate queue events. |
 | `.github/comfyui-compat/` | Compatibility checks that run the pack against released ComfyUI and frontend builds. |
 
 ## Local setup
@@ -22,10 +22,12 @@ The test suite runs in any Python 3.10+ environment with PyTorch, NumPy, and Pil
 
 ```sh
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install numpy pillow ruff "pytest>=8" "hypothesis>=6.100"
+pip install numpy pillow ruff "av>=16" "pytest>=8" "hypothesis>=6.100"
 ```
 
-Node.js 22+ or Bun is optional locally. If either is on your `PATH`, `tests/test_corner_pin_parity.py` runs `js/corner_pin.js` and checks that its preview geometry matches `photo_finish/perspective.py`. Without one, pytest skips that file locally, though CI requires it.
+PyAV (`av`) enables the synthetic video and audio tests. They skip locally when PyAV is absent.
+
+Node.js 22+ or Bun is optional locally. With either runtime on your `PATH`, `tests/test_corner_pin_parity.py` checks the editor preview against `photo_finish/perspective.py` and `tests/test_qa_gate.py` uses `tests/qa_gate.mjs` to exercise the gate during queue changes and reconnects. Pytest skips both checks locally without a runtime. CI requires them.
 
 To test changes inside ComfyUI itself, such as node wiring or `js/` edits, clone or symlink this repo into `ComfyUI/custom_nodes/` and restart ComfyUI.
 

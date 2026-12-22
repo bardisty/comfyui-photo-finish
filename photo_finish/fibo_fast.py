@@ -547,10 +547,12 @@ def apply_fibo_fast(model, mode: str = DEFAULT_MODE) -> tuple[object, list[str]]
                 return _call_batch(mod, [conds[0], None], x, sigma_t, m_opts)[0]
 
             def eval_both():
-                out = _call_batch(mod, conds, x, sigma_t, m_opts)
+                out = _call_batch(mod, conds[:2], x, sigma_t, m_opts)
                 return out[0], out[1]
 
             c_den, u_den = state.step(x, sigma, has_uncond, eval_cond, eval_both)
+            if len(conds) == 1:
+                return [c_den]
             if len(conds) > 2:
                 rest = _call_batch(mod, conds[2:], x, sigma_t, m_opts)
                 return [c_den, u_den, *rest]

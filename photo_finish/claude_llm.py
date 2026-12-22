@@ -22,7 +22,8 @@ PRICES = {  # USD per million tokens (in, out)
     "claude-fable-5-2": (8, 40), "claude-opus-5": (5, 25), "claude-sonnet-5": (2, 10), "claude-opus-4-8": (5, 25),
 }
 # what cached input costs, as a share of the input price: a 5-minute cache write, and a cache read
-CACHE_WRITE, CACHE_READ = 1.25, 0.1
+CACHE_WRITE = 1.25
+CACHE_READ = {"claude-fable-5-2": 0.025, "claude-opus-5-5": 0.05, "claude-sonnet-5-5": 0.05}
 # models that accept server-side refusal fallbacks in "default" mode
 FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-fable-5-2", "claude-fable-5-1", "claude-sonnet-5-5"}
 # Claude 4.7 and later read images up to 2576 px on the long edge (older models 1568) and 4784 visual tokens, one
@@ -52,6 +53,8 @@ def _file_key():
             key = f.read().strip()
     except OSError:
         return None
+    except UnicodeError as err:
+        raise ClaudeError(f"Couldn't read the API key in {key_file_path()}. Save the file as UTF-8 text.") from err
     return key or None
 
 
@@ -176,7 +179,7 @@ class Session:
         self.calls += 1
         fresh, written, cached = (ask.last.get(k, 0) for k in ("input", "written", "cached"))
         self.tokens_in += fresh + written + cached
-        self.price_in += fresh + written * CACHE_WRITE + cached * CACHE_READ
+        self.price_in += fresh + written * CACHE_WRITE + cached * CACHE_READ.get(self.model, 0.1)
         self.tokens_out += ask.last.get("output", 0)
         return text
 

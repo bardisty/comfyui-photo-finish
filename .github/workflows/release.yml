@@ -19,7 +19,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  tests:
+    if: ${{ github.repository_owner == 'bardisty' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/tests.yml
+
   release:
+    needs: tests
     name: release
     runs-on: ubuntu-latest
     # forks inherit this workflow; only release from the original repo
