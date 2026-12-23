@@ -21,6 +21,8 @@ AI restoration can repair a scratch and redraw someone's eyes in the same pass. 
 
 ## Installation
 
+Photo Finish needs **ComfyUI 0.48.0 or newer** and **Python 3.10 or newer**.
+
 Search for **Photo Finish** in **ComfyUI-Manager**, install it, then restart ComfyUI. Look for the nodes under **image → photo finish**.
 
 **The examples run locally by default, with no API key.** Your photos stay on the machine running ComfyUI. [Web Export](docs/nodes.md#web-export) saves files there for you to share.

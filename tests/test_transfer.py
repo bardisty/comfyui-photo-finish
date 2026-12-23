@@ -190,8 +190,10 @@ def test_masks_follow_the_matched_region(H, W, seed, how, data):
     X0, Y0, rw, rh = info["region"]
     assert info["fit"] == how
     full, _, _ = T.color_only(original, colorized, repair_mask=torch.ones(H, W))
-    y0 = data.draw(st.integers(Y0, Y0 + rh - 12)); y1 = data.draw(st.integers(y0 + 10, Y0 + rh))
-    x0 = data.draw(st.integers(X0, X0 + rw - 12)); x1 = data.draw(st.integers(x0 + 10, X0 + rw))
+    y0 = data.draw(st.integers(Y0, Y0 + rh - 12))
+    y1 = data.draw(st.integers(y0 + 10, Y0 + rh))
+    x0 = data.draw(st.integers(X0, X0 + rw - 12))
+    x1 = data.draw(st.integers(x0 + 10, X0 + rw))
     out, mask, _ = T.color_only(original, colorized, repair_mask=rect(H, W, y0, x0, y1, x1))
     m = 3                                         # the feather's reach at this size, with a pixel to spare
     inside = rect(rh, rw, y0 - Y0, x0 - X0, y1 - Y0, x1 - X0).bool()
