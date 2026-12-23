@@ -1,34 +1,47 @@
 name: CI
 
+# Every pull request, every push to main, and every release: release.yml runs this on the commit it is about to publish.
+# The checks job at the end is the one check that main requires, so jobs can change here without changing the branch rule.
 on:
   pull_request:
   push:
     branches:
       - main
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      skip_compat:
+        description: "Leave out the ComfyUI tests"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # also on Windows, through Git Bash
+
 jobs:
-  checks:
-    name: checks
+  lint:
+    name: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
 
-      - name: Python compiles
-        run: python -m compileall -q __init__.py photo_finish
-
       - name: Python has no undefined names or syntax errors (ruff F, E9)
         run: |
           pip install --quiet ruff
-          ruff check --select F,E9 --output-format github __init__.py photo_finish
+          ruff check --select F,E9 --output-format github __init__.py photo_finish tests .github
 
-      - name: Example workflows parse, have thumbnails and pack ids
+      - name: Example workflows are complete
         run: python .github/scripts/check_examples.py
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -36,6 +49,94 @@ jobs:
           node-version: "22"
 
       - name: Frontend extensions parse
-        # the files are ES modules that ComfyUI serves as-is
+        # ES modules that ComfyUI serves as-is
         run: |
           for f in js/*.js; do cp "$f" "$RUNNER_TEMP/$(basename "$f" .js).mjs"; node --check "$RUNNER_TEMP/$(basename "$f" .js).mjs"; done
+
+  tests:
+    name: pytest (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the oldest Python the pack supports, a current one, and Windows with the version ComfyUI Desktop installs
+          - { name: Python 3.10, os: ubuntu-latest, python: "3.10" }
+          - { name: Python 3.13, os: ubuntu-latest, python: "3.13" }
+          - { name: Windows, os: windows-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      # the parity test runs js/corner_pin.js
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install
+        # CPU-only torch is a fraction of the default CUDA download
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy pillow "av>=16" "pytest>=8" "hypothesis>=6.100"
+      - name: Test
+        # the ci profile uses a fixed set of examples, so a run fails only on a real change
+        run: python -m pytest -ra --hypothesis-profile=ci
+
+  # A new ComfyUI release that breaks the pack shouldn't also block a pull request that only edits the docs.
+  changes:
+    name: Does this need the ComfyUI tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      compat: ${{ steps.diff.outputs.compat }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request is checked out as its merge commit, whose first parent is the base branch
+          persist-credentials: false
+      - id: diff
+        env:
+          SKIP_COMPAT: ${{ inputs.skip_compat }}
+        run: |
+          compat=true
+          if [ "$SKIP_COMPAT" = true ]; then compat=false
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            __init__.py photo_finish js example_workflows requirements.txt pyproject.toml .comfyignore \
+            .github/comfyui-compat .github/publish .github/workflows/comfyui-compat-tests.yml .github/workflows/ci.yml
+          then compat=false; fi
+          echo "compat=$compat" | tee -a "$GITHUB_OUTPUT"
+
+  compat:
+    needs: changes
+    if: needs.changes.outputs.compat == 'true'
+    concurrency: # a new commit on a pull request replaces the run of the one before
+      group: ci-compat-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+    uses: ./.github/workflows/comfyui-compat-tests.yml
+
+  # It has to report even when a job above fails or is skipped, because GitHub counts a skipped required check as passed.
+  checks:
+    name: checks
+    needs: [lint, tests, changes, compat]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every job to pass, or the ComfyUI tests to be unnecessary
+        env:
+          LINT: ${{ needs.lint.result }}
+          TESTS: ${{ needs.tests.result }}
+          CHANGES: ${{ needs.changes.result }}
+          COMPAT: ${{ needs.changes.outputs.compat }} ${{ needs.compat.result }}
+        run: |
+          echo "lint: $LINT, tests: $TESTS, changes: $CHANGES, ComfyUI tests needed and result: $COMPAT"
+          test "$LINT" = success && test "$TESTS" = success && test "$CHANGES" = success
+          case "$COMPAT" in
+            "true success" | "false skipped") ;;
+            *) exit 1 ;;
+          esac

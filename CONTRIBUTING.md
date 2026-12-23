@@ -36,8 +36,7 @@ To test changes inside ComfyUI itself, such as node wiring or `js/` edits, clone
 Run these before opening a pull request. CI runs the same commands:
 
 ```sh
-python -m compileall -q __init__.py photo_finish
-ruff check --select F,E9 __init__.py photo_finish
+ruff check --select F,E9 __init__.py photo_finish tests .github
 python .github/scripts/check_examples.py
 pytest --hypothesis-profile=ci
 ```
@@ -56,6 +55,10 @@ for f in js/*.js; do
   cp "$f" "$tmp" && node --check "$tmp"
 done
 ```
+
+CI runs the tests on Python 3.10 and 3.13 on Linux, and on Python 3.13 on Windows. When a pull request changes the pack or its examples, CI also installs the package the Comfy Registry would get into real ComfyUI releases ([`comfyui-compat-tests.yml`](.github/workflows/comfyui-compat-tests.yml)): the newest one, with the frontend it pins and with the newest frontend, and the oldest one that `requires-comfyui` in `pyproject.toml` allows. [`comfyui-compat.yml`](.github/workflows/comfyui-compat.yml) runs the same tests once a day and keeps an issue open while they fail.
+
+The required `checks` job passes only when all of these do. Pin GitHub Actions to full commit SHAs with the release tag in a comment. Dependabot keeps them up to date.
 
 ## Example workflows and media
 
@@ -88,11 +91,15 @@ Without `subfolder`, the one file goes into `ComfyUI/input/` and the widget hold
 
 Write the PR title as a short summary of the change, like `fix: handle 16-bit grayscale TIFFs in Load Photo From Folder`. The GitHub release folds a list of merged PR titles under its notes.
 
-Leave `version` in `pyproject.toml` alone in feature and bug-fix PRs. Releases happen in a separate PR because merging a version bump to `main` triggers the workflows that tag `vX.Y.Z`, create the GitHub release, and publish to the Comfy Registry once tests pass.
+Leave `version` in `pyproject.toml` alone in feature and bug-fix PRs. Releases happen in a separate PR because merging a version bump to `main` triggers [`release.yml`](.github/workflows/release.yml), which runs all of CI on that commit, publishes to the Comfy Registry, tags `vX.Y.Z` and creates the GitHub release.
 
 ### Releases
 
 A release PR, titled `release: vX.Y.Z`, bumps `version` in `pyproject.toml` and adds a section for that version at the top of [CHANGELOG.md](CHANGELOG.md). A test fails while the version in `pyproject.toml` has no section, so the two always land together; `python .github/scripts/release_notes.py check` runs the same check on its own. The GitHub release's notes are that section, with GitHub's list of merged pull requests folded under it. The Comfy Registry gets only the section's summary paragraph, followed by a link to the GitHub release. To correct the notes later, edit the section in a pull request. Once it merges, the release page follows, for the current version only. The registry doesn't follow: after a version is published, its registry changelog can only be changed through the registry API.
+
+If CI fails, nothing is released. Merge a fix, then run the Release workflow by hand from the Actions tab. When the failure comes from ComfyUI and not from this pack, choose "release without the ComfyUI tests" there. "Dry run" does everything except publish.
+
+Published releases are immutable: their tag and files can't change, and a deleted version number can't be used again. The title and notes stay editable. To add a cover image, edit the release on GitHub and drag the image onto the first line of the notes, instead of attaching it as a release file. Later updates from `CHANGELOG.md` keep it.
 
 The Comfy Registry scans every published file for text its malware rules match, comments and Markdown included, and flags the version on any match, whatever the code does. A flagged version stays flagged. `tests/test_registry_scan.py` fails on the patterns known to flag a release, so reword the line it names, and don't quote the pattern in the CHANGELOG either.
 

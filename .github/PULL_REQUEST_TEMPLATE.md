@@ -9,7 +9,7 @@
 
 ## Checklist
 
-- [ ] `ruff check --select F,E9 __init__.py photo_finish` and `python -m compileall -q __init__.py photo_finish` pass
+- [ ] `ruff check --select F,E9 __init__.py photo_finish tests .github` passes
 - [ ] `pytest --hypothesis-profile=ci` passes
 - [ ] `python .github/scripts/check_examples.py` passes (if examples changed)
 - [ ] `pyproject.toml` `version` is unchanged (unless this PR is cutting a release)
